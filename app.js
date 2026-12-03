@@ -114,6 +114,63 @@
     });
   }
 
+  /* ---------------- hometown carousel ---------------- */
+  const track = document.getElementById("hsTrack");
+  if (track) {
+    const slides = Array.from(track.querySelectorAll(".hs"));
+    const prev = document.getElementById("hsPrev");
+    const next = document.getElementById("hsNext");
+    const now = document.getElementById("hsNow");
+    const gap = parseFloat(getComputedStyle(track).columnGap || "10") || 10;
+    const step = () => (slides[0] ? slides[0].getBoundingClientRect().width + gap : 0);
+    const current = () => (step() ? Math.round(track.scrollLeft / step()) : 0);
+    const clamp = (i) => Math.min(slides.length - 1, Math.max(0, i));
+    const sync = () => {
+      const i = clamp(current());
+      if (now) now.textContent = String(i + 1);
+      const cap = document.getElementById("hsCap");
+      if (cap) cap.textContent = slides[i].dataset.cap || "";
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === slides.length - 1;
+    };
+    const go = (i, smooth = true) => {
+      track.scrollTo({ left: clamp(i) * step(), behavior: smooth ? "smooth" : "auto" });
+    };
+    prev?.addEventListener("click", () => go(current() - 1));
+    next?.addEventListener("click", () => go(current() + 1));
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
+    });
+    let down = false, startX = 0, startScroll = 0, moved = false;
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      down = true; moved = false; startX = e.clientX; startScroll = track.scrollLeft;
+      track.classList.add("dragging");
+    });
+    track.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) {
+        moved = true;
+        track.setPointerCapture?.(e.pointerId);
+      }
+      if (moved) track.scrollLeft = startScroll - dx;
+    });
+    const endDrag = () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove("dragging");
+      if (moved) go(Math.round(track.scrollLeft / step()), false);
+    };
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+    track.addEventListener("pointerleave", endDrag);
+    window.addEventListener("resize", sync);
+    sync();
+  }
+
   /* ---------------- back to top ---------------- */
   const toTop = $("#toTop");
   if (toTop) {
