@@ -7,27 +7,29 @@
 
   /* ---------------- active section in top nav ---------------- */
   const navLinks = $$(".topnav a");
-  const sections = $$(".section[id]");
+  const docSections = [$("#about"), ...$$(".section[id]")].filter(Boolean);
 
-  if (navLinks.length && sections.length && "IntersectionObserver" in window) {
-    const map = new Map();
-    sections.forEach((sec) => {
-      const link = navLinks.find((a) => a.getAttribute("href") === `#${sec.id}`);
-      if (link) map.set(sec.id, link);
-    });
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          navLinks.forEach((a) => a.classList.remove("active"));
-          const link = map.get(entry.target.id);
-          if (link) link.classList.add("active");
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
-    );
-    sections.forEach((sec) => io.observe(sec));
+  if (navLinks.length && docSections.length) {
+    let ticking = false;
+    const syncNav = () => {
+      ticking = false;
+      const probe = window.scrollY + Math.min(window.innerHeight * 0.3, 220);
+      let current = docSections[0];
+      docSections.forEach((sec) => {
+        if (sec.offsetTop <= probe) current = sec;
+      });
+      navLinks.forEach((a) => {
+        a.classList.toggle("active", a.getAttribute("href") === `#${current.id}`);
+      });
+    };
+    const requestSync = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(syncNav);
+    };
+    window.addEventListener("scroll", requestSync, { passive: true });
+    window.addEventListener("resize", requestSync);
+    syncNav();
   }
 
   /* ---------------- back to top ---------------- */
@@ -95,7 +97,7 @@
 
   // 这些是真实技术栈，不是虚构项目。
   const stack = ["Python", "C++", "Go", "PyTorch", "LLM", "VLM", "VLA",
-    "Kubernetes", "Docker", "ROS", "CI/CD", "微服务", "仿真"];
+    "Kubernetes", "Docker", "CI/CD", "微服务"];
 
   function renderOrb(tags) {
     if (!orb) return;
