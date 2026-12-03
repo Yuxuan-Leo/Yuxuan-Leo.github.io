@@ -95,47 +95,6 @@
     }
   }
 
-  /* ---------------- GitHub repositories ---------------- */
-  const repoList = $("#repoList");
-  const repoNote = $("#repoNote");
-
-  const escapeHtml = (s) =>
-    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  const fallback = (message) => {
-    if (!repoList) return;
-    repoList.innerHTML = "";
-    orbWrap?.classList.add("list-mode");
-    repoNote.textContent = message;
-  };
-
-  if (repoList && orb) {
-    fetch("https://api.github.com/users/lyx12345345/repos?sort=updated&per_page=30", {
-      headers: { Accept: "application/vnd.github+json" },
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status}`))))
-      .then((repos) => {
-        if (!Array.isArray(repos) || !repos.length) {
-          return fallback("暂时读不到公开仓库，可直接访问 github.com/lyx12345345。");
-        }
-        const shown = repos.slice(0, 4);
-        repoList.innerHTML = shown
-          .map((repo) => {
-            const updated = new Date(repo.updated_at).toISOString().slice(0, 7);
-            return `<li>
-              <div>
-                <p class="repo-name"><a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener">${escapeHtml(repo.name)}</a></p>
-                <p class="repo-desc">${escapeHtml(repo.description || "暂无描述")}</p>
-              </div>
-              <p class="repo-meta">★ ${repo.stargazers_count} · ${updated}</p>
-            </li>`;
-          })
-          .join("");
-        repoNote.textContent = `共 ${repos.length} 个公开仓库，实时来自 GitHub。`;
-      })
-      .catch(() => fallback("暂时读不到仓库列表，可直接访问 github.com/lyx12345345。"));
-  }
-
   /* ---------------- theme toggle ---------------- */
   const themeBtn = $("#themeToggle");
   const root = document.documentElement;
