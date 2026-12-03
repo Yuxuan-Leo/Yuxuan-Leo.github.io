@@ -136,6 +136,25 @@
       .catch(() => fallback("暂时读不到仓库列表，可直接访问 github.com/lyx12345345。"));
   }
 
+  /* ---------------- theme toggle ---------------- */
+  const themeBtn = $("#themeToggle");
+  const root = document.documentElement;
+  const applyTheme = (theme) => {
+    root.setAttribute("data-theme", theme);
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      themeBtn.setAttribute("aria-label", theme === "light" ? "切换到黑夜模式" : "切换到白天模式");
+    }
+  };
+  if (themeBtn) {
+    applyTheme(root.getAttribute("data-theme") || "dark");
+    themeBtn.addEventListener("click", () => {
+      const next = (root.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  }
+
   /* ---------------- back to top ---------------- */
   const toTop = $("#toTop");
   if (toTop) {
