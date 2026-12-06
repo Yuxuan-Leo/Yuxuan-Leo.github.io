@@ -21,6 +21,34 @@
     return '<img src="' + esc(src) + '" alt="' + esc(item.title) + ' 动图" loading="lazy" decoding="async">';
   }
 
+  function featureEl(item) {
+    var link = item.url
+      ? '<a class="lc" href="' + esc(item.url) + '" target="_blank" rel="noopener">LeetCode · ' + esc(item.id) + " ↗</a>"
+      : "";
+    var steps = item.steps && item.steps.length
+      ? '<ol class="f-steps">' + item.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"
+      : "";
+    var fig = item.example
+      ? '<figure class="f-example"><img src="' + esc(item.example) + '" alt="题目示例图" loading="lazy"><figcaption>' + esc(item.exampleCap || "") + "</figcaption></figure>"
+      : "";
+    return (
+      '<article class="feature">' +
+        '<div class="f-copy">' +
+          (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+          "<h2>" + esc(item.title) + "</h2>" +
+          (item.brief ? '<p class="f-brief">' + esc(item.brief) + "</p>" : "") +
+          fig +
+          steps +
+          (item.note ? '<p class="f-note">' + esc(item.note) + "</p>" : "") +
+          link +
+        "</div>" +
+        '<div class="f-demo">' +
+          '<iframe src="' + esc(item.demo) + '" title="' + esc(item.title) + ' 递归动画" loading="lazy" scrolling="no"></iframe>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
   function cardEl(item) {
     var link = item.url
       ? '<a class="lc" href="' + esc(item.url) + '" target="_blank" rel="noopener">LeetCode · ' + esc(item.id) + ' ↗</a>'
@@ -42,7 +70,16 @@
     var list = DATA.filter(function (it) {
       return active === "全部" || it.tag === active;
     });
-    grid.innerHTML = list.map(cardEl).join("");
+    grid.innerHTML = list.map(function (it) { return it.demo ? featureEl(it) : cardEl(it); }).join("");
+    [].forEach.call(grid.querySelectorAll("iframe"), function (f) {
+      f.addEventListener("load", function () {
+        try {
+          var d = f.contentDocument;
+          var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight);
+          if (h > 200) f.style.height = h + "px";
+        } catch (e) {}
+      });
+    });
     empty.hidden = list.length > 0;
     countBox.textContent = list.length ? list.length + " 道题" : "";
     [].forEach.call(tagsBox.querySelectorAll(".chip"), function (b) {
