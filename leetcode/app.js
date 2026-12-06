@@ -28,6 +28,12 @@
     var steps = item.steps && item.steps.length
       ? '<ol class="f-steps">' + item.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"
       : "";
+    var io = item.io
+      ? '<div class="f-io">' +
+          '<div class="io-row"><span class="io-k">输入</span><pre>' + esc(item.io.input) + "</pre></div>" +
+          '<div class="io-row"><span class="io-k">输出</span><pre>' + esc(item.io.output) + "</pre></div>" +
+        "</div>"
+      : "";
     var fig = item.example
       ? '<figure class="f-example"><img src="' + esc(item.example) + '" alt="题目示例图" loading="lazy"><figcaption>' + esc(item.exampleCap || "") + "</figcaption></figure>"
       : "";
@@ -39,6 +45,7 @@
           (item.brief ? '<p class="f-brief">' + esc(item.brief) + "</p>" : "") +
           fig +
           steps +
+          io +
           (item.note ? '<p class="f-note">' + esc(item.note) + "</p>" : "") +
           link +
         "</div>" +

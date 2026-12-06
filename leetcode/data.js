@@ -18,7 +18,8 @@ window.LEETCODE = [
     demo: "assets/lca-68-ii.html",
     brief: "给定一棵二叉树和其中两个节点 p、q，返回它们的最近公共祖先（LCA）。递归的写法就是：左右子树各自去找，哪边找到了就往上抛；两边都找到，当前节点就是答案。",
     example: "assets/lca-example.png",
-    exampleCap: "示例：root = [3,5,1,6,2,0,8,null,null,7,4]，p = 5，q = 1 → 输出 3",
+    exampleCap: "示例 1 的树",
+    io: { input: "root = [3,5,1,6,2,0,8,null,null,7,4]\np = 5, q = 1", output: "3" },
     steps: [
       "终止条件：root 为空，或 root 就是 p / q —— 直接返回 root",
       "递归左右：left = 左子树结果，right = 右子树结果",
