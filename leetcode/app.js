@@ -40,7 +40,10 @@
     return (
       '<article class="feature">' +
         '<div class="f-copy">' +
-          (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+          '<p class="f-meta">' +
+            (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+            (item.id ? '<span class="pid">' + esc(item.id) + "</span>" : "") +
+          "</p>" +
           "<h2>" + esc(item.title) + "</h2>" +
           (item.brief ? '<p class="f-brief">' + esc(item.brief) + "</p>" : "") +
           fig +
@@ -64,7 +67,10 @@
       '<article class="card">' +
         '<div class="card-media">' + mediaEl(item) + "</div>" +
         '<div class="card-body">' +
-          (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+          '<p class="f-meta">' +
+            (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+            (item.id ? '<span class="pid">' + esc(item.id) + "</span>" : "") +
+          "</p>" +
           "<h2>" + esc(item.title) + "</h2>" +
           (item.note ? "<p>" + esc(item.note) + "</p>" : "") +
           link +
