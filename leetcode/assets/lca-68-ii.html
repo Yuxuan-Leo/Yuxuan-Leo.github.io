@@ -117,7 +117,7 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
 #stackBox{display:flex;flex-direction:column;gap:6px;min-height:120px}
 .chip{font-family:var(--font-mono);font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:3px 8px;background:var(--surface-1);color:var(--text-secondary);align-self:flex-start}
 .chip.top{border-color:var(--accent);color:var(--accent);font-weight:500}
-.cline{font-family:var(--font-mono);font-size:12px;line-height:1.6;padding:1px 8px;border-left:3px solid transparent;white-space:pre;color:var(--text-secondary)}
+.cline{font-family:var(--font-mono);font-size:12px;line-height:1.6;padding:1px 8px;border-left:3px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-secondary)}
 .cline.on{background:var(--bg-accent);border-left-color:var(--accent);color:var(--text-primary);border-radius:0 6px 6px 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-muted);margin-top:6px;align-items:center}
 .legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
@@ -172,7 +172,9 @@ button,select{font-size:13px}
         <div class="cline">def lowestCommonAncestor(self, root, p, q):</div>
         <div class="cline">    if root in (None, p, q):</div>
         <div class="cline">        return root</div>
+        <div class="cline">    # 一直向左遍历，直到找到 p 或 q 节点，或者空</div>
         <div class="cline">    left = self.lowestCommonAncestor(root.left, p, q)</div>
+        <div class="cline">    # 然后向右遍历，直到找到 p 或 q 节点，或者空</div>
         <div class="cline">    right = self.lowestCommonAncestor(root.right, p, q)</div>
         <div class="cline">    if left and right:</div>
         <div class="cline">        return root</div>
@@ -296,37 +298,37 @@ button,select{font-size:13px}
         return id;
       }
       var ks = model.kids[id];
-      snap(id, 3, '不是基例 → 先递归左子树：left = LCA(' + nm(ks[0]) + ')', { a: id, b: ks[0], dir: 'down' });
+      snap(id, 4, '不是基例 → 先递归左子树：left = LCA(' + nm(ks[0]) + ')', { a: id, b: ks[0], dir: 'down' });
       var L = rec(ks[0], id);
-      snap(id, 3, '回到 LCA(' + id + ')：left = ' + fmt(L) + (L === null ? '（左子树没找到）' : '（左子树找到了）'), null);
-      snap(id, 4, '再递归右子树：right = LCA(' + nm(ks[1]) + ')', { a: id, b: ks[1], dir: 'down' });
+      snap(id, 4, '回到 LCA(' + id + ')：left = ' + fmt(L) + (L === null ? '（左子树没找到）' : '（左子树找到了）'), null);
+      snap(id, 6, '再递归右子树：right = LCA(' + nm(ks[1]) + ')', { a: id, b: ks[1], dir: 'down' });
       var R = rec(ks[1], id);
-      snap(id, 4, '回到 LCA(' + id + ')：right = ' + fmt(R) + (R === null ? '（右子树没找到）' : '（右子树找到了）'), null);
+      snap(id, 6, '回到 LCA(' + id + ')：right = ' + fmt(R) + (R === null ? '（右子树没找到）' : '（右子树找到了）'), null);
       if (L !== null && R !== null) {
         fill[id] = 'lca'; badge[id] = { text: id, color: 'green' };
-        snap(id, 6, 'left 和 right 都找到了 → ' + id + ' 就是最近公共祖先！返回 root（即 ' + id + '）', null);
+        snap(id, 7, 'left 和 right 都找到了 → ' + id + ' 就是最近公共祖先！返回 root（即 ' + id + '）', null);
         stack.pop();
-        snap(id, 6, retMsg(id, parent), upEdge(id, parent));
+        snap(id, 7, retMsg(id, parent), upEdge(id, parent));
         return id;
       }
       if (L !== null) {
         badge[id] = { text: L, color: colOf(L) };
-        snap(id, 7, '只有左子树找到 → 原样上传 left（' + L + '）', null);
+        snap(id, 9, '只有左子树找到 → 原样上传 left（' + L + '）', null);
         stack.pop();
-        snap(id, 7, retMsg(L, parent), upEdge(id, parent));
+        snap(id, 9, retMsg(L, parent), upEdge(id, parent));
         return L;
       }
       if (R !== null) {
         badge[id] = { text: R, color: colOf(R) };
-        snap(id, 7, '只有右子树找到 → 原样上传 right（' + R + '）', null);
+        snap(id, 9, '只有右子树找到 → 原样上传 right（' + R + '）', null);
         stack.pop();
-        snap(id, 7, retMsg(R, parent), upEdge(id, parent));
+        snap(id, 9, retMsg(R, parent), upEdge(id, parent));
         return R;
       }
       badge[id] = { text: 'None', color: 'gray' };
-      snap(id, 7, '左右子树都没找到 → 返回 None', null);
+      snap(id, 9, '左右子树都没找到 → 返回 None', null);
       stack.pop();
-      snap(id, 7, retMsg('None', parent), upEdge(id, parent));
+      snap(id, 9, retMsg('None', parent), upEdge(id, parent));
       return null;
     }
     var res = rec(model.root, null);
