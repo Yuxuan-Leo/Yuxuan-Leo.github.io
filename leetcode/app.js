@@ -127,6 +127,19 @@
       return okTag && okMethod;
     });
     grid.innerHTML = list.map(function (it) { return it.demo ? featureEl(it) : cardEl(it); }).join("");
+    // iframe 内容会随示例切换而变高，持续量高，避免底部控制条被裁掉
+    function fitFrame(f) {
+      try {
+        var d = f.contentDocument;
+        if (!d || !d.body) return;
+        var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, d.body.offsetHeight);
+        if (h > 200 && Math.abs(h - (parseInt(f.style.height, 10) || 0)) > 4) f.style.height = h + "px";
+      } catch (e) {}
+    }
+    function fitAll() { [].forEach.call(document.querySelectorAll("iframe"), fitFrame); }
+    setInterval(fitAll, 600);
+    document.addEventListener("click", function () { setTimeout(fitAll, 120); }, true);
+
     [].forEach.call(grid.querySelectorAll("iframe"), function (f) {
       f.addEventListener("load", function () {
         try {
