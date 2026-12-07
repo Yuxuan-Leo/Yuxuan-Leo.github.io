@@ -8,6 +8,7 @@
   var activeMethod = "全部";
   var countBox = document.getElementById("count");
   var active = "全部";
+  var openIndex = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -57,6 +58,21 @@
     if (item.created) bits.push("创建 " + item.created);
     if (item.updated && item.updated !== item.created) bits.push("更新 " + item.updated);
     return bits.length ? '<p class="f-times">' + esc(bits.join("  ·  ")) + "</p>" : "";
+  }
+
+
+  function tileEl(item, idx) {
+    return '<button class="tile-card" type="button" data-open="' + idx + '">' +
+      '<span class="tc-top">' +
+        (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
+        (item.method ? '<span class="pid pid-m">' + esc(item.method) + "</span>" : "") +
+        (item.id ? '<span class="pid">' + esc(item.id) + "</span>" : "") +
+      "</span>" +
+      '<strong class="tc-title">' + esc(item.title) + "</strong>" +
+      '<span class="tc-brief">' + esc(item.brief || item.note || "") + "</span>" +
+      '<span class="tc-foot"><span>' + (item.demo ? "点开看动图" : "点开看详情") + "</span>" +
+        (item.created ? '<span class="tc-time">' + esc(item.created) + "</span>" : "") + "</span>" +
+    "</button>";
   }
 
   function featureEl(item) {
@@ -128,7 +144,14 @@
       var okMethod = activeMethod === "全部" || it.method === activeMethod;
       return okTag && okMethod;
     });
-    grid.innerHTML = list.map(function (it) { return it.demo ? featureEl(it) : cardEl(it); }).join("");
+    if (openIndex !== null && DATA[openIndex]) {
+      grid.classList.add("detail");
+      grid.innerHTML = '<div class="detail-bar"><button class="back-btn" type="button" id="backBtn">← 全部</button>' +
+        '<span class="detail-hint">' + esc(DATA[openIndex].title) + "</span></div>" + featureEl(DATA[openIndex]);
+    } else {
+      grid.classList.remove("detail");
+      grid.innerHTML = list.map(function (it) { return tileEl(it, DATA.indexOf(it)); }).join("");
+    }
     // iframe 内容会随示例切换而变高，持续量高，避免底部控制条被裁掉
     function fitFrame(f) {
       try {
@@ -152,6 +175,18 @@
         } catch (e) {}
       });
     });
+    if (openIndex === null) {
+      [].forEach.call(grid.querySelectorAll(".tile-card"), function (b) {
+        b.addEventListener("click", function () {
+          openIndex = Number(b.dataset.open);
+          render();
+          try { window.scrollTo({ top: grid.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); } catch (e) {}
+        });
+      });
+    } else {
+      var back = document.getElementById("backBtn");
+      if (back) back.addEventListener("click", function () { openIndex = null; render(); });
+    }
     empty.hidden = list.length > 0;
     countBox.textContent = list.length ? list.length + " 条" : "";
     [].forEach.call(tagsBox.querySelectorAll(".chip"), function (b) {
@@ -195,6 +230,7 @@
       if (!b) return;
       active = b.dataset.tag;
       activeMethod = "全部";
+      openIndex = null;
       buildTags();
       render();
     });
@@ -202,6 +238,7 @@
       var b = e.target.closest(".chip");
       if (!b) return;
       activeMethod = b.dataset.method;
+      openIndex = null;
       buildTags();
       render();
     });

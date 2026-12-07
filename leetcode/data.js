@@ -16,7 +16,7 @@ window.LEETCODE = [
     method: "优化器",
     title: "优化器",
     demo: "assets/optimizers.html",
-    brief: "SGD、动量法、RMSProp、Adam、AdamW：五张轨迹图排成一面，点开任意一块看完整公式与动画。",
+    brief: "SGD、动量法、RMSProp、Adam、AdamW：更新式、几何直觉与轨迹动画，五张卡片横向排开。",
     created: "2026-12-07"
   },
   {
