@@ -39,10 +39,19 @@
     new MutationObserver(syncAllFrames).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
+  function linkEl(item) {
+    var links = item.links && item.links.length
+      ? item.links
+      : (item.url ? [{ label: "LeetCode · " + item.id, url: item.url }] : []);
+    if (!links.length) return "";
+    return '<p class="f-links">' + links.map(function (l) {
+      return '<a class="lc" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+        esc(l.label) + ' <span aria-hidden="true">↗</span></a>';
+    }).join('<span class="f-links-sep">/</span>') + "</p>";
+  }
+
   function featureEl(item) {
-    var link = item.url
-      ? '<a class="lc" href="' + esc(item.url) + '" target="_blank" rel="noopener">LeetCode · ' + esc(item.id) + " ↗</a>"
-      : "";
+    var link = linkEl(item);
     var steps = item.steps && item.steps.length
       ? '<ol class="f-steps">' + item.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"
       : "";
@@ -79,9 +88,7 @@
   }
 
   function cardEl(item) {
-    var link = item.url
-      ? '<a class="lc" href="' + esc(item.url) + '" target="_blank" rel="noopener">LeetCode · ' + esc(item.id) + ' ↗</a>'
-      : "";
+    var link = linkEl(item);
     return (
       '<article class="card">' +
         '<div class="card-media">' + mediaEl(item) + "</div>" +
