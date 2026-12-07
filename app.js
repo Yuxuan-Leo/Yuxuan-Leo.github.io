@@ -36,7 +36,7 @@
   const pubEmpty = $("#pubEmpty");
 
   if (filter && pubList && pubEmpty) {
-    const labels = { all: "暂无条目。", embodied: "该方向下暂无条目。", vla: "该方向下暂无条目。", llm: "该方向下暂无条目。", infra: "该方向下暂无条目。" };
+    const labels = { all: "论文：暂无条目，项目见上方。", embodied: "该方向下暂无条目。", vla: "该方向下暂无条目。", llm: "该方向下暂无条目。", infra: "该方向下暂无条目。" };
     filter.addEventListener("click", (e) => {
       const btn = e.target.closest(".tag-btn");
       if (!btn) return;
@@ -49,9 +49,13 @@
         li.hidden = !match;
         if (match) shown += 1;
       });
+      const proj = document.querySelector(".proj");
+      const isHtml = tag === "html";
+      if (proj) proj.hidden = !(tag === "all" || isHtml);
       pubEmpty.textContent = labels[tag] || labels.all;
-      pubEmpty.hidden = shown > 0;
+      pubEmpty.hidden = isHtml || shown > 0;
     });
+    pubEmpty.textContent = labels.all;
   }
 
   /* ---------------- tech-stack orbit ---------------- */
