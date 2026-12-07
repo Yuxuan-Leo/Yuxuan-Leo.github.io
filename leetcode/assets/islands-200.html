@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>number_of_islands_dfs_animation</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">岛屿数量：DFS 插旗动画（小网格版）</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#lcaBox{font-size:13px}
+#lcaBox .card{padding:12px 14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:205px 1fr;gap:8px;margin-top:8px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.gridwrap{overflow-x:auto;display:flex;justify-content:center}
+#gSvg{width:300px;max-width:100%;height:auto;display:block;margin-top:5px}
+#stackBox{display:flex;flex-direction:column;gap:4px;min-height:90px;max-height:200px;overflow-y:auto}
+.chip{font-family:var(--font-mono);font-size:11.5px;border:1px solid var(--border);border-radius:7px;padding:2px 7px;background:var(--surface-1);color:var(--text-secondary);align-self:flex-start}
+.chip.top{border-color:var(--accent);color:var(--accent);font-weight:500}
+.cline{font-family:var(--font-mono);font-size:10.5px;line-height:1.55;padding:1px 7px;border-left:3px solid transparent;white-space:pre;color:var(--text-secondary)}
+.cline.on{background:var(--bg-accent);border-left-color:var(--accent);color:var(--text-primary);border-radius:0 6px 6px 0}
+#codeBox{max-height:262px;overflow-y:auto}
+.legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--text-muted);margin-top:5px;align-items:center}
+.legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px;border:1px solid var(--border)}
+#msg{margin:6px 0 0;min-height:46px;color:var(--text-primary);font-size:13px}
+.halo{animation:pul 1.1s ease-in-out infinite alternate}
+@keyframes pul{from{opacity:.9}to{opacity:.08}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.45}}
+.muted{color:var(--text-muted)}
+button,select{font-size:12.5px}
+#cnt{font-variant-numeric:tabular-nums;font-size:12px}
+p{margin:0 0 6px;font-size:12.5px}
+#widget-root{max-width:100%;padding:20px 22px}
+@media (min-width:901px){
+  #lcaBox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:'tree side' 'ctrl side';gap:12px;align-items:start}
+  #lcaBox > .card:nth-of-type(1){grid-area:tree;margin-top:0}
+  #lcaBox > .grid2{grid-area:side;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:0}
+  #lcaBox > .card:nth-of-type(2n+1){margin-top:0}
+  #lcaBox > .card:nth-of-type(3){grid-area:ctrl}
+  #gSvg{width:380px}
+  #lcaBox #stackBox{max-height:220px}
+  #lcaBox #codeBox{max-height:240px}
+}
+</style>
+<div id="lcaBox">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="muted" for="gridSel">网格</label>
+        <select id="gridSel">
+          <option value="0">例 1：一座岛（4×5）</option>
+          <option value="1">例 2：三座岛（4×5）</option>
+          <option value="2">五座小岛（5×5）</option>
+          <option value="3">蛇形长岛（5×6）· 深递归</option>
+        </select>
+      </div>
+      <div class="row" id="statChips"></div>
+    </div>
+    <div class="gridwrap"><svg id="gSvg" viewBox="0 0 340 290" role="img"></svg></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--surface-1)"></i>水「0」</span>
+      <span><i class="dot" style="background:var(--c-coral-fill);border-color:var(--c-coral)"></i>陆地「1」未访问</span>
+      <span><i class="dot" style="background:var(--c-teal-fill);border-color:var(--c-teal)"></i>已插旗（访问过）</span>
+      <span><svg width="16" height="9"><rect x="1" y="1" width="12" height="7" rx="2" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>扫描 / 当前递归</span>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="margin-top:0">
+      <p style="font-weight:500">递归栈（上 = 栈顶）</p>
+      <div id="stackBox"></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <p style="font-weight:500">对应代码（当前行高亮）</p>
+      <div id="codeBox"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button id="btnReset">重置</button>
+      <button id="btnPrev">← 上一步</button>
+      <button id="btnNext" class="primary">下一步 →</button>
+      <button id="btnPlay">播放</button>
+      <select id="speedSel">
+        <option value="1500">慢速</option>
+        <option value="900" selected>常速</option>
+        <option value="450">快速</option>
+      </select>
+      <span id="cnt" class="muted"></span>
+    </div>
+    <p id="msg">点「下一步」逐步执行，或点「播放」自动演示（也可用 ← → 方向键）。虚线框 = 扫描位置 / 正在检查的邻居，闪烁框 = 当前递归到的格子。</p>
+  </div>
+</div>
+<script>
+(function () {
+  var EXS = [
+    { rows: ['11110', '11010', '11000', '00000'] },
+    { rows: ['11000', '11000', '00100', '00011'] },
+    { rows: ['11011', '10001', '00100', '10001', '11011'] },
+    { rows: ['111111', '000001', '111111', '100001', '111111'] }
+  ];
+  var CODE = [
+    "def numIslands(self, grid):",
+    "    m, n = len(grid), len(grid[0])",
+    "    vis = [[False] * n for _ in range(m)]",
+    "    def dfs(i, j):",
+    "        vis[i][j] = True              # 立旗！",
+    "        for x, y in (i+1,j), (i-1,j), (i,j+1), (i,j-1):",
+    "            if 0 <= x < m and 0 <= y < n and not vis[x][y] and grid[x][y] == '1':",
+    "                dfs(x, y)             # 朝这个方向扩散",
+    "    ans = 0",
+    "    for i, row in enumerate(grid):",
+    "        for j, c in enumerate(row):",
+    "            if c == '1' and not vis[i][j]:  # 没插旗的陆地",
+    "                ans += 1              # 发现新岛屿",
+    "                dfs(i, j)             # 把整座岛都插上旗",
+    "    return ans"
+  ];
+
+  function buildTrace(ex) {
+    var M = ex.rows.map(function (r) { return r.split('').map(Number); });
+    var m = M.length, n = M[0].length, land = 0;
+    M.forEach(function (r) { r.forEach(function (v) { if (v) land++; }); });
+    var evs = [], stack = [], ans = 0;
+    function snap(line, msg, cur, check, scan) {
+      evs.push({ line: line, msg: msg, cur: cur || null, check: check || null, scan: scan || null,
+        stack: stack.slice(), ans: ans, cells: M.map(function (r) { return r.slice(); }) });
+    }
+    snap(2, '网格 ' + m + ' 行 × ' + n + ' 列。vis 数组就是「旗子」：插过旗的格子不会再访问。开始逐行扫描。');
+    var DIRS = [[1, 0, '下'], [-1, 0, '上'], [0, 1, '右'], [0, -1, '左']];
+    function dfs(i, j, from) {
+      stack.push([i, j]);
+      M[i][j] = 2;
+      snap(4, 'dfs(' + i + ',' + j + ')：先给 (' + i + ',' + j + ') 插上旗——已访问，之后不会再走', [i, j]);
+      for (var d = 0; d < 4; d++) {
+        var x = i + DIRS[d][0], y = j + DIRS[d][1], nm = DIRS[d][2];
+        var head = '(' + i + ',' + j + ') 试' + nm + '边 (' + x + ',' + y + ')：';
+        if (x < 0 || x >= m || y < 0 || y >= n) snap(6, head + '出界 → 放弃', [i, j], [x, y]);
+        else if (M[x][y] === 0) snap(6, head + '是水「0」→ 放弃', [i, j], [x, y]);
+        else if (M[x][y] === 2) snap(6, head + '已插旗 → 放弃（旗子防止重复访问）', [i, j], [x, y]);
+        else {
+          snap(6, head + '是没插旗的陆地「1」→ 递归过去！', [i, j], [x, y]);
+          snap(7, '调用 dfs(' + x + ',' + y + ')', [x, y]);
+          dfs(x, y, [i, j]);
+          snap(5, '回到 dfs(' + i + ',' + j + ')：继续试下一个方向', [i, j]);
+        }
+      }
+      stack.pop();
+      snap(5, 'dfs(' + i + ',' + j + ')：四个方向都试完了，返回' + (from ? ' → 回到 dfs(' + from[0] + ',' + from[1] + ')' : '，这座岛搜索完毕'));
+    }
+    for (var i = 0; i < m; i++) for (var j = 0; j < n; j++) {
+      if (M[i][j] === 0) snap(11, '扫描 (' + i + ',' + j + ')：是水「0」→ 跳过', null, null, [i, j]);
+      else if (M[i][j] === 2) snap(11, '扫描 (' + i + ',' + j + ')：陆地但已插旗 → 属于之前的岛，跳过', null, null, [i, j]);
+      else {
+        snap(11, '扫描 (' + i + ',' + j + ')：没插旗的陆地「1」→ 发现新岛屿！', null, null, [i, j]);
+        ans++;
+        snap(12, '岛屿数 ans → ' + ans, null, null, [i, j]);
+        snap(13, '启动 dfs(' + i + ',' + j + ')：把整座岛都插上旗', null, null, [i, j]);
+        dfs(i, j, null);
+        snap(10, '这座岛处理完毕，继续扫描', null, null, [i, j]);
+      }
+    }
+    snap(14, '扫描结束：共 ' + ans + ' 座岛屿，插了 ' + land + ' 面旗。时间 O(mn)（每格只访问常数次）；空间 O(mn)（最坏如「蛇形长岛」，递归深度可达 mn）。旗子的作用：不重、不漏、不死循环。');
+    return evs;
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, at) { var e = document.createElementNS(NS, t); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  var svg = document.getElementById('gSvg');
+  var CELL = 32, PITCH = 36, OX = 20, OY = 20;
+  var model = null, cellEls = null;
+
+  function buildSvg() {
+    svg.innerHTML = '';
+    svg.appendChild(mk('title', {})).textContent = '岛屿数量：DFS 插旗流程动画';
+    var m = model.m, n = model.n;
+    svg.setAttribute('viewBox', '0 0 ' + (OX + n * PITCH + 6) + ' ' + (OY + m * PITCH + 6));
+    var gLab = svg.appendChild(mk('g', {}));
+    for (var j = 0; j < n; j++) {
+      var ct = mk('text', { x: OX + j * PITCH + CELL / 2, y: OY - 6, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--text-muted)' });
+      ct.style.fontFamily = 'var(--font-mono)';
+      ct.textContent = j; gLab.appendChild(ct);
+    }
+    for (var i = 0; i < m; i++) {
+      var rt = mk('text', { x: OX - 8, y: OY + i * PITCH + CELL / 2 + 3, 'text-anchor': 'end', 'font-size': 9, fill: 'var(--text-muted)' });
+      rt.style.fontFamily = 'var(--font-mono)';
+      rt.textContent = i; gLab.appendChild(rt);
+    }
+    var gBase = svg.appendChild(mk('g', {}));
+    var gOver = svg.appendChild(mk('g', {}));
+    cellEls = [];
+    for (i = 0; i < m; i++) {
+      var row = [];
+      for (j = 0; j < n; j++) {
+        var x = OX + j * PITCH, y = OY + i * PITCH;
+        var rect = mk('rect', { x: x, y: y, width: CELL, height: CELL, rx: 7 });
+        gBase.appendChild(rect);
+        var lab = mk('text', { x: x + CELL / 2, y: y + CELL / 2 + 4, 'text-anchor': 'middle', 'font-size': 11.5 });
+        lab.style.fontFamily = 'var(--font-mono)';
+        gBase.appendChild(lab);
+        var fg = mk('g', { display: 'none' });
+        fg.appendChild(mk('line', { x1: x + 21, y1: y + 7, x2: x + 21, y2: y + 25, stroke: 'var(--c-teal)', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+        fg.appendChild(mk('polygon', { points: (x + 21) + ',' + (y + 7) + ' ' + (x + 10) + ',' + (y + 12) + ' ' + (x + 21) + ',' + (y + 17), fill: 'var(--c-teal)' }));
+        gBase.appendChild(fg);
+        var ov = mk('rect', { x: x, y: y, width: CELL, height: CELL, rx: 7, fill: 'none', display: 'none' });
+        gOver.appendChild(ov);
+        row.push({ rect: rect, lab: lab, flag: fg, ov: ov });
+      }
+      cellEls.push(row);
+    }
+  }
+
+  var stackBox = document.getElementById('stackBox');
+  var codeBox = document.getElementById('codeBox');
+  var statChips = document.getElementById('statChips');
+  var cnt = document.getElementById('cnt');
+  var msg = document.getElementById('msg');
+  var gridSel = document.getElementById('gridSel');
+  var speedSel = document.getElementById('speedSel');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var btnPlay = document.getElementById('btnPlay');
+  var btnReset = document.getElementById('btnReset');
+
+  CODE.forEach(function (t) {
+    var d = document.createElement('div');
+    d.className = 'cline';
+    d.textContent = t;
+    codeBox.appendChild(d);
+  });
+  var clines = codeBox.children;
+
+  var trace = [], step = 0, playing = false, timer = null;
+
+  function applyEv() {
+    var ev = trace[step], m = model.m, n = model.n, i, j;
+    var flags = 0;
+    for (i = 0; i < m; i++) for (j = 0; j < n; j++) {
+      var s = ev.cells[i][j], o = cellEls[i][j];
+      if (s === 0) {
+        o.rect.setAttribute('fill', 'var(--surface-1)'); o.rect.setAttribute('stroke', 'var(--border)'); o.rect.setAttribute('stroke-width', 1.1);
+        o.lab.setAttribute('display', ''); o.lab.textContent = '0'; o.lab.setAttribute('fill', 'var(--text-muted)');
+        o.flag.setAttribute('display', 'none');
+      } else if (s === 1) {
+        o.rect.setAttribute('fill', 'var(--c-coral-fill)'); o.rect.setAttribute('stroke', 'var(--c-coral)'); o.rect.setAttribute('stroke-width', 1.5);
+        o.lab.setAttribute('display', ''); o.lab.textContent = '1'; o.lab.setAttribute('fill', 'var(--c-coral-text)');
+        o.flag.setAttribute('display', 'none');
+      } else {
+        flags++;
+        o.rect.setAttribute('fill', 'var(--c-teal-fill)'); o.rect.setAttribute('stroke', 'var(--c-teal)'); o.rect.setAttribute('stroke-width', 1.5);
+        o.lab.setAttribute('display', 'none');
+        o.flag.setAttribute('display', '');
+      }
+      var isCur = ev.cur && ev.cur[0] === i && ev.cur[1] === j;
+      var isChk = !isCur && ev.check && ev.check[0] === i && ev.check[1] === j;
+      var isScn = !isCur && !isChk && ev.scan && ev.scan[0] === i && ev.scan[1] === j;
+      if (isCur) {
+        o.ov.setAttribute('display', ''); o.ov.setAttribute('stroke', 'var(--accent)');
+        o.ov.setAttribute('stroke-width', 2.6); o.ov.setAttribute('stroke-dasharray', 'none');
+        o.ov.classList.add('halo');
+      } else {
+        o.ov.classList.remove('halo');
+        if (isChk) {
+          o.ov.setAttribute('display', ''); o.ov.setAttribute('stroke', 'var(--c-teal)');
+          o.ov.setAttribute('stroke-width', 2.2); o.ov.setAttribute('stroke-dasharray', '4 3');
+        } else if (isScn) {
+          o.ov.setAttribute('display', ''); o.ov.setAttribute('stroke', 'var(--accent)');
+          o.ov.setAttribute('stroke-width', 1.8); o.ov.setAttribute('stroke-dasharray', '5 4');
+        } else o.ov.setAttribute('display', 'none');
+      }
+    }
+    for (i = 0; i < clines.length; i++) clines[i].classList.toggle('on', i === ev.line);
+    stackBox.innerHTML = '';
+    if (!ev.stack.length) stackBox.innerHTML = '<div class="muted" style="font-size:11.5px">（空 —— 没有正在进行的 dfs 调用）</div>';
+    else for (var k = ev.stack.length - 1; k >= 0; k--) {
+      var c = ev.stack[k], d2 = document.createElement('div');
+      d2.className = 'chip' + (k === ev.stack.length - 1 ? ' top' : '');
+      d2.textContent = 'dfs(' + c[0] + ',' + c[1] + ')';
+      stackBox.appendChild(d2);
+    }
+    statChips.innerHTML =
+      '<span class="chip" style="background:var(--c-green-fill);border-color:var(--c-green);color:var(--c-green-text)">ans = ' + ev.ans + '</span>' +
+      '<span class="chip">已插旗 ' + flags + ' 面</span>';
+    cnt.textContent = (step + 1) + ' / ' + trace.length;
+    msg.textContent = ev.msg;
+    btnPrev.disabled = step === 0;
+    btnNext.disabled = step === trace.length - 1;
+  }
+
+  function stop() { playing = false; if (timer) { clearTimeout(timer); timer = null; } btnPlay.textContent = '播放'; }
+  function tick() {
+    if (!playing) return;
+    if (step < trace.length - 1) { step++; applyEv(); timer = setTimeout(tick, +speedSel.value); }
+    else stop();
+  }
+  function load(idx) {
+    stop();
+    var ex = EXS[idx];
+    model = { m: ex.rows.length, n: ex.rows[0].length };
+    buildSvg();
+    trace = buildTrace(ex);
+    step = 0;
+    applyEv();
+  }
+
+  btnNext.onclick = function () { stop(); if (step < trace.length - 1) { step++; applyEv(); } };
+  btnPrev.onclick = function () { stop(); if (step > 0) { step--; applyEv(); } };
+  btnReset.onclick = function () { stop(); step = 0; applyEv(); };
+  btnPlay.onclick = function () {
+    if (playing) { stop(); return; }
+    if (step >= trace.length - 1) { step = 0; applyEv(); }
+    playing = true; btnPlay.textContent = '暂停';
+    timer = setTimeout(tick, +speedSel.value);
+  };
+  gridSel.onchange = function () { load(+gridSel.value); };
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName;
+    if (tg === 'SELECT' || tg === 'INPUT') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); btnNext.onclick(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); btnPrev.onclick(); }
+  });
+
+  load(0);
+})();
+</script>
+
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>

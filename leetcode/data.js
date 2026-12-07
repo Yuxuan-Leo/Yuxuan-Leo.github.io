@@ -37,4 +37,24 @@ window.LEETCODE = [
   // { id: 1, title: "Two Sum", tag: "哈希", media: "assets/two-sum.gif",
   //   note: "边扫边查补数，命中即返回。O(n) / O(n)。",
   //   url: "https://leetcode.cn/problems/two-sum/" }
+  ,{
+    id: "200",
+    title: "岛屿数量",
+    tag: "图",
+    demo: "assets/islands-200.html",
+    brief: "给你一个由 '1'（陆地）和 '0'（水）组成的二维网格，岛屿由水平或垂直方向相邻的陆地连接而成，求岛屿数量。这里用 DFS 把连通块整块淹掉。",
+    steps: [
+      "遍历每个格子，遇到 '1' 就从这里开始一次 DFS",
+      "DFS 把当前陆地改成 '0'（淹掉），再向上下左右四个方向递归",
+      "每触发一次新的 DFS，岛屿数 +1；越界或遇到水就返回"
+    ],
+    note: "每个格子最多被访问一次。O(m·n) 时间，O(m·n) 递归栈最坏情况。",
+    created: "2026-12-07 09:00",
+    updated: "2026-12-07 09:00",
+    links: [
+      { label: "200", url: "https://leetcode.cn/problems/number-of-islands/description/" },
+      { label: "参考 · 插旗法", url: "https://leetcode.cn/problems/number-of-islands/solutions/2965773/ba-fang-wen-guo-de-ge-zi-cha-shang-qi-zi-9gs0/" }
+    ]
+  }
+
 ];
