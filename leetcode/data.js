@@ -37,7 +37,7 @@ window.LEETCODE = [
   // { id: 1, title: "Two Sum", tag: "哈希", media: "assets/two-sum.gif",
   //   note: "边扫边查补数，命中即返回。O(n) / O(n)。",
   //   url: "https://leetcode.cn/problems/two-sum/" }
-  ,{
+  {
     id: "200",
     title: "岛屿数量",
     tag: "图",
@@ -60,12 +60,43 @@ window.LEETCODE = [
         output: "3"
       }
     ],
-    note: "每个格子最多被访问一次。O(m·n) 时间，O(m·n) 递归栈最坏情况。",
+    note: "每个格子最多被访问一次。O(m·n) 时间，O(m·n) 递归栈最坏情况。注意：visit 数组要在插旗前就置为 true（一进 dfs 就标记），否则同一格会被重复访问，甚至爆栈。",
     created: "2026-12-07 09:00",
     updated: "2026-12-07 09:00",
     links: [
       { label: "200", url: "https://leetcode.cn/problems/number-of-islands/description/" },
       { label: "参考 · 插旗法", url: "https://leetcode.cn/problems/number-of-islands/solutions/2965773/ba-fang-wen-guo-de-ge-zi-cha-shang-qi-zi-9gs0/" }
+    ]
+  },
+  {
+    id: "994",
+    title: "腐烂的橘子",
+    tag: "图",
+    demo: "assets/oranges-994.html",
+    brief: "网格里 0 是空格、1 是新鲜橘子、2 是腐烂橘子。每分钟，腐烂橘子会把上下左右的新鲜橘子变烂。求全部腐烂所需的最少分钟数，不可能则返回 -1。",
+    steps: [
+      "先把所有腐烂橘子同时入队（多源），这就是第 0 分钟",
+      "每轮处理「当前层」全部橘子，把邻居变烂并放进下一层，轮数 +1",
+      "队列空了还剩下新鲜橘子 → 返回 -1；否则答案是最后一层的分钟数"
+    ],
+    io: [
+      {
+        label: "例 1",
+        input: "grid = [[2,1,1],\n        [1,1,0],\n        [0,1,1]]",
+        output: "4"
+      },
+      {
+        label: "例 2",
+        input: "grid = [[2,1,1],\n        [0,1,1],\n        [1,0,1]]",
+        output: "-1（左下角橘子永远烂不了）"
+      }
+    ],
+    note: "多源 BFS：所有腐烂源同时出发。注意这里有个“扩散时间差”——一轮 BFS 代表经过 1 分钟，答案是层数而不是步数；最后一层入队后还要再 +1 才算这一分钟过完。O(m·n) 时间。",
+    created: "2026-12-07 10:20",
+    updated: "2026-12-07 10:20",
+    links: [
+      { label: "994", url: "https://leetcode.cn/problems/rotting-oranges/description/" },
+      { label: "参考", url: "https://leetcode.cn/problems/rotting-oranges/description/" }
     ]
   }
 
