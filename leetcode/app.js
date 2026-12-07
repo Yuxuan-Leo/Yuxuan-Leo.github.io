@@ -24,8 +24,8 @@
 
   function syncTheme(doc) {
     try {
-      var t = document.documentElement.dataset.theme || "dark";
-      doc.documentElement.setAttribute("data-theme", t);
+      // 动图始终用浅色（深色底会显得太闷）
+      doc.documentElement.setAttribute("data-theme", "light");
     } catch (e) {}
   }
 
