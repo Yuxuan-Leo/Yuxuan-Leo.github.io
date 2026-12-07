@@ -4,6 +4,8 @@
   var grid = document.getElementById("grid");
   var empty = document.getElementById("empty");
   var tagsBox = document.getElementById("tags");
+  var subBox = null;
+  var activeMethod = "全部";
   var countBox = document.getElementById("count");
   var active = "全部";
 
@@ -82,6 +84,7 @@
           '<p class="f-meta">' +
             (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
             (item.id ? '<span class="pid">' + esc(item.id) + "</span>" : "") +
+            (item.method ? '<span class="pid pid-m">' + esc(item.method) + "</span>" : "") +
           "</p>" +
           "<h2>" + esc(item.title) + "</h2>" +
           (item.brief ? '<p class="f-brief">' + esc(item.brief) + "</p>" : "") +
@@ -119,7 +122,9 @@
 
   function render() {
     var list = DATA.filter(function (it) {
-      return active === "全部" || it.tag === active;
+      var okTag = active === "全部" || it.tag === active;
+      var okMethod = activeMethod === "全部" || it.method === activeMethod;
+      return okTag && okMethod;
     });
     grid.innerHTML = list.map(function (it) { return it.demo ? featureEl(it) : cardEl(it); }).join("");
     [].forEach.call(grid.querySelectorAll("iframe"), function (f) {
@@ -149,10 +154,36 @@
         return '<button class="chip" type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + esc(t) + "</button>";
       })
       .join("");
+
+    var sub = document.getElementById("subtags");
+    var methods = [];
+    DATA.forEach(function (it) {
+      if (active !== "全部" && it.tag === active && it.method && methods.indexOf(it.method) < 0) methods.push(it.method);
+    });
+    if (methods.length) {
+      sub.hidden = false;
+      sub.innerHTML = ["全部"].concat(methods).map(function (m) {
+        return '<button class="chip chip-sm" type="button" data-method="' + esc(m) + '" aria-pressed="' +
+          (activeMethod === m ? "true" : "false") + '">' + esc(m) + "</button>";
+      }).join("");
+    } else {
+      sub.hidden = true;
+      sub.innerHTML = "";
+    }
+
     tagsBox.addEventListener("click", function (e) {
       var b = e.target.closest(".chip");
       if (!b) return;
       active = b.dataset.tag;
+      activeMethod = "全部";
+      buildTags();
+      render();
+    });
+    sub.addEventListener("click", function (e) {
+      var b = e.target.closest(".chip");
+      if (!b) return;
+      activeMethod = b.dataset.method;
+      buildTags();
       render();
     });
   }

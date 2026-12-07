@@ -41,6 +41,7 @@ window.LEETCODE = [
     id: "200",
     title: "岛屿数量",
     tag: "图",
+    method: "DFS",
     demo: "assets/islands-200.html",
     brief: "给你一个由 '1'（陆地）和 '0'（水）组成的二维网格，岛屿由水平或垂直方向相邻的陆地连接而成，求岛屿数量。这里用 DFS 把连通块整块淹掉。",
     steps: [
@@ -72,6 +73,7 @@ window.LEETCODE = [
     id: "994",
     title: "腐烂的橘子",
     tag: "图",
+    method: "BFS",
     demo: "assets/oranges-994.html",
     brief: "网格里 0 是空格、1 是新鲜橘子、2 是腐烂橘子。每分钟，腐烂橘子会把上下左右的新鲜橘子变烂。求全部腐烂所需的最少分钟数，不可能则返回 -1。",
     steps: [
