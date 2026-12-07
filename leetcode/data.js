@@ -14,17 +14,9 @@ window.LEETCODE = [
   {
     tag: "大模型",
     method: "优化器",
-    title: "优化器公式速查",
+    title: "优化器",
     demo: "assets/optimizers.html",
-    brief: "SGD、动量法、RMSProp、Adam、AdamW 的更新式与几何直觉：五张卡片横向排开，每张配一条轨迹动画，可暂停、可调速。",
-    steps: [
-      "SGD：θ ← θ − η·g，沿负梯度走固定步长",
-      "动量法：用 β·v + (1−β)·g 保留方向惯性，越过浅谷",
-      "RMSProp：按梯度平方的滑动平均缩放步长，陡处小步、缓处大步",
-      "Adam：动量 + RMSProp，再加偏差修正",
-      "AdamW：权重衰减直接乘在 θ 上，与自适应步长解耦"
-    ],
-    note: "对照看最后两张：Adam 把 L2 并进梯度，AdamW 让 λ 不进入 v 与 G，衰减只作用在参数本身。",
+    brief: "SGD、动量法、RMSProp、Adam、AdamW：五张轨迹图排成一面，点开任意一块看完整公式与动画。",
     created: "2026-12-07"
   },
   {
@@ -34,11 +26,6 @@ window.LEETCODE = [
     method: "DFS",
     demo: "assets/course-schedule-207.html",
     brief: "给你 numCourses 门课和先修关系 prerequisites，判断能不能修完所有课程。它等价于在有向图里找环：DFS 三色标记——白色未访问、灰色在当前递归路径上、黑色已完成，一旦走到灰色节点就说明有环。",
-    steps: [
-      "建图：对每条 [a, b]，加边 a → b（修 a 之前要先修 b）",
-      "每个节点三色：0 未访问 / 1 当前路径 / 2 已完成",
-      "DFS 时遇到颜色 1 的节点 → 成环，直接返回 false；全部走完返回 true"
-    ],
     io: [
       { label: "示例 1", input: "numCourses = 2, prerequisites = [[1,0]]", output: "true" },
       { label: "示例 2", input: "numCourses = 2, prerequisites = [[1,0],[0,1]]", output: "false" }
