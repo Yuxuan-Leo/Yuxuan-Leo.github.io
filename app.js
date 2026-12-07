@@ -177,3 +177,16 @@
     toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
 })();
+
+  /* ---------------- force refresh ---------------- */
+  (function () {
+    if (/^\?_=\d+$/.test(location.search)) {
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+    var b = document.getElementById("refreshBtn");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var u = location.origin + location.pathname + "?_=" + Date.now();
+      location.replace(u);
+    });
+  })();
