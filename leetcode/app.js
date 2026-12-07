@@ -21,6 +21,24 @@
     return '<img src="' + esc(src) + '" alt="' + esc(item.title) + ' 动图" loading="lazy" decoding="async">';
   }
 
+
+  function syncTheme(doc) {
+    try {
+      var t = document.documentElement.dataset.theme || "dark";
+      doc.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  }
+
+  function syncAllFrames() {
+    [].forEach.call(document.querySelectorAll("iframe"), function (f) {
+      try { syncTheme(f.contentDocument); } catch (e) {}
+    });
+  }
+
+  if (window.MutationObserver) {
+    new MutationObserver(syncAllFrames).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
   function featureEl(item) {
     var link = item.url
       ? '<a class="lc" href="' + esc(item.url) + '" target="_blank" rel="noopener">LeetCode · ' + esc(item.id) + " ↗</a>"
@@ -39,6 +57,7 @@
       : "";
     return (
       '<article class="feature">' +
+        '<div class="f-head">' +
         '<div class="f-copy">' +
           '<p class="f-meta">' +
             (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
@@ -46,11 +65,11 @@
           "</p>" +
           "<h2>" + esc(item.title) + "</h2>" +
           (item.brief ? '<p class="f-brief">' + esc(item.brief) + "</p>" : "") +
-          fig +
           steps +
-          io +
           (item.note ? '<p class="f-note">' + esc(item.note) + "</p>" : "") +
           link +
+        "</div>" +
+        '<div class="f-side">' + fig + io + "</div>" +
         "</div>" +
         '<div class="f-demo">' +
           '<iframe src="' + esc(item.demo) + '" title="' + esc(item.title) + ' 递归动画" loading="lazy" scrolling="no"></iframe>' +
@@ -88,6 +107,7 @@
       f.addEventListener("load", function () {
         try {
           var d = f.contentDocument;
+          syncTheme(d);
           var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight);
           if (h > 200) f.style.height = h + "px";
         } catch (e) {}
