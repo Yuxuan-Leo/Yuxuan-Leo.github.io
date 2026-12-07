@@ -26,6 +26,8 @@ window.LEETCODE = [
       "合并：左右都非空说明 p、q 分居两侧，当前节点即答案；否则返回非空的那一边"
     ],
     note: "递归自底向上，每个节点只访问一次。O(n) / O(h)，h 为树高。",
+    created: "2026-12-07 00:15",
+    updated: "2026-12-07 08:32",
     links: [
       { label: "LCR 194", url: "https://leetcode.cn/problems/er-cha-shu-de-zui-jin-gong-gong-zu-xian-lcof/description/" },
       { label: "236", url: "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/" }

@@ -50,6 +50,13 @@
     }).join('<span class="f-links-sep">/</span>') + "</p>";
   }
 
+  function timeEl(item) {
+    var bits = [];
+    if (item.created) bits.push("创建 " + item.created);
+    if (item.updated && item.updated !== item.created) bits.push("更新 " + item.updated);
+    return bits.length ? '<p class="f-times">' + esc(bits.join("  ·  ")) + "</p>" : "";
+  }
+
   function featureEl(item) {
     var link = linkEl(item);
     var steps = item.steps && item.steps.length
@@ -77,6 +84,7 @@
           steps +
           (item.note ? '<p class="f-note">' + esc(item.note) + "</p>" : "") +
           link +
+          timeEl(item) +
         "</div>" +
         '<div class="f-side">' + fig + io + "</div>" +
         "</div>" +
