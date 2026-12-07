@@ -77,9 +77,11 @@
     var fig = item.example
       ? '<figure class="f-example"><img src="' + esc(item.example) + '" alt="题目示例图" loading="lazy"><figcaption>' + esc(item.exampleCap || "") + "</figcaption></figure>"
       : "";
+    var side = fig + io;
+    var headClass = side ? "f-head" : "f-head no-side";
     return (
       '<article class="feature">' +
-        '<div class="f-head">' +
+        '<div class="' + headClass + '">' +
         '<div class="f-copy">' +
           '<p class="f-meta">' +
             (item.tag ? '<span class="tag">' + esc(item.tag) + "</span>" : "") +
@@ -93,7 +95,7 @@
           link +
           timeEl(item) +
         "</div>" +
-        '<div class="f-side">' + fig + io + "</div>" +
+        (side ? '<div class="f-side">' + side + "</div>" : "") +
         "</div>" +
         '<div class="f-demo">' +
           '<iframe src="' + esc(item.demo) + '" title="' + esc(item.title) + ' 递归动画" loading="lazy" scrolling="no"></iframe>' +
@@ -151,17 +153,21 @@
       });
     });
     empty.hidden = list.length > 0;
-    countBox.textContent = list.length ? list.length + " 道题" : "";
+    countBox.textContent = list.length ? list.length + " 条" : "";
     [].forEach.call(tagsBox.querySelectorAll(".chip"), function (b) {
       b.setAttribute("aria-pressed", b.dataset.tag === active ? "true" : "false");
     });
   }
 
   function buildTags() {
-    var tags = ["全部"];
+    var ORDER = ["全部", "树", "图", "大模型"];
+    var present = ["全部"];
     DATA.forEach(function (it) {
-      if (it.tag && tags.indexOf(it.tag) < 0) tags.push(it.tag);
+      if (it.tag && present.indexOf(it.tag) < 0) present.push(it.tag);
     });
+    var tags = ORDER.filter(function (t) { return present.indexOf(t) >= 0; }).concat(
+      present.filter(function (t) { return ORDER.indexOf(t) < 0; })
+    );
     tagsBox.innerHTML = tags
       .map(function (t) {
         return '<button class="chip" type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + esc(t) + "</button>";

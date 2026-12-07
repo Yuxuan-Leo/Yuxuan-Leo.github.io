@@ -12,6 +12,22 @@
  */
 window.LEETCODE = [
   {
+    tag: "大模型",
+    method: "优化器",
+    title: "优化器公式速查",
+    demo: "assets/optimizers.html",
+    brief: "SGD、动量法、RMSProp、Adam、AdamW 的更新式与几何直觉：五张卡片横向排开，每张配一条轨迹动画，可暂停、可调速。",
+    steps: [
+      "SGD：θ ← θ − η·g，沿负梯度走固定步长",
+      "动量法：用 β·v + (1−β)·g 保留方向惯性，越过浅谷",
+      "RMSProp：按梯度平方的滑动平均缩放步长，陡处小步、缓处大步",
+      "Adam：动量 + RMSProp，再加偏差修正",
+      "AdamW：权重衰减直接乘在 θ 上，与自适应步长解耦"
+    ],
+    note: "对照看最后两张：Adam 把 L2 并进梯度，AdamW 让 λ 不进入 v 与 G，衰减只作用在参数本身。",
+    created: "2026-12-07"
+  },
+  {
     id: "207",
     title: "课程表",
     tag: "图",
