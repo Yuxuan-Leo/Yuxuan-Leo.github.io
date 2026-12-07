@@ -205,6 +205,7 @@ p{margin:0 0 6px;font-size:12.5px}
     "def numIslands(self, grid):",
     "    m, n = len(grid), len(grid[0])",
     "    vis = [[False] * n for _ in range(m)]",
+    "    # 生成器写法：大佬の爱",
     "    def dfs(i, j):",
     "        vis[i][j] = True              # 立旗！",
     "        for x, y in (i+1,j), (i-1,j), (i,j+1), (i,j-1):",
@@ -233,36 +234,36 @@ p{margin:0 0 6px;font-size:12.5px}
     function dfs(i, j, from) {
       stack.push([i, j]);
       M[i][j] = 2;
-      snap(4, 'dfs(' + i + ',' + j + ')：先给 (' + i + ',' + j + ') 插上旗——已访问，之后不会再走', [i, j]);
+      snap(5, 'dfs(' + i + ',' + j + ')：先给 (' + i + ',' + j + ') 插上旗——已访问，之后不会再走', [i, j]);
       for (var d = 0; d < 4; d++) {
         var x = i + DIRS[d][0], y = j + DIRS[d][1], nm = DIRS[d][2];
         var head = '(' + i + ',' + j + ') 试' + nm + '边 (' + x + ',' + y + ')：';
-        if (x < 0 || x >= m || y < 0 || y >= n) snap(6, head + '出界 → 放弃', [i, j], [x, y]);
-        else if (M[x][y] === 0) snap(6, head + '是水「0」→ 放弃', [i, j], [x, y]);
-        else if (M[x][y] === 2) snap(6, head + '已插旗 → 放弃（旗子防止重复访问）', [i, j], [x, y]);
+        if (x < 0 || x >= m || y < 0 || y >= n) snap(7, head + '出界 → 放弃', [i, j], [x, y]);
+        else if (M[x][y] === 0) snap(7, head + '是水「0」→ 放弃', [i, j], [x, y]);
+        else if (M[x][y] === 2) snap(7, head + '已插旗 → 放弃（旗子防止重复访问）', [i, j], [x, y]);
         else {
-          snap(6, head + '是没插旗的陆地「1」→ 递归过去！', [i, j], [x, y]);
-          snap(7, '调用 dfs(' + x + ',' + y + ')', [x, y]);
+          snap(7, head + '是没插旗的陆地「1」→ 递归过去！', [i, j], [x, y]);
+          snap(8, '调用 dfs(' + x + ',' + y + ')', [x, y]);
           dfs(x, y, [i, j]);
-          snap(5, '回到 dfs(' + i + ',' + j + ')：继续试下一个方向', [i, j]);
+          snap(6, '回到 dfs(' + i + ',' + j + ')：继续试下一个方向', [i, j]);
         }
       }
       stack.pop();
-      snap(5, 'dfs(' + i + ',' + j + ')：四个方向都试完了，返回' + (from ? ' → 回到 dfs(' + from[0] + ',' + from[1] + ')' : '，这座岛搜索完毕'));
+      snap(6, 'dfs(' + i + ',' + j + ')：四个方向都试完了，返回' + (from ? ' → 回到 dfs(' + from[0] + ',' + from[1] + ')' : '，这座岛搜索完毕'));
     }
     for (var i = 0; i < m; i++) for (var j = 0; j < n; j++) {
-      if (M[i][j] === 0) snap(11, '扫描 (' + i + ',' + j + ')：是水「0」→ 跳过', null, null, [i, j]);
-      else if (M[i][j] === 2) snap(11, '扫描 (' + i + ',' + j + ')：陆地但已插旗 → 属于之前的岛，跳过', null, null, [i, j]);
+      if (M[i][j] === 0) snap(12, '扫描 (' + i + ',' + j + ')：是水「0」→ 跳过', null, null, [i, j]);
+      else if (M[i][j] === 2) snap(12, '扫描 (' + i + ',' + j + ')：陆地但已插旗 → 属于之前的岛，跳过', null, null, [i, j]);
       else {
-        snap(11, '扫描 (' + i + ',' + j + ')：没插旗的陆地「1」→ 发现新岛屿！', null, null, [i, j]);
+        snap(12, '扫描 (' + i + ',' + j + ')：没插旗的陆地「1」→ 发现新岛屿！', null, null, [i, j]);
         ans++;
-        snap(12, '岛屿数 ans → ' + ans, null, null, [i, j]);
-        snap(13, '启动 dfs(' + i + ',' + j + ')：把整座岛都插上旗', null, null, [i, j]);
+        snap(13, '岛屿数 ans → ' + ans, null, null, [i, j]);
+        snap(14, '启动 dfs(' + i + ',' + j + ')：把整座岛都插上旗', null, null, [i, j]);
         dfs(i, j, null);
-        snap(10, '这座岛处理完毕，继续扫描', null, null, [i, j]);
+        snap(11, '这座岛处理完毕，继续扫描', null, null, [i, j]);
       }
     }
-    snap(14, '扫描结束：共 ' + ans + ' 座岛屿，插了 ' + land + ' 面旗。时间 O(mn)（每格只访问常数次）；空间 O(mn)（最坏如「蛇形长岛」，递归深度可达 mn）。旗子的作用：不重、不漏、不死循环。');
+    snap(15, '扫描结束：共 ' + ans + ' 座岛屿，插了 ' + land + ' 面旗。时间 O(mn)（每格只访问常数次）；空间 O(mn)（最坏如「蛇形长岛」，递归深度可达 mn）。旗子的作用：不重、不漏、不死循环。');
     return evs;
   }
 
