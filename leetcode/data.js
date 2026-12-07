@@ -12,6 +12,30 @@
  */
 window.LEETCODE = [
   {
+    id: "207",
+    title: "课程表",
+    tag: "图",
+    method: "DFS",
+    demo: "assets/course-schedule-207.html",
+    brief: "给你 numCourses 门课和先修关系 prerequisites，判断能不能修完所有课程。它等价于在有向图里找环：DFS 三色标记——白色未访问、灰色在当前递归路径上、黑色已完成，一旦走到灰色节点就说明有环。",
+    steps: [
+      "建图：对每条 [a, b]，加边 a → b（修 a 之前要先修 b）",
+      "每个节点三色：0 未访问 / 1 当前路径 / 2 已完成",
+      "DFS 时遇到颜色 1 的节点 → 成环，直接返回 false；全部走完返回 true"
+    ],
+    io: [
+      { label: "示例 1", input: "numCourses = 2, prerequisites = [[1,0]]", output: "true" },
+      { label: "示例 2", input: "numCourses = 2, prerequisites = [[1,0],[0,1]]", output: "false" }
+    ],
+    note: "每个节点至多进入一次，O(V + E) 时间 / O(V + E) 空间。",
+    created: "2026-12-07 11:15",
+    updated: "2026-12-07 11:15",
+    links: [
+      { label: "LeetCode 207", url: "https://leetcode.cn/problems/course-schedule/" },
+      { label: "三色标记题解", url: "https://leetcode.cn/problems/course-schedule/solutions/2992884/san-se-biao-ji-fa-pythonjavacgojsrust-by-pll7/" }
+    ]
+  },
+  {
     id: "LCR 194",
     title: "二叉树的最近公共祖先 II",
     tag: "树",
