@@ -114,7 +114,7 @@
         (side ? '<div class="f-side">' + side + "</div>" : "") +
         "</div>" +
         '<div class="f-demo">' +
-          '<iframe src="' + esc(item.demo) + '" title="' + esc(item.title) + ' 递归动画" loading="lazy" scrolling="no"></iframe>' +
+          '<iframe src="' + esc(item.demo + (item.demo.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now()) + '" title="' + esc(item.title) + ' 递归动画" loading="lazy" scrolling="no"></iframe>' +
         "</div>" +
       "</article>"
     );
