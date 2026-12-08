@@ -146,6 +146,24 @@ window.LEETCODE = [
       { label: "LeetCode 1091", url: "https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/" },
       { label: "参考题解", url: "https://leetcode.cn/problems/shortest-path-in-binary-matrix/solutions/4053311/xue-xi-bfsling-shen-de-jie-fa-by-pensive-o0f4/" }
     ]
+  },
+  {
+    id: "CSC5001",
+    title: "最大流与最小割",
+    tag: "图",
+    method: "网络流",
+    demo: "assets/network-flow-mincut.html?v=20261208-2",
+    brief: "把流网络、残量网络、增广路径到最小割的整套流程串起来：每条割边的容量逐条算，红圈标出当前割，再枚举其他分法对照，验证最大流 = 最小割。不需要背代码，跟着动图把流程走一遍即可。",
+    steps: [
+      "看残量网络里还能不能找到增广路径（BFS、DFS 都可以，只影响找路径的顺序）",
+      "有增广路径就沿路径推流并更新残量；找不到时，当前的流就是最大流",
+      "从源点在残量网络里做一次可达标记，可达集合 S 与不可达集合 T 之间连边切开，就是最小割",
+      "逐条累加割边容量，换一种分法再算一遍，数值始终等于最大流"
+    ],
+    note: "参考 CSC5001「最大流与最小割」slides。这里只看流程与直觉，不需要掌握具体代码实现。",
+    created: "2026-12-08 14:05",
+    updated: "2026-12-08 14:05",
+    links: []
   }
 
 ];
