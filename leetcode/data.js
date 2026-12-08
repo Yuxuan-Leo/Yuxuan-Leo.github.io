@@ -15,7 +15,7 @@ window.LEETCODE = [
     tag: "大模型",
     method: "优化器",
     title: "优化器公式",
-    demo: "assets/optimizers.html?v=20261208-2",
+    demo: "assets/optimizers.html?v=20261208-3",
     brief: "SGD、动量法、AGD（Nesterov）、RMSProp、Adam、AdamW：更新式、几何直觉与轨迹动画。",
     created: "2026-12-07"
   },
