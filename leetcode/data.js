@@ -152,7 +152,7 @@ window.LEETCODE = [
     title: "最大流与最小割",
     tag: "图",
     method: "网络流",
-    demo: "assets/network-flow-mincut.html?v=20261208-5",
+    demo: "assets/network-flow-mincut.html?v=20261208-6",
     brief: "把流网络、残量网络、增广路径到最小割的整套流程串起来：每条割边的容量逐条算，红圈标出当前割，再枚举其他分法对照，验证最大流 = 最小割。不需要背代码，跟着动图把流程走一遍即可。",
     steps: [
       "看残量网络里还能不能找到增广路径（BFS、DFS 都可以，只影响找路径的顺序）",
