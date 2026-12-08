@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二进制矩阵中的最短路径</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:transparent!important}html{overflow-y:auto}#widget-root{max-width:none;margin:0 auto;padding:0}
+#bfsBox .card{margin-bottom:10px}
+#bfsBox .grid2{grid-template-columns:250px 1fr}
+#codeBox{max-height:330px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">二进制矩阵中的最短路径：BFS 动画</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#bfsBox{font-size:13px}
+#bfsBox .card{padding:12px 14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:235px 1fr;gap:8px;margin-top:8px;align-items:stretch}
+.sideCard{height:100%;box-sizing:border-box}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.sideCard{height:auto}}
+.gridwrap{overflow-x:auto;display:flex;justify-content:center;padding:4px 0 2px}
+#gSvg{max-width:100%;height:auto;display:block}
+.chip{font-family:var(--font-mono);font-size:11.5px;border:1px solid var(--border);border-radius:999px;padding:2px 9px;background:var(--surface-1);color:var(--text-secondary);display:inline-block;margin:2px 3px 2px 0}
+.chip.top{border-color:var(--accent);color:var(--accent);font-weight:500;background:var(--bg-accent)}
+.qnote{font-size:10.5px;color:var(--text-muted)}
+.cline{font-family:var(--font-mono);font-size:10.5px;line-height:1.55;padding:1px 7px;border-left:3px solid transparent;white-space:pre;color:var(--text-secondary)}
+.cline.on{background:var(--bg-accent);border-left-color:var(--accent);color:var(--text-primary);border-radius:0 6px 6px 0}
+#codeBox{max-height:305px;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--text-muted);margin-top:6px;align-items:center}
+.legend .dot{width:11px;height:11px;border-radius:3.5px;display:inline-block;margin-right:4px;vertical-align:-1px;border:1px solid var(--border-strong)}
+#msg{margin:6px 0 0;min-height:48px;padding:6px 9px;border-radius:8px;color:var(--text-primary);font-size:13px;background:var(--surface-1);border-left:3px solid var(--accent)}
+#msg.done{border-left-color:var(--c-green);background:var(--c-green-fill)}
+#msg.fail{border-left-color:var(--c-coral);background:var(--c-coral-fill)}
+.guideGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+@media(max-width:480px){.guideGrid{grid-template-columns:1fr}}
+.guide{border:1px solid;border-radius:8px;padding:4px 8px;line-height:1.3}
+.guide b{display:block;font-size:11.5px}
+.guide span{font-size:9.5px;color:var(--text-secondary)}
+.gw{background:var(--surface-1);border-color:var(--border);color:var(--text-secondary)}
+.gb{background:var(--c-gray-fill);border-color:var(--c-gray);color:var(--text-secondary)}
+.gv{background:var(--c-teal-fill);border-color:var(--c-teal);color:var(--c-teal-text)}
+#varsBox{display:grid;gap:3px;font-family:var(--font-mono);font-size:10.5px}
+.varRow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:5px;padding:2px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);line-height:1.35}
+.varName{color:var(--text-secondary);overflow-wrap:anywhere}
+.varVal{color:var(--text-primary);overflow-wrap:anywhere}
+.varVal.v2{color:var(--c-teal-text)}
+.varVal.v1{color:var(--c-coral-text)}
+.varVal.vg{color:var(--c-green-text);font-weight:500}
+.qtitle{font-size:11px;color:var(--text-muted);margin:6px 0 3px}
+.halo{animation:pul 1s ease-in-out infinite alternate}
+@keyframes pul{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.65}}
+.muted{color:var(--text-muted)}
+button,select{font-size:12.5px}
+#cnt{font-variant-numeric:tabular-nums;font-size:12px}
+p{margin:0 0 6px;font-size:12.5px}
+</style>
+<div id="bfsBox">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="muted" for="exSel">例子</label>
+        <select id="exSel">
+          <option value="0">例 1：2×2 对角直达 → 2</option>
+          <option value="1">例 2：3×3 绕开障碍 → 4</option>
+          <option value="2">例 3：3×3 全 0 → 3</option>
+          <option value="3">例 4：5×5 蛇形长路 → 16</option>
+          <option value="4">例 5：起点被堵 → -1</option>
+          <option value="5">例 6：被围死 → -1</option>
+        </select>
+      </div>
+      <div class="row" id="statChips"></div>
+    </div>
+    <div class="gridwrap"><svg id="gSvg" role="img"></svg></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--surface-1)"></i>0 可通行（未访问）</span>
+      <span><i class="dot" style="background:#566072;border-color:#3f4854"></i>1 障碍</span>
+      <span><i class="dot" style="background:var(--c-teal-fill);border-color:var(--c-teal)"></i>已访问（数字 = 最短距离）</span>
+      <span><i class="dot" style="background:var(--c-green-fill);border-color:var(--c-green)"></i>最终最短路径</span>
+    </div>
+    <div class="guideGrid">
+      <div class="guide gw"><b>⬜ 0 · 可通行</b><span>8 个方向都能走</span></div>
+      <div class="guide gb"><b>⬛ 1 · 障碍</b><span>直接跳过</span></div>
+      <div class="guide gv"><b>🔢 数字 · 已访问</b><span>入队时写入最短距离</span></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card sideCard" style="margin-top:0">
+      <p style="font-weight:500">队列 q（队首 → 队尾）</p>
+      <div id="queueBox"></div>
+      <div class="qtitle">popleft 从左侧取出，append 从右侧加入</div>
+      <div class="qtitle">当前变量</div>
+      <div id="varsBox"></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <p style="font-weight:500">对应代码（当前行高亮）</p>
+      <div id="codeBox"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button id="btnReset">重置</button>
+      <button id="btnPrev">← 上一步</button>
+      <button id="btnNext" class="primary">下一步 →</button>
+      <button id="btnPlay">播放</button>
+      <select id="speedSel">
+        <option value="1500">慢速</option>
+        <option value="900" selected>常速</option>
+        <option value="450">快速</option>
+        <option value="220">极速</option>
+      </select>
+      <span id="cnt" class="muted"></span>
+    </div>
+    <p id="msg">点「下一步」逐步执行，或点「播放」自动演示（也可用 ← → 方向键）。注意 grid[0][0] = 1 在 while 遍历之前就完成了。</p>
+  </div>
+</div>
+<script>
+(function () {
+  var EXS = [
+    { name:'例 1', rows:[[0,1],[1,0]] },
+    { name:'例 2', rows:[[0,0,0],[1,1,0],[1,1,0]] },
+    { name:'例 3', rows:[[0,0,0],[0,0,0],[0,0,0]] },
+    { name:'例 4', rows:[[0,0,0,0,0],[1,1,1,1,0],[0,0,0,0,0],[0,1,1,1,1],[0,0,0,0,0]] },
+    { name:'例 5', rows:[[1,0,0],[0,0,0],[0,0,0]] },
+    { name:'例 6', rows:[[0,1,1],[1,1,1],[1,1,0]] }
+  ];
+  var CODE = [
+    "def shortestPathBinaryMatrix(self, grid) -> int:",
+    "    n = len(grid)",
+    "    if grid[0][0] or grid[n-1][n-1]:",
+    "        return -1",
+    "    grid[0][0] = 1        # 遍历之前：标记起点，距离 = 1",
+    "    q = deque([(0, 0)])",
+    "    while q:",
+    "        i, j = q.popleft()",
+    "        d = grid[i][j]",
+    "        if i == n-1 and j == n-1:",
+    "            return d",
+    "        for dx, dy in ((1,0),(-1,0),(0,1),(0,-1),",
+    "                       (1,1),(1,-1),(-1,1),(-1,-1)):",
+    "            x, y = i+dx, j+dy",
+    "            if 0 <= x < n and 0 <= y < n and grid[x][y] == 0:",
+    "                grid[x][y] = d+1   # 已访问 + 记录距离",
+    "                q.append((x, y))",
+    "    return -1"
+  ];
+  var DIRS = [[1,0,'下'],[-1,0,'上'],[0,1,'右'],[0,-1,'左'],[1,1,'右下'],[1,-1,'左下'],[-1,1,'右上'],[-1,-1,'左上']];
+
+  function copyM(a){return a.map(function(r){return r.slice();});}
+  function copyQ(q){return q.map(function(p){return [p[0],p[1]];});}
+  function posText(p){return '('+p[0]+','+p[1]+')';}
+  function show(el,yes){if(yes)el.removeAttribute('display');else el.setAttribute('display','none');}
+
+  function buildTrace(ex) {
+    var vals = copyM(ex.rows), n = vals.length;
+    var dist = vals.map(function(r){return r.map(function(){return null;});});
+    var q = [], evs = [], foundPath = null;
+    function snap(line,msg,opt){
+      opt=opt||{};
+      evs.push({line:line,msg:msg,cur:opt.cur||null,check:opt.check||null,edge:opt.edge||null,
+        queue:copyQ(opt.queue!==undefined?opt.queue:q),vars:opt.vars||{},result:opt.result===undefined?null:opt.result,
+        path:foundPath,vals:copyM(vals),dist:copyM(dist)});
+    }
+    var blockedStart = vals[0][0]===1, blockedEnd = vals[n-1][n-1]===1;
+    snap(2,'先检查起点和终点：若 grid[0][0] 或 grid[n-1][n-1] 是 1（障碍），直接无解。');
+    if (blockedStart || blockedEnd) {
+      snap(3,(blockedStart?'起点':'终点')+'本身就是障碍 → 无路可走，返回 -1。',{vars:{ret:-1},result:-1});
+      return evs;
+    }
+    dist[0][0]=1;
+    snap(4,'在 while 遍历之前先把 grid[0][0] = 1：起点标记为已访问，同时记下路径长度 1 —— 之后不会再重复访问起点。',{scan:[0,0]});
+    q.push([0,0]);
+    snap(5,'起点 (0,0) 入队，BFS 准备就绪。');
+    while (q.length) {
+      var c = q.shift();
+      var i=c[0], j=c[1];
+      snap(7,'出队 '+posText(c)+'，读取 d = grid[i][j] = '+dist[i][j]+'（它到起点的最短距离）。',{cur:c,queue:q,vars:{i:i,j:j,d:dist[i][j]}});
+      var d = dist[i][j];
+      if (i===n-1 && j===n-1) {
+        var path=[[i,j]], dd=d;
+        while (dd>1) {
+          for (var pk=0;pk<8;pk++) {
+            var pi=i+DIRS[pk][0], pj=j+DIRS[pk][1];
+            if (pi>=0&&pi<n&&pj>=0&&pj<n&&dist[pi][pj]===dd-1) { i=pi;j=pj;break; }
+          }
+          path.push([i,j]); dd--;
+        }
+        path.reverse(); foundPath=path;
+        snap(9,posText(c)+' 正是终点 (n-1,n-1)！',{cur:c,vars:{i:i,j:j,d:d}});
+        snap(10,'第一次出队终点时，d = '+d+' 一定是最短路径长度 → 返回 '+d+'。绿色即为这条最短路径。',{vars:{i:i,j:j,d:d,ret:d},result:d});
+        return evs;
+      }
+      snap(9,'还没到终点 → 依次尝试 '+posText(c)+' 的 8 个方向。',{cur:c,vars:{i:i,j:j,d:d}});
+      for (var k=0;k<8;k++) {
+        var x=i+DIRS[k][0], y=j+DIRS[k][1], dn=DIRS[k][2];
+        var head=posText(c)+' 试'+dn+'侧 ('+x+','+y+')：';
+        var edge={a:c,b:[x,y],ok:false};
+        if (x<0||x>=n||y<0||y>=n) snap(14,head+'出界 → 跳过。',{cur:c,check:[x,y],vars:{i:i,j:j,d:d,dx:DIRS[k][0],dy:DIRS[k][1],dir:dn,x:x,y:y}});
+        else if (vals[x][y]===1) snap(14,head+'是障碍 1 → 跳过。',{cur:c,check:[x,y],edge:edge,vars:{i:i,j:j,d:d,dx:DIRS[k][0],dy:DIRS[k][1],dir:dn,x:x,y:y}});
+        else if (dist[x][y]!==null) snap(14,head+'已访问（距离 '+dist[x][y]+'）→ 跳过。',{cur:c,check:[x,y],edge:edge,vars:{i:i,j:j,d:d,dx:DIRS[k][0],dy:DIRS[k][1],dir:dn,x:x,y:y}});
+        else {
+          dist[x][y]=d+1; edge.ok=true;
+          q.push([x,y]);
+          snap(15,head+'是没走过的 0 → 标记 grid[x][y] = d+1 = '+(d+1)+'，并入队。',{cur:c,check:[x,y],edge:edge,vars:{i:i,j:j,d:d,dx:DIRS[k][0],dy:DIRS[k][1],dir:dn,x:x,y:y}});
+        }
+      }
+      snap(6,posText(c)+' 的 8 个方向都处理完了，继续出队下一个。',{queue:q,vars:{i:i,j:j,d:d}});
+    }
+    snap(17,'队列空了还没到达终点 → 不存在通路，返回 -1。',{vars:{ret:-1},result:-1});
+    return evs;
+  }
+
+  var NS='http://www.w3.org/2000/svg';
+  function mk(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);return e;}
+  var svg=document.getElementById('gSvg');
+  var CELL=40,PITCH=48,OX=34,OY=34,BOT=36,RGT=14;
+  var model=null,cellEls=null,gFx=null,gPath=null;
+
+  function buildSvg(ex){
+    svg.innerHTML='';
+    svg.appendChild(mk('title',{})).textContent='二进制矩阵中的最短路径：BFS 动画';
+    var n=ex.rows.length;
+    model={n:n};
+    svg.setAttribute('viewBox','0 0 '+(OX+n*PITCH-8+RGT)+' '+(OY+n*PITCH-8+BOT));
+    svg.style.width=Math.min(330,n*62+70)+'px';
+    var gLab=svg.appendChild(mk('g',{}));
+    for(var j=0;j<n;j++){
+      var ct=mk('text',{x:OX+j*PITCH+CELL/2,y:OY-12,'text-anchor':'middle','font-size':10,fill:'var(--text-muted)','font-weight':500});
+      ct.style.fontFamily='var(--font-mono)';ct.textContent=j;gLab.appendChild(ct);
+      var rt=mk('text',{x:OX-12,y:OY+j*PITCH+CELL/2+4,'text-anchor':'end','font-size':10,fill:'var(--text-muted)','font-weight':500});
+      rt.style.fontFamily='var(--font-mono)';rt.textContent=j;gLab.appendChild(rt);
+    }
+    gPath=svg.appendChild(mk('g',{}));
+    gFx=svg.appendChild(mk('g',{}));
+    var gBase=svg.appendChild(mk('g',{}));
+    var gOver=svg.appendChild(mk('g',{}));
+    var gNote=svg.appendChild(mk('g',{}));
+    cellEls=[];
+    for(var i=0;i<n;i++){
+      var row=[];
+      for(j=0;j<n;j++){
+        var x=OX+j*PITCH,y=OY+i*PITCH;
+        var rect=mk('rect',{x:x,y:y,width:CELL,height:CELL,rx:9});
+        gBase.appendChild(rect);
+        var lab=mk('text',{x:x+CELL/2,y:y+CELL/2+5.5,'text-anchor':'middle','font-size':15,'font-weight':600});
+        lab.style.fontFamily='var(--font-mono)';gBase.appendChild(lab);
+        var ov=mk('rect',{x:x-2,y:y-2,width:CELL+4,height:CELL+4,rx:11,fill:'none',display:'none'});
+        gOver.appendChild(ov);
+        row.push({rect:rect,lab:lab,ov:ov,baseX:x,baseY:y});
+      }
+      cellEls.push(row);
+    }
+    var pillDefs=[[0,0,'起点'],[n-1,n-1,'终点']];
+    if(n===1) pillDefs=[[0,0,'起点 = 终点']];
+    pillDefs.forEach(function(pd){
+      var cx=OX+pd[1]*PITCH+CELL/2, cy=OY+pd[0]*PITCH+CELL+15;
+      var g=mk('g',{});
+      var w=pd[2].length>2?46:34;
+      g.appendChild(mk('rect',{x:cx-w/2,y:cy-8,width:w,height:15,rx:7.5,fill:'var(--bg-accent)',stroke:'var(--accent)','stroke-width':1}));
+      var t=mk('text',{x:cx,y:cy+3,'text-anchor':'middle','font-size':9,'font-weight':500,fill:'var(--accent)'});
+      t.style.fontFamily='var(--font-sans)';t.textContent=pd[2];
+      g.appendChild(t);gNote.appendChild(g);
+    });
+  }
+
+  var queueBox=document.getElementById('queueBox'),varsBox=document.getElementById('varsBox'),codeBox=document.getElementById('codeBox');
+  var statChips=document.getElementById('statChips'),cnt=document.getElementById('cnt'),msg=document.getElementById('msg');
+  var exSel=document.getElementById('exSel'),speedSel=document.getElementById('speedSel');
+  var btnPrev=document.getElementById('btnPrev'),btnNext=document.getElementById('btnNext'),btnPlay=document.getElementById('btnPlay'),btnReset=document.getElementById('btnReset');
+  CODE.forEach(function(t){var d=document.createElement('div');d.className='cline';d.textContent=t;codeBox.appendChild(d);});
+  var clines=codeBox.children;
+  var trace=[],step=0,playing=false,timer=null;
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function renderQueue(ev){
+    queueBox.innerHTML='';
+    if(!ev.queue.length){queueBox.innerHTML='<span class="muted" style="font-size:11px">（空）</span>';return;}
+    var lab=document.createElement('span');lab.className='qnote';lab.textContent='队首 ';queueBox.appendChild(lab);
+    ev.queue.forEach(function(p,k){
+      var s=document.createElement('span');s.className='chip'+(k===0?' top':'');
+      var dd=ev.dist[p[0]][p[1]];
+      s.textContent=posText(p)+(dd!==null?'·'+dd:'');
+      queueBox.appendChild(s);
+    });
+    var lab2=document.createElement('span');lab2.className='qnote';lab2.textContent=' 队尾';queueBox.appendChild(lab2);
+  }
+  function renderVars(ev){
+    var v=ev.vars,rows=[];
+    function add(nm,val,cls){rows.push('<div class="varRow"><span class="varName">'+esc(nm)+'</span><span class="varVal '+(cls||'')+'">'+esc(val)+'</span></div>');}
+    if(v.i!==undefined){add('i, j',v.i+', '+v.j);add('d','grid[i][j] = '+v.d,'v2');}
+    if(v.dir!==undefined){add('方向','('+v.dx+','+v.dy+') '+v.dir);add('邻居','('+v.x+','+v.y+')');}
+    if(v.ret!==undefined)add('返回值',v.ret,v.ret>=0?'vg':'v1');
+    add('|q|',ev.queue.length);
+    varsBox.innerHTML=rows.join('');
+  }
+
+  function applyEv(){
+    var ev=trace[step],n=model.n,i,j;
+    gPath.innerHTML='';
+    if(ev.path&&ev.path.length){
+      var pts=ev.path.map(function(p){return (OX+p[1]*PITCH+CELL/2)+','+(OY+p[0]*PITCH+CELL/2);}).join(' ');
+      gPath.appendChild(mk('polyline',{points:pts,fill:'none',stroke:'var(--c-green)','stroke-width':4,opacity:.9,'stroke-linecap':'round','stroke-linejoin':'round'}));
+    }
+    var visited=0,inPathSet={};
+    (ev.path||[]).forEach(function(p){inPathSet[p[0]+','+p[1]]=1;});
+    for(i=0;i<n;i++)for(j=0;j<n;j++){
+      var v0=ev.vals[i][j],dd=ev.dist[i][j],o=cellEls[i][j];
+      var onPath=inPathSet[i+','+j]===1&&dd!==null;
+      if(v0===1){
+        o.rect.setAttribute('fill','#566072');o.rect.setAttribute('stroke','#3f4854');o.rect.setAttribute('stroke-width',1.2);
+        o.lab.textContent='1';o.lab.setAttribute('fill','#e8ebf0');
+      } else if(onPath){
+        o.rect.setAttribute('fill','var(--c-green-fill)');o.rect.setAttribute('stroke','var(--c-green)');o.rect.setAttribute('stroke-width',2);
+        o.lab.textContent=dd;o.lab.setAttribute('fill','var(--c-green-text)');
+      } else if(dd!==null){
+        visited++;
+        o.rect.setAttribute('fill','var(--c-teal-fill)');o.rect.setAttribute('stroke','var(--c-teal)');o.rect.setAttribute('stroke-width',1.5);
+        o.lab.textContent=dd;o.lab.setAttribute('fill','var(--c-teal-text)');
+      } else {
+        o.rect.setAttribute('fill','var(--surface-1)');o.rect.setAttribute('stroke','var(--border)');o.rect.setAttribute('stroke-width',1.1);
+        o.lab.textContent='0';o.lab.setAttribute('fill','var(--text-muted)');
+      }
+      var isCur=ev.cur&&ev.cur[0]===i&&ev.cur[1]===j;
+      var isChk=!isCur&&ev.check&&ev.check[0]===i&&ev.check[1]===j;
+      o.ov.classList.remove('halo');
+      if(isCur||isChk){
+        show(o.ov,true);
+        o.ov.setAttribute('stroke',isChk&&ev.edge&&ev.edge.ok?'var(--c-green)':'var(--accent)');
+        o.ov.setAttribute('stroke-width',isCur?3:2.2);
+        o.ov.setAttribute('stroke-dasharray',isCur?'none':'4 3');
+        if(isCur)o.ov.classList.add('halo');
+      } else show(o.ov,false);
+    }
+    gFx.innerHTML='';
+    if(ev.edge){
+      var a=ev.edge.a,b=ev.edge.b;
+      var x1=OX+a[1]*PITCH+CELL/2,y1=OY+a[0]*PITCH+CELL/2;
+      var x2=OX+b[1]*PITCH+CELL/2,y2=OY+b[0]*PITCH+CELL/2;
+      gFx.appendChild(mk('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:ev.edge.ok?'var(--c-green)':'var(--accent)','stroke-width':ev.edge.ok?3.5:2,opacity:ev.edge.ok?.9:.65,'stroke-linecap':'round','stroke-dasharray':ev.edge.ok?'none':'4 3'}));
+    }
+    for(i=0;i<clines.length;i++)clines[i].classList.toggle('on',i===ev.line);
+    renderQueue(ev);
+    renderVars(ev);
+    statChips.innerHTML='<span class="chip" style="border-color:var(--c-teal);color:var(--c-teal-text)">已访问 '+visited+'</span>'+(ev.result===null?'':'<span class="chip top">return '+ev.result+'</span>');
+    cnt.textContent=(step+1)+' / '+trace.length;
+    msg.textContent=ev.msg;
+    msg.classList.toggle('done',ev.result!==null&&ev.result>=0);
+    msg.classList.toggle('fail',ev.result===-1);
+    btnPrev.disabled=step===0;
+    btnNext.disabled=step===trace.length-1;
+  }
+
+  function stop(){playing=false;if(timer){clearTimeout(timer);timer=null;}btnPlay.textContent='播放';}
+  function tick(){if(!playing)return;if(step<trace.length-1){step++;applyEv();timer=setTimeout(tick,+speedSel.value);}else stop();}
+  function load(idx){
+    stop();var ex=EXS[idx];buildSvg(ex);trace=buildTrace(ex);step=0;applyEv();
+  }
+  btnNext.onclick=function(){stop();if(step<trace.length-1){step++;applyEv();}};
+  btnPrev.onclick=function(){stop();if(step>0){step--;applyEv();}};
+  btnReset.onclick=function(){stop();step=0;applyEv();};
+  btnPlay.onclick=function(){
+    if(playing){stop();return;}
+    if(step>=trace.length-1){step=0;applyEv();}
+    playing=true;btnPlay.textContent='暂停';timer=setTimeout(tick,+speedSel.value);
+  };
+  exSel.onchange=function(){load(+exSel.value);};
+  document.addEventListener('keydown',function(e){
+    var tg=e.target&&e.target.tagName;
+    if(tg==='SELECT'||tg==='INPUT')return;
+    if(e.key==='ArrowRight'){e.preventDefault();btnNext.onclick();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();btnPrev.onclick();}
+  });
+  load(0);
+})();
+</script>
+
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>

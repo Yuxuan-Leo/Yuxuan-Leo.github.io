@@ -127,6 +127,25 @@ window.LEETCODE = [
       { label: "994", url: "https://leetcode.cn/problems/rotting-oranges/description/" },
       { label: "参考", url: "https://leetcode.cn/problems/rotting-oranges/description/" }
     ]
+  },
+  {
+    id: "1091",
+    title: "二进制矩阵中的最短路径",
+    tag: "图",
+    method: "BFS",
+    demo: "assets/shortest-path-binary-matrix-1091.html?v=20261208-1",
+    brief: "n×n 的 0/1 矩阵，0 可通行、1 是墙，允许八邻域移动，求从左上角到右下角的最短路径长度。BFS 一层层向外扩，第一次到达终点就是最短；访问时直接把 grid 写成距离，省掉单独的 visited 数组。",
+    io: [
+      { label: "示例 1", input: "grid = [[0,1],[1,0]]", output: "2" },
+      { label: "示例 2", input: "grid = [[0,0,0],\n        [1,1,0],\n        [1,1,0]]", output: "4" }
+    ],
+    note: "每个格子至多入队一次，O(n²) 时间 / O(n²) 空间。注意起点与终点本身是 1 时要直接返回 -1。",
+    created: "2026-12-08 13:20",
+    updated: "2026-12-08 13:20",
+    links: [
+      { label: "LeetCode 1091", url: "https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/" },
+      { label: "参考题解", url: "https://leetcode.cn/problems/shortest-path-in-binary-matrix/solutions/4053311/xue-xi-bfsling-shen-de-jie-fa-by-pensive-o0f4/" }
+    ]
   }
 
 ];
