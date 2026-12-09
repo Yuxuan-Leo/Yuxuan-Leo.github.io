@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主成分分析 PCA</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:hidden;overflow-y:auto}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">PCA 分步动画：中心化、找最大方差方向、协方差矩阵、特征分解与降维</h2>
+<style>
+#ps .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:14px;align-items:stretch}
+#ps .wrap.wide{grid-template-columns:1fr}
+#ps .card{border-radius:18px;padding:16px 18px}
+#ps .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#ps h3{margin:0;font-size:18px;font-weight:600}
+#ps .plot{border:1px solid var(--border);border-radius:14px;background:var(--surface-0);overflow:hidden}
+#ps svg{display:block;width:100%;height:auto}
+#ps .gd{display:flex;flex-direction:column;gap:12px}
+#ps .stepno{font-size:11px;letter-spacing:.16em;color:var(--c-teal-text);font-weight:500}
+#ps .big{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:18px;font-weight:700;line-height:1.5;border-left:4px solid var(--c-teal);padding:2px 0 2px 12px;margin:0}
+#ps .big em{font-style:normal;color:var(--c-teal-text)}
+#ps .formula{font-family:Georgia,"STIX Two Math","Times New Roman","Songti SC",serif;font-size:14px;line-height:1.7;padding:12px 13px;border-radius:12px;background:var(--surface-2)}
+#ps .formula.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px}
+#ps .formula .span{grid-column:1/-1}
+#ps .formula .note{font-size:11px;color:var(--text-muted)}
+#ps .formula .live{color:var(--c-teal-text);font-weight:700;background:var(--c-teal-fill);border-radius:4px;padding:0 4px}
+#ps .formula .live2{color:var(--c-purple-text);font-weight:700;background:var(--c-purple-fill);border-radius:4px;padding:0 4px}
+#ps .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.22}
+#ps .frac .ft{padding:0 5px 1px;font-size:.9em;white-space:nowrap}
+#ps .frac .fb{padding:1px 5px 0;font-size:.9em;border-top:1.4px solid var(--text-primary);white-space:nowrap}
+#ps .eqrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:5px 0}
+#ps .eqrow .lbl{flex:none;font-size:10px;letter-spacing:.06em;color:var(--text-muted);background:var(--surface-1);border:1px solid var(--border);border-radius:5px;padding:0 6px}
+#ps .eqrow .lbl.num{color:var(--c-teal-text);border-color:var(--c-teal);background:var(--c-teal-fill)}
+#ps .status{margin-top:8px;padding:6px 10px;border-radius:9px;background:var(--surface-1);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--text-secondary)}
+#ps .mx{display:inline-grid;grid-template-columns:auto auto;column-gap:14px;row-gap:1px;padding:3px 10px;position:relative;vertical-align:middle;margin:0 2px}
+#ps .mx::before,#ps .mx::after{content:"";position:absolute;top:0;bottom:0;width:7px;border:1.6px solid var(--text-primary)}
+#ps .mx::before{left:0;border-right:none;border-radius:3px 0 0 3px}
+#ps .mx::after{right:0;border-left:none;border-radius:0 3px 3px 0}
+#ps .mc{text-align:center;font-style:italic;min-width:36px;line-height:1.3}
+#ps .mc.live{color:var(--c-teal-text);font-weight:700;background:var(--c-teal-fill);border-radius:4px}
+#ps .mc.live2{color:var(--c-purple-text);font-weight:700;background:var(--c-purple-fill);border-radius:4px}
+#ps .look{font-size:12px;line-height:1.75;color:var(--text-secondary);border:1px dashed var(--border-strong);border-radius:12px;padding:9px 11px}
+#ps .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#ps .dots{display:flex;gap:4px;align-items:center;margin-left:auto}
+#ps .dot{width:8px;height:8px;border-radius:50%;padding:0;border:0;background:var(--border-strong)}
+#ps .dot.on{background:var(--c-teal);transform:scale(1.4)}
+@media(max-width:780px){#ps .wrap{grid-template-columns:1fr}#ps .dots{width:100%;justify-content:center;margin:4px 0 0}}
+</style>
+<div id="ps">
+<div class="wrap" id="wrap">
+<section class="card vis">
+<div class="head"><h3>PCA：从直觉到主成分</h3><span class="chip c-teal" id="stg">① / ⑩</span></div>
+<div class="plot"><svg id="pv" viewBox="0 0 640 380" role="img"><title>PCA 分步动画</title><desc>十步：3D 降 2D 直觉、中心化、协方差、拉伸、旋转、合成、推导、逆变换、恢复过程、投影。</desc><g id="vp"></g></svg></div>
+</section>
+<aside class="card gd">
+<span class="stepno" id="stepno">STEP 1 / 10</span>
+<p class="big" id="big"></p>
+<div class="formula" id="fx"></div>
+<div class="look" id="look"></div>
+</aside>
+</div>
+<div class="bar">
+<button id="prev">上一步</button>
+<button id="play" class="primary">暂停</button>
+<button id="next">下一步</button>
+<label class="muted" for="spd">速度</label>
+<select id="spd"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<div class="dots" id="dots"></div>
+</div>
+</div>
+<script>
+(function(){
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd=mulberry32(7);
+var W0=[];
+while(W0.length<40){var u1=rnd(),u2=rnd();if(u1<1e-9)u1=1e-9;var r=Math.sqrt(-2*Math.log(u1)),ang=2*Math.PI*u2;var pp=[r*Math.cos(ang),r*Math.sin(ang)];if(Math.hypot(pp[0],pp[1])<2.2)W0.push(pp);}
+function whiten(P){
+var n=P.length,mx=0,my=0;
+P.forEach(function(p){mx+=p[0];my+=p[1];});
+mx/=n;my/=n;
+var Aa=0,B=0,D=0;
+P.forEach(function(p){var x=p[0]-mx,y=p[1]-my;Aa+=x*x;B+=x*y;D+=y*y;});
+Aa/=n;B/=n;D/=n;
+var tr=Aa+D,det=Aa*D-B*B;
+var disc=Math.sqrt(Math.max(0,tr*tr-4*det));
+var l1=(tr+disc)/2,l2=(tr-disc)/2;
+var ex=B,ey=l1-Aa;
+var ln=Math.hypot(ex,ey);
+if(ln<1e-12){ex=1;ey=0;}else{ex/=ln;ey/=ln;}
+var fx=-ey,fy=ex;
+var s1=1/Math.sqrt(l1),s2=1/Math.sqrt(l2);
+return P.map(function(p){
+var x=p[0]-mx,y=p[1]-my;
+var c1=x*ex+y*ey,c2=x*fx+y*fy;
+return[c1*s1*ex+c2*s2*fx,c1*s1*ey+c2*s2*fy];
+});
+}
+var W=whiten(W0);
+var TH=33*Math.PI/180,CH=Math.cos(TH),SH=Math.sin(TH);
+var A=2;
+var CX=320,CY=190,U=54;
+function ease(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function pulse(t,p){var f=(t/p)%2;return f<1?f:2-f;}
+function T(p,sx,sy,th){var c=Math.cos(th),s=Math.sin(th),x=sx*p[0],y=sy*p[1];return[c*x-s*y,s*x+c*y];}
+var WC=W.slice();
+var SD=W.map(function(p){return[2*p[0],p[1]];});
+var FC=W.map(function(p){return T(p,2,1,TH);});
+function nrm(v){var l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l];}
+function crs(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+var N0=nrm([0.30,1,0.22]);
+var E1=nrm(crs(N0,[0,0,1]));
+var E2=crs(N0,E1);
+var P3D=[];
+for(var i=0;i<40;i++){
+var a=W[i][0]*1.7,b=W[i][1]*0.95;
+var w=(W[(i*7)%40][0]+W[(i*3)%40][1])*0.45;
+P3D.push([E1[0]*a+E2[0]*b+N0[0]*w,E1[1]*a+E2[1]*b+N0[1]*w,E1[2]*a+E2[2]*b+N0[2]*w]);
+}
+var PHI=0.62,ELEV=0.38,CP=Math.cos(PHI),SPv=Math.sin(PHI),CE=Math.cos(ELEV),SE=Math.sin(ELEV);
+function P3(p,cx,cy,s){var x1=p[0]*CP+p[2]*SPv,z1=-p[0]*SPv+p[2]*CP,y1=p[1]*CE-z1*SE;return[cx+s*x1,cy-s*y1];}
+var R3=4.1,S3=10.5;
+var BOX=[];
+for(var bi=0;bi<8;bi++){for(var bb=0;bb<3;bb++){var bj=bi^(1<<bb);if(bj>bi){BOX.push([[(bi&1)?R3:-R3,(bi&2)?R3:-R3,(bi&4)?R3:-R3],[(bj&1)?R3:-R3,(bj&2)?R3:-R3,(bj&4)?R3:-R3]]);}}}
+var L1=3.5,L2=1.9;
+var QUAD=[[E1[0]*L1+E2[0]*L2,E1[1]*L1+E2[1]*L2,E1[2]*L1+E2[2]*L2],
+[-E1[0]*L1+E2[0]*L2,-E1[1]*L1+E2[1]*L2,-E1[2]*L1+E2[2]*L2],
+[-E1[0]*L1-E2[0]*L2,-E1[1]*L1-E2[1]*L2,-E1[2]*L1-E2[2]*L2],
+[E1[0]*L1-E2[0]*L2,E1[1]*L1-E2[1]*L2,E1[2]*L1-E2[2]*L2]];
+var vp=document.getElementById('vp');
+function el(t,a,x){var n=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)n.setAttribute(k,a[k]);if(x!==undefined)n.textContent=x;return n;}
+function txt(g,x,y,s,col,size){g.appendChild(el('text',{x:x,y:y,fill:col,'font-size':size||12,'text-anchor':'middle','paint-order':'stroke',stroke:'var(--surface-0)','stroke-width':4},s));}
+function arrow(g,x1,y1,x2,y2,col,w){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-linecap':'round'}));var a=Math.atan2(y2-y1,x2-x1),h=8;g.appendChild(el('polygon',{points:x2+','+y2+' '+(x2-h*Math.cos(a-0.42))+','+(y2-h*Math.sin(a-0.42))+' '+(x2-h*Math.cos(a+0.42))+','+(y2-h*Math.sin(a+0.42)),fill:col}));}
+function axes(g){arrow(g,16,CY,624,CY,'var(--border-strong)',1.4);arrow(g,CX,364,CX,16,'var(--border-strong)',1.4);txt(g,612,CY+16,'x','var(--text-muted)',11);txt(g,CX+12,28,'y','var(--text-muted)',11);}
+function cloud(g,pts,col,r,op){for(var i=0;i<pts.length;i++){g.appendChild(el('circle',{cx:CX+pts[i][0]*U,cy:CY-pts[i][1]*U,r:r,fill:col,opacity:(op===undefined)?0.85:op}));}}
+function seg(g,x1,y1,x2,y2,col,w,dash,op){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none',opacity:(op===undefined)?1:op}));}
+function set(id,v){var n=document.getElementById(id);if(n)n.textContent=v;}
+function mx(a,b,c,d){return '<span class="mx"><span class="mc">'+a+'</span><span class="mc">'+b+'</span><span class="mc">'+c+'</span><span class="mc">'+d+'</span></span>';}
+function frac(top,bot){return '<span class="frac"><span class="ft">'+top+'</span><span class="fb">'+bot+'</span></span>';}
+function pAxes(g,cx,cy,u){arrow(g,cx-2.9*u,cy,cx+2.9*u,cy,'var(--border)',1);arrow(g,cx,cy+2.9*u,cx,cy-2.9*u,'var(--border)',1);}
+function pCloud(g,cx,cy,u,pts,col,r,op){for(var i=0;i<pts.length;i++){g.appendChild(el('circle',{cx:cx+pts[i][0]*u,cy:cy-pts[i][1]*u,r:r,fill:col,opacity:op}));}}
+function drawBox3(g,cx,cy){
+for(var e2=0;e2<BOX.length;e2++){
+var pa=P3(BOX[e2][0],cx,cy,S3),pb=P3(BOX[e2][1],cx,cy,S3);
+seg(g,pa[0],pa[1],pb[0],pb[1],'var(--border-strong)',1.5,'none',0.9);
+}
+var ax=[R3*1.3,0,0],ay=[0,R3*1.3,0],az=[0,0,R3*1.3];
+var px=P3(ax,cx,cy,S3),pyy=P3(ay,cx,cy,S3),pz=P3(az,cx,cy,S3);
+arrow(g,cx,cy,px[0],px[1],'var(--text-muted)',1.2);
+arrow(g,cx,cy,pyy[0],pyy[1],'var(--text-muted)',1.2);
+arrow(g,cx,cy,pz[0],pz[1],'var(--text-muted)',1.2);
+txt(g,px[0]+10,px[1]+4,'x','var(--text-muted)',10);
+txt(g,pyy[0],pyy[1]-8,'y','var(--text-muted)',10);
+txt(g,pz[0]+10,pz[1]+4,'z','var(--text-muted)',10);
+}
+function drawPanelL(g,cx,cy){
+drawBox3(g,cx,cy);
+for(var i=0;i<P3D.length;i++){var q=P3(P3D[i],cx,cy,S3);g.appendChild(el('circle',{cx:q[0],cy:q[1],r:2.6,fill:'var(--c-teal)',opacity:0.85}));}
+txt(g,cx,30,'3D 点云：一张斜的薄片','var(--text-secondary)',13);
+}
+function drawPanelR(g,cx,cy,k){
+drawBox3(g,cx,cy);
+if(k>0.01){
+var pts=[];
+for(var q=0;q<4;q++){var pp=P3(QUAD[q],cx,cy,S3);pts.push(pp[0]+','+pp[1]);}
+g.appendChild(el('polygon',{points:pts.join(' '),fill:'var(--c-teal)',opacity:0.32*k,stroke:'var(--c-teal)','stroke-width':1}));
+var na=P3([N0[0]*1.8,N0[1]*1.8,N0[2]*1.8],cx,cy,S3);
+seg(g,cx,cy,na[0],na[1],'var(--c-amber)',1.4,'4 3',k);
+txt(g,na[0]+20,na[1]-6,'法线：最"薄"的方向','var(--c-amber)',10);
+}
+for(var i2=0;i2<P3D.length;i2++){
+if(i2<10&&k>0.02){
+var o2=P3(P3D[i2],cx,cy,S3);
+var d2=dot3(P3D[i2],N0);
+var pp2=[P3D[i2][0]-N0[0]*d2,P3D[i2][1]-N0[1]*d2,P3D[i2][2]-N0[2]*d2];
+var q2=P3(pp2,cx,cy,S3);
+seg(g,o2[0],o2[1],q2[0],q2[1],'var(--c-amber)',1,'2 2',0.7*k);
+}
+var d3=dot3(P3D[i2],N0);
+var lerp=[P3D[i2][0]-d3*N0[0]*k,P3D[i2][1]-d3*N0[1]*k,P3D[i2][2]-d3*N0[2]*k];
+var rr=P3(lerp,cx,cy,S3);
+g.appendChild(el('circle',{cx:rr[0],cy:rr[1],r:2.6,fill:(k>0.95)?'#d64545':'var(--c-teal)',opacity:0.9}));
+}
+txt(g,cx,30,'把每个点沿法线压平 → 2D 数据','var(--text-secondary)',13);
+}
+var STEP=[
+{step:'STEP 1 / 10',chip:'① / ⑩',title:'① 直觉：3 维降到 2 维',
+big:'① PCA 的直觉：把 3D 数据<em>压到一张 2D 平面上</em>，让损失最小',
+fx:'<div class="eqrow"><span class="lbl">目标</span>找到薄片所在的 2D 平面，把点沿法线压平：保留的方差最大</div><div class="note" style="margin-top:6px;line-height:1.8">平面的法线 n̂ 指向最"薄"的方向（方差最小）。后面 9 步回答：这张平面到底怎么算出来。</div>',
+look:'左图：3D 点云；右图：找到平面，把点沿法线一个个压平，得到 2D 数据',
+tick:function(t){
+var ph=pulse(t,6000);
+var k=Math.max(0,Math.min(1,ph*1.5));
+vp.innerHTML='';
+drawPanelL(vp,160,190);
+drawPanelR(vp,480,190,k);
+txt(vp,320,306,'PCA：3 维 → 2 维','var(--text-secondary)',13);
+}},
+{step:'STEP 2 / 10',chip:'② / ⑩',title:'② 白数据：x、y 独立',
+big:'② 白数据：<em>一开始 x、y 独立</em>；中心化后 x̄=ȳ=0，方差都是 1',
+fx:'<div class="eqrow"><span class="lbl">协方差</span>C = '+
+mx('1','0','0','1')+'</div><div class="note" style="margin-top:6px">独立 ⇒ 协方差 = 0 ⇒ C = I；预处理：每个点减去均值，中心落在原点，之后协方差、旋转、主成分都绕原点成立。</div>',
+look:'圆团中心 = 原点 = 均值所在位置',
+tick:function(t){
+vp.innerHTML='';
+axes(vp);
+cloud(vp,WC,'var(--c-teal)',2.8);
+vp.appendChild(el('circle',{cx:CX,cy:CY,r:3.5,fill:'#d64545',stroke:'var(--surface-0)','stroke-width':1}));
+txt(vp,CX+40,CY+20,'中心 (x̄,ȳ)=(0,0)','var(--c-amber)',12);
+txt(vp,CX,CY-118,'x、y 独立：圆团，各方向一样散','var(--text-secondary)',13);
+}},
+{step:'STEP 3 / 10',chip:'③ / ⑩',title:'③ 什么是协方差',
+big:'③ <em>协方差</em>：同向→正，反向→负，无关→0',
+fx:'<div class="eqrow"><span class="lbl">定义</span>cov(x,y) = '+frac('Σᵢ(xᵢ−x̄)(yᵢ−ȳ)','n−1')+'</div><div class="eqrow"><span class="lbl">中心化</span>x̄=ȳ=0 ⇒ cov = '+frac('Σxᵢyᵢ','n−1')+'　var = '+frac('Σxᵢ²','n−1')+'</div><div class="eqrow"><span class="lbl">矩阵</span>C = '+
+'<span class="mx"><span class="mc live" id="g11">1.00</span><span class="mc live" id="g12">0.00</span><span class="mc live" id="g21">0.00</span><span class="mc live" id="g22">1.00</span></span>'+'<span class="note">对角=方差</span></div><div class="status" id="csgn">cov = 0：x、y 互不相关</div>',
+look:'白数据 → 拉伸（只有对角线变大）→ 旋转（副对角出现，θ 过 90° 符号翻转）',
+tick:function(t){
+var cyc=t%7200;
+var a,th;
+if(cyc<1200){a=1;th=0;}
+else if(cyc<3000){a=1+ease((cyc-1200)/1800);th=0;}
+else if(cyc<5600){a=2;th=(135*Math.PI/180)*ease((cyc-3000)/2600);}
+else{a=2;th=135*Math.PI/180;}
+var c=Math.cos(th),s=Math.sin(th);
+var vx=a*a*c*c+s*s,co=(a*a-1)*s*c,vy=a*a*s*s+c*c;
+set('g11',vx.toFixed(2));set('g12',co.toFixed(2));set('g21',co.toFixed(2));set('g22',vy.toFixed(2));
+var gs=document.getElementById('csgn');
+if(gs){
+if(Math.abs(co)<0.15){gs.textContent='cov ≈ 0：互不相关（拉伸不产生协方差）';gs.style.color='var(--text-muted)';}
+else if(co>0){gs.textContent='cov = '+co.toFixed(2)+' > 0：正相关 x↑→y↑';gs.style.color='var(--c-teal-text)';}
+else{gs.textContent='cov = '+co.toFixed(2)+' < 0：负相关 x↑→y↓';gs.style.color='#d64545';}
+}
+vp.innerHTML='';
+axes(vp);
+cloud(vp,WC.map(function(p){return T(p,a,1,th);}),'var(--c-teal)',2.8);
+var lab;
+if(cyc<1200)lab='白数据：C = I';
+else if(cyc<3000)lab='拉伸：只有对角线变大，cov 仍为 0';
+else if(cyc<5600)lab='旋转 θ：协方差出现，θ 过 90° 符号翻转';
+else lab='θ = 135°：负相关';
+txt(vp,CX,CY-118,lab,'var(--text-secondary)',13);
+if(cyc<1200){vp.appendChild(el('circle',{cx:CX,cy:CY,r:3.5,fill:'#d64545',stroke:'var(--surface-0)','stroke-width':1}));}
+}},
+{step:'STEP 4 / 10',chip:'④ / ⑩',title:'④ 拉伸 S：x、y 都能拉',
+big:'④ 左乘 <em>S</em>：<em>x、y 各自拉伸</em>（对角阵，两轴独立）',
+fx:'<div class="eqrow"><span class="lbl">拉伸</span>S = '+
+'<span class="mx"><span class="mc live" id="sa">1.00</span><span class="mc">0</span><span class="mc">0</span><span class="mc live2" id="sb">1.00</span></span>'+'<span class="note">a 拉 x，b 拉 y</span></div>'
++'<div class="eqrow"><span class="lbl">效果</span>x 方差 → a² = <span class="live" id="la2">1.00</span>，y 方差 → b² = <span class="live2" id="lb2">1.00</span></div>'
++'<div class="note" style="margin-top:7px">S 是对角阵：<b>a、b 都可以任意调</b>（x、y 都能拉、都能缩）；后面例子取 a=2、b=1，只拉 x，不代表 y 不能动。</div>',
+look:'四段循环：拉 x → 再拉 y → 保持 → 复位；两根箭头 a、b 分别同步变长',
+tick:function(t){
+var cyc=t%7200;
+var sx,sy,lab;
+if(cyc<1800){sx=1+1*ease(cyc/1800);sy=1;lab='拉 x：a 从 1→2';}
+else if(cyc<3600){sx=2;sy=1+0.5*ease((cyc-1800)/1800);lab='再拉 y：b 从 1→1.5（y 也能拉）';}
+else if(cyc<5400){sx=2;sy=1.5;lab='S = diag(a, b)：x、y 独立拉伸';}
+else{var kk=ease((cyc-5400)/1800);sx=2-1*kk;sy=1.5-0.5*kk;lab='复位回白数据（a、b → 1）';}
+set('sa',sx.toFixed(2));set('sb',sy.toFixed(2));
+set('la2',(sx*sx).toFixed(2));set('lb2',(sy*sy).toFixed(2));
+vp.innerHTML='';
+axes(vp);
+cloud(vp,W.map(function(p){return T(p,sx,sy,0);}),'var(--c-teal)',2.8);
+arrow(vp,CX,CY,CX+sx*U,CY,'var(--c-teal)',2.6);
+txt(vp,CX+sx*U+38,CY+2,'a='+sx.toFixed(2),'var(--c-teal-text)',12);
+arrow(vp,CX,CY,CX,CY-sy*U,'var(--c-purple)',2.6);
+txt(vp,CX+34,CY-sy*U-6,'b='+sy.toFixed(2),'var(--c-purple-text)',12);
+txt(vp,CX,CY-130,lab,'var(--text-secondary)',13);
+}},
+{step:'STEP 5 / 10',chip:'⑤ / ⑩',title:'⑤ 旋转 R：R 改变协方差',
+big:'⑤ 左乘 <em>R</em>：旋转 θ，<em>R 改变协方差</em>',
+fx:'<div class="eqrow"><span class="lbl">旋转</span>R(θ) = '+
+'<span class="mx"><span class="mc live" id="rc">1.00</span><span class="mc live" id="rns">0.00</span><span class="mc live" id="rs">0.00</span><span class="mc live" id="rc2">1.00</span></span>'+'　θ = <span class="live" id="lc">0°</span></div><div class="eqrow"><span class="lbl">协方差</span>C → C = R·C·Rᵀ = '+
+'<span class="mx"><span class="mc live" id="r4x">4.00</span><span class="mc live" id="r4o">0.00</span><span class="mc live" id="r4o2">0.00</span><span class="mc live" id="r4y">1.00</span></span></div><div class="note" style="margin-top:6px">R 改变协方差：旋转把方差在 x、y 之间重新分配，并产生副对角协方差；但总方差（trace = 5）不变。</div>',
+look:'R 的四个元素随 θ 实时变化；右边 C 矩阵四个数同步变——对角线此消彼长，副对角出现非零',
+tick:function(t){
+var th=TH*ease(pulse(t,3800));
+var c=Math.cos(th),s=Math.sin(th);
+set('lc',Math.round(th*180/Math.PI)+'°');
+set('rc',c.toFixed(2));set('rc2',c.toFixed(2));set('rs',s.toFixed(2));set('rns',(-s).toFixed(2));
+var vx=4*c*c+s*s,co=3*s*c,vy=4*s*s+c*c;
+set('r4x',vx.toFixed(2));set('r4o',co.toFixed(2));set('r4o2',co.toFixed(2));set('r4y',vy.toFixed(2));
+vp.innerHTML='';
+axes(vp);
+cloud(vp,W.map(function(p){return T(p,2,1,th);}),'var(--c-teal)',2.8);
+arrow(vp,CX,CY,CX+c*2.1*U,CY-s*2.1*U,'var(--c-teal)',2.8);
+txt(vp,CX+c*2.1*U+34,CY-s*2.1*U,'大方差方向','var(--c-teal-text)',12);
+var r0=54;
+if(th>0.03){
+vp.appendChild(el('path',{d:'M '+(CX+r0)+' '+CY+' A '+r0+' '+r0+' 0 0 0 '+(CX+r0*Math.cos(th))+' '+(CY-r0*Math.sin(th)),fill:'none',stroke:'var(--c-amber)','stroke-width':2}));
+txt(vp,CX+r0+42,CY-r0*0.45,'θ='+Math.round(th*180/Math.PI)+'°','var(--c-amber)',13);
+}
+txt(vp,CX,CY-122,'旋转中：C 的副对角（协方差）随之变化','var(--text-secondary)',13);
+}},
+{step:'STEP 6 / 10',chip:'⑥ / ⑩',title:'⑥ 合成数据 D′',
+big:'⑥ 你的数据 = <em>R·S·白数据</em>',
+fx:'<div class="eqrow"><span class="lbl">协方差</span>C′ = '+
+mx('3.11','1.37','1.37','1.89')+'</div><div class="note" style="margin-top:6px">θ=33°、a²=4、b²=1 ⇒ C′ = R·diag(4,1)·Rᵀ，trace 仍是 5；这就是第 ⑩ 步要分解的矩阵。</div>',
+look:'灰色虚影 = 只拉伸未旋转的对照',
+tick:function(){
+vp.innerHTML='';
+axes(vp);
+cloud(vp,W.map(function(p){return T(p,2,1,0);}),'var(--border-strong)',2.4,0.16);
+cloud(vp,FC,'var(--c-teal)',2.8);
+txt(vp,CX,CY-124,'这团斜的数据，就是我们要降维的数据 D′','var(--text-secondary)',13);
+}},
+{step:'STEP 7 / 10',chip:'⑦ / ⑩',title:'⑦ 一步步推出 C′ = R·L·Rᵀ',
+big:'⑦ 我们的数据是"白数据"变换来的，<em>协方差矩阵也照样算</em>',
+fx:'<div class="note" style="margin-bottom:6px">先记住两个已知条件：</div>'
++'<div class="eqrow"><span class="lbl">已知 1</span>D′ = RSD　<span class="note">白数据 D，先拉伸 S，再旋转 R</span></div>'
++'<div class="eqrow"><span class="lbl">已知 2</span>C′ = '+frac('1','n−1')+'·D′D′ᵀ　<span class="note">我们的数据的协方差</span></div>'
++'<div class="note" style="margin:8px 0 6px">目标：把 C′ 算成不含具体数据的矩阵：</div>'
++'<div class="eqrow"><span class="lbl num">1 展开转置</span>(RSD)ᵀ = DᵀSᵀRᵀ　<span class="note">矩阵取转置：顺序整个反过来</span></div>'
++'<div class="eqrow"><span class="lbl num">2 代回</span>C′ = '+frac('1','n−1')+'·RSD·DᵀSᵀRᵀ</div>'
++'<div class="eqrow"><span class="lbl num">3 分组</span>= R·S·('+frac('1','n−1')+'·DDᵀ)·Sᵀ·Rᵀ　<span class="note">中间括起来的只剩白数据</span></div>'
++'<div class="eqrow"><span class="lbl num">4 代入白数据</span>'+frac('1','n−1')+'·DDᵀ = C = I　<span class="note">白数据 x、y 独立（第②步）</span></div>'
++'<div class="eqrow"><span class="lbl num">5 合并</span>= R·(SSᵀ)·Rᵀ　<span class="note">S 是对角阵，S = Sᵀ</span></div>'
++'<div class="eqrow"><span class="lbl num">6 记号</span>令 L = SSᵀ = '+
+mx('a²','0','0','b²')+'　⇒　<b>C′ = R·L·Rᵀ</b></div>'
++'<div class="note" style="margin-top:8px;line-height:1.8">R 管"方向"（斜多少），L 管"大小"（方差 a²、b²）。怎么求 R？→ 协方差矩阵的特征向量（第⑩步）。</div>',
+look:'六步都是同一件事：把 C′ 里的数据 D′ 换成 R、S 表示，白数据的协方差 I 代进去就消掉了',
+tick:function(){
+vp.innerHTML='';
+var mL=170,mR=470,mY=118,ms=0.55;
+arrow(vp,mL-75,mY,mL+75,mY,'var(--border)',1.2);
+arrow(vp,mL,mY+75,mL,mY-75,'var(--border)',1.2);
+for(var i2=0;i2<WC.length;i2++){vp.appendChild(el('circle',{cx:mL+WC[i2][0]*U*ms,cy:mY-WC[i2][1]*U*ms,r:2.2,fill:'var(--c-teal)',opacity:0.85}));}
+txt(vp,mL,mY-102,'D（白数据，C = I）','var(--text-secondary)',12);
+arrow(vp,mR-75,mY,mR+75,mY,'var(--border)',1.2);
+arrow(vp,mR,mY+75,mR,mY-75,'var(--border)',1.2);
+for(var i3=0;i3<FC.length;i3++){vp.appendChild(el('circle',{cx:mR+FC[i3][0]*U*ms,cy:mY-FC[i3][1]*U*ms,r:2.2,fill:'var(--c-teal)',opacity:0.85}));}
+txt(vp,mR,mY-102,'D′（我们的数据）','var(--text-secondary)',12);
+arrow(vp,262,mY,376,mY,'var(--c-amber)',2);
+txt(vp,319,mY-14,'D′ = R·S·D','var(--c-amber)',12);
+txt(vp,mR,mY+100,'C′ = R·L·Rᵀ','var(--text-muted)',11);
+}},
+{step:'STEP 8 / 10',chip:'⑧ / ⑩',title:'⑧ 逆变换：还原白数据',
+big:'⑧ 逆过程：<em>D = S⁻¹·R⁻¹·D′</em>',
+fx:'<div class="eqrow"><span class="lbl">拉伸⁻¹</span>S⁻¹ = '+
+mx('1/a','0','0','1/b')+'</div><div class="eqrow"><span class="lbl">旋转⁻¹</span>R⁻¹ = '+
+'<span class="mx"><span class="mc live" id="irc">1.00</span><span class="mc live" id="irn">0.00</span><span class="mc live" id="irs">0.00</span><span class="mc live" id="irc2">1.00</span></span></div><div class="note" style="margin-top:7px"><b>R⁻¹ = Rᵀ</b>（旋转矩阵：转置 = 逆旋转）；<b>Sᵀ = S</b>（对角阵）。S⁻¹ 也是两个方向各自压缩：x 压 1/a，y 压 1/b。</div><div class="note" id="iph" style="margin-top:5px">① 顺时针转回 θ（数据带转正）</div>',
+look:'D′ ←旋转(逆)→ R⁻¹D′ ←压缩(逆)→ 白数据 D',
+tick:function(t){
+var cyc=t%4800;
+var th=TH,scale=A,ph;
+if(cyc<1600){th=TH*(1-ease(cyc/1600));ph='① 顺时针转回 θ（R⁻¹D′，数据带转正）';}
+else if(cyc<3200){th=0;scale=A-(A-1)*ease((cyc-1600)/1600);ph='② 压回：S⁻¹ = diag(1/a, 1/b)，各轴独立压缩';}
+else{th=0;scale=1;ph='✔ 回到白数据 D（圆团，C = I）';}
+set('iph',ph);
+var c=Math.cos(th),s=Math.sin(th);
+set('irc',c.toFixed(2));set('irc2',c.toFixed(2));set('irs',s.toFixed(2));set('irn',(-s).toFixed(2));
+vp.innerHTML='';
+axes(vp);
+cloud(vp,WC,'var(--border-strong)',2.4,0.14);
+var pts=FC.map(function(p){var x=c*p[0]+s*p[1],y=-s*p[0]+c*p[1];return[x*scale,y];});
+cloud(vp,pts,'var(--c-teal)',2.8);
+if(th>0.02)txt(vp,CX,CY-124,'R⁻¹D′：顺时针旋转中…','var(--text-secondary)',13);
+else if(scale>1.02)txt(vp,CX,CY-124,'S⁻¹R⁻¹D′：横向压缩中…','var(--text-secondary)',13);
+else txt(vp,CX,CY-124,'D：圆团还原！','var(--c-amber)',13);
+}},
+{step:'STEP 9 / 10',chip:'⑨ / ⑩',title:'⑨ 恢复：转回 → 压回',
+big:'⑨ 恢复白数据：<em>先转回（R⁻¹）再压回（S⁻¹）</em>',
+fx:'<div class="eqrow"><span class="lbl">拉伸</span>S = '+mx('a','0','0','b')+'<span class="note">a=2, b=1：x 拉 2 倍</span></div>'
++'<div class="eqrow"><span class="lbl">转回</span>R⁻¹ = Rᵀ<span class="note">把数据带转回水平</span></div>'
++'<div class="eqrow"><span class="lbl">压回</span>S⁻¹ = '+mx('1/a','0','0','1/b')+'<span class="note">把 x 压回 1</span></div>'
++'<div class="eqrow"><span class="lbl">L</span>L = SSᵀ = '+mx('a²','0','0','b²')+'<span class="note">转回后的协方差</span></div>'
++'<div class="eqrow"><span class="lbl">特征值</span>λ₁ = a² = 4，λ₂ = b² = 1<span class="note">两轴方差 = C′ 特征值</span></div>'
++'<div class="eqrow"><span class="lbl">恢复</span>D = S⁻¹R⁻¹D′<span class="note">协方差依次 C′ → L → I</span></div>'
++'<div class="note span" style="margin-top:8px;line-height:1.8">C′ = RLR⁻¹（Rᵀ = R⁻¹）：C′ 与 L 是相似矩阵，特征值相同——两个轴方向的方差 a²、b² 就是 C′ 的特征值。</div>',
+look:'三幅图：D′（斜，C′）→ R⁻¹D′（水平，L）→ S⁻¹R⁻¹D′（圆，I）；中间图出现横竖两根轴：横向方差 a²=4，纵向方差 b²=1',
+tick:function(t){
+var cyc=t%7600;
+var k2=ease(Math.max(0,Math.min(1,(cyc-1400)/2400)));
+var k3=ease(Math.max(0,Math.min(1,(cyc-4100)/2400)));
+vp.innerHTML='';
+var ps=[110,320,530],mY=125,U2=9;
+pAxes(vp,ps[0],mY,U2);
+pCloud(vp,ps[0],mY,U2,FC,'var(--c-teal)',2.4,0.85);
+txt(vp,ps[0],34,'D′（我们的数据）','var(--text-secondary)',12);
+txt(vp,ps[0],228,'协方差：C′（斜的）','var(--c-teal-text)',11);
+var p2=[];
+for(var i=0;i<FC.length;i++){p2.push([FC[i][0]+(SD[i][0]-FC[i][0])*k2,FC[i][1]+(SD[i][1]-FC[i][1])*k2]);}
+pAxes(vp,ps[1],mY,U2);
+pCloud(vp,ps[1],mY,U2,p2,'var(--c-teal)',2.4,0.85);
+txt(vp,ps[1],34,'R⁻¹D′（逆旋转）','var(--text-secondary)',12);
+if(k2>0.55){
+arrow(vp,ps[1],mY,ps[1]+2.5*U2,mY,'var(--c-teal)',2.2);
+txt(vp,ps[1]+2.1*U2,mY+18,'方差 a²=4','var(--c-teal-text)',10);
+arrow(vp,ps[1],mY,ps[1],mY-1.6*U2,'var(--c-purple)',2);
+txt(vp,ps[1]-30,mY-1.6*U2-6,'b²=1','var(--c-purple-text)',10);
+}
+txt(vp,ps[1],228,k2>0.55?'协方差：L = diag(a², b²)':'R⁻¹：数据带转回水平…','var(--c-teal-text)',11);
+var p3=[];
+for(var i3=0;i3<SD.length;i3++){p3.push([SD[i3][0]+(WC[i3][0]-SD[i3][0])*k3,SD[i3][1]+(WC[i3][1]-SD[i3][1])*k3]);}
+pAxes(vp,ps[2],mY,U2);
+pCloud(vp,ps[2],mY,U2,p3,'var(--c-teal)',2.4,0.85);
+txt(vp,ps[2],34,'S⁻¹R⁻¹D′（逆拉伸）','var(--text-secondary)',12);
+if(k3>0.55)txt(vp,ps[2],mY-2.1*U2-10,'回到白数据','var(--c-amber)',11);
+txt(vp,ps[2],228,'协方差：I（白数据）','var(--c-amber)',11);
+}},
+{step:'STEP 10 / 10',chip:'⑩ / ⑩',title:'⑩ 特征向量就是 R',
+big:'⑩ 怎么求 R？<em>协方差矩阵的特征向量就是 R</em>',
+fx:'<div class="eqrow"><span class="lbl">特征方程</span>C′v = λv</div><div class="eqrow"><span class="lbl">方向</span>R = '+
+mx('0.84','−0.54','0.54','0.84')+'<span class="note">两列 = v₁ v₂</span></div><div class="eqrow"><span class="lbl">方差</span>Λ = '+
+mx('λ₁=4','0','0','λ₂=1')+'</div><div class="eqrow"><span class="lbl">投影</span>投影方差 = <span class="live" id="pvv">—</span> → 4</div>',
+look:'第一段：v₁、v₂ 就是 R 的列；第二段：红点落在紫色 v₁ 线上，投影方差收敛到 λ₁ = 4（样本已精确标准化，终值严格 4.00）',
+tick:function(t){
+var cyc=t%6800;
+var dx=CH,dy=SH;
+vp.innerHTML='';
+axes(vp);
+seg(vp,CX-dx*300,CY+dy*300,CX+dx*300,CY-dy*300,'var(--c-purple)',3,'8 5',0.9);
+txt(vp,CX+dx*252,CY-dy*252+16,'v₁ (λ₁=4，保留)','var(--c-purple)',12);
+seg(vp,CX+SH*150,CY+CH*150,CX-SH*150,CY-CH*150,'var(--c-teal)',1.8,'5 4',0.75);
+txt(vp,CX-SH*170,CY-CH*170+22,'v₂ (λ₂=1，丢掉)','var(--c-teal-text)',12);
+cloud(vp,FC,'var(--c-teal)',2.6,0.6);
+if(cyc<2200){
+var pu=1+Math.sin(cyc/300)*0.08;
+arrow(vp,CX,CY,CX+dx*2.7*U*pu,CY-dy*2.7*U*pu,'var(--c-purple)',3.6);
+txt(vp,CX+dx*2.7*U+46,CY-dy*2.7*U-8,'C′v₁ = 4·v₁','var(--c-purple)',12);
+arrow(vp,CX,CY,CX-SH*1.5*U,CY-CH*1.5*U,'var(--c-teal)',2.6);
+txt(vp,CX-SH*1.5*U-14,CY-CH*1.5*U-14,'C′v₂ = 1·v₂','var(--c-teal-text)',12);
+txt(vp,CX,CY-124,'C′ 的两个特征向量正是 R 的两列：R = [v₁ v₂]','var(--c-amber)',13);
+return;
+}
+var fracp=ease((cyc-2200)/4200);
+var n=Math.round(W.length*fracp);
+var sumsq=0;
+for(var i=0;i<n;i++){
+var p=FC[i];
+var pr=p[0]*dx+p[1]*dy;
+var qx=pr*dx,qy=pr*dy;
+seg(vp,CX+p[0]*U,CY-p[1]*U,CX+qx*U,CY-qy*U,'var(--c-amber)',1.2,'3 3',0.8);
+vp.appendChild(el('circle',{cx:CX+qx*U,cy:CY-qy*U,r:3,fill:'#d64545',stroke:'var(--surface-0)','stroke-width':1}));
+sumsq+=pr*pr;
+}
+if(n>0)set('pvv',(sumsq/n).toFixed(2));
+txt(vp,CX+dx*150,CY-dy*150-18,'红点全部落在 v₁ 线上','var(--text-secondary)',12);
+txt(vp,CX-dx*180,CY+dy*180+34,'琥珀虚线 = 丢掉的 v₂ 分量','var(--text-secondary)',12);
+}}
+];
+var cur=0,st=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0;
+var wrapEl=document.getElementById('wrap');
+var dots=document.getElementById('dots');
+STEP.forEach(function(_,i){var b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','第 '+(i+1)+' 步');b.onclick=function(){cur=i;st=0;mount();};dots.appendChild(b);});
+function mount(){
+var s=STEP[cur];
+var wide=(cur===6||cur===8);
+wrapEl.classList.toggle('wide',wide);
+document.getElementById('fx').classList.toggle('cols',wide);
+document.getElementById('pv').setAttribute('viewBox',wide?'0 0 640 236':'0 0 640 380');
+document.getElementById('stepno').textContent=s.step;
+document.getElementById('big').innerHTML=s.big;
+document.getElementById('fx').innerHTML=s.fx;
+document.getElementById('look').textContent=s.look;
+document.getElementById('stg').textContent=s.chip;
+var ds=dots.children;
+for(var i=0;i<ds.length;i++)ds[i].className='dot'+(i===cur?' on':'');
+st=0;
+s.tick(0);
+}
+document.getElementById('prev').onclick=function(){cur=(cur+STEP.length-1)%STEP.length;mount();};
+document.getElementById('next').onclick=function(){cur=(cur+1)%STEP.length;mount();};
+document.getElementById('play').onclick=function(){playing=!playing;this.textContent=playing?'暂停':'自动播放';};
+document.getElementById('spd').onchange=function(){speed=Number(this.value)||1;};
+function frame(ts){
+requestAnimationFrame(frame);
+if(!last)last=ts;
+var dt=Math.min(50,ts-last);
+last=ts;
+if(playing){st+=dt*speed;STEP[cur].tick(st);}
+}
+mount();
+document.getElementById('play').textContent=playing?'暂停':'自动播放';
+requestAnimationFrame(frame);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{background:transparent!important;padding:12px!important;max-width:none!important;margin:0!important}
+.card{border-radius:14px!important}
+</style>
+</body></html>
