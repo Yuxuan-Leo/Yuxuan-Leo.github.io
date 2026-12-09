@@ -33,7 +33,7 @@ window.LEETCODE = [
     ]
   },
   {
-    tag: "大模型",
+    tag: "机器学习",
     method: "优化器",
     title: "优化器公式",
     demo: "assets/optimizers.html?v=20261208-4",
