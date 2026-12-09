@@ -13,6 +13,26 @@
 window.LEETCODE = [
   {
     id: "",
+    title: "DQN 训练过程",
+    tag: "强化学习",
+    method: "DQN",
+    demo: "assets/rl-dqn.html?v=20261209-2",
+    brief: "从环境交互到目标网络：七步拆开 DQN 的采样、回放、目标 Q 计算与参数更新；下面附经验回放的六帧专题解释。",
+    steps: [
+      "智能体与环境交互，把 (s, a, r, s′, done) 存进经验回放池",
+      "从回放池随机采样一批 transition，打散样本之间的相关性",
+      "用目标网络算目标 Q：r + γ·max Q_target(s′, a′)，降低自举带来的震荡",
+      "对在线网络做一次梯度更新，并定期把参数同步给目标网络"
+    ],
+    note: "参考《RethinFun 强化学习》3.1「DQN 原理及核心机制：经验回放 / 目标网络」；下面 02 单独展开经验回放为什么必要。",
+    created: "2026-12-09 20:30",
+    updated: "2026-12-09 20:30",
+    links: [
+      { label: "视频 · DQN 原理与核心机制", url: "https://www.bilibili.com/video/BV1rkQcBPE8q/?share_source=copy_web&vd_source=074f1c2ffec58bf8808e36b31db2165e" }
+    ]
+  },
+  {
+    id: "",
     title: "主成分分析 PCA",
     tag: "机器学习",
     method: "PCA",

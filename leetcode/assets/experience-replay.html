@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>experience_replay_deep_dive</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">经验回放 Replay Buffer：六帧专题动画</h2>
+<style>
+#rep .card{border-radius:16px;padding:16px 20px 14px;position:relative;overflow:hidden}
+#rep .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--c-purple),var(--c-teal))}
+#rep .head{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 0 12px;gap:12px}
+#rep .headl{display:flex;flex-direction:column;gap:3px;min-width:0}
+#rep h3{margin:0;font-size:18px;font-weight:600}
+#rep .credit{font-size:11.5px;color:var(--text-muted);letter-spacing:.03em}
+#rep .credit b{color:var(--text-secondary);font-weight:500}
+#rep .plot{border:1px solid var(--border);border-radius:12px;background:var(--surface-0);overflow:hidden}
+#rep svg{display:block;width:100%;height:auto}
+#rep .gd{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#rep .stepno{font-size:11px;letter-spacing:.14em;color:var(--c-purple-text);font-weight:600}
+#rep .big{font-size:16px;font-weight:500;line-height:1.6;border-left:3px solid var(--c-purple);padding:2px 0 2px 12px;margin:0;color:var(--text-primary)}
+#rep .big em{font-style:normal;color:var(--c-purple-text)}
+#rep .formula{padding:12px 14px;border-radius:12px;background:var(--surface-2);color:var(--text-primary);font-size:14.5px;line-height:1.9}
+#rep .m{font-family:Georgia,"Times New Roman",serif;font-size:15.5px}
+#rep .m i{font-style:italic}
+#rep sub{font-size:.7em;vertical-align:-.22em;line-height:0}
+#rep .eqrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0}
+#rep .lbl{flex:none;font-family:var(--font-sans);font-size:11px;color:var(--text-muted);background:var(--surface-1);border:1px solid var(--border);border-radius:5px;padding:1px 8px;line-height:1.5}
+#rep .note{font-family:var(--font-sans);font-size:12.5px;line-height:1.85;color:var(--text-muted)}
+#rep .note b{color:var(--text-secondary)}
+#rep .look{font-size:12.5px;line-height:1.8;color:var(--text-secondary);border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px}
+#rep .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#rep .dots{display:flex;gap:6px;align-items:center;margin-left:auto}
+#rep .dot{width:8px;height:8px;border-radius:50%;padding:0;border:0;background:var(--border-strong);cursor:pointer}
+#rep .dot.on{background:var(--c-purple);transform:scale(1.35)}
+</style>
+<div id="rep">
+<div class="card">
+<div class="head">
+<div class="headl"><h3>经验回放 Replay Buffer</h3><span class="credit">剧情对齐：<b>RethinkFun（B 站）DQN 视频 · 经验回放章节（约 11:15）</b></span></div>
+<span class="chip c-teal" id="stg">① / ⑥</span>
+</div>
+<div class="plot"><svg viewBox="0 0 1180 356" role="img"><title>经验回放专题动画</title><desc>六帧：经验五元组、时间相关性、灾难性遗忘、回放池、随机采样、三大好处与延伸视频。</desc><g id="vp"></g></svg></div>
+<div class="gd">
+<span class="stepno" id="stepno">STEP 1 / 6</span>
+<p class="big" id="big"></p>
+<div class="formula" id="fx"></div>
+<div class="look" id="look"></div>
+</div>
+<div class="bar">
+<button id="prev">上一步</button>
+<button id="play" class="primary">暂停</button>
+<button id="next">下一步</button>
+<label class="muted" for="spd">速度</label>
+<select id="spd"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<div class="dots" id="dots"></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+function el(t,a,x){var n=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)n.setAttribute(k,a[k]);if(x!==undefined)n.textContent=x;return n;}
+function ease(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function txt(g,x,y,s,col,size,serif,anchor){var a={x:x,y:y,fill:col,'font-size':size||12,'text-anchor':anchor||'middle'};if(serif){a['font-family']='Georgia,"Times New Roman",serif';a['font-style']='italic';}g.appendChild(el('text',a,s));}
+function mtxt(g,x,y,s,size,col,anchor,serif){
+ var a={x:x,y:y,fill:col,'font-size':size,'text-anchor':anchor||'middle'};
+ if(serif){a['font-family']='Georgia,"Times New Roman",serif';a['font-style']='italic';}
+ var t=el('text',a);
+ var re=/\^\{([^{}]*)\}|\{([^{}]*)\}/g,last=0,m,dy=0;
+ function pushBase(str){if(!str)return;var bt=el('tspan',{},str);if(dy!==0){bt.setAttribute('dy',-dy);dy=0;}t.appendChild(bt);}
+ while((m=re.exec(s))!==null){
+  pushBase(s.slice(last,m.index));
+  if(m[1]!==undefined){var st=el('tspan',{'font-size':(size*0.66)+'px','font-style':'normal'},m[1]);st.setAttribute('dy',(-size*0.32));t.appendChild(st);dy=-size*0.32;}
+  else{var sb=el('tspan',{'font-size':(size*0.66)+'px','font-style':'normal'},m[2]);sb.setAttribute('dy',(size*0.28));t.appendChild(sb);dy=size*0.28;}
+  last=re.lastIndex;
+ }
+ pushBase(s.slice(last));
+ g.appendChild(t);
+}
+function arrow(g,x1,y1,x2,y2,col,w){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-linecap':'round'}));var a=Math.atan2(y2-y1,x2-x1),h=8;g.appendChild(el('polygon',{points:x2+','+y2+' '+(x2-h*Math.cos(a-0.42))+','+(y2-h*Math.sin(a-0.42))+' '+(x2-h*Math.cos(a+0.42))+','+(y2-h*Math.sin(a+0.42)),fill:col}));}
+function seg(g,x1,y1,x2,y2,col,w,dash,op){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none',opacity:(op===undefined)?1:op}));}
+function panel(g,x,y,w,h,border,fill,rx){var r=el('rect',{x:x,y:y,width:w,height:h,rx:rx===undefined?10:rx,fill:fill,stroke:border,'stroke-width':1.6});g.appendChild(r);return r;}
+var vp=document.getElementById('vp');
+function shot(g,x,y,w,h,kind,px){
+ if(kind===1){
+  g.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:3,fill:'#bfe3ff',stroke:'var(--border-strong)','stroke-width':1}));
+  g.appendChild(el('rect',{x:x,y:y+h*0.62,width:w,height:h*0.38,fill:'#7cc47f',stroke:'none'}));
+  g.appendChild(el('circle',{cx:x+w*0.82,cy:y+h*0.22,r:Math.min(4,w*0.09),fill:'#ffd76e',stroke:'none'}));
+  g.appendChild(el('rect',{x:x+w*0.16,y:y+h*0.44,width:w*0.16,height:h*0.18,fill:'#5a9e5f',stroke:'none'}));
+  g.appendChild(el('circle',{cx:x+w*(px===undefined?0.5:px),cy:y+h*0.74,r:2.6,fill:'#2f5d38',stroke:'none'}));
+ }else{
+  g.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:3,fill:'#2b2320',stroke:'var(--border-strong)','stroke-width':1}));
+  g.appendChild(el('rect',{x:x+w*0.12,y:y+h*0.55,width:w*0.22,height:h*0.18,fill:'#c2703d',stroke:'none'}));
+  g.appendChild(el('rect',{x:x+w*0.55,y:y+h*0.45,width:w*0.22,height:h*0.28,fill:'#8a4b2b',stroke:'none'}));
+  g.appendChild(el('circle',{cx:x+w*(px===undefined?0.5:px),cy:y+h*0.82,r:2.6,fill:'#ffd76e',stroke:'none'}));
+ }
+}
+function pile(g,x,y,n,kind){
+ for(var i=0;i<n;i++){
+  var off=i*7;
+  shot(g,x+off,y+off,52,36,kind,0.4+i*0.15);
+ }
+}
+function net(g,cx,cy){
+ var layers=[4,6,4],lw=46,lh=50;
+ for(var L=0;L<3;L++){
+  var lx=cx-lw/2+L*(lw/2),n=layers[L],pts=[];
+  for(var i=0;i<n;i++)pts.push([lx,cy-lh/2+(lh/(n-1))*i]);
+  if(L<2){
+   var n2=layers[L+1],pts2=[];
+   for(var j=0;j<n2;j++)pts2.push([lx+lw/2,cy-lh/2+(lh/(n2-1))*j]);
+   for(var p=0;p<n;p++)for(var q=0;q<n2;q++)seg(g,pts[p][0],pts[p][1],pts2[q][0],pts2[q][1],'var(--border-strong)',0.8,null,0.5);
+  }
+  for(var i2=0;i2<n;i2++)g.appendChild(el('circle',{cx:pts[i2][0],cy:pts[i2][1],r:3,fill:(L===2)?'var(--c-teal)':'var(--c-amber)',stroke:'none'}));
+ }
+}
+function dS1(t){
+ vp.innerHTML='';
+ var cyc=t%5200;
+ txt(vp,590,40,'① 什么是“一条经验”？—— 每次和环境交互，得到一条经验','var(--text-secondary)',14);
+ mtxt(vp,590,88,'e{t} = (s{t}, a{t}, r{t+1}, s{t+1}, done{t+1})',21,'var(--text-primary)','middle',true);
+ var BX=[
+  {x:60,tag:'s{t}',fig:1,cap:'当前画面'},
+  {x:280,tag:'a{t}',fig:'左',cap:'动作（本例）'},
+  {x:500,tag:'r{t+1}',fig:'+10',cap:'奖励（本例）'},
+  {x:720,tag:'s{t+1}',fig:1,cap:'下一画面'},
+  {x:940,tag:'done{t+1}',fig:'0（没结束）',cap:'结束了吗'}
+ ];
+ for(var i=0;i<5;i++){
+  if(cyc<=i*700)continue;
+  var x=BX[i].x,y=140,w=176,h=104;
+  panel(vp,x,y,w,h,'var(--border)','var(--surface-1)');
+  mtxt(vp,x+w/2,y+22,BX[i].tag,13,'var(--text-secondary)','middle',true);
+  if(BX[i].fig===1){shot(vp,x+48,y+34,80,52,1);}
+  else{
+   var ccol=(BX[i].fig==='+10')?'var(--c-amber)':'var(--text-primary)';
+   var fs=(BX[i].fig==='0（没结束）')?12:20;
+   txt(vp,x+w/2,y+76,BX[i].fig,ccol,fs);
+  }
+  txt(vp,x+w/2,y+124,BX[i].cap,'var(--text-muted)',11);
+ }
+ for(var a2=0;a2<4;a2++){if(cyc>(a2+1)*700)arrow(vp,BX[a2].x+178,192,BX[a2+1].x-2,192,'var(--border-strong)',1.6);}
+ mtxt(vp,590,296,'这 5 个字段打包成一条数据 = 一条“经验” e{t}',13.5,'var(--text-secondary)','middle',false);
+ txt(vp,590,322,'接下来几帧：这些经验怎么存、怎么用 —— 经验回放的全部故事','var(--text-muted)',11.5);
+}
+function dS2(t){
+ vp.innerHTML='';
+ var cyc=t%4800;
+ txt(vp,590,40,'② 问题一：连续经验几乎是“同一个画面”','var(--text-secondary)',14);
+ var PX=[0.35,0.38,0.42,0.46],XS=[140,360,580,800],SN=['t','t+1','t+2','t+3'];
+ for(var i=0;i<4;i++){
+  if(cyc<=i*700)continue;
+  shot(vp,XS[i],70,110,84,1,PX[i]);
+  mtxt(vp,XS[i]+55,176,'s{'+SN[i]+'}',13,'var(--text-secondary)','middle',true);
+  if(i<3&&cyc>(i+1)*700+200){
+   arrow(vp,XS[i]+114,112,XS[i+1]-4,112,'var(--border-strong)',1.4);
+   txt(vp,XS[i]+160,104,'≈99% 相同','var(--c-amber)',11);
+  }
+ }
+ mtxt(vp,590,208,'连续帧只差一点点 —— 就像视频的 4 个连续帧',13,'var(--text-secondary)','middle',false);
+ if(cyc>1600){
+  panel(vp,120,230,720,100,'var(--danger)','var(--surface-1)');
+  txt(vp,140,256,'SGD 的前提：样本相互独立（i.i.d.，独立同分布）','var(--text-primary)',13.5,false,'start');
+  mtxt(vp,140,282,'连续经验组成的 mini-batch 违反前提 → 梯度高度相关、方向趋同',13,'var(--text-secondary)','start',false);
+  txt(vp,140,308,'后果：训练不稳、方差大，还容易过拟合到“当前这一段轨迹”','var(--danger)',13,false,'start');
+ }
+}
+function dS3(t){
+ vp.innerHTML='';
+ var cyc=t%4600,k=ease(Math.max(0,Math.min(1,cyc/2000)));
+ txt(vp,590,38,'③ 问题二：只用最新数据 → 遗忘','var(--text-secondary)',14);
+ txt(vp,590,62,'场景：智能体玩完第一关（绿色），现在在玩第二关（暗色洞穴）','var(--text-muted)',12,false,'start');
+ pile(vp,110,100,4,1);
+ txt(vp,140,196,'第一关经验（过去的）','var(--text-secondary)',12);
+ pile(vp,360,100,4,2);
+ txt(vp,390,196,'第二关经验（正在产生）','var(--text-secondary)',12);
+ net(vp,700,150);
+ txt(vp,700,202,'网络（只用最新数据训练）','var(--text-muted)',11);
+ arrow(vp,440,140,672,150,'var(--c-amber)',2.2);
+ seg(vp,185,140,668,172,'var(--danger)',1.6,'5 4',0.8);
+ vp.appendChild(el('circle',{cx:430,cy:152,r:11,fill:'none',stroke:'var(--danger)','stroke-width':2}));
+ arrow(vp,438,144,422,160,'var(--danger)',2);
+ mtxt(vp,330,182,'第一关经验：不再用（×）',12,'var(--danger)','start',false);
+ panel(vp,120,224,940,104,'var(--border)','var(--surface-1)');
+ txt(vp,140,248,'“经验被训练的使用比例”：','var(--text-secondary)',12.5,false,'start');
+ var bw=560;
+ seg(vp,140,286,140+bw,286,'var(--border-strong)',1.2);
+ var w1=bw*(1-0.97*k);
+ vp.appendChild(el('rect',{x:140,y:272,width:Math.max(2,w1),height:12,rx:3,fill:'var(--danger)',opacity:0.85}));
+ vp.appendChild(el('rect',{x:140+w1,y:272,width:Math.max(2,bw-w1),height:12,rx:3,fill:'var(--c-amber)',opacity:0.9}));
+ mtxt(vp,140,312,'第一关经验：'+Math.round(100-97*k)+'%   →   第二关经验：'+Math.round(3+97*k)+'%',12.5,'var(--text-primary)','start',false);
+ txt(vp,760,286,'网络视角：第一关的技能被不断覆盖','var(--danger)',11.5,false,'start');
+ txt(vp,590,348,'网络会逐渐“遗忘第一关的游戏画面”（灾难性遗忘）—— 只练新数据是练不好的','var(--text-muted)',12);
+}
+function dS4(t){
+ vp.innerHTML='';
+ var cyc=t%4800;
+ txt(vp,590,40,'④ 解法：经验回放池 D —— 把每条经验都存起来','var(--text-secondary)',14);
+ pile(vp,80,110,3,1);
+ txt(vp,115,208,'第一关经验','var(--text-secondary)',11.5);
+ pile(vp,860,110,3,2);
+ txt(vp,895,208,'第二关经验','var(--text-secondary)',11.5);
+ panel(vp,360,64,460,232,'var(--c-purple)','var(--surface-1)');
+ txt(vp,590,88,'经验回放池 D（Replay Buffer）','var(--c-purple-text)',14);
+ txt(vp,590,108,'容量：100 万条 · FIFO 队列：满了丢弃最旧的','var(--text-muted)',11);
+ var KINDS=[1,2,1,1,2,1,2,1,2,2,1,1,2,1,1,2,2,1];
+ for(var i=0;i<18;i++){
+  var r=Math.floor(i/6),c=i%6;
+  shot(vp,384+c*70,126+r*50,44,34,KINDS[i]);
+ }
+ arrow(vp,160,150,356,170,'var(--c-amber)',2);
+ arrow(vp,856,150,824,170,'var(--c-amber)',2);
+ var f1=(cyc%1200)/1200;
+ vp.appendChild(el('circle',{cx:160+196*f1,cy:150+20*f1,r:5,fill:'var(--c-amber)'}));
+ var f2=((cyc%1200+600)%1200)/1200;
+ vp.appendChild(el('circle',{cx:856-32*f2,cy:150+20*f2,r:5,fill:'var(--c-amber)'}));
+ mtxt(vp,590,330,'“每次交互产生的经验都存进 D”—— D 只是一个大仓库，只存不训',13,'var(--text-primary)','middle',false);
+}
+function dS5(t){
+ vp.innerHTML='';
+ var cyc=t%5200;
+ txt(vp,590,38,'⑤ 训练：从 D 里随机抽 mini-batch —— 不用最新的数据','var(--text-secondary)',14);
+ panel(vp,180,58,820,96,'var(--c-purple)','var(--surface-1)');
+ txt(vp,200,80,'D 里（新旧混在一起，此处示意 12 条，真实 100 万）','var(--c-purple-text)',11.5,false,'start');
+ var TS=['t','t−5','t−40','t−300','t−900','t−3000','t−8000','t−21000'];
+ var KX=[1,1,1,2,2,2,1,2,1,2,2,2];
+ var PICK=[0,3,5,7,11];
+ for(var i=0;i<12;i++){
+  var x=204+i*66;
+  var sel=(PICK.indexOf(i)>=0)&&cyc>700+PICK.indexOf(i)*550;
+  vp.appendChild(el('rect',{x:x,y:92,width:52,height:44,rx:5,fill:sel?'var(--c-amber-fill)':'var(--surface-2)',stroke:sel?'var(--c-amber)':'var(--border)','stroke-width':sel?2:1}));
+  shot(vp,x+8,98,36,22,KX[i]);
+  txt(vp,x+26,130,TS[i%8]+(i>=8?'·'+(i-7):''),sel?'var(--c-amber)':'var(--text-muted)',10.5);
+  if(sel)txt(vp,x+26,86,'✓ 抽中','var(--c-amber)',10);
+ }
+ arrow(vp,590,156,590,196,'var(--c-purple)',2.4);
+ mtxt(vp,610,180,'随机抽 32 条（示意 5 条）—— 可含很旧的经验',12,'var(--c-purple-text)','start',false);
+ net(vp,590,236);
+ txt(vp,652,236,'反向传播：一次更新 θ','var(--text-secondary)',12,false,'start');
+ panel(vp,120,286,940,56,'var(--c-amber)','var(--c-amber-fill)',8);
+ txt(vp,590,308,'抽出的 batch 新旧混杂、互不相关 → “这样就打破了采集数据按时间的强相关性”（视频原话）','var(--text-primary)',13);
+ txt(vp,590,328,'batch 更接近 i.i.d. → 训练更稳；第一关经验也被抽到 → 不忘','var(--text-secondary)',11.5);
+}
+function dS6(t){
+ vp.innerHTML='';
+ var cyc=t%4600;
+ txt(vp,590,40,'⑥ 经验回放的三大好处','var(--text-secondary)',14);
+ var C1t='稳定的训练',C1a='随机抽出的经验互不相关，',C1b='更接近 i.i.d. 假设 → 梯度不再“一坨”，',C1c='训练更稳、方差更小';
+ var C2t='不忘旧技能',C2a='进入第二关后，第一关经验',C2b='仍会被随机抽到 →',C2c='旧场景的技能不被覆盖';
+ var C3t='样本效率高',C3a='一条经验可以被反复利用；',C3b='与环境交互很贵（慢 / 受限），',C3c='“一鱼多吃”非常重要';
+ if(cyc>0){
+  panel(vp,60,64,340,150,'var(--c-teal)','var(--c-teal-fill)');
+  txt(vp,230,92,'① '+C1t,'var(--c-teal)',14);
+  txt(vp,80,122,C1a,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,80,146,C1b,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,80,170,C1c,'var(--text-secondary)',12.5,false,'start');
+ }
+ if(cyc>800){
+  panel(vp,420,64,340,150,'var(--c-amber)','var(--c-amber-fill)');
+  txt(vp,590,92,'② '+C2t,'var(--c-amber)',14);
+  txt(vp,440,122,C2a,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,440,146,C2b,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,440,170,C2c,'var(--text-secondary)',12.5,false,'start');
+ }
+ if(cyc>1600){
+  panel(vp,780,64,340,150,'var(--c-purple)','var(--c-purple-fill)');
+  txt(vp,950,92,'③ '+C3t,'var(--c-purple)',14);
+  txt(vp,800,122,C3a,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,800,146,C3b,'var(--text-secondary)',12.5,false,'start');
+  txt(vp,800,170,C3c,'var(--text-secondary)',12.5,false,'start');
+ }
+ panel(vp,60,232,1060,100,'var(--c-purple)','var(--surface-1)');
+ txt(vp,590,258,'没完全看懂？去看视频：B 站搜索「RethinkFun」','var(--text-primary)',14);
+ txt(vp,80,284,'他 DQN 视频的「经验回放」章节（约 11:15 起）讲的就是这 6 帧的完整剧情：','var(--text-secondary)',12.5,false,'start');
+ mtxt(vp,80,308,'经验五元组 e{t} → 时间相关性 → 遗忘第一关 → 回放池 D → 随机采样打破强相关性',12.5,'var(--c-purple-text)','start',false);
+ txt(vp,80,326,'看完再回来看这 6 帧，每一帧都对得上','var(--text-muted)',11.5,false,'start');
+}
+var STEP=[
+{step:'STEP 1 / 6',chip:'① / ⑥',
+ big:'① 每次交互得到<em>一条经验</em> e<sub>t</sub>（五元组）',
+ fx:'<div class="eqrow"><span class="lbl">经验</span><span class="m"><i>e</i><sub>t</sub> = (<i>s</i><sub>t</sub>, <i>a</i><sub>t</sub>, <i>r</i><sub>t+1</sub>, <i>s</i><sub>t+1</sub>, done<sub>t+1</sub>)</span></div>'
+ +'<div class="note" style="margin-top:6px">s<sub>t</sub>=当前画面，a<sub>t</sub>=选的动作，r<sub>t+1</sub>=得到的奖励，s<sub>t+1</sub>=下一画面，done<sub>t+1</sub>=游戏是否结束（0/1）。本例：画面 → 左 → +10 → 新画面 → 没结束。</div>',
+ look:'五个字段卡片依次弹出（画面→动作→奖励→新画面→结束标志）；底部：打包 = 一条经验。',
+ tick:function(t){dS1(t);}},
+{step:'STEP 2 / 6',chip:'② / ⑥',
+ big:'② 问题一：<em>连续经验几乎是同一帧</em>（时间相关）',
+ fx:'<div class="note" style="line-height:1.9">连续两帧游戏画面差异极小（≈99% 相同）—— 就像视频的连续 4 帧。<b>SGD 的前提是样本独立同分布（i.i.d.）</b>，连续经验组成的 mini-batch 违反这个前提：梯度高度相关、方向趋同 → 训练不稳、方差大，还容易过拟合到当前这一段轨迹。</div>',
+ look:'4 张几乎一样的画面依次出现，中间标"≈99% 相同"；红色警示框最后出现。',
+ tick:function(t){dS2(t);}},
+{step:'STEP 3 / 6',chip:'③ / ⑥',
+ big:'③ 问题二：只用最新数据 → <em>遗忘第一关</em>',
+ fx:'<div class="note" style="line-height:1.9">如果只用最新数据训练：进入第二关后，训练数据全是第二关 → 第一关经验的使用比例从 100% 掉到 ~3% → 网络逐渐<b>"遗忘第一关的游戏画面"</b>（灾难性遗忘）。</div>',
+ look:'左 = 第一关（绿色）经验堆、右 = 第二关（暗色）经验堆；只有第二关连进网络；底部使用比例条动画：第一关 100%→3%（红）、第二关 3%→97%（琥珀）。',
+ tick:function(t){dS3(t);}},
+{step:'STEP 4 / 6',chip:'④ / ⑥',
+ big:'④ 解法：<em>经验回放池 D</em>（容量 100 万，FIFO）',
+ fx:'<div class="note" style="line-height:1.9">把每次交互产生的经验<b>全都存进 D</b>（第一关、第二关混在一起）；D 是 FIFO 队列，满了丢弃最旧的。D 只是一个大"仓库"—— 只存、不训，训练时再从中取。</div>',
+ look:'两堆经验（琥珀光点流动）汇入中央大池；池内 18 张新旧混排的缩略图。',
+ tick:function(t){dS4(t);}},
+{step:'STEP 5 / 6',chip:'⑤ / ⑥',
+ big:'⑤ 训练：从 D <em>随机抽 mini-batch</em> —— 不用最新数据',
+ fx:'<div class="note" style="line-height:1.9">训练时不直接用最新一条，而是从 D 里<b>随机抽 32 条</b>（可含很旧的经验）。新旧混杂、互不相关 → <b>"这样就打破了采集数据按时间的强相关性"</b>（视频原话）→ batch 更接近 i.i.d.，训练更稳；第一关经验也会被抽到 → 不忘。</div>',
+ look:'池内 12 条（带时间戳 t ~ t−21000）中 5 条被随机抽中（琥珀 ✓，新旧各半）；箭头 → 网络训练。',
+ tick:function(t){dS5(t);}},
+{step:'STEP 6 / 6',chip:'⑥ / ⑥',
+ big:'⑥ 三大好处 + <em>延伸视频</em>',
+ fx:'<div class="note" style="line-height:1.9">① <b>稳定</b>：打破时间相关 → 更接近 i.i.d.；② <b>不忘</b>：旧关经验仍被随机使用；③ <b>样本效率高</b>：一条经验反复利用（交互很贵时极重要）。</div>'
+ +'<div class="note" style="margin-top:6px"><b>没完全看懂？</b>去 B 站搜索「RethinkFun」，他 DQN 视频的"经验回放"章节（约 11:15 起）讲的就是这 6 帧的完整剧情。</div>',
+ look:'三张好处卡依次弹出；底部紫色延伸卡：B 站搜 RethinkFun，11:15 起的经验回放章节。',
+ tick:function(t){dS6(t);}}
+];
+var cur=0,st=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0;
+var dots=document.getElementById('dots');
+STEP.forEach(function(_,i){var b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','第 '+(i+1)+' 步');b.onclick=function(){cur=i;st=0;mount();};dots.appendChild(b);});
+function mount(){
+ var s=STEP[cur];
+ document.getElementById('stepno').textContent=s.step;
+ document.getElementById('big').innerHTML=s.big;
+ document.getElementById('fx').innerHTML=s.fx;
+ document.getElementById('look').innerHTML=s.look;
+ document.getElementById('stg').textContent=s.chip;
+ var ds=dots.children;for(var i=0;i<ds.length;i++)ds[i].className='dot'+(i===cur?' on':'');
+ st=0;s.tick(0);
+}
+document.getElementById('prev').onclick=function(){cur=(cur+STEP.length-1)%STEP.length;mount();};
+document.getElementById('next').onclick=function(){cur=(cur+1)%STEP.length;mount();};
+document.getElementById('play').onclick=function(){playing=!playing;this.textContent=playing?'暂停':'自动播放';};
+document.getElementById('spd').onchange=function(){speed=Number(this.value)||1;};
+function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;var dt=Math.min(50,ts-last);last=ts;if(playing){st+=dt*speed;STEP[cur].tick(st);}}
+mount();
+document.getElementById('play').textContent=playing?'暂停':'自动播放';
+requestAnimationFrame(frame);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{max-width:none!important;margin:0!important;padding:12px!important}
+#dqn .card,#rep .card{border-radius:14px!important}
+#dqn h3,#rep h3{font-size:22px}
+#dqn .big,#rep .big{font-size:21px;line-height:1.55}
+#dqn .note,#rep .note{font-size:15px;line-height:1.8}
+#dqn .look,#rep .look{font-size:15px}
+#dqn .formula,#rep .formula{font-size:15px}
+#dqn .lbl,#rep .lbl{font-size:13px}
+#dqn .stepno,#rep .stepno{font-size:12px}
+</style>
+</body></html>

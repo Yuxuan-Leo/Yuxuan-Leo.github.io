@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>dqn_training_process</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">DQN 训练过程：七步逐帧动画（流程条文案对齐参考图）</h2>
+<style>
+#dqn .card{border-radius:16px;padding:16px 20px 14px;position:relative;overflow:hidden}
+#dqn .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--c-teal),var(--c-amber))}
+#dqn .head{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 0 12px;gap:12px}
+#dqn .headl{display:flex;flex-direction:column;gap:3px;min-width:0}
+#dqn h3{margin:0;font-size:18px;font-weight:600}
+#dqn .credit{font-size:11.5px;color:var(--text-muted);letter-spacing:.03em}
+#dqn .credit b{color:var(--text-secondary);font-weight:500}
+#dqn .plot{border:1px solid var(--border);border-radius:12px;background:var(--surface-0);overflow:hidden}
+#dqn svg{display:block;width:100%;height:auto}
+#dqn .gd{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#dqn .stepno{font-size:11px;letter-spacing:.14em;color:var(--c-teal-text);font-weight:600}
+#dqn .big{font-size:16px;font-weight:500;line-height:1.6;border-left:3px solid var(--c-teal);padding:2px 0 2px 12px;margin:0;color:var(--text-primary)}
+#dqn .big em{font-style:normal;color:var(--c-teal-text)}
+#dqn .formula{padding:12px 14px;border-radius:12px;background:var(--surface-2);color:var(--text-primary);font-size:14.5px;line-height:1.9}
+#dqn .m{font-family:"STIX Two Math","Cambria Math","Times New Roman",Georgia,serif;font-size:15.5px}
+#dqn .m i{font-style:italic}
+#dqn .m sub{font-size:.68em;vertical-align:-.22em;line-height:0}
+#dqn .m sup{font-size:.68em;vertical-align:.4em;line-height:0}
+#dqn .eqrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0}
+#dqn .lbl{flex:none;font-family:var(--font-sans);font-size:11px;color:var(--text-muted);background:var(--surface-1);border:1px solid var(--border);border-radius:5px;padding:1px 8px;line-height:1.5}
+#dqn .note{font-family:var(--font-sans);font-size:12.5px;line-height:1.85;color:var(--text-muted)}
+#dqn .note b{color:var(--text-secondary)}
+#dqn .look{font-size:12.5px;line-height:1.8;color:var(--text-secondary);border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px}
+#dqn .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#dqn .dots{display:flex;gap:6px;align-items:center;margin-left:auto}
+#dqn .dot{width:8px;height:8px;border-radius:50%;padding:0;border:0;background:var(--border-strong);cursor:pointer}
+#dqn .dot.on{background:var(--c-teal);transform:scale(1.35)}
+</style>
+<div id="dqn">
+<div class="card">
+<div class="head">
+<div class="headl"><h3>DQN 训练过程：七步逐帧</h3><span class="credit">参考：<b>DQN 训练过程图（Atari CNN 架构 · Mnih et al., Nature 2013）</b></span></div>
+<span class="chip c-teal" id="stg">① / ⑦</span>
+</div>
+<div class="plot"><svg viewBox="0 0 1120 356" role="img"><title>DQN 训练过程七步动画</title><desc>初始化、前向推理、ε-greedy、预测值、环境交互并写入回放池、Label 计算、从回放池抽样训练；右侧固定显示 7 步全流程（文案与参考图一致）。</desc><g id="vp"></g></svg></div>
+<div class="gd">
+<span class="stepno" id="stepno">STEP 1 / 7</span>
+<p class="big" id="big"></p>
+<div class="formula" id="fx"></div>
+<div class="look" id="look"></div>
+</div>
+<div class="bar">
+<button id="prev">上一步</button>
+<button id="play" class="primary">暂停</button>
+<button id="next">下一步</button>
+<label class="muted" for="spd">速度</label>
+<select id="spd"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<div class="dots" id="dots"></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+function el(t,a,x){var n=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)n.setAttribute(k,a[k]);if(x!==undefined)n.textContent=x;return n;}
+function ease(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function txt(g,x,y,s,col,size,serif,anchor){var a={x:x,y:y,fill:col,'font-size':size||12,'text-anchor':anchor||'middle','paint-order':'stroke',stroke:'var(--surface-0)','stroke-width':4};if(serif){a['font-family']='"STIX Two Math","Cambria Math","Times New Roman",Georgia,serif';a['font-style']='italic';}g.appendChild(el('text',a,s));}
+function arrow(g,x1,y1,x2,y2,col,w){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-linecap':'round'}));var a=Math.atan2(y2-y1,x2-x1),h=8;g.appendChild(el('polygon',{points:x2+','+y2+' '+(x2-h*Math.cos(a-0.42))+','+(y2-h*Math.sin(a-0.42))+' '+(x2-h*Math.cos(a+0.42))+','+(y2-h*Math.sin(a+0.42)),fill:col}));}
+function seg(g,x1,y1,x2,y2,col,w,dash,op){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none',opacity:(op===undefined)?1:op}));}
+function panel(g,x,y,w,h,border,fill,rx){g.appendChild(el('rect',{x:x,y:y,width:w,height:h,rx:rx===undefined?10:rx,fill:fill,stroke:border,'stroke-width':1.6}));}
+var vp=document.getElementById('vp');
+var QV=[12.5,8.3,15.2,7.1],QN=['↑ 上','↓ 下','← 左','→ 右'],NX=[600,676,752,828];
+var QNXT=[13.1,9.0,14.8,7.5];
+var BOX=[[150,70,'Conv1','8×8 s4','20×38×32'],[232,70,'Conv2','4×4 s2','9×18×64'],[314,70,'Conv3','3×3 s1','7×16×64'],[396,64,'Flatten','展平','= 7168'],[472,58,'FC','512→4','ReLU']];
+var AX=[[124,150],[220,232],[302,314],[384,396],[460,472],[530,556]];
+/* 右侧全流程：文案与参考图 1–7 一致 */
+var FL=[
+ ['初始化神经网络'],
+ ['将 sₜ 作为输入','获取每个动作的 Q 值'],
+ ['ε-greedy 策略','选择动作 aₜ'],
+ ['神经网络输出','Q(sₜ, aₜ; θ) 作为预测值'],
+ ['用动作 aₜ 与环境互动','获得 rₜ₊₁, sₜ₊₁'],
+ ['计算 Label:','rₜ₊₁ + γmax_a','Q(sₜ₊₁, a; θ)'],
+ ['利用预测值和 Label','训练神经网络']
+];
+function flowStrip(cur){
+ var x0=930,w=178,y0=30,cx=x0+18;
+ panel(vp,x0,y0,w,316,'var(--border)','var(--surface-1)');
+ txt(vp,x0+w/2,y0+16,'完整流程','var(--text-secondary)',12);
+ var c0=y0+36;
+ for(var i=0;i<7;i++){
+  var cy=c0+i*40+6,lines=FL[i],done=i<cur,act=i===cur;
+  if(i<6)seg(vp,cx,cy+13,cx,cy+40-13,'var(--border-strong)',1.6);
+  if(act){
+   var hy=cy-(lines.length===3?19:lines.length===2?15:11),hh=lines.length===3?40:lines.length===2?30:22;
+   panel(vp,x0+8,hy,w-16,hh,'var(--c-amber)','var(--c-amber-fill)',7);
+  }
+  vp.appendChild(el('circle',{cx:cx,cy:cy,r:10,fill:act?'var(--c-amber)':done?'var(--c-teal)':'var(--surface-2)',stroke:act?'var(--c-amber)':done?'var(--c-teal)':'var(--border-strong)','stroke-width':1.5}));
+  txt(vp,cx,cy+4,done?'✓':String(i+1),'var(--surface-0)',11);
+  var off=lines.length===3?[-11,3,17]:lines.length===2?[-6,9]:[0];
+  for(var l=0;l<lines.length;l++)txt(vp,x0+36,cy+off[l]+4,lines[l],act?'var(--text-primary)':done?'var(--text-secondary)':'var(--text-muted)',12.5,false,'start');
+ }
+ txt(vp,x0+w/2,y0+306,'循环 →','var(--text-muted)',11);
+}
+function ribbon(o){
+ var hiI=!!o.hiInput;
+ panel(vp,36,46,88,68,hiI?'var(--c-amber)':'var(--border-strong)',hiI?'var(--c-amber-fill)':'var(--surface-1)');
+ txt(vp,80,72,o.slabel||'sₜ','var(--text-primary)',13,true);
+ txt(vp,80,90,'游戏画面','var(--text-muted)',10);
+ txt(vp,80,104,'210×160×3','var(--c-teal-text)',10,true);
+ for(var i=0;i<BOX.length;i++){var B=BOX[i];
+  panel(vp,B[0],52,B[1],56,'var(--border)','var(--surface-1)',6);
+  txt(vp,B[0]+B[1]/2,70,B[2],'var(--text-primary)',11);
+  txt(vp,B[0]+B[1]/2,85,B[3],'var(--text-muted)',10);
+  txt(vp,B[0]+B[1]/2,100,B[4],i===4?'var(--c-teal-text)':'var(--text-secondary)',9.5,i>=3);
+ }
+ for(var a=0;a<AX.length;a++)arrow(vp,AX[a][0],80,AX[a][1],80,'var(--border-strong)',1.4);
+ if(o.flow!==undefined&&o.flow>0.02&&o.flow<0.98)vp.appendChild(el('circle',{cx:124+(556-124)*o.flow,cy:80,r:5,fill:'var(--c-amber)'}));
+ seg(vp,556,124,884,124,'var(--border-strong)',1.2);
+ for(var i2=0;i2<4;i2++){
+  var hl=o.hiIdx===i2;
+  txt(vp,NX[i2],140,QN[i2],hl?'var(--c-amber)':'var(--text-muted)',11);
+  if(o.mode==='rand'){
+   vp.appendChild(el('rect',{x:NX[i2]-22,y:106,width:44,height:18,rx:4,fill:'none',stroke:'var(--border-strong)','stroke-dasharray':'3 3','stroke-width':1.2}));
+   txt(vp,NX[i2],119,'?','var(--text-muted)',11);
+  }else{
+   var q=(o.qs?o.qs[i2]:QV[i2]),g=o.grow?o.grow[i2]:1,h=q*3.3*g;
+   if(h>0.5)vp.appendChild(el('rect',{x:NX[i2]-22,y:124-h,width:44,height:h,rx:4,fill:hl?'var(--c-amber)':'var(--c-teal)',opacity:hl?0.95:0.85}));
+   if(o.vals!==false&&g>0.5)txt(vp,NX[i2],124-h-6,q.toFixed(1),hl?'var(--c-amber)':'var(--text-secondary)',11);
+  }
+ }
+}
+function dS1(t){
+ vp.innerHTML='';
+ flowStrip(0);
+ ribbon({mode:'rand'});
+ txt(vp,720,36,'θ 随机初始化 → 输出暂时无意义','var(--text-muted)',11);
+ panel(vp,40,152,430,176,'var(--border)','var(--surface-1)');
+ txt(vp,60,174,'训练循环（每步都要走的 7 帧）：','var(--text-secondary)',12,false,'start');
+ var L=['① 初始化网络 θ（随机）','② sₜ 进网络 → 4 个 Q 值','③ ε-greedy 选动作 aₜ','④ 记录预测值 pred = Q(sₜ, aₜ)','⑤ 与环境交互 → (rₜ₊₁, sₜ₊₁) 存入 D','⑥ 算 Label = rₜ₊₁ + γ·maxQ(sₜ₊₁)','⑦ 从 D 抽 mini-batch 训练，循环'];
+ for(var i=0;i<7;i++){
+  var hl=(i===0),yy=196+i*18;
+  if(hl){panel(vp,52,yy-12,402,17,'var(--c-teal)','var(--c-teal-fill)',4);txt(vp,62,yy+1,L[i],'var(--text-primary)',11.5,false,'start');}
+  else txt(vp,62,yy+1,L[i],'var(--text-muted)',11.5,false,'start');
+ }
+ panel(vp,490,152,390,176,'var(--border)','var(--surface-1)');
+ txt(vp,685,174,'θ：网络参数（数百万个权重 + 偏置）','var(--text-secondary)',12);
+ var W=[[0.32,-0.15,0.44,-0.28,0.11],[-0.07,0.29,-0.36,0.18,-0.41],[0.22,-0.51,0.08,0.37,-0.13],[-0.26,0.14,-0.09,0.46,0.21]];
+ var gx=560,gy=190,cw=72,ch=24;
+ for(var r=0;r<4;r++)for(var c=0;c<5;c++){
+  var bl=0.4+0.6*Math.abs(Math.sin(t/900+r*1.7+c*0.9));
+  vp.appendChild(el('rect',{x:gx+c*cw,y:gy+r*ch,width:cw-6,height:ch-5,rx:4,fill:'var(--c-purple)',opacity:0.08+0.12*bl,stroke:'var(--c-purple)','stroke-width':0.8}));
+  txt(vp,gx+c*cw+(cw-6)/2,gy+r*ch+11,W[r][c].toFixed(2),'var(--text-secondary)',10.5);
+ }
+ txt(vp,685,308,'此刻全随机 —— 之后靠 (s, a, r, s′) 经验一点点学','var(--text-muted)',10.5);
+ txt(vp,460,348,'形状流：210×160×3 → 20×38×32 → 9×18×64 → 7×16×64（=7168）→ 512 → 4（4 个 Q 值）','var(--c-teal-text)',12,true);
+}
+function dS2(t){
+ var cyc=t%3600;
+ vp.innerHTML='';
+ flowStrip(1);
+ var f=(cyc%1800)/1800;
+ var grow=[0,1,2,3].map(function(i){return ease((cyc-i*450)/900);});
+ ribbon({flow:f,hiInput:cyc<600,grow:grow});
+ panel(vp,40,156,840,164,'var(--border)','var(--surface-1)');
+ txt(vp,60,180,'输出 = 每个动作的 Q 值：“在 sₜ 下选这个动作有多好”（是价值，不是概率）','var(--text-secondary)',12.5,false,'start');
+ txt(vp,60,210,'本次例子：上 = 12.5，下 = 8.3，左 = 15.2，右 = 7.1','var(--text-primary)',14,false,'start');
+ txt(vp,60,240,'左（15.2）最高 → 直觉上“现在往左走最好”（θ 还没学好，数值只是粗略估计）','var(--text-secondary)',12,false,'start');
+ txt(vp,60,272,'一次前向 = 画面(210×160×3) → 卷积提特征 → 展平 7168 → FC(512→4) → 4 个 Q 值','var(--text-muted)',11.5,false,'start');
+}
+function dS3(t){
+ var cyc=t%4200;
+ vp.innerHTML='';
+ flowStrip(2);
+ ribbon({hiIdx:2});
+ panel(vp,40,152,840,92,'var(--border)','var(--surface-1)');
+ var x0=120,x1=760,yy=210;
+ vp.appendChild(el('rect',{x:x0,y:yy-14,width:(x1-x0)*0.1,height:28,rx:4,fill:'var(--c-amber-fill)',stroke:'var(--c-amber)','stroke-width':1}));
+ vp.appendChild(el('rect',{x:x0+(x1-x0)*0.1,y:yy-14,width:(x1-x0)*0.9,height:28,rx:4,fill:'var(--c-teal-fill)',stroke:'var(--c-teal)','stroke-width':1}));
+ txt(vp,x0+(x1-x0)*0.05,yy+4,'探索 ε','var(--c-amber)',10.5);
+ txt(vp,x0+(x1-x0)*0.55,yy+4,'利用 1−ε','var(--c-teal-text)',10.5);
+ for(var i=0;i<=10;i++)txt(vp,x0+(x1-x0)*i/10,yy+31,(i/10).toFixed(1),'var(--text-muted)',9.5);
+ var k=ease(Math.min(1,cyc/1400));
+ var ux=x0+(x1-x0)*0.73,ym=150+(yy-24-150)*k;
+ arrow(vp,ux,ym-16,ux,yy-18,'var(--danger)',2.2);
+ vp.appendChild(el('circle',{cx:ux,cy:ym,r:5,fill:'var(--danger)',stroke:'var(--surface-0)','stroke-width':1.4}));
+ if(k>0.9){txt(vp,ux,138,'u = 0.73','var(--danger)',12,true);txt(vp,ux+54,142,'u ≥ ε','var(--danger)',11);}
+ var pick=k>0.9;
+ panel(vp,40,256,400,72,'var(--border)','var(--surface-1)');
+ txt(vp,240,284,'u < ε：探索 —— 随机选一个动作（10%）','var(--text-muted)',12);
+ txt(vp,240,308,'保证不断尝试新动作，防止困在局部最优','var(--text-muted)',11);
+ panel(vp,460,256,420,72,pick?'var(--c-teal)':'var(--border)',pick?'var(--c-teal-fill)':'var(--surface-1)');
+ txt(vp,670,284,pick?'u ≥ ε：利用 —— aₜ = argmax Q = 左':'u ≥ ε：利用 —— aₜ = argmax Q','var(--text-primary)',12.5);
+ if(pick)txt(vp,670,308,'aₜ = 左（15.2 最大）✓','var(--c-teal-text)',12.5);
+}
+function dS4(t){
+ vp.innerHTML='';
+ flowStrip(3);
+ var pulse=0.5+0.5*Math.sin(t/220);
+ ribbon({hiIdx:2});
+ vp.appendChild(el('rect',{x:726,y:58,width:52,height:72,rx:8,fill:'none',stroke:'var(--c-amber)','stroke-width':2.2,opacity:pulse}));
+ panel(vp,40,148,840,188,'var(--border)','var(--surface-1)');
+ txt(vp,60,176,'④ 记下预测值 pred —— 第 ⑦ 步要训练的对象','var(--text-secondary)',12.5,false,'start');
+ seg(vp,58,190,500,190,'var(--border)',1,'5 4');
+ txt(vp,60,230,'pred = Q(sₜ, aₜ; θ)','var(--text-primary)',18,true,false,'start');
+ txt(vp,60,268,'= Q(sₜ, 左)','var(--text-primary)',20,true,false,'start');
+ txt(vp,204,268,'（aₜ = 左）','var(--text-muted)',11,false,'start');
+ panel(vp,60,286,74,32,'var(--c-amber)','var(--c-amber-fill)',8);
+ txt(vp,97,308,'15.2','var(--text-primary)',17,true);
+ txt(vp,148,307,'← 本步只记这 1 个数','var(--c-amber)',11.5,false,'start');
+ panel(vp,520,164,348,72,'var(--border)','var(--surface-0)',8);
+ txt(vp,536,184,'为什么只记选中动作（左）？','var(--c-teal-text)',11.5,false,'start');
+ txt(vp,536,204,'pred = 网络当前对“在 sₜ 选左”价值的估计','var(--text-muted)',11,false,'start');
+ txt(vp,536,222,'其余 3 个 Q 值不参与本步更新','var(--text-muted)',11,false,'start');
+ panel(vp,520,244,348,84,'var(--border)','var(--surface-0)',8);
+ txt(vp,536,262,'pred vs Label（第 ⑦ 步预告）','var(--c-teal-text)',11.5,false,'start');
+ seg(vp,536,300,856,300,'var(--border-strong)',1.1);
+ vp.appendChild(el('rect',{x:536,y:290,width:143,height:10,rx:3,fill:'var(--c-amber)',opacity:0.9}));
+ txt(vp,607,284,'pred 15.2','var(--c-amber)',10.5);
+ seg(vp,766,286,766,306,'var(--c-amber)',1.6,'4 3');
+ txt(vp,766,284,'Label 24.65','var(--c-amber)',10.5);
+ seg(vp,679,308,766,308,'var(--danger)',1);
+ txt(vp,722,320,'差 9.45','var(--danger)',10);
+ txt(vp,536,326,'第 ⑦ 步把 pred 拉向 24.65','var(--text-muted)',11,false,'start');
+}
+function dS5(t){
+ var cyc=t%4600;
+ vp.innerHTML='';
+ flowStrip(4);
+ ribbon({hiInput:cyc<500});
+ panel(vp,40,152,400,176,'var(--border)','var(--surface-1)');
+ txt(vp,240,170,'环境交互：执行 aₜ = 左','var(--text-secondary)',12);
+ var ox=80,oy=180,cw=56,ch=40;
+ for(var r=0;r<3;r++)for(var c=0;c<5;c++)vp.appendChild(el('rect',{x:ox+c*cw,y:oy+r*ch,width:cw,height:ch,fill:'none',stroke:'var(--border)','stroke-width':1}));
+ var fx=ox+2*cw+cw/2,fy=oy+1*ch+ch/2;
+ vp.appendChild(el('circle',{cx:fx,cy:fy,r:9,fill:'var(--c-amber)',opacity:0.9}));
+ txt(vp,fx,fy+3,'食','var(--surface-0)',9);
+ var k=ease(Math.min(1,cyc/2000));
+ var axx=ox+(3-1*k)*cw+cw/2,ay=fy;
+ vp.appendChild(el('polygon',{points:(axx+12)+','+ay+' '+(axx-10)+','+(ay-11)+' '+(axx-10)+','+(ay+11),fill:'var(--c-teal)'}));
+ if(cyc>2100){var pop=ease(Math.min(1,(cyc-2100)/500));txt(vp,fx,fy-22-10*pop,'+10','var(--c-amber)',16);}
+ txt(vp,240,324,'左移吃到食物 ⇒ rₜ₊₁ = +10','var(--text-secondary)',11.5);
+ panel(vp,460,152,220,176,'var(--border)','var(--surface-1)');
+ txt(vp,570,172,'环境反馈（唯一的“老师”）','var(--text-secondary)',11.5);
+ txt(vp,478,202,'rₜ₊₁ = +10','var(--c-amber)',13,false,'start');
+ panel(vp,478,216,110,58,'var(--border-strong)','var(--surface-2)');
+ txt(vp,533,242,'sₜ₊₁','var(--text-primary)',13,true);
+ txt(vp,533,260,'新画面 210×160×3','var(--text-muted)',9.5);
+ txt(vp,478,296,'得到一条转移 (sₜ, aₜ, rₜ₊₁, sₜ₊₁)','var(--text-muted)',10.5,false,'start');
+ txt(vp,478,314,'= 一条“经验”','var(--text-muted)',10.5,false,'start');
+ panel(vp,700,152,180,176,'var(--c-purple)','var(--surface-1)');
+ txt(vp,790,172,'经验回放池 D','var(--c-purple)',12,true);
+ var OLD=['t−4','t−3','t−2','t−1'];
+ for(var s=0;s<4;s++){
+  vp.appendChild(el('rect',{x:710,y:182+s*28,width:160,height:24,rx:5,fill:'var(--surface-2)',stroke:'var(--border)','stroke-width':1}));
+  txt(vp,722,198+s*28,OLD[s],'var(--text-muted)',10,false,'start');
+  txt(vp,790,198+s*28,'(s, a, r, s′) 旧经验','var(--text-muted)',9.5);
+ }
+ var sk=ease(Math.max(0,Math.min(1,(cyc-2600)/800)));
+ if(sk>0){
+  var nx2=680+(710-680)*sk;
+  vp.appendChild(el('rect',{x:nx2,y:294,width:160,height:24,rx:5,fill:'var(--c-amber-fill)',stroke:'var(--c-amber)','stroke-width':1.6}));
+  if(sk>0.85){
+   txt(vp,722,310,'t','var(--c-amber)',10.5,false,'start');
+   txt(vp,748,310,'(sₜ, 左, +10, sₜ₊₁) → 存入','var(--c-amber)',9.5,false,'start');
+  }
+ }
+ txt(vp,790,338,'容量 1M · 已存 2048 条','var(--c-purple-text)',10);
+}
+function dS6(t){
+ var cyc=t%4200;
+ vp.innerHTML='';
+ flowStrip(5);
+ ribbon({hiInput:true,slabel:'sₜ₊₁',qs:QNXT,hiIdx:2});
+ txt(vp,720,36,'把 sₜ₊₁ 喂进网络 → Q(sₜ₊₁, ·)，取 max','var(--text-muted)',11);
+ panel(vp,40,152,840,176,'var(--border)','var(--surface-1)');
+ txt(vp,60,180,'max_a Q(sₜ₊₁, a; θ⁻) = 14.8（左）','var(--text-primary)',14.5,true,false,'start');
+ txt(vp,60,208,'“假设在下一状态我们会选最好的动作” → 对 4 个动作取 max','var(--text-secondary)',12,false,'start');
+ txt(vp,60,244,'γ = 0.99（DQN 默认折扣因子，未来奖励略打折扣）','var(--text-muted)',11.5,false,'start');
+ txt(vp,60,270,'θ⁻ = 目标网络：θ 的一份副本、缓慢更新（每 10⁴ 步同步一次）','var(--text-muted)',11.5,false,'start');
+ txt(vp,60,296,'若 pred 和 target 共用 θ，目标会跟着每次更新乱动 → 训练不稳','var(--text-muted)',11.5,false,'start');
+ var f1=cyc>400,f2=cyc>1600,f3=cyc>2800;
+ if(f1)txt(vp,490,196,'Label = rₜ₊₁ + γ · max_a Q(sₜ₊₁, a; θ⁻)','var(--text-primary)',14,true,false,'start');
+ if(f2)txt(vp,530,230,'= 10 + 0.99 × 14.8','var(--text-primary)',14.5,true,false,'start');
+ if(f3){panel(vp,500,252,330,42,'var(--c-amber)','var(--c-amber-fill)',8);txt(vp,665,279,'= 24.65','var(--text-primary)',17,true);}
+}
+function dS7(t){
+ var cyc=t%5200;
+ vp.innerHTML='';
+ flowStrip(6);
+ panel(vp,40,44,520,84,'var(--c-purple)','var(--surface-1)');
+ txt(vp,56,62,'⑦′ 从经验回放池 D 随机抽 mini-batch（例：32 条，此处示意 8 条）','var(--c-purple-text)',11.5,false,'start');
+ var PICK=[1,3,6];
+ for(var i=0;i<8;i++){
+  var px=56+i*60,sel=PICK.indexOf(i)>=0&&cyc>900+PICK.indexOf(i)*500;
+  vp.appendChild(el('rect',{x:px,y:74,width:54,height:30,rx:5,fill:sel?'var(--c-amber-fill)':'var(--surface-2)',stroke:sel?'var(--c-amber)':'var(--border)','stroke-width':sel?1.8:1}));
+  txt(vp,px+27,93,'t−'+(7-i),sel?'var(--c-amber)':'var(--text-muted)',10.5);
+  if(sel)txt(vp,px+27,118,'✓ 抽中','var(--c-amber)',9);
+ }
+ txt(vp,56,124,'抽中 3 条（可含很旧的经验）→ 每条各算一个 loss，取平均后一次更新 θ','var(--text-muted)',10,false,'start');
+ panel(vp,580,44,300,84,'var(--border)','var(--surface-1)');
+ txt(vp,600,66,'θ ← θ − α·∇(batch Loss)','var(--text-primary)',13.5,true,false,'start');
+ txt(vp,600,92,'被选动作的 target 换成 Label = 24.65','var(--text-secondary)',10.5,false,'start');
+ txt(vp,600,110,'其余动作 target = 旧 Q 值，不动','var(--text-muted)',10.5,false,'start');
+ panel(vp,40,140,390,200,'var(--border)','var(--surface-1)');
+ txt(vp,56,162,'本条转移的 loss（batch 之一）：','var(--text-secondary)',11.5,false,'start');
+ if(cyc>300)txt(vp,56,192,'(15.2 − 24.65)² = 89.3','var(--text-primary)',15,true,false,'start');
+ if(cyc>1200)txt(vp,56,222,'batch Loss = (89.3 + …)/32','var(--text-secondary)',12.5,true,false,'start');
+ if(cyc>2000)txt(vp,56,252,'反向传播 → 更新 θ 的所有权重','var(--text-secondary)',12,false,'start');
+ if(cyc>2900)txt(vp,56,282,'成千上万轮循环后：','var(--text-muted)',11.5,false,'start');
+ if(cyc>2900)txt(vp,56,304,'Q 收敛到“好动作 Q 高”','var(--c-teal-text)',12,false,'start');
+ txt(vp,56,330,'回放让旧经验被重复利用、样本间不相关 → 样本效率高','var(--c-purple-text)',10.5,false,'start');
+ panel(vp,450,140,430,200,'var(--border)','var(--surface-1)');
+ txt(vp,665,160,'一步之后 Q(sₜ,·)：左柱朝 Label 爬一小步（α≈0.1 ⇒ +0.94）','var(--text-secondary)',11.5);
+ var bx=[520,620,720,820],byy=312;
+ seg(vp,470,byy,860,byy,'var(--border-strong)',1.2);
+ var ly=byy-24.65*4;
+ seg(vp,470,ly,860,ly,'var(--c-amber)',1.4,'6 4');
+ txt(vp,478,ly-8,'Label 24.65','var(--c-amber)',11,false,'start');
+ var k=ease(Math.max(0,Math.min(1,(cyc-3300)/1400)));
+ var vL=15.2+0.94*k;
+ var vals=[12.5,8.3,vL,7.1];
+ for(var i2=0;i2<4;i2++){
+  var h=vals[i2]*4,hl=(i2===2);
+  vp.appendChild(el('rect',{x:bx[i2]-24,y:byy-h,width:48,height:h,rx:4,fill:hl?'var(--c-amber)':'var(--surface-2)',opacity:hl?0.95:0.85,stroke:hl?'var(--c-amber)':'var(--border-strong)','stroke-width':hl?1.6:1.2}));
+  txt(vp,bx[i2],byy-h-8,vals[i2].toFixed(1),hl?'var(--c-amber)':'var(--text-secondary)',12);
+  txt(vp,bx[i2],byy+16,QN[i2],hl?'var(--c-amber)':'var(--text-muted)',11);
+  if(!hl&&k>0.9)txt(vp,bx[i2],byy+31,'冻结','var(--text-muted)',9.5);
+ }
+ if(k>0.4){
+  arrow(vp,bx[2]-58,byy-15.2*4,bx[2]-58,ly+4,'var(--c-teal)',2.2);
+  txt(vp,bx[2]-66,252,'每步爬一点、','var(--c-teal-text)',11,false,'end');
+  txt(vp,bx[2]-66,268,'爬向 Label','var(--c-teal-text)',11,false,'end');
+ }
+}
+var STEP=[
+{step:'STEP 1 / 7',chip:'① / ⑦',
+ big:'① 初始化网络：<em>θ 随机</em>，每层形状都标好了',
+ fx:'<div class="note" style="line-height:1.9">网络 = <b>CNN</b>（Mnih et al. 2013 架构），形状流：<b>210×160×3 → 20×38×32 → 9×18×64 → 7×16×64（=7168）→ 512 → 4</b>（4 个动作的 Q 值）。卷积核：8×8 s4 / 4×4 s2 / 3×3 s1。</div>'
+ +'<div class="note" style="margin-top:6px">“初始化”就是 θ 随机初始化、不做预训练 —— 后面靠玩（与环境交互）自己学。</div>',
+ look:'上方 = CNN 结构（每框第 3 行 = 该层输出形状）；左下 = 7 帧循环清单；右下 = θ 随机数；最右 = 完整流程条（文案与参考图 1–7 一致）。',
+ tick:function(t){dS1(t);}},
+{step:'STEP 2 / 7',chip:'② / ⑦',
+ big:'② 前向推理：把 sₜ 喂进网络 → <em>每个动作的 Q 值</em>',
+ fx:'<div class="eqrow"><span class="lbl">输出</span><span class="m">Q(sₜ,上)=12.5，Q(sₜ,下)=8.3，Q(sₜ,左)=15.2，Q(sₜ,右)=7.1</span></div>'
+ +'<div class="note" style="margin-top:6px">Q 值 = “在 sₜ 下选这个动作有多好”（是价值，不是概率）。左最高（15.2）→ “现在往左最好”（θ 没学好时只是粗略估计）。</div>',
+ look:'琥珀脉冲从输入(210×160×3)流过 5 层，4 根 Q 柱依次长出来；流程条停在第 2 步。',
+ tick:function(t){dS2(t);}},
+{step:'STEP 3 / 7',chip:'③ / ⑦',
+ big:'③ ε-greedy：<em>90% 选最优，10% 随机试</em>（探索）',
+ fx:'<div class="eqrow"><span class="lbl">规则</span><span class="m">aₜ = 随机动作（概率 ε=0.1）；否则 argmax_a Q(sₜ,a)（概率 0.9）</span></div>'
+ +'<div class="note" style="margin-top:6px">本例抽到 <b>u=0.73 ≥ ε=0.1</b> → 利用：aₜ = argmax = <b>左</b>。若纯 argmax，永远不试新动作（易陷局部最优）；ε 探索保证一直尝试。</div>',
+ look:'数轴：左琥珀区 = 探索（10%）、右青区 = 利用；红点落下 u=0.73 → 选左；流程条第 1–2 步已勾。',
+ tick:function(t){dS3(t);}},
+{step:'STEP 4 / 7',chip:'④ / ⑦',
+ big:'④ 记下预测值：<em>pred = Q(sₜ, 左) = 15.2</em>',
+ fx:'<div class="eqrow"><span class="lbl">定义</span><span class="m">pred = Q(sₜ, aₜ; θ)</span></div>'
+ +'<div class="eqrow"><span class="lbl">代入</span><span class="m">= Q(sₜ, 左) = <b>15.2</b></span><span class="note">只记选中动作，其余 3 个 Q 不参与本步更新</span></div>'
+ +'<div class="note" style="margin-top:6px">pred 与 Label（24.65）差 9.45 —— 第 ⑦ 步梯度下降就是把 pred 拉向 24.65。</div>',
+ look:'左 = 公式拆两行 + 琥珀 15.2 卡片；右上 = 为什么只记选中动作；右下 = pred vs Label 对比条（差 9.45）。',
+ tick:function(t){dS4(t);}},
+{step:'STEP 5 / 7',chip:'⑤ / ⑦',
+ big:'⑤ 与环境交互：执行“左” → <em>r=+10、sₜ₊₁，并写入回放池 D</em>',
+ fx:'<div class="eqrow"><span class="lbl">转移</span><span class="m">(sₜ, aₜ, rₜ₊₁, sₜ₊₁) = (画面, 左, <b style="color:var(--c-amber)">+10</b>, 新画面)</span></div>'
+ +'<div class="note" style="margin-top:6px">动作在真实环境里执行：本例左移吃到食物 ⇒ rₜ₊₁ = +10。这条 (s, a, r, s′) 就是一条<b>“经验”</b>，立刻存进经验回放池 D（容量 1M）—— DQN 训练时不直接用当前步，而是从 D 里随机抽。</div>',
+ look:'智能体左移吃食物弹出 +10；右 = 环境返回 r 与新画面；回放池 D 新卡片滑入；流程条第 1–4 步已勾。',
+ tick:function(t){dS5(t);}},
+{step:'STEP 6 / 7',chip:'⑥ / ⑦',
+ big:'⑥ 计算 Label（目标值）：<em>r + γ·maxQ(sₜ₊₁)</em>',
+ fx:'<div class="eqrow"><span class="lbl">下一状态</span><span class="m">Q(sₜ₊₁,·) = [13.1, 9.0, 14.8, 7.5]，max = 14.8（左）</span></div>'
+ +'<div class="eqrow"><span class="lbl">Label</span><span class="m">rₜ₊₁ + γ·max_a Q(sₜ₊₁, a; θ⁻) = 10 + 0.99 × 14.8 = <b>24.65</b></span></div>'
+ +'<div class="note" style="margin-top:6px">max 假设“下一状态会选最好的动作”。实际用<b>目标网络 θ⁻</b>（θ 的副本、缓慢更新）算 max，否则目标跟着每次更新乱动，训练不稳。</div>',
+ look:'顶部 ribbon 换成 sₜ₊₁ → Q(sₜ₊₁)，max = 14.8；三行算出 24.65；流程条只差第 7 步。',
+ tick:function(t){dS6(t);}},
+{step:'STEP 7 / 7',chip:'⑦ / ⑦',
+ big:'⑦ 训练：<em>用预测值和 Label 训练网络</em>（从 D 抽 mini-batch），然后循环',
+ fx:'<div class="eqrow"><span class="lbl">batch</span><span class="m">D 里随机抽 32 条 (s,a,r,s′)（可含很旧的经验）</span></div>'
+ +'<div class="eqrow"><span class="lbl">loss</span><span class="m">(15.2 − 24.65)² ≈ 89.3（本条）→ batch Loss = 32 条平均</span></div>'
+ +'<div class="note" style="margin-top:6px">梯度下降一步（α≈0.1）：Q(sₜ,左) 15.2 → <b>16.1</b>（朝 24.65 爬了 0.94）。<b>回放的价值</b>：旧经验被反复利用、batch 内样本不相关 → 样本效率高、训练更稳。下一步循环再来 7 帧，成千上万轮后 Q 收敛到“好动作 Q 高”。</div>',
+ look:'8 条经验里 3 条被随机抽中（琥珀 ✓）；左：loss 逐行亮出；右：左柱朝 Label 爬一小步；流程条 1–6 全勾。',
+ tick:function(t){dS7(t);}}
+];
+var cur=0,st=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0;
+var dots=document.getElementById('dots');
+STEP.forEach(function(_,i){var b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','第 '+(i+1)+' 步');b.onclick=function(){cur=i;st=0;mount();};dots.appendChild(b);});
+function mount(){
+ var s=STEP[cur];
+ document.getElementById('stepno').textContent=s.step;
+ document.getElementById('big').innerHTML=s.big;
+ document.getElementById('fx').innerHTML=s.fx;
+ document.getElementById('look').textContent=s.look;
+ document.getElementById('stg').textContent=s.chip;
+ var ds=dots.children;for(var i=0;i<ds.length;i++)ds[i].className='dot'+(i===cur?' on':'');
+ st=0;s.tick(0);
+}
+document.getElementById('prev').onclick=function(){cur=(cur+STEP.length-1)%STEP.length;mount();};
+document.getElementById('next').onclick=function(){cur=(cur+1)%STEP.length;mount();};
+document.getElementById('play').onclick=function(){playing=!playing;this.textContent=playing?'暂停':'自动播放';};
+document.getElementById('spd').onchange=function(){speed=Number(this.value)||1;};
+function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;var dt=Math.min(50,ts-last);last=ts;if(playing){st+=dt*speed;STEP[cur].tick(st);}}
+mount();
+document.getElementById('play').textContent=playing?'暂停':'自动播放';
+requestAnimationFrame(frame);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{max-width:none!important;margin:0!important;padding:12px!important}
+#dqn .card,#rep .card{border-radius:14px!important}
+#dqn h3,#rep h3{font-size:22px}
+#dqn .big,#rep .big{font-size:21px;line-height:1.55}
+#dqn .note,#rep .note{font-size:15px;line-height:1.8}
+#dqn .look,#rep .look{font-size:15px}
+#dqn .formula,#rep .formula{font-size:15px}
+#dqn .lbl,#rep .lbl{font-size:13px}
+#dqn .stepno,#rep .stepno{font-size:12px}
+</style>
+</body></html>
