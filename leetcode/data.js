@@ -16,7 +16,7 @@ window.LEETCODE = [
     title: "DQN 训练过程",
     tag: "强化学习",
     method: "DQN",
-    demo: "assets/rl-dqn.html?v=20261209-2",
+    demo: "assets/rl-dqn.html?v=20261209-3",
     brief: "从环境交互到目标网络：七步拆开 DQN 的采样、回放、目标 Q 计算与参数更新；下面附经验回放的六帧专题解释。",
     steps: [
       "智能体与环境交互，把 (s, a, r, s′, done) 存进经验回放池",
