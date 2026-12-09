@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCA 例题演示</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:hidden;overflow-y:auto}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">PCA 例题：LaTeX 数学排版优化、矢量根号与横向转置矩阵</h2>
+<style>
+#wx .card{border-radius:16px;padding:16px 20px}
+#wx .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#wx h3{margin:0;font-size:18px;font-weight:500}
+#wx .plot{border:1px solid var(--border);border-radius:12px;background:var(--surface-0);overflow:hidden}
+#wx svg.stage{display:block;width:100%;height:auto}
+#wx .gd{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#wx .stepno{font-size:11px;letter-spacing:.14em;color:var(--c-teal-text);font-weight:500}
+#wx .big{font-size:16px;font-weight:500;line-height:1.6;border-left:3px solid var(--c-teal);padding:2px 0 2px 12px;margin:0;color:var(--text-primary)}
+#wx .big em{font-style:normal;color:var(--c-teal-text)}
+#wx .formula{padding:14px 18px;border-radius:12px;background:var(--surface-2);color:var(--text-primary);font-size:14.5px;line-height:2.1}
+#wx .m{font-family:"STIX Two Math","Cambria Math","Times New Roman",Georgia,serif;font-size:16px;letter-spacing:.01em;font-weight:400}
+#wx .m i{font-style:italic}
+#wx .m .rm{font-style:normal}
+#wx .m sub,#wx .m sup{font-size:.7em;line-height:0}
+#wx .m sub{vertical-align:-.22em}
+#wx .m sup{vertical-align:.44em}
+#wx .bar-top{display:inline-block;position:relative}
+#wx .bar-top::before{content:"";position:absolute;left:.04em;right:.04em;top:.28em;border-top:1.25px solid currentColor}
+#wx .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2;font-size:.94em}
+#wx .frac .ft{padding:0 5px 3px}
+#wx .frac .fb{padding:3px 5px 0;border-top:1.2px solid currentColor}
+#wx .rad{position:relative;display:inline-block;padding-left:.66em;vertical-align:middle;margin:0 2px}
+#wx .rad .rsvg{position:absolute;left:0;top:0;width:.66em;height:100%;overflow:visible;pointer-events:none}
+#wx .rad .rbody{display:inline-block;border-top:1.25px solid currentColor;padding:2px 3px 0 2px;line-height:1.25}
+#wx .mx,#wx .det{display:inline-grid;grid-template-columns:auto auto;column-gap:12px;row-gap:1px;padding:3px 9px;position:relative;vertical-align:middle;margin:0 2px;line-height:1.35}
+#wx .mx.m23{grid-template-columns:auto auto auto}
+#wx .mx.m12{grid-template-columns:auto auto;row-gap:0;padding:2px 9px}
+#wx .mx::before,#wx .mx::after{content:"";position:absolute;top:1px;bottom:1px;width:6px;border:1.35px solid currentColor}
+#wx .mx::before{left:0;border-right:none}
+#wx .mx::after{right:0;border-left:none}
+#wx .det::before,#wx .det::after{content:"";position:absolute;top:1px;bottom:1px;border-left:1.35px solid currentColor}
+#wx .det::before{left:1px}
+#wx .det::after{right:1px}
+#wx .mc{text-align:center;min-width:16px;font-style:normal}
+#wx .eqrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+#wx .lbl{flex:none;font-family:var(--font-sans);font-size:11px;color:var(--text-muted);background:var(--surface-1);border:1px solid var(--border);border-radius:5px;padding:1px 8px;line-height:1.5}
+#wx .lbl.num{color:var(--c-teal-text);border-color:var(--c-teal);background:var(--c-teal-fill)}
+#wx .note{font-family:var(--font-sans);font-size:12.5px;line-height:1.85;color:var(--text-muted)}
+#wx .live{color:var(--c-teal-text);font-weight:500;background:var(--c-teal-fill);border-radius:4px;padding:0 5px}
+#wx .vecrow{display:flex;justify-content:center;align-items:center;gap:28px;margin:8px 0;flex-wrap:wrap}
+#wx .look{font-size:12.5px;line-height:1.8;color:var(--text-secondary);border:1px dashed var(--border-strong);border-radius:10px;padding:10px 14px}
+#wx .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#wx .dots{display:flex;gap:6px;align-items:center;margin-left:auto}
+#wx .dot{width:8px;height:8px;border-radius:50%;padding:0;border:0;background:var(--border-strong);cursor:pointer}
+#wx .dot.on{background:var(--c-teal);transform:scale(1.35)}
+</style>
+<div id="wx">
+<div class="card">
+<div class="head"><h3>例题：PCA 把 2D 投影成 1D</h3><span class="chip c-teal" id="stg">① / ⑦</span></div>
+<div class="plot"><svg class="stage" id="wpv" viewBox="0 0 640 360" role="img"><title>PCA 例题动画</title><desc>题目加六步：中心化、协方差矩阵、特征值、特征向量、投影、方差总结。</desc><g id="wvp"></g></svg></div>
+<div class="gd">
+<span class="stepno" id="wstepno">STEP 1 / 7</span>
+<p class="big" id="wbig"></p>
+<div class="formula" id="wfx"></div>
+<div class="look" id="wlook"></div>
+</div>
+<div class="bar">
+<button id="wprev">上一步</button>
+<button id="wplay" class="primary">暂停</button>
+<button id="wnext">下一步</button>
+<label class="muted" for="wspd">速度</label>
+<select id="wspd"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<div class="dots" id="wdots"></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var S13=Math.sqrt(13);
+var X=[[9,11],[10,11],[11,14]],MEAN=[10,12],XC=[[-1,-1],[0,-1],[1,2]];
+var NV=Math.sqrt(26+4*S13),U=[3/NV,(2+S13)/NV],U2=[-U[1],U[0]];
+var LAM1=(4+S13)/2,SL1=Math.sqrt(LAM1),SL2=Math.sqrt((4-S13)/2);
+var Y=[0,1,2].map(function(i){return U[0]*XC[i][0]+U[1]*XC[i][1];});
+var CX=320,CY=182,S=30;
+function ease(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+var vp=document.getElementById('wvp');
+function el(t,a,x){var n=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)n.setAttribute(k,a[k]);if(x!==undefined)n.textContent=x;return n;}
+function txt(g,x,y,s,col,size,serif){
+  var a={x:x,y:y,fill:col,'font-size':size||12,'text-anchor':'middle','paint-order':'stroke',stroke:'var(--surface-0)','stroke-width':4};
+  if(serif){a['font-family']='"STIX Two Math","Cambria Math","Times New Roman",Georgia,serif';a['font-style']='italic';}
+  g.appendChild(el('text',a,s));
+}
+function subTxt(g,x,y,base,sub,col,size){
+  var t=el('text',{x:x,y:y,fill:col,'font-size':size||12,'text-anchor':'middle','font-family':'"STIX Two Math","Times New Roman",Georgia,serif','paint-order':'stroke',stroke:'var(--surface-0)','stroke-width':4});
+  var t1=el('tspan',{'font-style':'italic'},base);
+  var t2=el('tspan',{dy:3,'font-size':(size||12)*0.72,'font-style':'italic'},sub);
+  t.appendChild(t1);t.appendChild(t2);g.appendChild(t);
+}
+function arrow(g,x1,y1,x2,y2,col,w){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-linecap':'round'}));var a=Math.atan2(y2-y1,x2-x1),h=8;g.appendChild(el('polygon',{points:x2+','+y2+' '+(x2-h*Math.cos(a-0.42))+','+(y2-h*Math.sin(a-0.42))+' '+(x2-h*Math.cos(a+0.42))+','+(y2-h*Math.sin(a+0.42)),fill:col}));}
+function seg(g,x1,y1,x2,y2,col,w,dash,op){g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none',opacity:(op===undefined)?1:op}));}
+function set(id,v){var n=document.getElementById(id);if(n)n.textContent=v;}
+function mx2(a,b,c,d){return '<span class="mx"><span class="mc">'+a+'</span><span class="mc">'+b+'</span><span class="mc">'+c+'</span><span class="mc">'+d+'</span></span>';}
+function m23(a,b,c,d,e,f){return '<span class="mx m23"><span class="mc">'+a+'</span><span class="mc">'+b+'</span><span class="mc">'+c+'</span><span class="mc">'+d+'</span><span class="mc">'+e+'</span><span class="mc">'+f+'</span></span>';}
+function m12(a,b){return '<span class="mx m12"><span class="mc">'+a+'</span><span class="mc">'+b+'</span></span>';}
+function vecT(a,b){return m12(a,b)+'<sup>T</sup>';}
+function det2(a,b,c,d){return '<span class="det"><span class="mc">'+a+'</span><span class="mc">'+b+'</span><span class="mc">'+c+'</span><span class="mc">'+d+'</span></span>';}
+function fr(t,b){return '<span class="frac"><span class="ft">'+t+'</span><span class="fb">'+b+'</span></span>';}
+function sq(inner){
+  return '<span class="rad"><svg class="rsvg" viewBox="0 0 13 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0.8 14 L3.5 12.6 L7.0 22.8 L12.4 0.65 L13.2 0.65" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rbody">'+inner+'</span></span>';
+}
+function xbar(){return '<span class="bar-top"><i>x</i></span>';}
+function sx(p){return[CX+p[0]*S,CY-p[1]*S];}
+function axes(g){
+  var o=sx([0,0]);
+  arrow(g,o[0]-155,o[1],o[0]+155,o[1],'var(--border-strong)',1.4);
+  arrow(g,o[0],o[1]+135,o[0],o[1]-135,'var(--border-strong)',1.4);
+  txt(g,o[0]+148,o[1]+18,'x','var(--text-muted)',13,true);
+  txt(g,o[0]+14,o[1]-128,'y','var(--text-muted)',13,true);
+}
+function miniAxes(g,cx,cy){
+  arrow(g,cx-95,cy,cx+95,cy,'var(--border-strong)',1.3);
+  arrow(g,cx,cy+90,cx,cy-90,'var(--border-strong)',1.3);
+  txt(g,cx+90,cy+15,'x','var(--text-muted)',11,true);
+  txt(g,cx+12,cy-82,'y','var(--text-muted)',11,true);
+}
+function dots3(g,pts,op){for(var i=0;i<pts.length;i++){var p=sx(pts[i]);g.appendChild(el('circle',{cx:p[0],cy:p[1],r:4.5,fill:'var(--c-teal)',opacity:(op===undefined)?0.95:op}));}}
+function labX(g){
+  var off=[[-22,20],[0,24],[18,-10]],subs=['c1','c2','c3'];
+  for(var i=0;i<3;i++){var p=sx(XC[i]);subTxt(g,p[0]+off[i][0],p[1]+off[i][1],'x',subs[i],'var(--text-secondary)',12);}
+}
+function cross(g,px,py,col,op){
+  seg(g,px-6,py,px+6,py,col,1.8,'none',op);
+  seg(g,px,py-6,px,py+6,col,1.8,'none',op);
+  g.appendChild(el('circle',{cx:px,cy:py,r:3,fill:col,opacity:(op===undefined)?1:op}));
+}
+function ellipse(g,a1,b1,op){
+  var pts='';
+  for(var i=0;i<=40;i++){var t=i/40*2*Math.PI;
+    var x=a1*Math.cos(t)*U[0]+b1*Math.sin(t)*U2[0];
+    var y=a1*Math.cos(t)*U[1]+b1*Math.sin(t)*U2[1];
+    var p=sx([x,y]);
+    pts+=(i===0?'M ':'L ')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';
+  }
+  g.appendChild(el('path',{d:pts+'Z',fill:'none',stroke:'var(--c-amber)','stroke-width':1.8,opacity:op}));
+}
+function uLine(half){return[sx([U[0]*half,U[1]*half]),sx([-U[0]*half,-U[1]*half])];}
+var R13=sq('13');
+var R26=sq('26 + 4'+sq('13'));
+var STEP=[
+{step:'STEP 1 / 7',chip:'① / ⑦',
+big:'① 题目：已知三个二维点，<em>用 PCA 投影成 1-D 标量</em>，并求投影后方差',
+fx:'<div class="eqrow"><span class="lbl">已知</span>三个二维观测点（横向加转置记为列向量）：</div>'
++'<div class="vecrow m"><span><i>x</i><sub>1</sub> = '+vecT('9','11')+'</span><span><i>x</i><sub>2</sub> = '+vecT('10','11')+'</span><span><i>x</i><sub>3</sub> = '+vecT('11','14')+'</span></div>'
++'<div class="eqrow"><span class="lbl">任务 1</span><span class="note">使用 PCA 将 2-D 数据投影为 1-D 标量</span> <span class="m"><i>z</i><sub>1</sub>, <i>z</i><sub>2</sub>, <i>z</i><sub>3</sub></span>。</div>'
++'<div class="eqrow"><span class="lbl">任务 2</span><span class="note">计算投影后数据的方差</span> <span class="m"><span class="rm">Var</span>(<i>z</i>)</span>。</div>'
++'<div class="eqrow"><span class="lbl">注</span><span class="note">计算结果保留根号形式。</span></div>',
+look:'图上三个点呈朝右上的窄带分布（红十字为样本均值中心）；紫色虚线为降维要保留的 1D 主方向。',
+tick:function(){
+  vp.innerHTML='';
+  var o1=[250,228];
+  arrow(vp,o1[0]-155,o1[1],o1[0]+155,o1[1],'var(--border-strong)',1.4);
+  arrow(vp,o1[0],o1[1]+112,o1[0],o1[1]-122,'var(--border-strong)',1.4);
+  txt(vp,o1[0]+148,o1[1]+20,'x','var(--text-muted)',13,true);
+  txt(vp,o1[0]+14,o1[1]-128,'y','var(--text-muted)',13,true);
+  seg(vp,236,258,344,58,'var(--c-purple)',2.2,'7 5',0.55);
+  txt(vp,396,52,'保留的 1D 方向（预告）','var(--c-purple)',11);
+  var f1=function(p){return[o1[0]+(p[0]-8.5)*38,o1[1]-(p[1]-10.5)*38];};
+  var pts=[f1([9,11]),f1([10,11]),f1([11,14])];
+  for(var i=0;i<3;i++)vp.appendChild(el('circle',{cx:pts[i][0],cy:pts[i][1],r:5,fill:'var(--c-teal)'}));
+  txt(vp,222,208,'x₁ = [9, 11]ᵀ','var(--text-secondary)',12,true);
+  txt(vp,324,224,'x₂ = [10, 11]ᵀ','var(--text-secondary)',12,true);
+  txt(vp,386,84,'x₃ = [11, 14]ᵀ','var(--text-secondary)',12,true);
+  var mm=f1([10,12]);
+  cross(vp,mm[0],mm[1],'var(--danger)');
+  txt(vp,mm[0]+50,mm[1]-10,'均值 = [10, 12]ᵀ','var(--danger)',12);
+  txt(vp,320,28,'三个点呈窄带分布 → 降到 1 维信息损失很小','var(--text-secondary)',12);
+}},
+{step:'STEP 2 / 7',chip:'② / ⑦',
+big:'② 中心化：PCA 只关心<em>相对分布</em>，先把原点移到数据中心',
+fx:'<div class="eqrow"><span class="lbl">均值</span><span class="m">'+xbar()+' = '+fr('1','3')+'(<i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> + <i>x</i><sub>3</sub>) = '+fr('1','3')+vecT('30','36')+' = '+vecT('10','12')+'</span></div>'
++'<div class="eqrow"><span class="lbl">去中心化</span><span class="m"><i>x</i><sub><i>c</i>1</sub> = <i>x</i><sub>1</sub> − '+xbar()+' = '+vecT('−1','−1')+' , &nbsp;<i>x</i><sub><i>c</i>2</sub> = '+vecT('0','−1')+' , &nbsp;<i>x</i><sub><i>c</i>3</sub> = '+vecT('1','2')+'</span></div>'
++'<div class="eqrow"><span class="lbl">矩阵</span><span class="m"><i>X</i><sub><i>c</i></sub> = [<i>x</i><sub><i>c</i>1</sub> &nbsp;<i>x</i><sub><i>c</i>2</sub> &nbsp;<i>x</i><sub><i>c</i>3</sub>] = '+m23('−1','0','1','−1','−1','2')+'</span></div>'
++'<div class="note" style="margin-top:6px">之后所有计算（协方差、主方向、投影）都绕原点进行，公式中不再出现均值。</div>',
+look:'左：原始坐标（红十字为均值）；右：每点减去均值后平滑移到以原点为中心，相对位置保持不变。',
+tick:function(t){
+  var cyc=t%4600,k=ease(Math.min(1,cyc/2200));
+  vp.innerHTML='';
+  miniAxes(vp,145,222);
+  var fL=function(p){return[145+(p[0]-8)*26,222-(p[1]-10)*26];};
+  for(var i=0;i<3;i++){var p=fL(X[i]);vp.appendChild(el('circle',{cx:p[0],cy:p[1],r:4.5,fill:'var(--c-teal)'}));}
+  var ml=fL([10,12]);
+  cross(vp,ml[0],ml[1],'var(--danger)');
+  txt(vp,ml[0]+40,ml[1]-10,'均值 [10,12]ᵀ','var(--danger)',11);
+  txt(vp,145,332,'原始坐标','var(--text-muted)',12);
+  miniAxes(vp,490,190);
+  var fR=function(p,i){
+    var ox=(p[0]-8)*26,oy=(p[1]-10)*26;
+    var tx=XC[i][0]*26,ty=XC[i][1]*26;
+    return[490+ox+(tx-ox)*k,190-(oy+(ty-oy)*k)];
+  };
+  var subsR=['c1','c2','c3'],offR=[[-22,16],[18,16],[16,-8]];
+  for(var i2=0;i2<3;i2++){
+    var q=fR(X[i2],i2);
+    vp.appendChild(el('circle',{cx:q[0],cy:q[1],r:4.5,fill:'var(--c-teal)'}));
+    if(k>0.85)subTxt(vp,q[0]+offR[i2][0],q[1]+offR[i2][1],'x',subsR[i2],'var(--text-secondary)',11);
+  }
+  var mr=[490+(2*26)*(1-k),190-(2*26)*(1-k)];
+  cross(vp,mr[0],mr[1],'var(--danger)');
+  if(k>0.85)txt(vp,490+40,180,'中心到原点','var(--danger)',11);
+  txt(vp,490,332,'中心化后','var(--text-muted)',12);
+  arrow(vp,255,180,365,180,'var(--c-amber)',2.5);
+  txt(vp,310,162,'每点减均值','var(--c-amber)',12);
+  txt(vp,320,28,'中心化：把原点移到数据中心（左 → 右）','var(--text-secondary)',12);
+}},
+{step:'STEP 3 / 7',chip:'③ / ⑦',
+big:'③ 协方差矩阵：<span class="m"><i>C</i> = '+fr('1','<i>n</i> − 1')+' <i>X</i><sub><i>c</i></sub> <i>X</i><sub><i>c</i></sub><sup>T</sup></span>，描述各方向分散程度',
+fx:'<div class="eqrow"><span class="lbl">定义</span><span class="m"><i>C</i> = '+fr('1','<i>n</i> − 1')+' <i>X</i><sub><i>c</i></sub> <i>X</i><sub><i>c</i></sub><sup>T</sup></span><span class="note">（n = 3，故 n − 1 = 2）</span></div>'
++'<div class="eqrow"><span class="lbl">相乘</span><span class="m"><i>X</i><sub><i>c</i></sub> <i>X</i><sub><i>c</i></sub><sup>T</sup> = '+m23('−1','0','1','−1','−1','2')+' '+m23('−1','0','1','−1','−1','2')+'<sup>T</sup> = '+mx2('2','3','3','6')+'</span></div>'
++'<div class="eqrow"><span class="lbl">除以</span><span class="m"><i>C</i> = '+fr('1','2')+mx2('2','3','3','6')+' = '+mx2('1','1.5','1.5','3')+'</span></div>'
++'<div class="note" style="margin-top:6px">对角线 (1, 3) 是两轴方差；副对角线 1.5 ≠ 0 说明数据倾斜，需要找方差最大的斜方向。</div>',
+look:'青色点为中心化后的数据；琥珀椭圆为方差轮廓，长轴即为方差最大的方向。',
+tick:function(t){
+  vp.innerHTML='';
+  axes(vp);
+  var pu=1+0.06*Math.sin(t/280);
+  ellipse(vp,SL1*pu,SL2*pu,0.9);
+  var ab=uLine(SL1*pu);
+  seg(vp,ab[0][0],ab[0][1],ab[1][0],ab[1][1],'var(--c-purple)',2,'none',0.7);
+  dots3(vp,XC,0.95);
+  labX(vp);
+  txt(vp,320,28,'协方差矩阵：副对角 1.5 ≠ 0 说明存在斜向相关性','var(--text-secondary)',12);
+  txt(vp,320,342,'方差椭圆：长轴 = 方差最大的方向','var(--c-amber)',12);
+}},
+{step:'STEP 4 / 7',chip:'④ / ⑦',
+big:'④ 求解特征值：<em>方差最大的方向</em>对应最大特征值 <span class="m"><i>λ</i><sub>1</sub></span>',
+fx:'<div class="eqrow"><span class="lbl">特征方程</span><span class="m"><span class="rm">det</span>(<i>C</i> − <i>λI</i>) = '+det2('1 − <i>λ</i>','1.5','1.5','3 − <i>λ</i>')+' = (1 − <i>λ</i>)(3 − <i>λ</i>) − 2.25 = 0</span></div>'
++'<div class="eqrow"><span class="lbl">化简</span><span class="m"><i>λ</i><sup>2</sup> − 4<i>λ</i> + 0.75 = 0</span></div>'
++'<div class="eqrow"><span class="lbl">求根</span><span class="m"><i>λ</i> = '+fr('4 ± '+sq('16 − 3'),'2')+' = '+fr('4 ± '+R13,'2')+'</span></div>'
++'<div class="eqrow"><span class="lbl num">保留</span><span class="m"><i>λ</i><sub>1</sub> = '+fr('4 + '+R13,'2')+' ≈ 3.80</span><span class="note">（最大方差方向，保留）</span></div>'
++'<div class="eqrow"><span class="lbl">丢掉</span><span class="m"><i>λ</i><sub>2</sub> = '+fr('4 − '+R13,'2')+' ≈ 0.20</span><span class="note">（最小方差方向，舍去）</span></div>'
++'<div class="note" style="margin-top:6px">迹检验：<span class="m"><i>λ</i><sub>1</sub> + <i>λ</i><sub>2</sub> = 4 = 1 + 3 = <span class="rm">trace</span>(<i>C</i>)</span>，总方差守恒。</div>',
+look:'紫箭头长度 = √λ₁ ≈ 1.95（标准差），琥珀箭头长度 = √λ₂ ≈ 0.45。',
+tick:function(t){
+  var cyc=t%5800;
+  var k1=ease(Math.min(1,cyc/1600)),k2=ease(Math.max(0,Math.min(1,(cyc-2800)/1600)));
+  vp.innerHTML='';
+  axes(vp);
+  ellipse(vp,SL1,SL2,0.5);
+  dots3(vp,XC,0.85);
+  labX(vp);
+  var o=sx([0,0]);
+  if(k1>0.01){
+    var p1=sx([U[0]*SL1*k1,U[1]*SL1*k1]);
+    arrow(vp,o[0],o[1],p1[0],p1[1],'var(--c-purple)',3.4);
+    if(k1>0.92)txt(vp,p1[0]+54,p1[1]-16,'λ₁ ≈ 3.80（保留）','var(--c-purple)',12);
+  }
+  if(k2>0.01){
+    var p2=sx([U2[0]*SL2*k2*2.4,U2[1]*SL2*k2*2.4]);
+    arrow(vp,o[0],o[1],p2[0],p2[1],'var(--c-amber)',2.4);
+    if(k2>0.92)txt(vp,p2[0]-48,p2[1]+28,'λ₂ ≈ 0.20（舍去）','var(--c-amber)',12);
+  }
+  txt(vp,320,28,'解特征方程，选取最大特征值 λ₁','var(--text-secondary)',12);
+}},
+{step:'STEP 5 / 7',chip:'⑤ / ⑦',
+big:'⑤ 求解特征向量 <span class="m"><i>u</i></span>：把 <span class="m"><i>λ</i><sub>1</sub></span> 代回，解出主成分方向',
+fx:'<div class="eqrow"><span class="lbl">方程</span><span class="m">(<i>C</i> − <i>λ</i><sub>1</sub><i>I</i>)<i>v</i> = 0 &implies; (−2 − '+R13+')<i>v</i><sub>1</sub> + 3<i>v</i><sub>2</sub> = 0</span></div>'
++'<div class="eqrow"><span class="lbl">特解</span><span class="m"><i>v</i> = '+vecT('3','2 + '+R13)+'</span></div>'
++'<div class="eqrow"><span class="lbl">模长</span><span class="m">‖<i>v</i>‖ = '+sq('3<sup>2</sup> + (2 + '+R13+')<sup>2</sup>')+' = '+R26+'</span></div>'
++'<div class="eqrow"><span class="lbl num">单位向量</span><span class="m"><i>u</i> = '+fr('1',R26)+vecT('3','2 + '+R13)+' ≈ '+vecT('0.47','0.88')+'</span></div>'
++'<div class="note" style="margin-top:6px">2D 降到 1D 时，单位特征向量 <span class="m"><i>u</i></span> 即为旋转矩阵 <span class="m"><i>R</i></span> 的第一列，降维只保留这一方向。</div>',
+look:'紫线为保留的 u 方向，青虚线为正交舍去方向 u₂，青色箭头为单位向量 u 生长动画。',
+tick:function(t){
+  var cyc=t%3600,k=ease(Math.min(1,cyc/1500));
+  vp.innerHTML='';
+  axes(vp);
+  var ab=uLine(3.8);
+  seg(vp,ab[0][0],ab[0][1],ab[1][0],ab[1][1],'var(--c-purple)',3,'9 6',0.95);
+  var o=sx([0,0]);
+  seg(vp,o[0]-U2[0]*64,o[1]-U2[1]*64,o[0]+U2[0]*64,o[1]+U2[1]*64,'var(--c-teal)',1.8,'5 4',0.6);
+  var up=sx([U[0]*1.7*k,U[1]*1.7*k]);
+  if(k>0.05)arrow(vp,o[0],o[1],up[0],up[1],'var(--c-teal)',3.2);
+  if(k>0.85)txt(vp,up[0]+42,up[1]-8,'u（单位长度）','var(--c-teal-text)',12);
+  txt(vp,320,28,'单位特征向量 u 即主成分方向','var(--c-purple)',12);
+  txt(vp,320,342,'青虚线：u₂ ⊥ u（被丢掉的方向）','var(--c-teal-text)',12);
+  dots3(vp,XC,0.7);
+  labX(vp);
+}},
+{step:'STEP 6 / 7',chip:'⑥ / ⑦',
+big:'⑥ 投影为 1-D 标量：<span class="m"><i>z</i><sub><i>i</i></sub> = <i>x</i><sub><i>ci</i></sub><sup>T</sup> <i>u</i></span>',
+fx:'<div class="eqrow"><span class="lbl">公式</span><span class="m"><i>z</i><sub><i>i</i></sub> = <i>x</i><sub><i>ci</i></sub><sup>T</sup> <i>u</i></span><span class="note">（中心化向量与单位方向 u 的内积）</span></div>'
++'<div class="eqrow"><span class="lbl"><i>z</i><sub>1</sub></span><span class="m">'+m12('−1','−1')+' <i>u</i> = '+fr('−5 − '+R13,R26)+' ≈ −1.35</span></div>'
++'<div class="eqrow"><span class="lbl"><i>z</i><sub>2</sub></span><span class="m">'+m12('0','−1')+' <i>u</i> = '+fr('−(2 + '+R13+')',R26)+' ≈ −0.88</span></div>'
++'<div class="eqrow"><span class="lbl"><i>z</i><sub>3</sub></span><span class="m">'+m12('1','2')+' <i>u</i> = '+fr('7 + 2'+R13,R26)+' ≈ 2.24</span></div>'
++'<div class="note" style="margin-top:6px">几何意义：把每个点垂直压到紫线上，红点沿紫线到原点的带符号距离即标量 <span class="m"><i>z</i><sub><i>i</i></sub></span>。</div>',
+look:'琥珀虚线为垂直投影过程，紫线上的红点与底部一维数轴一一对应。',
+tick:function(t){
+  var cyc=t%5800;
+  vp.innerHTML='';
+  axes(vp);
+  var ab=uLine(3.8);
+  seg(vp,ab[0][0],ab[0][1],ab[1][0],ab[1][1],'var(--c-purple)',3,'none',0.9);
+  txt(vp,210,72,'u（保留）','var(--c-purple)',12);
+  for(var i=0;i<3;i++){
+    var qi=ease(Math.max(0,Math.min(1,(cyc-(300+i*750))/700)));
+    if(qi>0){
+      var foot=sx([U[0]*Y[i],U[1]*Y[i]]),pp=sx(XC[i]);
+      seg(vp,pp[0],pp[1],pp[0]+(foot[0]-pp[0])*qi,pp[1]+(foot[1]-pp[1])*qi,'var(--c-amber)',1.4,'3 3',0.85);
+      if(qi>0.92)vp.appendChild(el('circle',{cx:foot[0],cy:foot[1],r:3.8,fill:'var(--danger)',stroke:'var(--surface-0)','stroke-width':1}));
+    }
+  }
+  dots3(vp,XC);
+  labX(vp);
+  seg(vp,150,330,500,330,'var(--border-strong)',1.4);
+  arrow(vp,500,330,516,330,'var(--border-strong)',1.4);
+  txt(vp,532,334,'z','var(--text-muted)',13,true);
+  seg(vp,CX,324,CX,336,'var(--border-strong)',1.4);
+  var vlab=[[254,316,'z₁ ≈ −1.35'],[286,298,'z₂ ≈ −0.88'],[423,316,'z₃ ≈ 2.24']];
+  for(var i2=0;i2<3;i2++){
+    var qi2=ease(Math.max(0,Math.min(1,(cyc-(300+i2*750))/700)));
+    if(qi2>0.92){
+      var px=CX+Y[i2]*46;
+      vp.appendChild(el('circle',{cx:px,cy:330,r:4.2,fill:'var(--danger)'}));
+      txt(vp,vlab[i2][0],vlab[i2][1],vlab[i2][2],'var(--text-secondary)',11);
+    }
+  }
+  txt(vp,320,352,'投影后的 1D 数据（标量 z₁, z₂, z₃）','var(--text-secondary)',11);
+  txt(vp,320,28,'每个点沿法线垂直投影到 u 上 → 1D 标量','var(--text-secondary)',12);
+}},
+{step:'STEP 7 / 7',chip:'⑦ / ⑦',
+big:'⑦ 总结：投影后方差 = <span class="m"><i>λ</i><sub>1</sub></span>（无需重算）',
+fx:'<div class="eqrow"><span class="lbl">性质</span><span class="note">数据在特征向量方向投影后的方差，严格等于对应的特征值：</span></div>'
++'<div class="eqrow"><span class="lbl num">答案</span><span class="m"><span class="rm">Var</span>(<i>z</i>) = <i>λ</i><sub>1</sub> = '+fr('4 + '+R13,'2')+' ≈ 3.80</span></div>'
++'<div class="eqrow"><span class="lbl">验证</span><span class="m">'+fr('1','2')+'(<i>z</i><sub>1</sub><sup>2</sup> + <i>z</i><sub>2</sub><sup>2</sup> + <i>z</i><sub>3</sub><sup>2</sup>) ≈ '+fr('1','2')+'(1.83 + 0.78 + 5.00) ≈ <span class="live" id="wvar">—</span> ≈ 3.80</span></div>'
++'<div class="note" style="margin-top:6px">全流程：中心化 → <span class="m"><i>C</i></span> → 最大特征值 <span class="m"><i>λ</i><sub>1</sub></span> → 特征向量 <span class="m"><i>u</i></span> → 投影 <span class="m"><i>z</i><sub><i>i</i></sub></span>；舍去的方差仅 <span class="m"><i>λ</i><sub>2</sub> ≈ 0.20</span>（约 5%）。</div>',
+look:'红点依次落下时，右侧实算方差数值同步收敛到 3.80，验证 Var(z) = λ₁。',
+tick:function(t){
+  var cyc=t%5800;
+  vp.innerHTML='';
+  axes(vp);
+  var ab=uLine(3.8);
+  seg(vp,ab[0][0],ab[0][1],ab[1][0],ab[1][1],'var(--c-purple)',3,'none',0.9);
+  txt(vp,210,72,'u（保留）','var(--c-purple)',12);
+  var nDone=0,sumsq=0;
+  for(var i=0;i<3;i++){
+    var qi=ease(Math.max(0,Math.min(1,(cyc-(300+i*750))/700)));
+    if(qi>0){
+      var foot=sx([U[0]*Y[i],U[1]*Y[i]]),pp=sx(XC[i]);
+      seg(vp,pp[0],pp[1],pp[0]+(foot[0]-pp[0])*qi,pp[1]+(foot[1]-pp[1])*qi,'var(--c-amber)',1.4,'3 3',0.85);
+      if(qi>0.92){vp.appendChild(el('circle',{cx:foot[0],cy:foot[1],r:3.8,fill:'var(--danger)',stroke:'var(--surface-0)','stroke-width':1}));nDone++;sumsq+=Y[i]*Y[i];}
+    }
+  }
+  dots3(vp,XC);
+  labX(vp);
+  if(nDone>=2)set('wvar',(sumsq/(nDone-1)).toFixed(2));
+  seg(vp,150,330,500,330,'var(--border-strong)',1.4);
+  arrow(vp,500,330,516,330,'var(--border-strong)',1.4);
+  txt(vp,532,334,'z','var(--text-muted)',13,true);
+  seg(vp,CX,324,CX,336,'var(--border-strong)',1.4);
+  var zlab=['z₁','z₂','z₃'];
+  for(var i2=0;i2<3;i2++){
+    var qi2=ease(Math.max(0,Math.min(1,(cyc-(300+i2*750))/700)));
+    if(qi2>0.92){
+      var px=CX+Y[i2]*46;
+      vp.appendChild(el('circle',{cx:px,cy:330,r:4.2,fill:'var(--danger)'}));
+      txt(vp,px+(i2===1?-6:0),316+(i2===1?-14:0),zlab[i2],'var(--text-secondary)',12,true);
+    }
+  }
+  txt(vp,320,28,'投影后方差 = λ₁ = (4+√13)/2 ≈ 3.80','var(--text-secondary)',12);
+}}
+];
+var cur=0,st=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0;
+var dots=document.getElementById('wdots');
+STEP.forEach(function(_,i){var b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','第 '+(i+1)+' 步');b.onclick=function(){cur=i;st=0;mount();};dots.appendChild(b);});
+function mount(){
+  var s=STEP[cur];
+  document.getElementById('wstepno').textContent=s.step;
+  document.getElementById('wbig').innerHTML=s.big;
+  document.getElementById('wfx').innerHTML=s.fx;
+  document.getElementById('wlook').textContent=s.look;
+  document.getElementById('stg').textContent=s.chip;
+  var ds=dots.children;
+  for(var i=0;i<ds.length;i++)ds[i].className='dot'+(i===cur?' on':'');
+  st=0;s.tick(0);
+}
+document.getElementById('wprev').onclick=function(){cur=(cur+STEP.length-1)%STEP.length;mount();};
+document.getElementById('wnext').onclick=function(){cur=(cur+1)%STEP.length;mount();};
+document.getElementById('wplay').onclick=function(){playing=!playing;this.textContent=playing?'暂停':'自动播放';};
+document.getElementById('wspd').onchange=function(){speed=Number(this.value)||1;};
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(!last)last=ts;
+  var dt=Math.min(50,ts-last);last=ts;
+  if(playing){st+=dt*speed;STEP[cur].tick(st);}
+}
+mount();
+document.getElementById('wplay').textContent=playing?'暂停':'自动播放';
+requestAnimationFrame(frame);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{background:transparent!important;padding:10px!important;max-width:none!important;margin:0!important}
+.card{border-radius:14px!important}
+body{font-size:14.5px}
+#wx .big{font-size:16px}
+#wx h3{font-size:16px}
+#wx .formula{font-size:13px}
+#wx .look{font-size:12.5px}
+#wx .m{font-size:14px}
+#wx .stepno{font-size:10.5px}
+#wx .lbl{font-size:10.5px}
+#wx .note{font-size:12px}
+#wx svg.stage{max-width:720px;display:block;margin:0 auto;width:100%}
+</style>
+</body></html>

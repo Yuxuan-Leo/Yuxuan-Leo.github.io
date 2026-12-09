@@ -161,7 +161,13 @@
         if (h > 200 && Math.abs(h - (parseInt(f.style.height, 10) || 0)) > 4) f.style.height = h + "px";
       } catch (e) {}
     }
-    function fitAll() { [].forEach.call(document.querySelectorAll("iframe"), fitFrame); }
+    window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.type === "demo-height" && typeof d.h === "number" && d.h > 80) {
+      [].forEach.call(document.querySelectorAll(".f-demo iframe"), function (f) { f.style.height = d.h + "px"; });
+    }
+  });
+  function fitAll() { [].forEach.call(document.querySelectorAll("iframe"), fitFrame); }
     setInterval(fitAll, 600);
     document.addEventListener("click", function () { setTimeout(fitAll, 120); }, true);
 
