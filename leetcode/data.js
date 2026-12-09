@@ -16,7 +16,7 @@ window.LEETCODE = [
     title: "主成分分析 PCA",
     tag: "机器学习",
     method: "PCA",
-    demo: "assets/pca-story.html",
+    demo: "assets/pca-story.html?v=20261209-2",
     brief: "从「找一条让数据摊得最开的方向」出发，一步步走到协方差矩阵、特征值与特征向量，最后完成降维与投影。十步动画，每一步只加一个概念。",
     steps: [
       "先看中心化后的数据：哪个方向上的投影方差最大，那个方向就是第一主成分",
