@@ -13,6 +13,27 @@
 window.LEETCODE = [
   {
     id: "",
+    title: "策略梯度与 REINFORCE",
+    tag: "强化学习",
+    method: "策略梯度",
+    demo: "assets/policy-gradient.html?v=20261210-3",
+    brief: "策略网络直接学「在状态 s 下每个动作被选中的概率」；从目标函数、对数梯度技巧到 REINFORCE，十二帧把公式一步步推出来，并对照 DQN 讲清差别。",
+    steps: [
+      "策略网络输出动作概率 πθ(a|s)，目标是让期望回报 J(θ) 尽量大",
+      "轨迹太多算不完，就用当前策略采 N 条轨迹求平均来估计期望",
+      "用 log 技巧把「轨迹概率的梯度」改写成可采样的期望，环境项对 θ 无梯度",
+      "加完蒙特卡洛采样流程，就是 REINFORCE：跑完整回合，用回报加权更新 log π"
+    ],
+    note: "讲解主线参考《强化学习 · 策略网络》4.1–4.3；后半段 REINFORCE 的例子与「为什么要重采样」参考 Zachary Huang 的 10 分钟讲解。",
+    created: "2026-12-10 11:30",
+    updated: "2026-12-10 11:30",
+    links: [
+      { label: "视频 · 策略网络 4.1–4.3", url: "https://www.bilibili.com/video/BV1nz5t6nEYX/?share_source=copy_web&vd_source=074f1c2ffec58bf8808e36b31db2165e" },
+      { label: "视频 · 10 分钟理解 REINFORCE", url: "https://www.bilibili.com/video/BV1MMxq6XEYB/?p=2&share_source=copy_web&vd_source=074f1c2ffec58bf8808e36b31db2165e" }
+    ]
+  },
+  {
+    id: "",
     title: "手把手「发明」线段树",
     tag: "树",
     method: "线段树",

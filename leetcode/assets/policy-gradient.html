@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>policy_gradient_coherent_story</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">重新组织叙事的策略梯度到 REINFORCE 十二帧讲解，每帧带承接与问题过渡</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kick{font-size:11px;letter-spacing:.12em;color:var(--accent)}.tt{font-family:Georgia,'Songti SC','SimSun',serif;font-size:21px;font-weight:500;margin:2px 0 3px}.desc,.cap{font-size:13px;color:var(--text-muted);margin:0 0 10px}.cap{font-size:12px;margin:5px 0 0}
+.frame{display:none}.frame.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stack{display:flex;flex-direction:column;gap:9px}.card{border:1px solid var(--border);border-radius:9px;background:var(--surface-1);padding:11px 13px}.card h4{font-size:14px;font-weight:500;margin:0 0 5px}.card p{font-size:13px;color:var(--text-secondary);margin:3px 0}
+.note{border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:9px 12px;background:var(--surface-1);font-size:13px;color:var(--text-secondary)}.warn{border-left-color:var(--warning);background:var(--bg-warning)}.good{border-left-color:var(--success);background:var(--bg-success)}.next{border-left-color:var(--border-strong);background:transparent}.em{font-weight:500;color:var(--text-primary)}
+.fcard{border:1px solid var(--border-strong);border-radius:10px;padding:13px;background:var(--surface-2);text-align:center}.math{font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.7;color:var(--text-primary)}.math i{font-style:italic}.mathline{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}.big{font-size:1.25em}.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15;margin:0 3px}.frac .n{border-bottom:1px solid currentColor;padding:0 6px}.sum{display:inline-grid;grid-template-rows:auto auto auto;justify-items:center;vertical-align:middle;line-height:1;margin:0 4px}.sum .lim{font-size:13px;line-height:1.1}.sum .sigma{font-size:34px;line-height:1.05}.pol{color:var(--c-teal)}.env{color:var(--c-coral)}.rew{color:var(--c-amber)}.off{opacity:.42;text-decoration:line-through}
+.chipnav{display:flex;gap:5px;flex-wrap:wrap}.chipnav button{font-size:11px;border-radius:99px;padding:4px 8px}.chipnav button.on{border-color:var(--accent);color:var(--accent);background:var(--bg-accent)}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;margin-top:10px}.seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.seg button{border:0;border-left:1px solid var(--border);border-radius:0;font-family:var(--font-mono);font-size:12px}.seg button:first-child{border-left:0}.seg button.on{background:var(--bg-accent);color:var(--accent)}.spacer{flex:1}
+.flow{display:flex;align-items:stretch;justify-content:center;gap:7px;flex-wrap:wrap}.fnode{border:1px solid var(--border);border-radius:8px;background:var(--surface-1);padding:8px 11px;font-size:12.5px;text-align:center;flex:1;min-width:105px}.farrow{align-self:center;color:var(--text-muted)}.strip{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-family:Georgia,serif;font-size:16px}.cell{border:1px solid var(--border);border-radius:6px;padding:4px 9px;background:var(--surface-1)}.sep{color:var(--text-muted)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vcard{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface-1)}.vcard.pg{border-top:3px solid var(--accent)}.vcard.dqn{border-top:3px solid var(--border-strong)}.vcard h4{font-size:15px;font-weight:500;margin:3px 0 7px}.vtag{font-size:11px;color:var(--text-muted)}.vrow{display:grid;grid-template-columns:60px 1fr;gap:8px;padding:6px 0;border-top:1px dashed var(--border);font-size:12.5px;color:var(--text-secondary)}.vk{font-size:11px;color:var(--text-muted)}
+.bars{display:grid;gap:8px}.brow{display:grid;grid-template-columns:42px 1fr 38px;gap:8px;align-items:center;font-size:12px}.track{height:11px;background:var(--surface-2);border-radius:6px;overflow:hidden}.fill{display:block;height:100%;width:var(--w);background:var(--c-teal);border-radius:6px}
+.drow{display:grid;grid-template-columns:25px 1fr;gap:2px 9px;border:1px solid var(--border);border-radius:8px;padding:8px 11px;background:var(--surface-1)}.dnum{width:22px;height:22px;border-radius:50%;border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font:11px var(--font-mono)}.why{grid-column:2;font-size:12px;color:var(--text-muted);margin:0}.bridge{border:1px solid var(--accent);border-radius:9px;background:var(--bg-accent);padding:10px 13px}.bridge h4{font-size:13px;color:var(--accent);margin:0 0 4px}.bridge p{font-size:13px;color:var(--text-secondary);margin:4px 0}.identity{background:var(--surface-1);border:1px solid var(--border-strong);border-radius:7px;padding:3px 8px}.down{text-align:center;color:var(--accent);font-size:12px}
+.money{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.mcard{border:1px solid var(--border);border-radius:9px;padding:12px 10px;text-align:center;background:var(--surface-1)}.mcard strong{display:block;font-family:Georgia,serif;font-size:24px;font-weight:500;margin:4px 0}.mcard span{font-size:12px;color:var(--text-muted)}
+.eval{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:9px 12px;background:var(--surface-1);font-size:13px}.eval.bad{border-color:var(--danger);background:var(--bg-danger)}.eval.good{border-color:var(--success);background:var(--bg-success)}.eval .result{font-weight:500;white-space:nowrap}
+.steps{display:grid;gap:8px}.step{display:grid;grid-template-columns:30px 1fr;gap:10px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface-1)}.step b{width:26px;height:26px;border-radius:50%;background:var(--bg-accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font:500 12px var(--font-mono)}.step h4{font-size:14px;margin:0 0 3px;font-weight:500}.step p{font-size:13px;color:var(--text-secondary);margin:2px 0}
+@media(max-width:650px){.grid2,.vs,.money{grid-template-columns:1fr}.math{font-size:17px}.chipnav button{padding:4px 7px}.eval{grid-template-columns:1fr}.eval .result{white-space:normal}}
+</style>
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px"><div class="chipnav" id="chips"><button class="on">① 网络</button><button>② DQN</button><button>③ 目标</button><button>④ 采样</button><button>⑤ 梯度</button><button>⑥ 分解</button><button>⑦ 算法</button><button>⑧ 问题</button><button>⑨ 修正</button><button>⑩ 倒推</button><button>⑪ Loss</button><button>⑫ 重采样</button></div><span id="prog" class="cap" style="margin:0">STEP 1 / 12</span></div>
+
+<section class="frame active">
+ <span class="kick">STEP 1 / 12 · 从策略开始</span><h3 class="tt">策略网络到底学什么？</h3><p class="desc">它不直接给动作打分，而是学习：在状态 s 下，每个动作应该有多大被选中的概率。</p>
+ <div class="flow"><div class="fnode"><strong>状态 s</strong><br>游戏画面 / 观测</div><span class="farrow">→</span><div class="fnode"><strong>策略网络 π<sub>θ</sub></strong><br>输出层经过 softmax</div><span class="farrow">→</span><div class="fnode" style="min-width:180px"><div class="bars"><div class="brow"><span>← 左</span><div class="track"><span class="fill" style="--w:12%"></span></div><span>12%</span></div><div class="brow"><span>→ 右</span><div class="track"><span class="fill" style="--w:70%"></span></div><span>70%</span></div><div class="brow"><span>↑ 跳</span><div class="track"><span class="fill" style="--w:18%"></span></div><span>18%</span></div></div></div></div>
+ <div class="note" style="margin-top:10px">采样动作时遵循这个概率分布，因此探索不是外挂，而是策略本身的一部分。</div><div class="note next" style="margin-top:8px">这和熟悉的 DQN 有什么本质区别？下一帧先把两条路线分清。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 2 / 12 · 承接策略网络</span><h3 class="tt">DQN 学“值多少”，策略网络学“选多少”</h3><p class="desc">上一帧直接输出动作概率；DQN 则先学动作价值，再由价值间接决定动作。</p>
+ <div class="vs"><div class="vcard dqn"><span class="vtag">DQN · 价值方法</span><h4>学 Q(s,a)，再取最大</h4><div class="vrow"><span class="vk">网络输出</span><span>每个动作的 Q 值</span></div><div class="vrow"><span class="vk">选动作</span><span>argmax Q，确定性</span></div><div class="vrow"><span class="vk">探索</span><span>靠 ε-greedy 外挂</span></div><div class="vrow"><span class="vk">更新</span><span>走一步即可用 TD 更新</span></div></div><div class="vcard pg"><span class="vtag">策略梯度</span><h4>直接学习 π<sub>θ</sub>(a|s)</h4><div class="vrow"><span class="vk">网络输出</span><span>动作概率分布</span></div><div class="vrow"><span class="vk">选动作</span><span>按概率采样</span></div><div class="vrow"><span class="vk">探索</span><span>内置在策略中</span></div><div class="vrow"><span class="vk">更新</span><span>基础方法需要完整轨迹</span></div></div></div>
+ <div class="note next" style="margin-top:9px">有了策略网络，还需要一个标准来判断“参数 θ 好不好”。下一帧定义这个标准。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 3 / 12 · 定义优化目标</span><h3 class="tt">好策略，就是期望回报高的策略</h3><p class="desc">同一策略可能走出不同轨迹，所以不能只看一局输赢，而要看所有可能轨迹的平均回报。</p>
+ <div class="strip"><span class="cell">s<sub>0</sub></span><span class="sep">→</span><span class="cell pol">a<sub>0</sub></span><span class="sep">→</span><span class="cell rew">r<sub>1</sub></span><span class="sep">→</span><span class="cell">s<sub>1</sub></span><span class="sep">→</span><span class="cell pol">a<sub>1</sub></span><span class="sep">→</span><span class="cell rew">r<sub>2</sub></span><span class="sep">→</span><span class="sep">⋯</span><span class="sep">→</span><span class="cell">s<sub>T</sub></span></div>
+ <div class="grid2" style="margin-top:9px"><div class="card"><h4>R(τ)：这局拿了多少</h4><p>一条轨迹的累计奖励。</p></div><div class="card"><h4>p<sub>θ</sub>(τ)：这局多容易出现</h4><p>轨迹出现的概率受策略参数 θ 影响。</p></div></div>
+ <div class="fcard" style="margin-top:9px"><div class="math mathline"><span><i>J</i>(θ) =</span><span class="big">𝔼</span><sub>τ∼p<sub>θ</sub></sub><span>[ <i>R</i>(τ) ] =</span><span class="big">Σ</span><sub>τ</sub><span><i>p</i><sub>θ</sub>(τ) · <i>R</i>(τ)</span></div><p class="cap">高回报轨迹出现得越多，J(θ) 就越大</p></div>
+ <div class="note next" style="margin-top:9px">目标是最大化 J(θ)。但轨迹往往多得无法枚举，下一帧先用采样把期望估计出来。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 4 / 12 · 估计期望</span><h3 class="tt">轨迹太多算不完，就采 N 条求平均</h3><p class="desc">固定当前策略，独立玩 N 局；根据大数定律，样本均值会接近真实期望。</p>
+ <div class="grid2"><div class="card"><h4>同一策略采到的轨迹</h4><p>τ<sub>1</sub>：R = 4.2</p><p>τ<sub>2</sub>：R = 1.8</p><p>τ<sub>3</sub>：R = 3.1</p><p>τ<sub>4</sub>：R = 2.6</p><p class="cap">⋯ 共 N 条</p></div><div class="fcard"><div class="math mathline"><span><i>J</i>(θ) ≈</span><span class="frac"><span class="n">1</span><span class="d"><i>N</i></span></span><span class="sum"><span class="lim"><i>N</i></span><span class="sigma">Σ</span><span class="lim"><i>i</i>=1</span></span><span><i>R</i>(τ<sub><i>i</i></sub>)</span></div><p class="cap">N 越大，估计通常越稳定</p></div></div>
+ <div class="note next" style="margin-top:9px">这会估计 J(θ)，却还不能直接更新网络。真正需要的是 ∇<sub>θ</sub>J(θ)，下一帧开始推它。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 5 / 12 · 让梯度也能采样</span><h3 class="tt">把“轨迹概率的梯度”改写成“对数概率的梯度”</h3><p class="desc">这样改写的目的很明确：让梯度重新变成期望，之后才能像上一帧一样用采样估计。</p>
+ <div class="stack"><div class="drow"><span class="dnum">1</span><div class="math">∇<sub>θ</sub><i>J</i>(θ) = ∇<sub>θ</sub> Σ<sub>τ</sub> <i>p</i><sub>θ</sub>(τ) · <i>R</i>(τ)</div><p class="why">从目标函数出发</p></div><div class="drow"><span class="dnum">2</span><div class="math">= Σ<sub>τ</sub> ∇<sub>θ</sub><i>p</i><sub>θ</sub>(τ) · <i>R</i>(τ)</div><p class="why">R(τ) 与 θ 无关，梯度只作用于轨迹概率</p></div>
+ <div class="bridge"><h4>这里为什么能凭空多出 p<sub>θ</sub>(τ)？</h4><p>先根据链式法则：</p><div class="math mathline"><span>∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ) =</span><span class="frac"><span class="n">∇<sub>θ</sub><i>p</i><sub>θ</sub>(τ)</span><span class="d"><i>p</i><sub>θ</sub>(τ)</span></span></div><p>整理一下，就得到代换关系：</p><div class="identity math mathline"><strong>∇<sub>θ</sub><i>p</i><sub>θ</sub>(τ) = <i>p</i><sub>θ</sub>(τ) · ∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ)</strong></div></div><div class="down">↓ 代回第 2 行</div>
+ <div class="drow"><span class="dnum">3</span><div class="math">= Σ<sub>τ</sub> <i>p</i><sub>θ</sub>(τ) · ∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ) · <i>R</i>(τ)</div><p class="why">现在求和号里多了轨迹概率</p></div><div class="drow"><span class="dnum">4</span><div class="math">= 𝔼<sub>τ∼pθ</sub>[ ∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(τ) · <i>R</i>(τ) ]</div><p class="why">于是梯度也能用采样平均估计</p></div></div>
+ <div class="note next" style="margin-top:9px">但 log p<sub>θ</sub>(τ) 里可能还包含环境转移概率。环境模型未知时还能算吗？下一帧把它拆开。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 6 / 12 · 去掉未知环境</span><h3 class="tt">环境项对 θ 没梯度，所以不需要知道环境模型</h3><p class="desc">上一帧留下了 log p<sub>θ</sub>(τ)。拆开后会发现，真正需要求导的只有策略网络自己的动作概率。</p>
+ <div class="stack"><div class="fcard"><div class="math mathline"><span><i>p</i><sub>θ</sub>(τ) = ρ<sub>0</sub>(s<sub>0</sub>) ·</span><span class="big">∏</span><sub>t</sub><span class="pol"><i>π</i><sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)</span><span>·</span><span class="env"><i>P</i>(s<sub>t+1</sub>|s<sub>t</sub>,a<sub>t</sub>)</span></div><p class="cap">轨迹由初始状态、动作选择和环境转移共同形成</p></div>
+ <div class="fcard"><div class="math mathline"><span>∇<sub>θ</sub>log <i>p</i><sub>θ</sub>(τ) =</span><span class="env off">环境初始项</span><span>+ Σ<sub>t</sub></span><span class="pol">∇logπ<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)</span><span>+</span><span class="env off">环境转移项</span></div><p class="cap">环境不由 θ 控制，两项梯度都为零</p></div>
+ <div class="fcard" style="border-color:var(--accent);background:var(--bg-accent)"><div class="math mathline"><span>∇<sub>θ</sub><i>J</i>(θ) = 𝔼 [ Σ<sub>t</sub></span><span class="pol">∇<sub>θ</sub>logπ<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)</span><span>· <i>R</i>(τ) ]</span></div><p class="cap">策略梯度更新式：轨迹回报决定更新权重</p></div></div>
+ <div class="note next" style="margin-top:9px">公式已经能算了，但还不是完整程序：轨迹怎样采集、回报怎样进入代码？下一帧把流程真正跑起来。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 7 / 12 · 把公式跑起来</span><h3 class="tt">这套完整流程，就叫 REINFORCE</h3><p class="desc">上一帧的更新式，加上“用当前策略采集完整回合”的蒙特卡洛流程，就构成最基础的 REINFORCE。</p>
+ <div class="flow"><div class="fnode">① 初始化<br>策略网络 θ</div><span class="farrow">→</span><div class="fnode">② 用当前策略<br>完整玩一局</div><span class="farrow">→</span><div class="fnode">③ 得到总回报<br>G(τ)</div><span class="farrow">→</span><div class="fnode">④ 加权求梯度<br>更新 θ</div></div>
+ <div class="fcard" style="margin-top:10px"><div class="math mathline"><span>每个动作的更新项都包含</span><span class="pol">∇logπ<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)</span><span>×</span><span class="rew">G(τ)</span></div><p class="cap">G(τ) 与前文 R(τ) 同义；一局结束后才能得到它</p></div>
+ <div class="grid2" style="margin-top:9px"><div class="card"><h4>REINFORCE</h4><p>等完整回合结束，再用蒙特卡洛回报更新。</p></div><div class="card"><h4>DQN</h4><p>走一步就可以构造 TD 目标更新 Q 值。</p></div></div>
+ <div class="note warn" style="margin-top:9px"><span class="em">注意刚才的权重</span>：一条轨迹只得到一个 G(τ)，却被用于这条轨迹里的所有动作。这合理吗？下一帧用一个例子检查。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 8 / 12 · 检查同一个权重</span><h3 class="tt">总回报为正，不代表每个动作都是好动作</h3><p class="desc">沿用上一帧：更新方向由“动作的对数概率梯度 × G(τ)”决定。如果所有动作共享正回报，就可能一起被提高概率。</p>
+ <div class="money"><div class="mcard"><span>先努力工作</span><strong style="color:var(--success)">+3 亿</strong><span>这是一个好动作</span></div><div class="mcard"><span>晚年赌博</span><strong style="color:var(--danger)">−1 亿</strong><span>这是一个坏动作</span></div><div class="mcard"><span>整段人生总回报</span><strong>+2 亿</strong><span>两条轨迹阶段共用一个结果</span></div></div>
+ <div class="stack" style="margin-top:10px"><div class="eval"><strong>“努力工作”</strong><span class="math">∇logπ(工作) × <span class="rew">+2 亿</span></span><span class="result" style="color:var(--success)">提高概率 ✓</span></div><div class="eval bad"><strong>“赌博”</strong><span class="math">∇logπ(赌博) × <span class="rew">+2 亿</span></span><span class="result" style="color:var(--danger)">也提高概率 ✗</span></div></div>
+ <div class="note next" style="margin-top:9px">问题已经定位：<span class="em">不是算法流程错了，而是权重太粗</span>。怎样让“赌博”只看到它造成的 −1 亿？下一帧只改这个权重。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 9 / 12 · 针对问题修改权重</span><h3 class="tt">让每个动作只看它发生之后的回报</h3><p class="desc">动作无法影响过去，所以评价 a<sub>t</sub> 时，应去掉它之前已经拿到的奖励，只保留从时刻 t 开始的未来回报 G<sub>t</sub>。</p>
+ <div class="fcard"><div class="math mathline"><span>统一权重 <span class="rew">G(τ)</span></span><span>→</span><span>每个动作自己的 <span class="pol">G<sub>t</sub></span></span></div><p class="cap">G<sub>t</sub> = r<sub>t+1</sub> + γr<sub>t+2</sub> + γ<sup>2</sup>r<sub>t+3</sub> + ⋯ + γ<sup>T−t−1</sup>r<sub>T</sub></p></div>
+ <div class="stack" style="margin-top:10px"><div class="eval good"><strong>“努力工作”</strong><span>它的未来包含 +3 亿与之后的 −1 亿</span><span class="math">G<sub>t</sub>=+2 亿</span></div><div class="eval good"><strong>“赌博”</strong><span>它只看自己之后的损失，不再分到早年收益</span><span class="math">G<sub>t</sub>=−1 亿</span></div></div>
+ <div class="fcard" style="margin-top:10px;border-color:var(--accent);background:var(--bg-accent)"><div class="math mathline"><span>Σ<sub>t</sub> ∇logπ<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>) ·</span><span class="pol">G<sub>t</sub></span></div><p class="cap">现在正权重提高动作概率，负权重压低动作概率</p></div>
+ <div class="note next" style="margin-top:9px">例子中的问题解决了。严格说，这种因果改写保持期望梯度不变，并减少无关历史奖励带来的波动。接下来看：程序怎样快速算出每个时刻的 G<sub>t</sub>？</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 10 / 12 · 计算每个动作的权重</span><h3 class="tt">不要逐时刻重算，从终点倒推一次即可</h3><p class="desc">上一帧把总回报改成了 G<sub>t</sub>。由于 G<sub>t</sub> 只比后一时刻多当前奖励，可以用递推完成整局计算。</p>
+ <div class="steps"><div class="step"><b>1</b><div><h4>初始化策略网络</h4><p>输入状态 s，softmax 输出每个动作的概率。</p></div></div><div class="step"><b>2</b><div><h4>用当前策略完整玩 N 局</h4><p>记录每局的状态、动作和奖励，直到回合结束。</p></div></div><div class="step"><b>3</b><div><h4>从后往前计算 G<sub>t</sub></h4><p>回合结束令 G<sub>T</sub>=0，然后依次倒推。</p><div class="fcard"><div class="math mathline"><span><i>G</i><sub>T</sub>=0</span><span>，</span><span><i>G</i><sub>t</sub> = r<sub>t+1</sub> + γ<i>G</i><sub>t+1</sub></span></div><p class="cap">G<sub>T−1</sub>=r<sub>T</sub>；G<sub>T−2</sub>=r<sub>T−1</sub>+γr<sub>T</sub></p></div></div></div></div>
+ <div class="note next" style="margin-top:9px">现在每个时刻都有 logπ<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>) 和权重 G<sub>t</sub>。下一帧把它们组合成 PyTorch 能自动求导的 Loss。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 11 / 12 · 从样本到代码目标</span><h3 class="tt">加一个负号，把梯度上升交给梯度下降实现</h3><p class="desc">上一帧已经准备好所有训练项。这里不再手写梯度公式，而是定义 Loss，让深度学习框架自动完成反向传播。</p>
+ <div class="fcard"><div class="math mathline"><span>ℒ(θ) = −</span><span class="frac"><span class="n">1</span><span class="d"><i>N</i></span></span><span class="sum"><span class="lim"><i>N</i></span><span class="sigma">Σ</span><span class="lim"><i>n</i>=1</span></span><span class="sum"><span class="lim"><i>T<sub>n</sub></i>−1</span><span class="sigma">Σ</span><span class="lim"><i>t</i>=0</span></span><span>log <i>π</i><sub>θ</sub>(a<sub>t</sub><sup>n</sup>|s<sub>t</sub><sup>n</sup>) · <i>G</i><sub>t</sub><sup>n</sup></span></div><p class="cap">内层汇总一局中的时刻；外层汇总 N 局；除以 N 得到批次平均</p></div>
+ <div class="steps" style="margin-top:9px"><div class="step"><b>4</b><div><h4>最小化 Loss</h4><p>负号使“最小化 ℒ”等价于“最大化 J”；G<sub>t</sub> 是已算好的权重。</p></div></div><div class="step"><b>5</b><div><h4>优化器更新 θ</h4><p>调用反向传播和优化器，完成一次策略更新。</p></div></div><div class="step"><b>6</b><div><h4>回到采样步骤</h4><p>用更新后的策略重新与环境交互。</p></div></div></div>
+ <div class="note next" style="margin-top:9px">为什么要重新采样，不能反复使用旧回合？因为 θ 已经变了。最后一帧说明这与 On-policy 和训练速度的关系。</div>
+</section>
+
+<section class="frame">
+ <span class="kick">STEP 12 / 12 · 一次更新之后</span><h3 class="tt">策略变了，旧策略采的数据就过期了</h3><p class="desc">REINFORCE 是 On-policy：采样策略和优化策略必须是同一个当前策略，因此每轮更新后都要重新交互。</p>
+ <div class="flow"><div class="fnode">当前 π<sub>θ</sub><br>采集 N 局</div><span class="farrow">→</span><div class="fnode">用这批数据<br>更新 θ</div><span class="farrow">→</span><div class="fnode">策略已变化<br>旧数据丢弃</div><span class="farrow">→</span><div class="fnode">用新策略<br>重新采样</div></div>
+ <div class="grid2" style="margin-top:10px"><div class="card"><h4>采样多：估计更稳，但更慢</h4><p>N 越大，蒙特卡洛均值通常越接近期望，但环境交互成本也随之增加。</p></div><div class="card"><h4>数据只用一次：样本效率低</h4><p>昂贵采来的回合更新后就被丢弃，这就是基础 REINFORCE 训练慢的重要原因。</p></div></div>
+ <div class="note" style="margin-top:9px"><span class="em">整条故事线</span>：定义策略与目标 → 让梯度可采样 → 去掉环境项 → 跑通 REINFORCE → 发现统一权重问题 → 改用因果回报 G<sub>t</sub> → 写成 Loss → 理解重采样代价。后续优化都围绕这些代价展开。</div>
+</section>
+
+<div class="controls"><button id="prev">上一步</button><button id="play" class="primary">暂停</button><button id="next">下一步</button><span class="spacer"></span><span class="cap" style="margin:0">切帧速度</span><div class="seg" id="seg"><button data-s="0.75">0.75×</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button></div></div>
+<script>
+(function(){var frames=[].slice.call(document.querySelectorAll('.frame')),chips=[].slice.call(document.querySelectorAll('#chips button'));var prev=document.getElementById('prev'),play=document.getElementById('play'),next=document.getElementById('next'),prog=document.getElementById('prog');var times=[4500,4500,5500,5000,10000,7000,7500,7500,8500,7500,8500,7500],cur=0,speed=1,playing=true,ended=false,timer=null;
+function chrome(){chips.forEach(function(c,i){c.classList.toggle('on',i===cur);});prev.disabled=cur===0;next.disabled=cur===frames.length-1;prog.textContent='STEP '+(cur+1)+' / '+frames.length;}
+function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(tick,times[cur]/speed);}function pause(){playing=false;clearTimeout(timer);play.textContent='继续';}function start(){playing=true;ended=false;play.textContent='暂停';schedule();}
+function show(i,auto){cur=Math.max(0,Math.min(frames.length-1,i));ended=false;frames.forEach(function(f,k){f.classList.toggle('active',k===cur);});chrome();if(auto)start();else pause();}
+function tick(){if(cur<frames.length-1)show(cur+1,true);else{playing=false;ended=true;clearTimeout(timer);play.textContent='重播';}}
+prev.onclick=function(){show(cur-1,false);};next.onclick=function(){show(cur+1,false);};play.onclick=function(){if(playing)pause();else if(ended)show(0,true);else start();};chips.forEach(function(c,i){c.onclick=function(){show(i,false);};});document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){speed=+b.getAttribute('data-s')||1;document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x===b);});schedule();};});chrome();schedule();})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{max-width:1480px!important;margin:0 auto!important;padding:12px!important}
+body{font-size:17px;line-height:1.75}
+.chipnav{gap:6px!important}.chipnav button{font-size:13.5px!important;padding:6px 10px!important}
+#prog{font-size:12.5px!important}
+.kick{font-size:12.5px!important;letter-spacing:.12em}
+.tt{font-size:26px!important;line-height:1.35;margin:6px 0 8px}
+.desc{font-size:16px!important;line-height:1.8;max-width:76ch}
+.frame h4{font-size:15.5px!important}
+.card{padding:14px 16px!important}
+.card h4{font-size:15px!important;margin:0 0 6px}
+.card p{font-size:14.5px!important;line-height:1.75}
+.math{font-size:22px!important}
+.grid2{gap:16px!important}
+.flow{justify-content:center!important;gap:10px!important}
+.frame{min-height:280px}
+.step{padding:12px 14px!important}.step h4{font-size:15.5px!important}.step p{font-size:14.5px!important}
+.eval{font-size:14.5px!important}
+.controls{margin-top:16px!important}.controls button{font-size:15px!important;padding:9px 16px!important}
+.controls .cap,.controls span{font-size:12.5px!important}
+@media(max-width:820px){#widget-root{padding:6px!important}.tt{font-size:22px!important}.chipnav{flex-wrap:nowrap!important;overflow-x:auto!important;padding-bottom:4px}.chipnav button{font-size:12.5px!important;padding:5px 9px!important;white-space:nowrap}}
+</style>
+</body></html>
