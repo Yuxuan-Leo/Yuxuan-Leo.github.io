@@ -136,6 +136,11 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
 #mz .box h4 span{color:var(--text-muted);font-weight:400;font-size:12px}
 #mz .frame:nth-of-type(-n+7) .box p{font-size:17.5px;line-height:1.75}
 #mz .box p{font-size:13px;color:var(--text-secondary);margin:4px 0}
+#mz .pseudo{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:6px}
+#mz .pl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:16px;line-height:1.9;margin:2px 0}
+#mz .pk{font-weight:600;color:var(--text-primary)}
+#mz .pn{width:20px;height:20px;border-radius:50%;background:var(--bg-accent);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 20px}
+#mz .pseudo math{font-size:1.02em}
 #mz .code{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text-primary);white-space:pre-wrap;word-break:break-word}
 #mz .kv{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;font-size:12.5px}
 #mz .kv .k{color:var(--text-muted)}
@@ -527,9 +532,12 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
           </table>
         </div>
         <div class="note"><b>规律</b>：三个概率都在降，且离陷阱越近 |Gₜ| 越大，削得越狠（0.2407 &lt; 0.2417 &lt; 0.2425）。⑦a–⑦d 演示的就是其中 t=2 这一行。</div>
-        <div class="code">for s_t, a_t, G_t in zip(states, actions, Gs):
-    grad = G_t * (one_hot(a_t) - softmax(theta[s_t]))
-    theta[s_t] += lr * grad</div>
+        <div class="pseudo">
+          <div class="pl"><span class="pk">对轨迹里的每个时刻 t：</span></div>
+          <div class="pl"><span class="pn">①</span>算这一时刻的分数函数 <math display="inline"><msub><mi>g</mi><mi>t</mi></msub><mo>=</mo><msub><mi>G</mi><mi>t</mi></msub><mo>(</mo><msub><mi>e</mi><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></msub><mo>−</mo><mi>π</mi><mo>(</mo><mo>⋅</mo><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo><mo>)</mo></math></div>
+          <div class="pl"><span class="pn">②</span>把这一格更新一步 <math display="inline"><mi>θ</mi><mo>[</mo><msub><mi>s</mi><mi>t</mi></msub><mo>]</mo><mo>←</mo><mi>θ</mi><mo>[</mo><msub><mi>s</mi><mi>t</mi></msub><mo>]</mo><mo>+</mo><mi>α</mi><msub><mi>g</mi><mi>t</mi></msub></math></div>
+          <div class="pl" style="color:var(--text-muted)">每个时刻用各自的 Gₜ；这里只演示 t=2 那一行。</div>
+        </div>
       </div>
     </div>
   </section>
