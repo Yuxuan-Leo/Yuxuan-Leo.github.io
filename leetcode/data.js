@@ -16,7 +16,7 @@ window.LEETCODE = [
     title: "策略梯度与 REINFORCE",
     tag: "强化学习",
     method: "策略梯度",
-    demo: "assets/policy-gradient.html?v=20261210-3",
+    demo: "assets/policy-gradient.html?v=20261210-5",
     brief: "策略网络直接学「在状态 s 下每个动作被选中的概率」；从目标函数、对数梯度技巧到 REINFORCE，十二帧把公式一步步推出来，并对照 DQN 讲清差别。",
     steps: [
       "策略网络输出动作概率 πθ(a|s)，目标是让期望回报 J(θ) 尽量大",
