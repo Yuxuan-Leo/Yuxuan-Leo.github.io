@@ -13,6 +13,25 @@
 window.LEETCODE = [
   {
     id: "",
+    title: "迷宫里的 REINFORCE",
+    tag: "强化学习",
+    method: "REINFORCE",
+    demo: "assets/maze-reinforce.html?v=20261210-2",
+    brief: "在 4×4 湿滑迷宫里把 REINFORCE 完整跑一遍：格子 θ → softmax 概率 → 采一局 → 倒推 Gₜ → 逐项求 log π 的梯度 → 加权更新四格策略，最后丢掉旧轨迹重采样。",
+    steps: [
+      "每个格子四个方向各一个分数 θ，softmax 成动作概率",
+      "用当前策略采一条轨迹，20% 概率向下打滑",
+      "从后往前倒推每步的回报 Gₜ，越早的动作乘的折扣越多",
+      "对 ∇log π 逐项求导：分子 1[b=a]、分母减 π(b|s)，四个方向展开验证和为 0",
+      "用 G₂ × ∇log π 更新走过的格子，再重采样下一局"
+    ],
+    note: "对照 RethinkFun Policy 十二帧的顺序，这一版把「逐项求导」和「one_hot − π 的减法」单独拆开演示。",
+    created: "2026-12-10 17:40",
+    updated: "2026-12-10 17:40",
+    links: []
+  },
+  {
+    id: "",
     title: "策略梯度与 REINFORCE",
     tag: "强化学习",
     method: "策略梯度",

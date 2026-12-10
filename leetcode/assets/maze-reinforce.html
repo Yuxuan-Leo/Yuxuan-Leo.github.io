@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>maze_reinforce_policy_aligned</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:1180px;margin:0 auto;padding:16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">对照 Policy 十二帧的湿滑迷宫 REINFORCE：十二帧完整版（含三处补充细节）</h2>
+<style>
+#mz .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#mz .chips{display:flex;gap:4px;flex-wrap:wrap}
+#mz .chips button{font-size:11.5px;border-radius:99px;padding:4px 8px}
+#mz .chips button.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+#mz .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+#mz .pstep{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface-1);font-size:12px;line-height:1.35;color:var(--text-muted)}
+#mz .pstep strong{display:block;font-weight:500;color:var(--text-secondary)}
+#mz .pstep.done{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+#mz .pstep.done strong{color:var(--c-teal-text)}
+#mz .pstep.cur{border-color:var(--accent);background:var(--bg-accent);color:var(--accent)}
+#mz .pstep.cur strong{color:var(--accent)}
+#mz .frame{display:none}
+#mz .frame.active{display:block}
+#mz .kick{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:500}
+#mz .tt{font-size:19px;font-weight:500;margin:2px 0 4px;color:var(--text-primary)}
+#mz .desc{font-size:13px;color:var(--text-secondary);margin:0 0 10px}
+#mz .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#mz .stack{display:flex;flex-direction:column;gap:9px}
+#mz .box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 13px}
+#mz .box h4{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--text-primary)}
+#mz .box h4 span{color:var(--text-muted);font-weight:400;font-size:12px}
+#mz .box p{font-size:13px;color:var(--text-secondary);margin:4px 0}
+#mz .code{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text-primary);white-space:pre-wrap;word-break:break-word}
+#mz .kv{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;font-size:12.5px}
+#mz .kv .k{color:var(--text-muted)}
+#mz .note{border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:9px 12px;background:var(--surface-1);font-size:13px;color:var(--text-secondary)}
+#mz .note.warn{border-left-color:var(--warning);background:var(--bg-warning);color:var(--c-amber-text)}
+#mz .note.good{border-left-color:var(--success);background:var(--bg-success);color:var(--c-green-text)}
+#mz .note.gtag{border-left-color:var(--danger);background:var(--bg-danger);color:var(--c-red-text)}
+#mz .math{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.7;color:var(--text-primary)}
+#mz .math i{font-style:italic}
+#mz sup,#mz sub{line-height:0;font-size:.62em;position:relative;vertical-align:baseline}
+#mz sup{top:-.5em}
+#mz sub{bottom:-.2em}
+#mz .tblWrap{overflow-x:auto;width:100%;max-width:100%}
+#mz .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-0.55em;margin:0 .3em;line-height:1.25}
+#mz .frac .n{border-bottom:1px solid currentColor;padding:0 .3em .08em}
+#mz .frac .d{padding:.1em .3em 0}
+#mz .eq{font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.7;text-align:center;color:var(--text-primary);margin:6px 0 10px;letter-spacing:.01em}
+#mz .lbl{margin:8px 0 0!important}
+#mz .lbl b{font-weight:600}
+#mz .tbl th{white-space:nowrap}
+#mz .tbl td:last-child{white-space:normal;min-width:120px}
+#mz .g2>*,#mz .box{min-width:0}
+#mz .code{overflow-x:auto;max-width:100%}
+#mz .tbl{min-width:0;width:100%}
+#mz .step p{line-height:1.75}
+#mz .fcard{border:1px solid var(--border-strong);border-radius:10px;padding:13px;background:var(--surface-2);text-align:center;margin-top:9px}
+#mz .mathline{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#mz .hl{background:var(--bg-accent);border:1px solid var(--accent);border-radius:8px;padding:5px 10px;display:inline-block}
+#mz .step{display:grid;grid-template-columns:26px 1fr;gap:9px;border:1px solid var(--border);border-radius:8px;padding:8px 11px;background:var(--surface-1)}
+#mz .step>b{width:22px;height:22px;border-radius:50%;background:var(--bg-accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font:500 11px var(--font-mono)}
+#mz .step p{font-size:12.5px;color:var(--text-secondary);margin:2px 0}
+#mz .calc{display:grid;grid-template-columns:28px 1fr;gap:8px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--surface-1)}
+#mz .badge{width:24px;height:24px;border-radius:50%;background:var(--bg-danger);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;margin-top:2px}
+#mz .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+#mz .tbl th,#mz .tbl td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+#mz .tbl th{font-weight:500;color:var(--text-muted);font-size:11.5px}
+#mz .barrow{display:grid;grid-template-columns:84px 1fr 48px;gap:8px;align-items:center;font-size:12.5px;margin:7px 0}
+#mz .track{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+#mz .fill{display:block;height:100%;border-radius:5px}
+#mz .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+#mz .fnode{border:1px solid var(--border);border-radius:8px;padding:6px 9px;background:var(--surface-2);text-align:center}
+#mz .substrip{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+#mz .sstep{border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:11.5px;line-height:1.3;color:var(--text-muted);background:var(--surface-1)}
+#mz .sstep.done{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+#mz .sstep.cur{border-color:var(--accent);background:var(--bg-accent);color:var(--accent);font-weight:500}
+#mz .carry{border:1px dashed var(--border-strong);border-radius:8px;padding:8px 11px;background:var(--surface-2);font-size:12.5px;color:var(--text-secondary)}
+#mz .carry b{color:var(--text-primary)}
+#mz .bridge{border:1px solid var(--accent);border-radius:8px;background:var(--bg-accent);padding:8px 11px;font-size:12.5px;color:var(--text-secondary)}
+#mz .bridge b{color:var(--accent)}
+#mz .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;margin-top:12px}
+#mz .spd{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+#mz .spd button{border:0;border-left:1px solid var(--border);border-radius:0;font-size:12px;padding:5px 9px}
+#mz .spd button:first-child{border-left:0}
+#mz .spd button.on{background:var(--bg-accent);color:var(--accent)}
+@media(max-width:660px){#mz .g2,#mz .pipe,#mz .substrip{grid-template-columns:1fr}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L8,5 L1,9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+<div id="mz">
+  <div class="top">
+    <div class="chips" id="chips">
+      <button class="on">① 地图与θ</button><button>② 第1步</button><button>③ 第2步</button><button>④ 打滑</button><button>⑤ 录像+分解</button><button>⑥ 倒推Gₜ</button><button>⑦a 旋钮</button><button>⑦b 梯度展开</button><button>⑦c 乘G₂</button><button>⑦d 新概率</button><button>⑧ 整局汇总</button><button>⑨ 重采样</button>
+    </div>
+    <span id="prog" class="muted">图解 1 / 12</span>
+  </div>
+
+  <div class="pipe" id="pipe">
+    <div class="pstep cur" data-p="0"><strong>1. 玩一局采轨迹</strong><span>Policy ⑦⑩</span></div>
+    <div class="pstep" data-p="1"><strong>2. 倒推 Gₜ</strong><span>Policy ⑨⑩</span></div>
+    <div class="pstep" data-p="2"><strong>3. 更新 θ（四小步）</strong><span>Policy ⑤⑪</span></div>
+    <div class="pstep" data-p="3"><strong>4. 丢旧重采样</strong><span>Policy ⑫</span></div>
+  </div>
+
+  <section class="frame active">
+    <span class="kick">图解 1 / 12 · 初始策略 (Policy ①⑦)</span>
+    <h3 class="tt">每个格子有 4 个分数 θ，softmax 成 4 个概率</h3>
+    <p class="desc">起点 (2,0)，宝藏 (2,3)，两个陷阱。初始 θ 全为 0，所以每个方向概率都是 0.25。有 20% 概率向下打滑。</p>
+    <div class="g2">
+      <div class="box"><div data-map="base"></div></div>
+      <div class="stack">
+        <div class="box"><h4>每个格子的旋钮</h4><div class="code">θ[(2,0)] = [θ上, θ右, θ下, θ左] = [0, 0, 0, 0]
+π = softmax(θ) = [0.25, 0.25, 0.25, 0.25]</div><p>“更新策略”= 拧这些旋钮；这一局我们只关心走过的 3 个格子。</p></div>
+        <div class="note warn">奖励：掉坑 −5 结束，宝藏 +10 结束，普通移动 0。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 2 / 12 · 采轨迹 第1步 (Policy ⑩-2)</span>
+    <h3 class="tt">t=0：在 (2,0) 采样到“上” → (1,0)，r=0</h3>
+    <div class="g2">
+      <div class="box"><div data-map="step1"></div></div>
+      <div class="stack">
+        <div class="box"><h4>第 1 步记录</h4><div class="kv"><span class="k">s₀</span><span class="code" style="padding:2px 6px">(2,0)</span><span class="k">a₀</span><span class="code" style="padding:2px 6px">0 上</span><span class="k">r₁</span><span class="code" style="padding:2px 6px">0</span><span class="k">s₁</span><span class="code" style="padding:2px 6px">(1,0)</span><span class="k">done</span><span class="code" style="padding:2px 6px">False</span></div></div>
+        <div class="note">还没结束，先记着，等整局走完再算。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 3 / 12 · 采轨迹 第2步</span>
+    <h3 class="tt">t=1：在 (1,0) 采样到“右” → (1,1)，r=0</h3>
+    <div class="g2">
+      <div class="box"><div data-map="step2"></div></div>
+      <div class="stack">
+        <div class="box"><h4>第 2 步记录</h4><div class="kv"><span class="k">s₁</span><span class="code" style="padding:2px 6px">(1,0)</span><span class="k">a₁</span><span class="code" style="padding:2px 6px">1 右</span><span class="k">r₂</span><span class="code" style="padding:2px 6px">0</span><span class="k">s₂</span><span class="code" style="padding:2px 6px">(1,1)</span><span class="k">done</span><span class="code" style="padding:2px 6px">False</span></div></div>
+        <div class="note warn">(1,1) 下方就是陷阱。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 4 / 12 · 采轨迹 第3步：打滑结束</span>
+    <h3 class="tt">t=2：在 (1,1) 选“右”，20% 打滑掉进 (2,1)，r=−5，结束</h3>
+    <p class="desc">策略选的是“右”(action=1)，环境却把机器人拉到下方 (2,1)。</p>
+    <div class="g2">
+      <div class="box">
+        <div data-map="step3"></div>
+        <div class="code" style="margin-top:8px">P(s' | s, a) = 0.8 · 𝟙[s' = next(s,a)]      ← 正常走
+            + 0.2 · 𝟙[s' = next(s,down)]  ← 打滑强制向下
+
+在 s=(1,1), a=右 时（next(右)=(1,2)）：
+  P((1,2)|(1,1),右) = 0.8      ← 想去右、真到右
+  P((2,1)|(1,1),右) = 0.2      ← 打滑到下（本局发生）</div>
+      </div>
+      <div class="stack">
+        <div class="box"><h4>第 3 步记录</h4><div class="kv"><span class="k">s₂</span><span class="code" style="padding:2px 6px">(1,1)</span><span class="k">a₂</span><span class="code" style="padding:2px 6px">1 右（策略选的）</span><span class="k">r₃</span><span class="code" style="padding:2px 6px;color:var(--danger)">−5</span><span class="k">s₃</span><span class="code" style="padding:2px 6px">(2,1) 打滑落点</span><span class="k">done</span><span class="code" style="padding:2px 6px;color:var(--danger)">True</span></div></div>
+        <div class="note">action 记“右”而不是“下”：要更新的是策略选“右”的概率。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 5 / 12 · 阶段1 完成 + 轨迹概率分解 (Policy ⑥⑩ / cheatsheet ①)</span>
+    <h3 class="tt">轨迹收集完毕；这一局发生的概率是 0.002</h3>
+    <p class="desc">先收数据，再算这条轨迹本身有多罕见。</p>
+    <div class="g2">
+      <div class="box">
+        <div data-map="path"></div>
+        <div class="code" style="margin-top:8px">path = [
+  ((2,0), 0,  0),   # t=0
+  ((1,0), 1,  0),   # t=1
+  ((1,1), 1, -5)    # t=2
+]</div>
+      </div>
+      <div class="stack">
+        <div class="box">
+          <h4>轨迹概率分解（cheatsheet ① 蓝栏）</h4>
+          <div class="math" style="font-size:14.5px;text-align:center;margin:6px 0">p(τ|θ) = Π<sub>t</sub> <span style="color:var(--c-teal-text)">π(a<sub>t</sub>|s<sub>t</sub>)</span> · P(s<sub>t+1</sub>|s<sub>t</sub>,a<sub>t</sub>)</div>
+          <p style="margin:6px 0 2px">取 log（乘积变求和）：</p>
+          <div class="math" style="font-size:14.5px;text-align:center">log p(τ|θ) = Σ<sub>t</sub> log π(a<sub>t</sub>|s<sub>t</sub>) + Σ<sub>t</sub> log P(s<sub>t+1</sub>|s<sub>t</sub>,a<sub>t</sub>)</div>
+        </div>
+        <div class="box">
+          <h4>本局发生的概率（三步连乘）</h4>
+          <div class="code">策略项：π(上)·π(右)·π(右) = 0.25³ = 0.015625
+环境项：0.8 × 0.8 × 0.2（第三步打滑）
+
+p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
+          <p>策略部分由 θ 决定（要更新的）；环境部分含打滑，与 θ 无关。</p>
+        </div>
+        <div class="note">环境转移 P(s'|s,a) 不含 θ、梯度为 0（Policy ⑥），所以训练只需 (s, a, r)。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 6 / 12 · 阶段2：倒推 Gₜ (Policy ⑨⑩)</span>
+    <h3 class="tt">Gₜ = rₜ₊₁ + 0.9·Gₜ₊₁，从终点往前算一遍</h3>
+    <p class="desc">γ = 0.9，终点之后约定 G = 0。<b style="color:var(--danger)">记住 G₂ = −5.00——“在 (1,1) 选右”这一步的未来折扣回报，⑦a–⑦d 更新 (1,1) 时全程要用它。</b></p>
+    <div class="g2">
+      <div class="box"><div data-map="return"></div></div>
+      <div class="stack">
+        <div class="calc"><span class="badge">③</span><div><h4 style="margin:0;font-size:13.5px">t=2 · (1,1) 选右</h4><div class="math">G₂ = −5 + 0.9×0 = <b style="color:var(--danger)">−5.00</b> ← ⑦a–⑦d 用它</div></div></div>
+        <div class="calc"><span class="badge">②</span><div><h4 style="margin:0;font-size:13.5px">t=1 · (1,0) 选右</h4><div class="math">G₁ = 0 + 0.9×(−5.00) = <b style="color:var(--danger)">−4.50</b></div></div></div>
+        <div class="calc"><span class="badge">①</span><div><h4 style="margin:0;font-size:13.5px">t=0 · (2,0) 选上</h4><div class="math">G₀ = 0 + 0.9×(−4.50) = <b style="color:var(--danger)">−4.05</b></div></div></div>
+        <div class="note">现在每步都有 (sₜ, aₜ, Gₜ)。下一帧起进入阶段 3：更新 θ。以 t=2 (1,1) 为例，拆成四个小步。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 7 / 12 · 阶段3 · 小步 1/4：要拧的旋钮在哪 (Policy ①⑪)</span>
+    <h3 class="tt">掉坑的是 (1,1) 的“右”→ 要调的就是 θ[(1,1)] 这 4 个数</h3>
+    <div class="substrip">
+      <div class="sstep cur"><b>1. 找到旋钮</b><br>θ[(1,1)] 在哪</div>
+      <div class="sstep">2. 算梯度方向<br>one_hot − π</div>
+      <div class="sstep">3. 乘 G₂ 和 α<br>定更新量</div>
+      <div class="sstep">4. softmax<br>得到新概率</div>
+    </div>
+    <div class="carry"><b>承接第 ⑥ 帧</b>：这一局在 (1,1) 选“右”打滑掉坑，已算出 <b>G₂ = −5.00</b>。现在开始更新 θ[(1,1)]。</div>
+    <div class="g2" style="margin-top:10px">
+      <div class="box"><div data-map="focus11"></div></div>
+      <div class="stack">
+        <div class="box"><h4>要拧的旋钮：θ[(1,1)] 的 4 个数</h4><div class="code">θ[(1,1)] = [θ上, θ右, θ下, θ左] = [0, 0, 0, 0]
+π = softmax(θ) = [0.25, 0.25, 0.25, 0.25]</div>
+        <p>这一步发生了什么：在 (1,1) 按概率选中“右” → 打滑掉坑 → G₂ = −5（坏结果）。</p>
+        <p>目标（Policy ③⑤）：让“右”以后更难被选中 → 概率要往下调。</p></div>
+        <div class="bridge"><b>小步 1 完成 → 下一小步</b>：旋钮找到了（θ[(1,1)] 的 4 个数），但每个该往哪边拧、拧多少？先算梯度方向 → ⑦b。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 8 / 12 · 阶段3 · 小步 2/4：把 ∇log π 里的 one_hot 真正展开算出来</span>
+    <h3 class="tt">四个方向、四个数字 θ，逐个求偏导 —— 对齐 RethinkFun cheatsheet ②</h3>
+    <p class="desc">上一帧说“∇log π = one_hot − π”。这一帧把 one_hot 和 π 的四个分量全部摊开，逐项求偏导，验证这个减法怎么算出来。</p>
+    <div class="g2">
+      <div class="box">
+        <h4>step 1 · 写下 (1,1) 的四个数字 θ<sup>a</sup>（每个动作一个）</h4>
+        <div class="code">θ上 = θ[(1,1),0] = 0    θ右 = θ[(1,1),1] = 0
+θ下 = θ[(1,1),2] = 0    θ左 = θ[(1,1),3] = 0</div>
+        <p>经过 softmax → 四个概率：</p>
+        <div class="math" style="text-align:center">π(上|s) = π(右|s) = π(下|s) = π(左|s) = 0.25（四个概率，相加等于 1）</div>
+      </div>
+      <div class="box">
+        <h4>step 2 · 概率的显式公式（cheatsheet 青框）</h4>
+        <div class="math" style="text-align:center">π(a|s) = e<sup>θ<sup>a</sup></sup> / Σ<sub>c</sub> exp(θ<sup>c</sup>)</div>
+        <p>对 log 取一下（log of a ratio is a difference）：</p>
+        <div class="math" style="text-align:center">log π(a|s) = θ<sup>a</sup> − log Σ<sub>c</sub> exp(θ<sup>c</sup>)</div>
+        <p>右边第二项（log Σ e^θ）是四个数字<b>共享</b>的——这决定了求导时每个 θ 只在自己的位置有“1”。</p>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <div class="box">
+        <h4>step 3 · 逐项求偏导（对每个 θ<sup>b</sup>，一次算一个）</h4>
+        <div class="step" style="margin-bottom:8px"><b>1</b><div><p class="lbl"><b>第一项（分子）</b></p>
+        <div class="eq"><span class="frac"><span class="n">∂θ<sup>a</sup></span><span class="d">∂θ<sup>b</sup></span></span> = <b>1[b = a]</b></div>
+        <p style="color:var(--text-muted)">θ<sup>b</sup> 是四个数字之一：如果 b 恰好就是被选动作 a，这一项是 1；否则是 0（分子只含 θ<sup>a</sup> 这一个数）。</p></div></div>
+        <div class="step"><b>2</b><div><p class="lbl"><b>第二项（分母的对数）</b></p>
+        <div class="eq"><span class="frac"><span class="n">∂</span><span class="d">∂θ<sup>b</sup></span></span> log Σ<sub>c</sub> exp(θ<sup>c</sup>) = <span class="frac"><span class="n">exp(θ<sup>b</sup>)</span><span class="d">Σ<sub>c</sub> exp(θ<sup>c</sup>)</span></span> = <b>π(b|s)</b></div>
+        <p style="color:var(--text-muted)">链式法则 (log u)' = u'/u；求和里只有 c = b 那一项含 θ<sup>b</sup>。</p></div></div>
+        <div class="math hl" style="text-align:center;margin-top:8px">∂ log π(a|s) / ∂θ<sup>b</sup> = <b>1[b = a] − π(b|s)</b></div>
+        <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px">cell (1,1)，chose right：up −0.25，right +0.75，down −0.25，left −0.25</p>
+      </div>
+      <div class="box">
+        <h4>step 4 · 把四个方向全部摊开（one_hot − π 的减法逐项验证）</h4>
+        <div class="tblWrap"><table class="tbl">
+          <thead><tr><th>方向 b</th><th>1[b=右]</th><th>π(b|s)</th><th>∇log π = 1[b=右] − π</th><th>读法</th></tr></thead>
+          <tbody>
+            <tr><td>上</td><td>0</td><td>0.25</td><td style="color:var(--danger)">−0.25</td><td>拧 θ上 会压低“右”</td></tr>
+            <tr><td><b>右</b></td><td>1</td><td>0.25</td><td style="color:var(--c-teal-text)"><b>+0.75</b></td><td>拧 θ右 最能推高“右”</td></tr>
+            <tr><td>下</td><td>0</td><td>0.25</td><td style="color:var(--danger)">−0.25</td><td>同上，压低“右”</td></tr>
+            <tr><td>左</td><td>0</td><td>0.25</td><td style="color:var(--danger)">−0.25</td><td>同上，压低“右”</td></tr>
+          </tbody>
+        </table></div>
+        <div class="code" style="margin-top:8px">one_hot(右) = [0,    1,     0,    0   ]
+− 当前 π    = [0.25, 0.25, 0.25, 0.25]
+──────────────────────────────────
+∇log π     = [−0.25, +0.75, −0.25, −0.25]</div>
+        <p style="margin-top:6px">验证和恒为 0：−0.25+0.75−0.25−0.25 = 0（softmax 概率和为 1，梯度分量和也必须为 0）。</p>
+      </div>
+    </div>
+    <div class="bridge" style="margin-top:10px"><b>小步 2 完成 → 下一小步</b>：四个方向的梯度都有了（右 +0.75、其他 −0.25），但这只是“方向”，拧多少还要乘上这一步的成绩 G₂ = −5.00 → ⑦c。</div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 9 / 12 · 阶段3 · 小步 3/4：乘 G₂ 和 α (Policy ⑪)</span>
+    <h3 class="tt">θ ← θ + α × (∇log π × G₂)：负的 G₂ 把符号反过来</h3>
+    <div class="substrip">
+      <div class="sstep done"><b>1. 找到旋钮</b><br>θ[(1,1)] 的 4 个数</div>
+      <div class="sstep done"><b>2. 算梯度方向</b><br>[−0.25, +0.75, −0.25, −0.25]</div>
+      <div class="sstep cur"><b>3. 乘 G₂ 和 α</b><br>定更新量</div>
+      <div class="sstep">4. softmax<br>得到新概率</div>
+    </div>
+    <div class="carry"><b>承接 ⑦b</b>：梯度方向 = [−0.25, <b>+0.75</b>, −0.25, −0.25]（右 +0.75 最大）。<br><b>本小步任务</b>：乘上这一步的成绩 <b>G₂ = −5.00</b>（第 ⑥ 帧倒推的结果）和学习率 α = 0.01。</div>
+    <div class="g2" style="margin-top:10px">
+      <div class="box">
+        <table class="tbl">
+          <thead><tr><th>方向</th><th>∇log π</th><th>× G₂=−5</th><th>× α=0.01 → Δθ</th><th>θ 新值</th></tr></thead>
+          <tbody>
+            <tr><td>上</td><td>−0.25</td><td>+1.25</td><td>+0.0125</td><td>0.0125</td></tr>
+            <tr><td><b>右</b></td><td><b>+0.75</b></td><td style="color:var(--danger)"><b>−3.75</b></td><td style="color:var(--danger)"><b>−0.0375</b></td><td><b>−0.0375</b></td></tr>
+            <tr><td>下</td><td>−0.25</td><td>+1.25</td><td>+0.0125</td><td>0.0125</td></tr>
+            <tr><td>左</td><td>−0.25</td><td>+1.25</td><td>+0.0125</td><td>0.0125</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack">
+        <div class="box"><h4>核心直觉</h4><p><b>右：+0.75 × (−5) = −3.75。</b>本来的 +0.75 是“推高右”，乘上负的 G₂ 后符号翻转，变成“压低右”——因为这步导致了掉坑。</p><p><b>其他：−0.25 × (−5) = +1.25。</b>它们不是被“奖励”，只是 softmax 归一化的机械结果：四个概率和必须为 1，右被压低，剩下的概率自动分给它们。</p></div>
+        <div class="code">grad = G₂ × ∇log π
+     = −5 × [-0.25, +0.75, -0.25, -0.25]
+     = [+1.25, -3.75, +1.25, +1.25]
+θ_new = θ + 0.01 × grad
+      = [+0.0125, -0.0375, +0.0125, +0.0125]</div>
+        <div class="bridge"><b>小步 3 完成 → 下一小步</b>：Δθ = [+0.0125, −0.0375, +0.0125, +0.0125] 已算出。把它加到 θ 上，再 softmax 回概率 → ⑦d。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 10 / 12 · 阶段3 · 小步 4/4：softmax 得到新概率 (Policy ⑪ 完成)</span>
+    <h3 class="tt">右 0.250 → 0.241（只降 0.009），其他 0.250 → 0.253</h3>
+    <div class="substrip">
+      <div class="sstep done"><b>1. 找到旋钮</b><br>θ[(1,1)] 的 4 个数</div>
+      <div class="sstep done"><b>2. 算梯度方向</b><br>[−0.25, +0.75, −0.25, −0.25]</div>
+      <div class="sstep done"><b>3. 乘 G₂ 和 α</b><br>Δθ = [+0.0125, −0.0375, …]</div>
+      <div class="sstep cur"><b>4. softmax</b><br>得到新概率</div>
+    </div>
+    <div class="carry"><b>承接 ⑦c</b>：Δθ = [+0.0125, −0.0375, +0.0125, +0.0125] 已加到 θ[(1,1)] 上。<br><b>本小步任务</b>：对新 θ 做 softmax，看“右”的概率实际变化了多少。</div>
+    <div class="g2" style="margin-top:10px">
+      <div class="box">
+        <div data-map="newprob"></div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">放大格 (1,1)：更新后的概率——“右” 0.241（红，降），其余 0.253（蓝，微升）。</p>
+      </div>
+      <div class="stack">
+        <div class="box"><h4>新概率</h4><div class="code">θ_new = [+0.0125, −0.0375, +0.0125, +0.0125]
+softmax(θ_new) = [0.253, 0.241, 0.253, 0.253]</div></div>
+        <div class="box"><h4>为什么只降 0.009？</h4><p>因为只掉了一次坑，且学习率只有 0.01。每多掉一次坑，“右”就再被压 0.009 左右；压上几十次之后，(1,1) 处基本不会再选“右”。</p></div>
+        <div class="box"><h4>其他三个为什么也涨了？</h4><p>不是奖励它们。softmax 四个概率和恒为 1，“右”被压低后，剩余概率自动均分给其他方向。真正被算法“针对”的只有右。</p></div>
+        <div class="bridge"><b>(1,1) 这一格更新完成</b>。但一局走了 3 个格子，另外两个也要按各自的 Gₜ 更新 → ⑧ 整局汇总。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 11 / 12 · 阶段3 收尾：整局 3 步一起更新 (Policy ⑪ 的 ∑ₜ)</span>
+    <h3 class="tt">一局里的每个时刻都按自己的 Gₜ 更新一次 θ</h3>
+    <p class="desc">对应 Policy ⑪ 的 Loss：ℒ(θ) = −∑ₜ log π(aₜ|sₜ)·Gₜ。轨迹上走过的 3 个格子都要更新——刚才 ⑦a–⑦d 只是其中 t=2 这一个。</p>
+    <div class="g2">
+      <div class="box">
+        <div data-map="update3"></div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">本局 3 步的更新幅度：G₀=−4.05、G₁=−4.50、G₂=−5.00，越接近陷阱削得越狠。</p>
+      </div>
+      <div class="stack">
+        <div class="box">
+          <h4>3 步更新汇总（α = 0.01）</h4>
+          <table class="tbl">
+            <thead><tr><th>时刻/格子</th><th>选中动作</th><th>Gₜ</th><th>Δθ[被选]</th><th>π 变化</th></tr></thead>
+            <tbody>
+              <tr><td>t=0 (2,0)</td><td>上</td><td style="color:var(--danger)">−4.05</td><td>−0.0304</td><td>0.250 → <b>0.2425</b></td></tr>
+              <tr><td>t=1 (1,0)</td><td>右</td><td style="color:var(--danger)">−4.50</td><td>−0.0338</td><td>0.250 → <b>0.2417</b></td></tr>
+              <tr><td>t=2 (1,1)</td><td>右</td><td style="color:var(--danger)">−5.00</td><td>−0.0375</td><td>0.250 → <b>0.2407</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><b>规律</b>：三个概率都在降，且离陷阱越近 |Gₜ| 越大，削得越狠（0.2407 &lt; 0.2417 &lt; 0.2425）。⑦a–⑦d 演示的就是其中 t=2 这一行。</div>
+        <div class="code">for s_t, a_t, G_t in zip(states, actions, Gs):
+    grad = G_t * (one_hot(a_t) - softmax(theta[s_t]))
+    theta[s_t] += lr * grad</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <span class="kick">图解 12 / 12 · 阶段4：重采样与正负拉锯 (Policy ⑫ / cheatsheet ③ 补充)</span>
+    <h3 class="tt">θ 变了旧轨迹作废；好坏轨迹拉锯，学会顶部安全路</h3>
+    <p class="desc">θ 一经改变，刚才那条轨迹就作废了（On-policy），必须丢弃旧轨迹重新采样。</p>
+    <div class="g2">
+      <div class="box"><div data-map="learned"></div></div>
+      <div class="stack">
+        <div class="box">
+          <h4>正负拉锯：怎么绕开陷阱</h4>
+          <p><b style="color:var(--danger)">坏轨迹（掉坑，Gₜ&lt;0）</b>：反复压低 (1,1)→右、(1,0)→右 的概率。</p>
+          <p><b style="color:var(--c-teal-text)">好轨迹（绕顶拿宝藏，Gₜ&gt;0）</b>：一旦某局走通顶部到 (2,3)，每一步按未来折扣回报计分（cheatsheet ③ 的精确式）：</p>
+          <div class="math" style="font-size:14.5px;text-align:center;margin:6px 0">G<sub>t</sub> = r<sub>t+1</sub> + γr<sub>t+2</sub> + γ²r<sub>t+3</sub> + ⋯</div>
+          <p>若走 9 步到达宝藏，第 k 步的 G<sub>k</sub> = 0.9<sup>9−k</sup> · 10 —— 越早的步折扣越深：</p>
+          <div class="code">第 1 步：0.9⁸·10 ≈ 4.30
+第 9 步：0.9⁰·10 = 10.00（区间 4.30 ~ 10.00）
+每一步都是正权重 → 强烈推高绿色路径每一步的 θ</div>
+        </div>
+        <div class="box">
+          <h4>On-policy 闭环（Policy ⑫）</h4>
+          <div class="flow"><span class="fnode">新 π 玩一局</span><span>→</span><span class="fnode">倒推 Gₜ</span><span>→</span><span class="fnode">更新 θ</span><span>→</span><span class="fnode">丢旧轨迹</span></div>
+          <p style="margin-top:6px">θ 一变，刚才那条轨迹就不能再用了，必须重新采样。</p>
+          <div class="barrow" style="margin-top:8px"><span>随机策略</span><div class="track"><span class="fill" style="width:3%;background:var(--c-coral)"></span></div><b>2.6%</b></div>
+          <div class="barrow"><span>强走短路</span><div class="track"><span class="fill" style="width:64%;background:var(--c-amber)"></span></div><b>64%</b></div>
+          <div class="barrow"><span>学会安全路</span><div class="track"><span class="fill" style="width:90.7%;background:var(--c-teal)"></span></div><b>90.7%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ctrl">
+    <button id="prev">上一步</button>
+    <button id="play" class="primary">暂停</button>
+    <button id="next">下一步</button>
+    <span style="flex:1"></span>
+    <span class="muted" style="font-size:12px">切帧速度</span>
+    <div class="spd" id="spd">
+      <button data-s="0.75">0.75×</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var C={blue:'var(--c-blue)',red:'var(--c-red)',green:'var(--c-teal)',gray:'var(--text-muted)',amber:'var(--c-amber)'};
+  function ctr(s){return{x:75+s[1]*95,y:56+s[0]*78};}
+  function arr(a,b,col,lbl,dash,lblSide){
+    var p=ctr(a),q=ctr(b),dx=Math.sign(q.x-p.x),dy=Math.sign(q.y-p.y);
+    var x1=p.x+dx*26,y1=p.y+dy*24,x2=q.x-dx*26,y2=q.y-dy*22;
+    var mx=(x1+x2)/2,my=(y1+y2)/2;
+    var side=lblSide||'left';
+    var lx=mx,ly=my;
+    if(lbl){
+      if(dy!==0){lx=mx+(side==='left'?-14:14)+16;}
+      else{ly=my+(side==='left'?-11:17);}
+    }
+    var da=dash?' stroke-dasharray="4 4"':'';
+    var out='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+C[col]+'" stroke-width="2"'+da+' marker-end="url(#arrow)"/>';
+    if(lbl)out+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" style="font-size:10.5px;font-weight:500;fill:'+C[col]+';paint-order:stroke;stroke:var(--surface-1);stroke-width:3px">'+lbl+'</text>';
+    return out;
+  }
+  function zoomCell(title,vals,cols){
+    var cx=590,cy=150;
+    var s='<text x="'+cx+'" y="40" text-anchor="middle" style="font-size:13px;font-weight:500;fill:var(--text-primary)">'+title+'</text>';
+    s+='<rect x="'+(cx-110)+'" y="'+(cy-80)+'" width="220" height="160" rx="12" fill="var(--bg-warning)" stroke="var(--warning)" stroke-width="1.6"/>';
+    s+='<text x="'+cx+'" y="'+(cy-58)+'" text-anchor="middle" style="font-size:13px;font-weight:500;fill:var(--c-amber-text)">(1,1)</text>';
+    var L=[[cx,cy-14,cx,cy-62,vals.up,cols.up,'middle',cy-70],
+           [cx+10,cy,cx+78,cy,vals.right,cols.right,'middle',cx+78],
+           [cx,cy+14,cx,cy+62,vals.down,cols.down,'middle',cy+78],
+           [cx-10,cy,cx-78,cy,vals.left,cols.left,'end',cx-78]];
+    for(var i=0;i<4;i++){
+      var a=L[i];
+      s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+a[2]+'" y2="'+a[3]+'" stroke="'+cols[a[5]]+'" stroke-width="2.4" marker-end="url(#arrow)"/>';
+      var anchor=a[6],lx=a[7],ly=a[3];
+      if(a[6]==='middle'&&a[3]<cy)ly=a[3]-10;
+      if(a[6]==='middle'&&a[3]>cy)ly=a[3]+22;
+      if(a[6]==='end')ly=a[1]+5;
+      if(a[6]==='start')ly=a[1]+5;
+      s+='<text x="'+lx+'" y="'+ly+'" text-anchor="'+anchor+'" style="font-size:12.5px;font-weight:600;fill:'+cols[a[5]]+';paint-order:stroke;stroke:var(--surface-1);stroke-width:3px">'+a[4]+'</text>';
+    }
+    return s;
+  }
+  function mazeBase(hl){
+    var s='';
+    for(var r=0;r<3;r++){
+      for(var c=0;c<4;c++){
+        var x=28+c*95,y=17+r*78,fill='var(--surface-2)',stroke='var(--border-strong)';
+        if(r===2&&(c===1||c===2)){fill='var(--bg-danger)';stroke='var(--danger)';}
+        if(r===2&&c===3){fill='var(--bg-success)';stroke='var(--success)';}
+        if(r===2&&c===0){fill='var(--bg-accent)';stroke='var(--accent)';}
+        if(hl==='11'&&r===1&&c===1){fill='var(--bg-warning)';stroke='var(--warning)';}
+        s+='<rect x="'+x+'" y="'+y+'" width="92" height="75" rx="8" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.4"/>';
+        s+='<text x="'+(x+7)+'" y="'+(y+15)+'" style="font-size:10px;fill:var(--text-muted)">('+r+','+c+')</text>';
+        if(r===2&&c===0)s+='<text x="'+(x+46)+'" y="'+(y+46)+'" text-anchor="middle" style="font-size:12.5px;fill:var(--accent);font-weight:500">起点</text>';
+        if(r===2&&(c===1||c===2))s+='<text x="'+(x+46)+'" y="'+(y+46)+'" text-anchor="middle" style="font-size:12.5px;fill:var(--danger);font-weight:500">陷阱 −5</text>';
+        if(r===2&&c===3)s+='<text x="'+(x+46)+'" y="'+(y+46)+'" text-anchor="middle" style="font-size:12.5px;fill:var(--success);font-weight:500">宝藏 +10</text>';
+      }
+    }
+    return s;
+  }
+  function drawMap(mode){
+    var s='<svg viewBox="0 0 800 300" style="display:block;width:100%;height:auto" role="img" aria-label="迷宫示意图">';
+    s+=mazeBase(mode==='focus11'?'11':null);
+    var zooms={grad:{t:'(1,1) · 梯度方向 ∇log π',v:{up:'−0.25',right:'+0.75',down:'−0.25',left:'−0.25'},c:{up:'#d64545',right:'#3d8fd0',down:'#d64545',left:'#d64545'}},
+               gradmul:{t:'(1,1) · 乘 G₂=−5 后（符号翻转）',v:{up:'+1.25',right:'−3.75',down:'+1.25',left:'+1.25'},c:{up:'var(--c-green-text)',right:'#d64545',down:'var(--c-green-text)',left:'var(--c-green-text)'}},
+               newprob:{t:'(1,1) · 更新后的概率 π',v:{up:'0.253 ↑',right:'0.241 ↓',down:'0.253 ↑',left:'0.253 ↑'},c:{up:'#3d8fd0',right:'#d64545',down:'#3d8fd0',left:'#3d8fd0'}}};
+    if(zooms[mode]){
+      var z=zooms[mode];
+      s+='<path d="M225 132 C 300 132 350 140 430 145" fill="none" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 4"/>';
+      s+=zoomCell(z.t,z.v,z.c);
+      var cap={grad:'蓝 = 正（推高），红 = 负（压低）—— 摘自 Policy ⑤ 的恒等式',
+               gradmul:'负的 G₂ 把 +0.75 翻成 −3.75（压低右），把 −0.25 翻成 +1.25（连带抬其他）',
+               newprob:'右 0.250 → 0.241（主动压低）；其余 0.250 → 0.253（softmax 归一被动均分）'}[mode];
+      s+='<text x="590" y="286" text-anchor="middle" style="font-size:11.5px;fill:var(--text-muted)">'+cap+'</text>';
+    }
+    if(mode==='step1')s+=arr([2,0],[1,0],'blue','① 上 r=0','left','left');
+    if(mode==='step2'){s+=arr([2,0],[1,0],'gray','');s+=arr([1,0],[1,1],'blue','② 右 r=0','left','right');}
+    if(mode==='step3'||mode==='path'){
+      s+=arr([2,0],[1,0],'gray',mode==='path'?'① r=0':'');
+      s+=arr([1,0],[1,1],'gray',mode==='path'?'② r=0':'');
+      if(mode==='step3')s+=arr([1,1],[1,2],'amber','想右',true,'left');
+      s+=arr([1,1],[2,1],'red',mode==='path'?'③ 滑下 r=−5':'③ 打滑',false,'right');
+    }
+    if(mode==='return'){
+      s+=arr([2,1],[1,1],'red','③ G₂=−5','left','right');
+      s+=arr([1,1],[1,0],'red','② G₁=−4.50','left','left');
+      s+=arr([1,0],[2,0],'red','① G₀=−4.05','left','left');
+    }
+    if(mode==='update3'){
+      s+=arr([2,0],[1,0],'red','① G₀=−4.05','left','right');
+      s+=arr([1,0],[1,1],'red','② G₁=−4.50','left','left');
+      s+=arr([1,1],[1,2],'red','③ G₂=−5.00（打滑）',true,'right');
+    }
+    if(mode==='learned'){
+      var pts=[[[2,0],[1,0]],[[1,0],[0,0]],[[0,0],[0,1]],[[0,1],[0,2]],[[0,2],[0,3]],[[0,3],[1,3]],[[1,3],[2,3]]];
+      for(var i=0;i<pts.length;i++)s+=arr(pts[i][0],pts[i][1],'green','');
+      s+=arr([1,1],[1,2],'red','弱化',true,'right');
+    }
+    return s+'</svg>';
+  }
+  document.querySelectorAll('#mz [data-map]').forEach(function(d){d.innerHTML=drawMap(d.getAttribute('data-map'));});
+
+  var frames=[].slice.call(document.querySelectorAll('#mz .frame'));
+  var chips=[].slice.call(document.querySelectorAll('#mz .chips button'));
+  var psteps=[].slice.call(document.querySelectorAll('#mz .pstep'));
+  var prev=document.getElementById('prev'),play=document.getElementById('play'),next=document.getElementById('next'),prog=document.getElementById('prog');
+  var stageMap=[0,0,0,0,0,1,2,2,2,2,2,3];
+  var times=[6000,6000,6000,8000,10000,9000,6500,11000,7500,7000,10500,12000];
+  var cur=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,ended=false,timer=null;
+
+  function chrome(){
+    chips.forEach(function(c,i){c.classList.toggle('on',i===cur);});
+    var st=stageMap[cur];
+    psteps.forEach(function(p,i){
+      p.classList.toggle('done',i<st);
+      p.classList.toggle('cur',i===st);
+    });
+    prev.disabled=(cur===0);
+    next.disabled=(cur===frames.length-1);
+    prog.textContent='图解 '+(cur+1)+' / '+frames.length;
+  }
+  function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(tick,times[cur]/speed);}
+  function pause(){playing=false;clearTimeout(timer);play.textContent='继续';}
+  function start(){playing=true;ended=false;play.textContent='暂停';schedule();}
+  function show(i,auto){
+    cur=Math.max(0,Math.min(frames.length-1,i));
+    ended=false;
+    frames.forEach(function(f,k){f.classList.toggle('active',k===cur);});
+    chrome();
+    if(auto)start();else pause();
+  }
+  function tick(){
+    if(cur<frames.length-1)show(cur+1,true);
+    else{playing=false;ended=true;clearTimeout(timer);play.textContent='重播';}
+  }
+  prev.onclick=function(){show(cur-1,false);};
+  next.onclick=function(){show(cur+1,false);};
+  play.onclick=function(){if(playing)pause();else if(ended)show(0,true);else start();};
+  chips.forEach(function(c,i){c.onclick=function(){show(i,false);};});
+  document.querySelectorAll('#mz .spd button').forEach(function(b){
+    b.onclick=function(){
+      speed=+b.getAttribute('data-s')||1;
+      document.querySelectorAll('#mz .spd button').forEach(function(x){x.classList.toggle('on',x===b);});
+      schedule();
+    };
+  });
+  chrome();
+  if(playing)schedule();else play.textContent='继续';
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
