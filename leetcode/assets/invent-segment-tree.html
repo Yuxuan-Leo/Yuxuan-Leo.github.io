@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>invent_segment_tree_animation</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">从整块排除发明线段树，分别演示修改前找到 9、修改后找到 6</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#stBox{font-size:13px}.stTop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.stNav{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.stNav button{font-size:11px;padding:3px 7px}.stNav button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent)}
+.stStage{min-height:335px;margin-top:10px}.stScene{display:none}.stScene.on{display:block;animation:stIn .35s ease both}.stSplit{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.7fr);gap:14px;align-items:center}.stLesson h3{font-size:16px;margin:0 0 7px}.stLesson p{margin:5px 0;line-height:1.55;color:var(--text-secondary)}.stKey{border-left:3px solid var(--accent);background:var(--bg-accent);padding:7px 9px;border-radius:0 8px 8px 0;margin-top:9px;line-height:1.5}.stViz{min-width:0}.stCaption{text-align:center;color:var(--text-muted);font-size:11px;margin-top:7px}.stPill{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:3px 8px;margin:2px;font-family:var(--font-mono);font-size:11px;background:var(--surface-1)}
+.stGoal{border:1px solid var(--c-purple);background:var(--c-purple-fill);color:var(--c-purple-text);border-radius:9px;padding:8px 10px;margin:0 0 8px;line-height:1.55}.stGoal b{font-weight:500}.stGoal .mono{font-family:var(--font-mono)}
+.stArrWrap{overflow-x:auto;padding:3px 0}.stArr{display:flex;gap:6px;width:max-content}.stCell{width:42px;height:50px;flex:0 0 42px;border:1.5px solid var(--border-strong);border-radius:8px;background:var(--surface-1);position:relative;display:flex;align-items:center;justify-content:center;font:500 18px var(--font-mono)}.stCell small{position:absolute;bottom:-17px;font:10px var(--font-mono);color:var(--text-muted)}.stCell.teal{background:var(--c-teal-fill);border-color:var(--c-teal);color:var(--c-teal-text)}.stScan{position:relative;width:max-content;margin-bottom:16px}.stCursor{position:absolute;left:0;top:0;width:42px;height:50px;border:2.5px solid var(--accent);border-radius:9px;pointer-events:none}.stChunks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.stChunk{border:1px solid var(--border);border-radius:10px;padding:10px 10px 19px;background:var(--surface-1)}.stChunk .stCell{width:36px;flex-basis:36px;height:44px;font-size:16px}.stChunk p{text-align:center;margin:18px 0 0;font:12px var(--font-mono)}.stSkip{opacity:.38}.stSkip .stCell{border-style:dashed}.stGood{border-color:var(--c-purple);background:var(--c-purple-fill)}
+.stLevels{display:grid;gap:9px}.stLevel{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.stRange{border:1px solid var(--c-purple);background:var(--c-purple-fill);color:var(--c-purple-text);border-radius:8px;padding:6px 9px;text-align:center;font:11px var(--font-mono);min-width:70px}.stRange b{display:block;font-size:13px;font-weight:500}.stTreeScroll{overflow-x:auto}.stTree{display:block;width:100%;min-width:520px;height:auto}.tEdge{stroke:var(--border-strong);stroke-width:1.5}.tNode rect{fill:var(--surface-1);stroke:var(--border-strong);stroke-width:1.4}.tNode .rg{font:10px var(--font-mono);fill:var(--text-muted)}.tNode .vl{font:500 14px var(--font-mono);fill:var(--text-primary)}.tNode.skip rect{fill:var(--c-gray-fill);stroke:var(--c-gray);stroke-dasharray:4 3}.tNode.skip .rg,.tNode.skip .vl{fill:var(--c-gray-text)}.tNode.path rect{fill:var(--c-purple-fill);stroke:var(--c-purple);stroke-width:2.4}.tNode.path .rg,.tNode.path .vl{fill:var(--c-purple-text)}.tNode.found rect,.tNode.upd rect{fill:var(--c-teal-fill);stroke:var(--c-teal);stroke-width:2.4}.tNode.found .rg,.tNode.found .vl,.tNode.upd .rg,.tNode.upd .vl{fill:var(--c-teal-text)}.tEdge.path{stroke:var(--c-purple);stroke-width:3}.tEdge.upd{stroke:var(--c-teal);stroke-width:3}.tEdge.skip{stroke:var(--c-gray);stroke-dasharray:4 3;opacity:.45}
+.stSteps{display:grid;gap:5px;margin-top:8px}.stStep{border:1px solid var(--border);border-radius:7px;padding:5px 7px;background:var(--surface-1);font-size:11.5px;line-height:1.4}.stStep b{color:var(--accent);font-weight:500}.stAnswer{margin-top:8px;border:1px solid var(--c-teal);background:var(--c-teal-fill);color:var(--c-teal-text);border-radius:8px;padding:7px 9px;font-weight:500}.stCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stCard{border:1px solid var(--border);border-radius:9px;padding:10px;background:var(--surface-1)}.stCard b{display:block;font-weight:500;margin-bottom:4px}.stCard p{margin:3px 0;color:var(--text-secondary);line-height:1.45;font-size:11.5px}.stBig{font:500 20px var(--font-mono);color:var(--accent)}
+.stControls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}.stCount{margin-left:auto;color:var(--text-muted);font:11px var(--font-mono)}.rv{opacity:0}.stScene.on .rv{animation:stIn .45s ease both;animation-delay:var(--d,0s)}
+@keyframes stIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes stScan{from{transform:translateX(0)}to{transform:translateX(240px)}}@keyframes stSkip{to{opacity:.38}}@keyframes stPop{from{opacity:.25;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.stScene.on .scanning{animation:stScan 3s steps(5,end) .4s both}.stScene.on .skipAnim{animation:stSkip .5s ease 1.7s both}.stScene.on .pop{animation:stPop .45s ease both;animation-delay:var(--d,0s);transform-origin:center}
+@media(max-width:620px){.stSplit{grid-template-columns:1fr}.stStage{min-height:0}.stCards{grid-template-columns:1fr}.stLesson p{margin:3px 0}}
+@media(prefers-reduced-motion:reduce){.stScene.on,.stScene.on .rv,.stScene.on .pop{animation:none;opacity:1;transform:none}.stCursor{display:none}.stSkip{opacity:.38}}
+</style>
+<div id="stBox" class="card">
+  <div class="stTop"><div><b style="font-size:16px">手把手发明线段树</b><div class="stCaption" style="text-align:left;margin:2px 0 0">核心问题：怎样不逐格检查，就否定整个区间？</div></div><span class="stPill">原数组：3, 1, 4, 1, 5, 9, 2, 6</span></div>
+  <div class="stNav" id="stNav"></div>
+  <div class="stStage">
+    <section class="stScene on"><div class="stSplit"><div class="stLesson"><h3>1. 先明确真正需求</h3><p>无序数组中，反复询问：<b>最左边 ≥ X 的数在哪里？</b></p><p>找到后还可能把这个位置改成 −1，再继续询问。</p><div class="stKey">数组无序，普通二分不能用；但每次从左往右扫，又太慢。</div></div><div class="stViz"><div class="stArrWrap"><div class="stArr" id="arr1"></div></div><div class="stCaption">以 X = 6 为例：答案不是最大值，而是下标最小的合格元素。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>2. 暴力扫描遇到瓶颈</h3><p>一次询问最多比较 n 个数；n 次询问就是 O(n²)。</p><p>真正浪费的是：前面一整块都很小，却仍逐格检查。</p><div class="stKey">改进目标：用一次比较，跳过一整块，而不是只跳过一个数。</div></div><div class="stViz"><div class="stScan"><div class="stCursor scanning"></div><div class="stArr" id="arr2"></div></div><div class="stCaption">逐个比较 3、1、4、1、5，最后才遇到 9。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>3. 关键灵感：比较区间最大值</h3><p>左半最大值是 4，而 X = 6，所以左半不可能有答案。</p><p>右半最大值是 9 ≥ 6，所以答案一定在右半。</p><div class="stKey">无序数组也能“二分”：不是比较中间元素，而是比较左右区间的最大值。</div></div><div class="stViz"><div class="stChunks"><div class="stChunk skipAnim rv" style="--d:.5s"><div class="stArr" id="arr3a"></div><p>max = 4 &lt; 6<br><b>整块跳过</b></p></div><div class="stChunk stGood rv" style="--d:1.3s"><div class="stArr" id="arr3b"></div><p>max = 9 ≥ 6<br><b>答案在这里</b></p></div></div><div class="stCaption">一次比较，左半 4 个数全部不用看。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>4. 把同样的想法递归下去</h3><p>排除一半后，剩下的是同类型、规模更小的问题。</p><p>继续对半分，直到区间只剩一个数。</p><div class="stKey">为了每次都能快速排除，必须预先保存每个区间的最大值。</div></div><div class="stViz"><div class="stLevels"><div class="stLevel rv" style="--d:.1s"><div class="stRange">[0,7]<b>max = 9</b></div></div><div class="stLevel rv" style="--d:.7s"><div class="stRange">[0,3]<b>max = 4</b></div><div class="stRange">[4,7]<b>max = 9</b></div></div><div class="stLevel rv" style="--d:1.3s"><div class="stRange">[0,1]<b>3</b></div><div class="stRange">[2,3]<b>4</b></div><div class="stRange">[4,5]<b>9</b></div><div class="stRange">[6,7]<b>6</b></div></div><div class="stLevel rv" style="--d:1.9s"><span class="stPill">3</span><span class="stPill">1</span><span class="stPill">4</span><span class="stPill">1</span><span class="stPill">5</span><span class="stPill">9</span><span class="stPill">2</span><span class="stPill">6</span></div></div><div class="stCaption">每个父区间 = 左区间 + 右区间；单点区间就是叶子。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>5. 线段树就这样出现了</h3><p>每个节点负责一个区间，保存这个区间的最大值。</p><p>父节点不需要重新扫描：<b>max = max(左儿子, 右儿子)</b>。</p><div class="stKey">从下往上合并即可建树。8 个叶子 + 7 个内部节点，共 15 个节点。</div></div><div class="stViz"><div class="stTreeScroll" data-tree="build"></div><div class="stCaption">区间决定树的形状，区间最大值决定节点保存的信息。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>6. 第一次查询：找第一个 ≥ 6 的数</h3><div class="stGoal"><b>要干什么？</b> 在原数组的完整下标区间 [0,7] 中，找最左边满足“值 ≥ 6”的位置。<br><b>查哪个条件？</b> X = 6。不是找最大值，而是合格答案中优先选最靠左的。</div><div class="stSteps"><div class="stStep rv" style="--d:.2s"><b>先查整个 [0,7]</b>：max 9 ≥ 6，不能排除，继续往下。</div><div class="stStep rv" style="--d:.8s"><b>优先查左半 [0,3]</b>：max 4 &lt; 6，左半没有答案，整块跳过。</div><div class="stStep rv" style="--d:1.4s"><b>进入右半 [4,7]</b>：优先查其左半 [4,5]，max 9 ≥ 6，答案仍可能在这里。</div><div class="stStep rv" style="--d:2.2s"><b>在 [4,5] 中继续靠左</b>：左叶 [4] 的 5 不合格；右叶 [5] 的 9 ≥ 6，找到答案。</div></div><div class="stAnswer rv" style="--d:3.1s">第一次查询结果：下标 5，值 9。它是原数组中第一个 ≥ 6 的数。</div></div><div class="stViz"><div class="stTreeScroll" data-tree="query1"></div><div class="stCaption">紫色 = 查询路径；灰色虚线 = 被排除的位置；青色 = 第一次答案 9。</div></div></div></section>
+    <section class="stScene"><div class="stSplit"><div class="stLesson"><h3>7. 修改：把第一次的答案改成 −1</h3><p>把下标 5 的 9 改成 −1，不能只改叶子，否则祖先仍谎称最大值是 9。</p><div class="stSteps"><div class="stStep rv" style="--d:.2s">叶子：9 → −1</div><div class="stStep rv" style="--d:.8s">[4,5]：max(5,−1) = 5</div><div class="stStep rv" style="--d:1.4s">[4,7]：max(5,6) = 6</div><div class="stStep rv" style="--d:2s">[0,7]：max(4,6) = 6</div></div><div class="stKey">其他区间不包含下标 5，无需修改。</div></div><div class="stViz"><div class="stTreeScroll" data-tree="update"></div><div class="stCaption">青色 = 重新计算的节点；更新沿父链向上，长度等于树高。</div></div></div></section>
+    <section class="stScene"><div class="stLesson" style="margin-bottom:8px"><h3>8. 修改后，再查同一个目标</h3></div><div class="stGoal"><b>这次要查什么？</b> 仍然在完整下标区间 [0,7] 中，找最左边满足“值 ≥ 6”的元素。<br><b>现在查哪个数组？</b> <span class="mono">[3, 1, 4, 1, 5, −1, 2, 6]</span>。上次的 9 已失效，所以重新查询。</div><div class="stTreeScroll" data-tree="query2" style="max-width:640px;margin:auto"></div><div class="stAnswer rv" style="--d:3.1s">第二次查询：排除 [0,3]（max 4）和 [4,5]（max 5），再到 [6,7] 中排除左叶 2，找到下标 7、值 6。</div><div class="stCards" style="margin-top:9px"><div class="stCard rv" style="--d:3.6s"><b>建树</b><span class="stBig">O(n)</span><p>每个节点合并一次。</p></div><div class="stCard rv" style="--d:3.9s"><b>查询 / 单点修改</b><span class="stBig">O(log n)</span><p>只走一条根到叶子的路径。</p></div><div class="stCard rv" style="--d:4.2s"><b>数组存储</b><span class="stBig">O(n)</span><p>常开 4n；根 1，左 2i，右 2i+1。</p></div></div></section>
+  </div>
+  <div class="stControls"><button id="stPrev">← 上一步</button><button id="stPlay">暂停</button><button id="stNext" class="primary">下一步 →</button><span class="stCount" id="stCount"></span></div>
+</div>
+<script>
+(function(){
+  var A=[3,1,4,1,5,9,2,6],names=['需求','暴力瓶颈','整块跳过','递归拆分','建树','第一次查询','修改','第二次查询'];
+  function arrHTML(vals,start,found){var s='';vals.forEach(function(v,k){s+='<div class="stCell '+(found===k+start?'teal':'')+'">'+v+'<small>'+(k+start)+'</small></div>';});return s;}
+  document.getElementById('arr1').innerHTML=arrHTML(A,0,5);document.getElementById('arr2').innerHTML=arrHTML(A,0,5);document.getElementById('arr3a').innerHTML=arrHTML(A.slice(0,4),0,-1);document.getElementById('arr3b').innerHTML=arrHTML(A.slice(4),4,5);
+  var N={1:[360,38,'0..7',9],2:[180,108,'0..3',4],3:[540,108,'4..7',9],4:[90,178,'0..1',3],5:[270,178,'2..3',4],6:[450,178,'4..5',9],7:[630,178,'6..7',6],8:[45,252,'0',3],9:[135,252,'1',1],10:[225,252,'2',4],11:[315,252,'3',1],12:[405,252,'4',5],13:[495,252,'5',9],14:[585,252,'6',2],15:[675,252,'7',6]};
+  var parent={2:1,3:1,4:2,5:2,6:3,7:3,8:4,9:4,10:5,11:5,12:6,13:6,14:7,15:7};
+  function tree(mode){
+    var upd={13:-1,6:5,3:6,1:6},isQ1=mode==='query1',isQ2=mode==='query2',isQuery=isQ1||isQ2,isUpd=mode==='update';
+    var path=isQ1?{1:.15,3:1.05,6:1.95,13:2.85}:{1:.15,3:1.05,7:1.95,15:2.85};
+    var skipRoots=isQ1?{2:.65,12:2.45}:{2:.65,6:1.55,14:2.45};
+    var skip={2:[2,4,5,8,9,10,11],6:[6,12,13],12:[12],14:[14]};
+    var classes={},delays={};
+    if(isQuery){Object.keys(path).forEach(function(id){classes[id]='path';delays[id]=path[id];});Object.keys(skipRoots).forEach(function(root){skip[root].forEach(function(id){classes[id]='skip';delays[id]=skipRoots[root];});});classes[isQ1?13:15]='found';}
+    if(isUpd){var seq={13:.15,6:.85,3:1.55,1:2.25};Object.keys(seq).forEach(function(id){classes[id]='upd';delays[id]=seq[id];});}
+    var s='<svg class="stTree" viewBox="0 0 720 292" role="img"><title>区间最大值线段树</title><desc>修改前查询找到下标 5 的 9，修改后查询找到下标 7 的 6</desc>';
+    Object.keys(parent).forEach(function(cid){var id=+cid,p=N[parent[cid]],c=N[id],cl='',dl=delays[id]||0;if(isQuery&&(classes[id]==='path'||classes[id]==='found'))cl='path';else if(isQuery&&classes[id]==='skip')cl='skip';if(isUpd&&classes[id]==='upd')cl='upd';s+='<line class="tEdge '+cl+' pop" style="--d:'+dl+'s" x1="'+p[0]+'" y1="'+(p[1]+22)+'" x2="'+c[0]+'" y2="'+(c[1]-22)+'"/>';});
+    Object.keys(N).forEach(function(k){var id=+k,n=N[id],v=n[3],cl=classes[id]||'',dl=delays[id]||0;if((isQ2||isUpd)&&upd[id]!==undefined)v=upd[id];if(isUpd&&upd[id]!==undefined)v=n[3]+' → '+upd[id];if(mode==='build'){dl=(3-(id===1?0:(id<=3?1:(id<=7?2:3))))*.55;cl='';}var val=id>=8?String(v):'max '+v;s+='<g class="tNode '+cl+' pop" style="--d:'+dl+'s"><rect x="'+(n[0]-37)+'" y="'+(n[1]-22)+'" width="74" height="44" rx="9"/><text class="rg" x="'+n[0]+'" y="'+(n[1]-5)+'" text-anchor="middle">['+n[2]+']</text><text class="vl" x="'+n[0]+'" y="'+(n[1]+14)+'" text-anchor="middle">'+val+'</text></g>';});
+    return s+'</svg>';
+  }
+  document.querySelectorAll('[data-tree]').forEach(function(h){h.innerHTML=tree(h.getAttribute('data-tree'));});
+  var scenes=Array.prototype.slice.call(document.querySelectorAll('.stScene')),nav=document.getElementById('stNav'),cur=0,playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
+  names.forEach(function(n,i){var b=document.createElement('button');b.textContent=(i+1)+' '+n;b.onclick=function(){stop();go(i);};nav.appendChild(b);});
+  function go(i){cur=(i+8)%8;scenes.forEach(function(s,k){s.classList.toggle('on',k===cur);});Array.prototype.forEach.call(nav.children,function(b,k){b.classList.toggle('on',k===cur);});document.getElementById('stCount').textContent=(cur+1)+' / 8';arm();}
+  function arm(){if(timer)clearTimeout(timer);if(playing)timer=setTimeout(function(){go(cur+1);},8500);}
+  function stop(){playing=false;if(timer)clearTimeout(timer);timer=null;document.getElementById('stPlay').textContent='播放';}
+  document.getElementById('stPrev').onclick=function(){stop();go(cur-1);};document.getElementById('stNext').onclick=function(){stop();go(cur+1);};document.getElementById('stPlay').onclick=function(){if(playing){stop();return;}playing=true;this.textContent='暂停';go(cur);};
+  document.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(t==='SELECT'||t==='INPUT')return;if(e.key==='ArrowRight'){stop();go(cur+1);}else if(e.key==='ArrowLeft'){stop();go(cur-1);}});
+  if(!playing)document.getElementById('stPlay').textContent='播放';go(0);
+})();
+</script>
+
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="entry-skin">
+html,body{background:transparent!important}
+#widget-root{max-width:1480px!important;margin:0 auto!important;padding:10px!important}
+#stBox{font-size:15.5px;border-radius:14px!important;padding:22px 26px!important}
+#stBox .stTop h3, #stBox .stTop .stTitle{font-size:22px!important}
+.stNav{gap:6px!important}.stNav button{font-size:13.5px!important;padding:6px 11px!important}
+.stStage{min-height:320px!important;margin-top:16px!important}
+.stSplit{grid-template-columns:minmax(300px,430px) minmax(0,1fr)!important;gap:24px!important;align-items:start}
+.stLesson h3{font-size:22px!important;line-height:1.45;margin:0 0 8px}
+.stLesson p{font-size:15.5px;line-height:1.8;max-width:44ch}
+.stGoal{font-size:14px!important;line-height:1.75}
+.stLesson .stWhy, .stLesson .stNote{font-size:13.5px!important}
+.stCards{gap:10px!important}
+.stStep{font-size:12.5px!important;line-height:1.5!important}
+.stControls{margin-top:16px!important}.stControls button{font-size:15px!important;padding:9px 16px!important}
+.stCount{font-size:12px!important}
+@media(max-width:820px){.stSplit{grid-template-columns:1fr!important;gap:12px!important}.stStage{min-height:0!important}}
+</style>
+</body></html>
