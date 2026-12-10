@@ -126,12 +126,15 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
 #mz .frame.active{display:block}
 #mz .kick{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:500}
 #mz .tt{font-size:19px;font-weight:500;margin:2px 0 4px;color:var(--text-primary)}
+#mz .frame .desc{font-size:18px;line-height:1.7}
 #mz .desc{font-size:13px;color:var(--text-secondary);margin:0 0 10px}
 #mz .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 #mz .stack{display:flex;flex-direction:column;gap:9px}
 #mz .box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 13px}
+#mz .frame:nth-of-type(-n+7) .box h4{font-size:19px}
 #mz .box h4{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--text-primary)}
 #mz .box h4 span{color:var(--text-muted);font-weight:400;font-size:12px}
+#mz .frame:nth-of-type(-n+7) .box p{font-size:17.5px;line-height:1.75}
 #mz .box p{font-size:13px;color:var(--text-secondary);margin:4px 0}
 #mz .code{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text-primary);white-space:pre-wrap;word-break:break-word}
 #mz .kv{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;font-size:12.5px}
@@ -323,7 +326,7 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
 
   <section class="frame">
     <span class="kick">图解 7 / 12 · 阶段3 · 小步 1/4：要拧的旋钮在哪 (Policy ①⑪)</span>
-    <h3 class="tt">掉坑的是 (1,1) 的“右”→ 要调的就是 θ[(1,1)] 这 4 个数</h3>
+    <h3 class="tt">掉坑发生在 (1,1) 的「右」：要调的就是 θ[(1,1)] 这 4 个数</h3>
     <div class="substrip">
       <div class="sstep cur"><b>1. 找到旋钮</b><br>θ[(1,1)] 在哪</div>
       <div class="sstep">2. 算梯度方向<br>one_hot − π</div>
@@ -341,12 +344,40 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
         <div class="bridge"><b>小步 1 完成 → 下一小步</b>：旋钮找到了（θ[(1,1)] 的 4 个数），但每个该往哪边拧、拧多少？先算梯度方向 → ⑦b。</div>
       </div>
     </div>
+        <div class="box" style="margin-top:10px">
+          <h4>G₂ 是怎么来的：掉坑那一步的回报</h4>
+          <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:center;margin-top:6px">
+            <svg viewBox="0 0 520 190" style="width:100%;max-width:640px;display:block;margin:0 auto" font-family="ui-sans-serif,Segoe UI,Microsoft YaHei,sans-serif">
+              <defs><marker id="ag7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker></defs>
+              <rect x="6" y="46" width="148" height="72" rx="10" fill="#eef7f2" stroke="#2f8f6b"/>
+              <text x="80" y="74" text-anchor="middle" font-size="14" fill="#245c49">① 第 1 步</text>
+              <text x="80" y="94" text-anchor="middle" font-size="13" fill="#444">(2,0) 选“上”</text>
+              <text x="80" y="111" text-anchor="middle" font-size="12" fill="#6b6b6b">奖励 0</text>
+              <line x1="158" y1="82" x2="184" y2="82" stroke="#8a8a8a" stroke-width="1.6" marker-end="url(#ag7)"/>
+              <rect x="188" y="46" width="152" height="72" rx="10" fill="#fdf1e7" stroke="#d98324"/>
+              <text x="264" y="74" text-anchor="middle" font-size="14" fill="#8a4b10">② 第 2 步</text>
+              <text x="264" y="94" text-anchor="middle" font-size="13" fill="#444">(1,1) 选“右”</text>
+              <text x="264" y="111" text-anchor="middle" font-size="12" fill="#6b6b6b">打滑 → 掉坑</text>
+              <line x1="344" y1="82" x2="370" y2="82" stroke="#8a8a8a" stroke-width="1.6" marker-end="url(#ag7)"/>
+              <rect x="374" y="46" width="140" height="72" rx="10" fill="#fdecec" stroke="#d64545"/>
+              <text x="444" y="74" text-anchor="middle" font-size="14" fill="#8f2a2a">✕ 掉坑</text>
+              <text x="444" y="94" text-anchor="middle" font-size="13" fill="#444">奖励 −5</text>
+              <text x="444" y="111" text-anchor="middle" font-size="12" fill="#6b6b6b">回合结束</text>
+              <text x="260" y="160" text-anchor="middle" font-size="13" fill="#555">之后没有奖励，所以 G₂ 只累计到掉坑这一步</text>
+            </svg>
+            <div>
+              <div class="mml"><math display="block"><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>γ</mi><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>+</mo><msup><mi>γ</mi><mn>2</mn></msup><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>3</mn></mrow></msub><mo>+</mo><mo>⋯</mo></math></div>
+              <div class="mml"><math display="block"><msub><mi>G</mi><mn>2</mn></msub><mo>=</mo><msub><mi>r</mi><mn>3</mn></msub><mo>+</mo><mi>γ</mi><msub><mi>r</mi><mn>4</mn></msub><mo>+</mo><mo>⋯</mo><mo>=</mo><mo>−</mo><mn>5</mn><mo>+</mo><mn>0</mn><mo>=</mo><mo>−</mo><mn>5</mn></math></div>
+              <p style="color:var(--text-muted);margin:8px 0 0">第 2 步选了“右”，结果打滑掉进陷阱：这一步奖励 −5，回合立刻结束，后续奖励都是 0。所以 G₂ = −5，和 γ 取多少无关。</p>
+            </div>
+          </div>
+        </div>
   </section>
 
   <section class="frame">
     <span class="kick">图解 8 / 12 · 阶段3 · 小步 2/4：把 ∇log π 里的 one_hot 真正展开算出来</span>
-    <h3 class="tt">四个方向、四个数字 θ，逐个求偏导 —— 对齐 RethinkFun cheatsheet ②</h3>
-    <p class="desc">上一帧说“∇log π = one_hot − π”。这一帧把 one_hot 和 π 的四个分量全部摊开，逐项求偏导，验证这个减法怎么算出来。</p>
+    <h3 class="tt">四个方向、四个数字 θ：先写向量式，再摊开分量</h3>
+    <p class="desc">上一帧说“∇log π = one_hot − π”。这一帧先把梯度写成向量式 e_a − π，再把四个分量摊开验证，理解为什么这么算。</p>
     <div class="g2">
       <div class="box">
         <h4>step 1 · 写下 (1,1) 的四个数字 θ<sup>a</sup>（每个动作一个）</h4>
@@ -373,18 +404,18 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
     </div>
     <div class="g2" style="margin-top:10px">
       <div class="box">
-        <h4>step 3 · 逐项求偏导（对每个 θ<sup>b</sup>，一次算一个）</h4>
-        <div class="step" style="margin-bottom:8px"><b>1</b><div><p class="lbl"><b>第一项（分子）</b></p>
-        <div class="mml"><math display="block"><mfrac><mrow><mi>∂</mi><msup><mi>θ</mi><mi>a</mi></msup></mrow><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mo>=</mo><mn>𝟙</mn><mo>[</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>]</mo></math></div>
-        <p style="color:var(--text-muted)">θ<sup>b</sup> 是四个数字之一：如果 b 恰好就是被选动作 a，这一项是 1；否则是 0（分子只含 θ<sup>a</sup> 这一个数）。</p></div></div>
-        <div class="step"><b>2</b><div><p class="lbl"><b>第二项（分母的对数）</b></p>
-        <div class="mml"><math display="block"><mfrac><mi>∂</mi><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mi>log</mi><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup><mo>=</mo><mfrac><msup><mi>e</mi><msup><mi>θ</mi><mi>b</mi></msup></msup><mrow><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup></mrow></mfrac><mo>=</mo><mi>π</mi><mo>(</mo><mi>b</mi><mo>∣</mo><mi>s</mi><mo>)</mo></math></div>
-        <p style="color:var(--text-muted)">链式法则 <math><mo>(</mo><mi>log</mi><mi>u</mi><msup><mo>)</mo><mo>′</mo></msup><mo>=</mo><mfrac><msup><mi>u</mi><mo>′</mo></msup><mi>u</mi></mfrac></math>；求和里只有 <math><mi>c</mi><mo>=</mo><mi>b</mi></math> 那一项含 <math><msup><mi>θ</mi><mi>b</mi></msup></math>。</p></div></div>
-        <div class="mml hl"><math display="block"><mfrac><mrow><mi>∂</mi><mi>log</mi><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mo>=</mo><mn>𝟙</mn><mo>[</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>]</mo><mo>−</mo><mi>π</mi><mo>(</mo><mi>b</mi><mo>∣</mo><mi>s</mi><mo>)</mo></math></div>
-        <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px">cell (1,1)，chose right：up −0.25，right +0.75，down −0.25，left −0.25</p>
+        <h4>step 3 · 先写向量形式（整条 θ 一起看）</h4>
+        <div class="step" style="margin-bottom:8px"><b>1</b><div><p class="lbl"><b>向量梯度</b></p>
+        <div class="mml"><math display="block"><msub><mo>∇</mo><mi>θ</mi></msub><mspace width="0.15em"/><mi>log</mi><mspace width="0.1em"/><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo><msub><mi>e</mi><mi>a</mi></msub><mo>−</mo><mi>π</mi></math></div>
+        <p style="color:var(--text-muted)"><math><msub><mi>e</mi><mi>a</mi></msub></math> 是动作 a 的 one-hot（4 维，只有 a 的位置是 1）；<math><mi>π</mi></math> 是四个方向的 softmax 概率。梯度本身就是一个 4 维向量，不用一个方向一个方向地推。</p></div></div>
+        <div class="step"><b>2</b><div><p class="lbl"><b>一行推出</b></p>
+        <div class="mml"><math display="block"><mi>log</mi><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo><msub><mi>θ</mi><mi>a</mi></msub><mo>−</mo><mi>log</mi><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup><mo>⇒</mo><msub><mo>∇</mo><mi>θ</mi></msub><mspace width="0.15em"/><mi>log</mi><mspace width="0.1em"/><mi>π</mi><mo>=</mo><msub><mi>e</mi><mi>a</mi></msub><mo>−</mo><mi>π</mi></math></div>
+        <p style="color:var(--text-muted)">第一项对 θ 求梯度只剩动作 a 的一个 1；第二项 <math><mi>log</mi><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup></math> 的梯度正好是概率向量 π——这就是 softmax 的经典结论。</p></div></div>
+        <div class="mml hl"><math display="block"><msub><mo>∇</mo><mi>θ</mi></msub><mspace width="0.15em"/><mi>log</mi><mspace width="0.1em"/><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo><msub><mi>e</mi><mi>a</mi></msub><mo>−</mo><mi>π</mi></math></div>
       </div>
       <div class="box">
-        <h4>step 4 · 把四个方向全部摊开（one_hot − π 的减法逐项验证）</h4>
+        <h4>step 4 · 把向量展开成四个分量（one_hot − π）</h4>
+        <p style="color:var(--text-muted);margin:0 0 6px">向量式落到每个方向：∂log π / ∂θ<sup>b</sup> = 1[b=a] − π(b|s)，下面按方向逐项验证。</p>
         <div class="tblWrap"><table class="tbl">
           <thead><tr><th>方向 b</th><th>1[b=右]</th><th>π(b|s)</th><th>∇log π = 1[b=右] − π</th><th>读法</th></tr></thead>
           <tbody>
