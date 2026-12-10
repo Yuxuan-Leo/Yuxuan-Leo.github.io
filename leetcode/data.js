@@ -13,25 +13,6 @@
 window.LEETCODE = [
   {
     id: "",
-    title: "REINFORCE",
-    tag: "强化学习",
-    method: "REINFORCE",
-    demo: "assets/maze-reinforce.html?v=20261210-3",
-    brief: "在 4×4 湿滑迷宫里把 REINFORCE 完整跑一遍：格子 θ → softmax 概率 → 采一局 → 倒推 Gₜ → 逐项求 log π 的梯度 → 加权更新四格策略，最后丢掉旧轨迹重采样。",
-    steps: [
-      "每个格子四个方向各一个分数 θ，softmax 成动作概率",
-      "用当前策略采一条轨迹，20% 概率向下打滑",
-      "从后往前倒推每步的回报 Gₜ，越早的动作乘的折扣越多",
-      "对 ∇log π 逐项求导：分子 1[b=a]、分母减 π(b|s)，四个方向展开验证和为 0",
-      "用 G₂ × ∇log π 更新走过的格子，再重采样下一局"
-    ],
-    note: "对照 RethinkFun Policy 十二帧的顺序，这一版把「逐项求导」和「one_hot − π 的减法」单独拆开演示。",
-    created: "2026-12-10 17:40",
-    updated: "2026-12-10 17:40",
-    links: []
-  },
-  {
-    id: "",
     title: "策略梯度与 REINFORCE",
     tag: "强化学习",
     method: "策略梯度",
@@ -50,6 +31,25 @@ window.LEETCODE = [
       { label: "视频 · 策略网络 4.1–4.3", url: "https://www.bilibili.com/video/BV1nz5t6nEYX/?share_source=copy_web&vd_source=074f1c2ffec58bf8808e36b31db2165e" },
       { label: "视频 · 10 分钟理解 REINFORCE", url: "https://www.bilibili.com/video/BV1MMxq6XEYB/?p=2&share_source=copy_web&vd_source=074f1c2ffec58bf8808e36b31db2165e" }
     ]
+  },
+  {
+    id: "",
+    title: "REINFORCE",
+    tag: "强化学习",
+    method: "REINFORCE",
+    demo: "assets/maze-reinforce.html?v=20261210-3",
+    brief: "在 4×4 湿滑迷宫里把 REINFORCE 完整跑一遍：格子 θ → softmax 概率 → 采一局 → 倒推 Gₜ → 逐项求 log π 的梯度 → 加权更新四格策略，最后丢掉旧轨迹重采样。",
+    steps: [
+      "每个格子四个方向各一个分数 θ，softmax 成动作概率",
+      "用当前策略采一条轨迹，20% 概率向下打滑",
+      "从后往前倒推每步的回报 Gₜ，越早的动作乘的折扣越多",
+      "对 ∇log π 逐项求导：分子 1[b=a]、分母减 π(b|s)，四个方向展开验证和为 0",
+      "用 G₂ × ∇log π 更新走过的格子，再重采样下一局"
+    ],
+    note: "对照 RethinkFun Policy 十二帧的顺序，这一版把「逐项求导」和「one_hot − π 的减法」单独拆开演示。",
+    created: "2026-12-10 17:40",
+    updated: "2026-12-10 17:40",
+    links: []
   },
   {
     id: "",
@@ -161,10 +161,6 @@ window.LEETCODE = [
       { label: "236", url: "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/" }
     ]
   },
-  // 示例（把上面的对象取消注释、换成自己的文件即可）：
-  // { id: 1, title: "Two Sum", tag: "哈希", media: "assets/two-sum.gif",
-  //   note: "边扫边查补数，命中即返回。O(n) / O(n)。",
-  //   url: "https://leetcode.cn/problems/two-sum/" }
   {
     id: "200",
     title: "岛屿数量",
