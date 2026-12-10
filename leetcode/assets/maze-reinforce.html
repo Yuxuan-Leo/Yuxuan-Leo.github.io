@@ -472,12 +472,10 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
       </div>
       <div class="stack">
         <div class="box"><h4>核心直觉</h4><p><b>右：+0.75 × (−5) = −3.75。</b>本来的 +0.75 是“推高右”，乘上负的 G₂ 后符号翻转，变成“压低右”——因为这步导致了掉坑。</p><p><b>其他：−0.25 × (−5) = +1.25。</b>它们不是被“奖励”，只是 softmax 归一化的机械结果：四个概率和必须为 1，右被压低，剩下的概率自动分给它们。</p></div>
-        <div class="code">grad = G₂ × ∇log π
-     = −5 × [-0.25, +0.75, -0.25, -0.25]
-     = [+1.25, -3.75, +1.25, +1.25]
-θ_new = θ + 0.01 × grad
-      = [+0.0125, -0.0375, +0.0125, +0.0125]</div>
-        <div class="bridge"><b>小步 3 完成 → 下一小步</b>：Δθ = [+0.0125, −0.0375, +0.0125, +0.0125] 已算出。把它加到 θ 上，再 softmax 回概率 → ⑦d。</div>
+        <div class="mml" style="font-size:18px"><math display="block"><mi>grad</mi><mo>=</mo><msub><mi>G</mi><mn>2</mn></msub><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mi>π</mi><mo>=</mo><mo>−</mo><mn>5</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.25</mn><mo>,</mo><mn>0.75</mn><mo>,</mo><mo>−</mo><mn>0.25</mn><mo>,</mo><mo>−</mo><mn>0.25</mn><mo>)</mo></math></div>
+        <div class="mml" style="font-size:18px"><math display="block"><mo>=</mo><mo>(</mo><mn>1.25</mn><mo>,</mo><mo>−</mo><mn>3.75</mn><mo>,</mo><mn>1.25</mn><mo>,</mo><mn>1.25</mn><mo>)</mo></math></div>
+        <div class="mml" style="font-size:18px"><math display="block"><msub><mi>θ</mi><mtext>new</mtext></msub><mo>=</mo><mi>θ</mi><mo>+</mo><mn>0.01</mn><mo>×</mo><mi>grad</mi><mo>=</mo><mo>(</mo><mn>0.0125</mn><mo>,</mo><mo>−</mo><mn>0.0375</mn><mo>,</mo><mn>0.0125</mn><mo>,</mo><mn>0.0125</mn><mo>)</mo></math></div>
+        <div class="bridge"><b>小步 3 完成 → 下一小步</b>：<math><mi>Δθ</mi><mo>=</mo><mo>(</mo><mn>0.0125</mn><mo>,</mo><mo>−</mo><mn>0.0375</mn><mo>,</mo><mn>0.0125</mn><mo>,</mo><mn>0.0125</mn><mo>)</mo></math> 已算出。把它加到 θ 上，再 softmax 回概率 → ⑦d。</div>
       </div>
     </div>
   </section>
@@ -498,8 +496,8 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
         <p class="muted" style="font-size:12px;margin:8px 0 0">放大格 (1,1)：更新后的概率——“右” 0.241（红，降），其余 0.253（蓝，微升）。</p>
       </div>
       <div class="stack">
-        <div class="box"><h4>新概率</h4><div class="code">θ_new = [+0.0125, −0.0375, +0.0125, +0.0125]
-softmax(θ_new) = [0.253, 0.241, 0.253, 0.253]</div></div>
+        <div class="box"><h4>新概率</h4><div class="mml"><math display="block"><msub><mi>θ</mi><mtext>new</mtext></msub><mo>=</mo><mo>(</mo><mn>0.0125</mn><mo>,</mo><mo>−</mo><mn>0.0375</mn><mo>,</mo><mn>0.0125</mn><mo>,</mo><mn>0.0125</mn><mo>)</mo></math></div>
+        <div class="mml"><math display="block"><msub><mi>π</mi><mtext>new</mtext></msub><mo>=</mo><mi>softmax</mi><mo>(</mo><msub><mi>θ</mi><mtext>new</mtext></msub><mo>)</mo><mo>=</mo><mo>(</mo><mn>0.253</mn><mo>,</mo><mn>0.241</mn><mo>,</mo><mn>0.253</mn><mo>,</mo><mn>0.253</mn><mo>)</mo></math></div></div>
         <div class="box"><h4>为什么只降 0.009？</h4><p>因为只掉了一次坑，且学习率只有 0.01。每多掉一次坑，“右”就再被压 0.009 左右；压上几十次之后，(1,1) 处基本不会再选“右”。</p></div>
         <div class="box"><h4>其他三个为什么也涨了？</h4><p>不是奖励它们。softmax 四个概率和恒为 1，“右”被压低后，剩余概率自动均分给其他方向。真正被算法“针对”的只有右。</p></div>
         <div class="bridge"><b>(1,1) 这一格更新完成</b>。但一局走了 3 个格子，另外两个也要按各自的 Gₜ 更新 → ⑧ 整局汇总。</div>
