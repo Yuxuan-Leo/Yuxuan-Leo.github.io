@@ -13,7 +13,7 @@
 window.LEETCODE = [
   {
     id: "",
-    title: "迷宫里的 REINFORCE",
+    title: "REINFORCE",
     tag: "强化学习",
     method: "REINFORCE",
     demo: "assets/maze-reinforce.html?v=20261210-3",
