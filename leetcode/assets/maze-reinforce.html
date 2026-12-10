@@ -105,6 +105,8 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
     return getComputedStyle(root).getPropertyValue(String(name)).trim();
   };
 })();</script>
+<style>.mml{text-align:center;font-size:20px;margin:10px 0;line-height:1.5}
+.mml math{font-size:20px}.mml.hl{padding:6px 0;border:1px solid var(--accent);border-radius:8px;background:var(--bg-accent)}mjx-container[display="true"]{margin:.3em 0!important}</style>
 </head>
 <body><div id="widget-root">
 <h2 class="sr-only">对照 Policy 十二帧的湿滑迷宫 REINFORCE：十二帧完整版（含三处补充细节）</h2>
@@ -144,9 +146,10 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
 #mz sup{top:-.5em}
 #mz sub{bottom:-.2em}
 #mz .tblWrap{overflow-x:auto;width:100%;max-width:100%}
-#mz .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-0.55em;margin:0 .3em;line-height:1.25}
+#mz .frac{display:inline-grid;justify-items:center;vertical-align:-0.55em;margin:0 .3em;line-height:1.25}
 #mz .frac .n{border-bottom:1px solid currentColor;padding:0 .3em .08em}
-#mz .frac .n,#mz .frac .d{display:block;width:100%;text-align:center}
+#mz .frac .n{justify-self:stretch;text-align:center;white-space:nowrap;padding:0 .6em .1em}
+#mz .frac .d{white-space:nowrap;text-align:center;padding:.12em .6em 0}
 #mz .frac .d{padding:.12em .3em 0}
 #mz sup sup{font-size:.78em;top:-.22em}
 #mz .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.38em;line-height:1;margin:0 .15em}
@@ -352,9 +355,9 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
       </div>
       <div class="box">
         <h4>step 2 · 概率的显式公式（cheatsheet 青框）</h4>
-        <div class="math" style="text-align:center">π(a|s) = <span class="frac"><span class="n">e<sup>θ<sup>a</sup></sup></span><span class="d"><span class="sum"><span class="sym">∑</span><span class="lim">c</span></span> e<sup>θ<sup>c</sup></sup></span></span></div>
+        <div class="mml"><math display="block"><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo><mfrac><msup><mi>e</mi><msup><mi>θ</mi><mi>a</mi></msup></msup><mrow><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup></mrow></mfrac></math></div>
         <p>对 log 取一下（log of a ratio is a difference）：</p>
-        <div class="math" style="text-align:center">log π(a|s) = θ<sup>a</sup> − log <span class="sum"><span class="sym">∑</span><span class="lim">c</span></span> e<sup>θ<sup>c</sup></sup></div>
+        <div class="mml"><math display="block"><mi>log</mi><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo><msup><mi>θ</mi><mi>a</mi></msup><mo>−</mo><mi>log</mi><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup></math></div>
         <p>右边第二项（log Σ e^θ）是四个数字<b>共享</b>的——这决定了求导时每个 θ 只在自己的位置有“1”。</p>
       </div>
     </div>
@@ -369,12 +372,12 @@ p(τ|θ) = 0.25³ × 0.8 × 0.8 × 0.2 = 0.002</div>
       <div class="box">
         <h4>step 3 · 逐项求偏导（对每个 θ<sup>b</sup>，一次算一个）</h4>
         <div class="step" style="margin-bottom:8px"><b>1</b><div><p class="lbl"><b>第一项（分子）</b></p>
-        <div class="eq"><span class="frac"><span class="n">∂θ<sup>a</sup></span><span class="d">∂θ<sup>b</sup></span></span> = <b>1[b = a]</b></div>
+        <div class="mml"><math display="block"><mfrac><mrow><mi>∂</mi><msup><mi>θ</mi><mi>a</mi></msup></mrow><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mo>=</mo><mn>𝟙</mn><mo>[</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>]</mo></math></div>
         <p style="color:var(--text-muted)">θ<sup>b</sup> 是四个数字之一：如果 b 恰好就是被选动作 a，这一项是 1；否则是 0（分子只含 θ<sup>a</sup> 这一个数）。</p></div></div>
         <div class="step"><b>2</b><div><p class="lbl"><b>第二项（分母的对数）</b></p>
-        <div class="eq"><span class="frac"><span class="n">∂</span><span class="d">∂θ<sup>b</sup></span></span> log <span class="sum"><span class="sym">∑</span><span class="lim">c</span></span> e<sup>θ<sup>c</sup></sup> = <span class="frac"><span class="n">e<sup>θ<sup>b</sup></sup></span><span class="d"><span class="sum"><span class="sym">∑</span><span class="lim">c</span></span> e<sup>θ<sup>c</sup></sup></span></span> = <b>π(b|s)</b></div>
+        <div class="mml"><math display="block"><mfrac><mi>∂</mi><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mi>log</mi><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup><mo>=</mo><mfrac><msup><mi>e</mi><msup><mi>θ</mi><mi>b</mi></msup></msup><mrow><munder><mo>∑</mo><mi>c</mi></munder><msup><mi>e</mi><msup><mi>θ</mi><mi>c</mi></msup></msup></mrow></mfrac><mo>=</mo><mi>π</mi><mo>(</mo><mi>b</mi><mo>∣</mo><mi>s</mi><mo>)</mo></math></div>
         <p style="color:var(--text-muted)">链式法则 (log u)' = u'/u；求和里只有 c = b 那一项含 θ<sup>b</sup>。</p></div></div>
-        <div class="math hl" style="text-align:center;margin-top:8px">∂ log π(a|s) / ∂θ<sup>b</sup> = <b>1[b = a] − π(b|s)</b></div>
+        <div class="mml hl"><math display="block"><mfrac><mrow><mi>∂</mi><mi>log</mi><mi>π</mi><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><mi>∂</mi><msup><mi>θ</mi><mi>b</mi></msup></mrow></mfrac><mo>=</mo><mn>𝟙</mn><mo>[</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>]</mo><mo>−</mo><mi>π</mi><mo>(</mo><mi>b</mi><mo>∣</mo><mi>s</mi><mo>)</mo></math></div>
         <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px">cell (1,1)，chose right：up −0.25，right +0.75，down −0.25，left −0.25</p>
       </div>
       <div class="box">
@@ -631,6 +634,7 @@ softmax(θ_new) = [0.253, 0.241, 0.253, 0.253]</div></div>
   var chips=[].slice.call(document.querySelectorAll('#mz .chips button'));
   var psteps=[].slice.call(document.querySelectorAll('#mz .pstep'));
   var prev=document.getElementById('prev'),play=document.getElementById('play'),next=document.getElementById('next'),prog=document.getElementById('prog');
+  function typesetMath(){if(window.MathJax&&MathJax.typesetPromise){clearTimeout(window.__mjt);window.__mjt=setTimeout(function(){MathJax.typesetPromise([document.getElementById('mz')]).catch(function(){});},60);}}
   var stageMap=[0,0,0,0,0,1,2,2,2,2,2,3];
   var times=[6000,6000,6000,8000,10000,9000,6500,11000,7500,7000,10500,12000];
   var cur=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,ended=false,timer=null;
@@ -654,6 +658,7 @@ softmax(θ_new) = [0.253, 0.241, 0.253, 0.253]</div></div>
     ended=false;
     frames.forEach(function(f,k){f.classList.toggle('active',k===cur);});
     chrome();
+    typesetMath();
     if(auto)start();else pause();
   }
   function tick(){
@@ -674,5 +679,6 @@ softmax(θ_new) = [0.253, 0.241, 0.253, 0.253]</div></div>
   chrome();
   if(playing)schedule();else play.textContent='继续';
 })();
+window.addEventListener('load',function(){typesetMath();setTimeout(typesetMath,600);});
 </script>
 </div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
