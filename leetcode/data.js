@@ -37,7 +37,7 @@ window.LEETCODE = [
     title: "REINFORCE",
     tag: "强化学习",
     method: "REINFORCE",
-    demo: "assets/maze-reinforce.html?v=20261210-4",
+    demo: "assets/maze-reinforce.html?v=20261210-5",
     brief: "在 4×4 湿滑迷宫里把 REINFORCE 完整跑一遍：格子 θ → softmax 概率 → 采一局 → 倒推 Gₜ → 逐项求 log π 的梯度 → 加权更新四格策略，最后丢掉旧轨迹重采样。",
     steps: [
       "每个格子四个方向各一个分数 θ，softmax 成动作概率",
