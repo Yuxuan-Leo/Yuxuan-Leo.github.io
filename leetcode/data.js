@@ -24,7 +24,7 @@ window.LEETCODE = [
       "用 log 技巧把「轨迹概率的梯度」改写成可采样的期望，环境项对 θ 无梯度",
       "加完蒙特卡洛采样流程，就是 REINFORCE：跑完整回合，用回报加权更新 log π"
     ],
-    note: "讲解主线参考《强化学习 · 策略网络》4.1–4.3；后半段 REINFORCE 的例子与「为什么要重采样」参考 Zachary Huang 的 10 分钟讲解。",
+    note: "讲解主线参考《强化学习 · 策略网络》4.1–4.3；REINFORCE 的例子参考 Zachary Huang 的 10 分钟讲解。",
     created: "2026-12-10 11:30",
     updated: "2026-12-10 11:30",
     links: [
