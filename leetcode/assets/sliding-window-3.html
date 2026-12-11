@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sliding_window_lc3_animation</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">无重复字符的最长子串：彩色滑动窗口动画（哈希表记上一次出现下标）</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#swBox{font-size:13px}
+#swBox .card{padding:12px 14px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:235px 1fr;gap:8px;margin-top:8px;align-items:stretch}
+.sideCard{height:100%;box-sizing:border-box}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.sideCard{height:auto}}
+.gridwrap{overflow-x:auto;display:flex;justify-content:center;padding:2px 0}
+#gSvg{max-width:100%;height:auto;display:block;margin-top:4px}
+.chip{font-family:var(--font-mono);font-size:11.5px;border:1px solid var(--border);border-radius:999px;padding:2px 9px;background:var(--surface-1);color:var(--text-secondary);display:inline-block;margin:2px 3px 2px 0}
+.chip.top{border-color:var(--accent);color:var(--accent);font-weight:500;background:var(--bg-accent)}
+.cline{font-family:var(--font-mono);font-size:10.5px;line-height:1.55;padding:1px 7px;border-left:3px solid transparent;white-space:pre;color:var(--text-secondary)}
+.cline.on{background:var(--bg-accent);border-left-color:var(--accent);color:var(--text-primary);border-radius:0 6px 6px 0}
+#codeBox{max-height:250px;overflow:auto}
+#msg{margin:6px 0 0;min-height:48px;padding:6px 9px;border-radius:8px;color:var(--text-primary);font-size:13px;background:var(--surface-1);border-left:3px solid var(--accent)}
+#msg.done{border-left-color:var(--c-green);background:var(--c-green-fill)}
+#msg.jump{border-left-color:#f59e0b;background:rgba(245,158,11,.09)}
+#msg.rec{border-left-color:#d9a406;background:rgba(217,164,6,.10)}
+#varsBox{display:grid;gap:3px;font-family:var(--font-mono);font-size:10.5px}
+.varRow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px;padding:2px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);line-height:1.35}
+.varName{color:var(--text-secondary);overflow-wrap:anywhere}
+.varVal{color:var(--text-primary);overflow-wrap:anywhere}
+.varVal.hi{color:var(--c-teal-text);font-weight:500}
+.varVal.hi2{color:var(--accent);font-weight:500}
+.varVal.gold{color:#b45309;font-weight:600}
+#winBox{min-height:26px}
+#lastBox{min-height:24px}
+.guideGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:560px){.guideGrid{grid-template-columns:repeat(2,1fr)}}
+.guide{border:1px solid var(--border);border-top-width:3px;border-radius:8px;padding:6px 9px;line-height:1.35;background:var(--surface-1)}
+.guide b{display:block;font-size:11.5px;font-weight:600}
+.guide span{font-size:9.5px;color:var(--text-secondary)}
+.g1{border-top-color:#3b82f6}.g2{border-top-color:#f59e0b}.g3{border-top-color:#8b5cf6}.g4{border-top-color:#10b981}
+.muted{color:var(--text-muted)}
+button,select{font-size:12.5px}
+#cnt{font-variant-numeric:tabular-nums;font-size:12px}
+p{margin:0 0 6px;font-size:12.5px}
+.qtitle{font-size:11px;color:var(--text-muted);margin:6px 0 3px}
+</style>
+<div id="swBox">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="muted" for="exSel">例子</label>
+        <select id="exSel">
+          <option value="0">"abcabcbb" → 3</option>
+          <option value="1">"pwwkew" → 3</option>
+          <option value="2">"abba" → 2 · 下标陷阱</option>
+          <option value="3">"bbbb" → 1</option>
+        </select>
+      </div>
+      <div class="row" id="statChips"></div>
+    </div>
+    <div class="gridwrap"><svg id="gSvg" role="img"></svg></div>
+    <div class="guideGrid">
+      <div class="guide g1"><b>🫱 枚举右端点</b><span>right 每轮 +1，纳入字符 c</span></div>
+      <div class="guide g2"><b>🔎 查上一次出现</b><span>last[c] ≥ left 才算窗口内重复</span></div>
+      <div class="guide g3"><b>🦘 left 一步跳跃</b><span>left = last[c] + 1，不用 while</span></div>
+      <div class="guide g4"><b>📏 答案 = right−left+1</b><span>刷新纪录时金框高亮</span></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card sideCard" style="margin-top:0">
+      <p style="font-weight:500">当前变量</p>
+      <div id="varsBox"></div>
+      <div class="qtitle">last 表（字符 → 上一次出现的下标）</div>
+      <div id="lastBox"></div>
+      <div class="qtitle">窗口 [left, right] 内的子串</div>
+      <div id="winBox"></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <p style="font-weight:500">对应代码（当前行高亮）</p>
+      <div id="codeBox"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button id="btnReset">重置</button>
+      <button id="btnPrev">← 上一步</button>
+      <button id="btnNext" class="primary">下一步 →</button>
+      <button id="btnPlay">播放</button>
+      <select id="speedSel">
+        <option value="1500">慢速</option>
+        <option value="900" selected>常速</option>
+        <option value="450">快速</option>
+        <option value="220">极速</option>
+      </select>
+      <span id="cnt" class="muted"></span>
+    </div>
+    <p id="msg">同色 = 同一个字符：窗口内出现两块同色就是重复。点「下一步」逐步执行，或点「播放」自动演示（← → 方向键可用）。</p>
+  </div>
+</div>
+<script>
+(function () {
+  var EXS = [
+    { s: 'abcabcbb' },
+    { s: 'pwwkew' },
+    { s: 'abba' },
+    { s: 'bbbb' }
+  ];
+  var PALETTE = [
+    { m: '#3b82f6', f: '#dbeafe', t: '#1d4ed8' },
+    { m: '#f59e0b', f: '#fef3c7', t: '#b45309' },
+    { m: '#10b981', f: '#d1fae5', t: '#047857' },
+    { m: '#ef4444', f: '#fee2e2', t: '#b91c1c' },
+    { m: '#8b5cf6', f: '#ede9fe', t: '#6d28d9' },
+    { m: '#ec4899', f: '#fce7f3', t: '#be185d' },
+    { m: '#14b8a6', f: '#ccfbf1', t: '#0f766e' },
+    { m: '#f97316', f: '#ffedd5', t: '#c2410c' }
+  ];
+  var CODE = [
+    "def lengthOfLongestSubstring(self, s: str) -> int:",
+    "    ans = left = 0",
+    "    last = {}                   # 字符 → 它上一次出现的下标",
+    "    for right, c in enumerate(s):",
+    "        if last.get(c, -1) >= left:   # c 上一次出现在窗口内",
+    "            left = last[c] + 1        # 直接跳过重复，一步到位",
+    "        last[c] = right               # 记录 c 本次出现的下标",
+    "        ans = max(ans, right-left+1)  # [left, right] 无重复",
+    "    return ans"
+  ];
+
+  function colorOf(str, c) {
+    var seen = [], i;
+    for (i = 0; i < str.length; i++) if (seen.indexOf(str[i]) === -1) seen.push(str[i]);
+    return PALETTE[seen.indexOf(c) % PALETTE.length];
+  }
+
+  function buildTrace(ex) {
+    var str = ex.s.split(''), n = str.length;
+    var evs = [], left = 0, ans = 0, last = {};
+    function snap(line, msg, right, kind, opt) {
+      opt = opt || {};
+      var lm = {}; for (var k in last) lm[k] = last[k];
+      evs.push({ line: line, msg: msg, left: left, right: right, ans: ans, lastMap: lm, kind: kind || '', vars: opt.vars || {} });
+    }
+    snap(1, '初始化：left = 0，ans = 0；last 是空哈希表，用来记每个字符上一次出现的下标。', -1);
+    for (var right = 0; right < n; right++) {
+      var c = str[right], prev = last.hasOwnProperty(c) ? last[c] : -1;
+      if (prev >= left) {
+        snap(4, "right = " + right + "，c = '" + c + "'：last 记着它上次出现在下标 " + prev + "，而 left = " + left + "，" + prev + " ≥ " + left + " → 上一次还在窗口里，重复了！", right, 'jump', { vars: { right: right, c: c, prev: prev, left: left, ans: ans } });
+        left = prev + 1;
+        snap(5, "left 直接跳到 last[c] + 1 = " + left + "（不逐格收缩），新窗口从下标 " + left + " 开始。", right, 'jump', { vars: { right: right, c: c, left: left, ans: ans, jump: true, jumpFrom: prev, jumpTo: left } });
+      } else if (prev >= 0) {
+        snap(4, "right = " + right + "，c = '" + c + "'：last 记着它上次出现在下标 " + prev + "，但 left = " + left + "，" + prev + " < " + left + " → 上一次在窗口外，不影响当前窗口，不跳！", right, '', { vars: { right: right, c: c, prev: prev, left: left, ans: ans, out: true } });
+      } else {
+        snap(4, "right = " + right + "，c = '" + c + "'：last 里没有它，第一次出现 → 窗口无重复。", right, '', { vars: { right: right, c: c, prev: '无', left: left, ans: ans } });
+      }
+      last[c] = right;
+      snap(6, "更新 last：'" + c + "' 上一次出现的下标记为 " + right + "。", right, '', { vars: { right: right, c: c, left: left, ans: ans } });
+      var len = right - left + 1;
+      if (len > ans) {
+        ans = len;
+        snap(7, "窗口 [" + left + ", " + right + "] 无重复，长度 = " + len + "，刷新纪录 → ans = " + ans + "！金框就是当前最优窗口。", right, 'rec', { vars: { right: right, left: left, len: len, ans: ans } });
+      } else {
+        snap(7, "窗口 [" + left + ", " + right + "] 无重复，长度 = " + len + "，未超过 ans = " + ans + "，ans 不变。", right, '', { vars: { right: right, left: left, len: len, ans: ans } });
+      }
+    }
+    snap(8, "扫描结束：最长无重复子串长度 ans = " + ans + " → 返回 " + ans + "。", -1, 'done', { vars: { ans: ans, ret: ans } });
+    return evs;
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(t, at) { var e = document.createElementNS(NS, t); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  var svg = document.getElementById('gSvg');
+  var CELL = 40, PITCH = 48, OX = 24, OY = 44;
+  var model = null, cellEls = null, band = null, recRing = null, recBadge = null, arcG = null, lptr = null, rptr = null;
+
+  function buildSvg(ex) {
+    svg.innerHTML = '';
+    svg.appendChild(mk('title', {})).textContent = '无重复字符的最长子串：彩色滑动窗口动画';
+    var n = ex.s.length;
+    model = { n: n, str: ex.s };
+    svg.setAttribute('viewBox', '0 0 ' + (OX * 2 + n * PITCH - 8) + ' ' + (OY + CELL + 66));
+    svg.style.width = Math.min(360, n * 56 + 56) + 'px';
+    var defs = mk('defs', {});
+    defs.innerHTML =
+      '<linearGradient id="swGrad" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#5eead4"/><stop offset="100%" stop-color="#6ee7b7"/></linearGradient>' +
+      '<marker id="swTri" viewBox="0 0 10 10" refX="5" refY="1.5" markerWidth="5" markerHeight="3.5" orient="auto"><path d="M 0 10 L 10 10 L 5 0 z" fill="var(--accent)"/></marker>' +
+      '<marker id="swTri2" viewBox="0 0 10 10" refX="5" refY="1.5" markerWidth="5" markerHeight="3.5" orient="auto"><path d="M 0 10 L 10 10 L 5 0 z" fill="#d97706"/></marker>' +
+      '<marker id="swArc" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/></marker>';
+    svg.appendChild(defs);
+    band = svg.appendChild(mk('rect', { x: 0, y: OY - 6, width: 0, height: CELL + 12, rx: 11, fill: 'url(#swGrad)', opacity: .8, display: 'none' }));
+    recRing = svg.appendChild(mk('rect', { x: 0, y: OY - 9, width: 0, height: CELL + 18, rx: 13, fill: 'none', stroke: '#d9a406', 'stroke-width': 2.6, display: 'none' }));
+    recBadge = svg.appendChild(mk('g', { display: 'none' }));
+    var gC = svg.appendChild(mk('g', {}));
+    cellEls = [];
+    for (var i = 0; i < n; i++) {
+      var x = OX + i * PITCH;
+      var rect = mk('rect', { x: x, y: OY, width: CELL, height: CELL, rx: 10 });
+      gC.appendChild(rect);
+      var lab = mk('text', { x: x + CELL / 2, y: OY + CELL / 2 + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700 });
+      lab.style.fontFamily = 'var(--font-mono)';
+      lab.textContent = ex.s[i];
+      gC.appendChild(lab);
+      var idx = mk('text', { x: x + CELL / 2, y: OY - 9, 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--text-muted)' });
+      idx.style.fontFamily = 'var(--font-mono)';
+      idx.textContent = i;
+      gC.appendChild(idx);
+      cellEls.push({ rect: rect, lab: lab });
+    }
+    arcG = svg.appendChild(mk('g', {}));
+    var gP = svg.appendChild(mk('g', {}));
+    lptr = mk('g', { display: 'none' });
+    var lln = mk('line', { y1: OY + CELL + 12, y2: OY + CELL + 4, stroke: '#d97706', 'stroke-width': 1.5, 'marker-end': 'url(#swTri2)' });
+    var lt = mk('text', { y: OY + CELL + 23, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 600, fill: '#d97706' });
+    lt.style.fontFamily = 'var(--font-mono)';
+    lt.textContent = 'left';
+    lptr.appendChild(lln); lptr.appendChild(lt);
+    gP.appendChild(lptr);
+    rptr = mk('g', { display: 'none' });
+    var rln = mk('line', { y1: OY + CELL + 12, y2: OY + CELL + 4, stroke: 'var(--accent)', 'stroke-width': 1.5, 'marker-end': 'url(#swTri)' });
+    var rt = mk('text', { y: OY + CELL + 23, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 600, fill: 'var(--accent)' });
+    rt.style.fontFamily = 'var(--font-mono)';
+    rt.textContent = 'right';
+    rptr.appendChild(rln); rptr.appendChild(rt);
+    gP.appendChild(rptr);
+  }
+
+  var varsBox = document.getElementById('varsBox');
+  var winBox = document.getElementById('winBox');
+  var lastBox = document.getElementById('lastBox');
+  var codeBox = document.getElementById('codeBox');
+  var statChips = document.getElementById('statChips');
+  var cnt = document.getElementById('cnt');
+  var msg = document.getElementById('msg');
+  var exSel = document.getElementById('exSel');
+  var speedSel = document.getElementById('speedSel');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var btnPlay = document.getElementById('btnPlay');
+  var btnReset = document.getElementById('btnReset');
+  CODE.forEach(function (t) { var d = document.createElement('div'); d.className = 'cline'; d.textContent = t; codeBox.appendChild(d); });
+  var clines = codeBox.children;
+  var trace = [], step = 0, playing = false, timer = null, curEx = EXS[0];
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function charPill(c, extra) {
+    var col = colorOf(curEx.s, c);
+    return '<span class="chip" style="background:' + col.f + ';border-color:' + col.m + ';color:' + col.t + ';font-weight:600">' + esc(c) + (extra || '') + '</span>';
+  }
+
+  function renderVars(ev) {
+    var v = ev.vars, rows = [];
+    function add(nm, val, cls) { rows.push('<div class="varRow"><span class="varName">' + esc(nm) + '</span><span class="varVal ' + (cls || '') + '">' + esc(val) + '</span></div>'); }
+    if (v.c !== undefined) { rows.push('<div class="varRow"><span class="varName">c（当前字符）</span><span class="varVal hi2">' + charPill(v.c) + '</span></div>'); }
+    if (v.right !== undefined) add('right', v.right, 'hi2');
+    add('left', ev.left);
+    if (v.prev !== undefined) add('last[c]（上次出现）', v.prev);
+    if (v.len !== undefined) add('窗口长度', v.len);
+    add('ans', ev.ans, 'gold');
+    if (v.ret !== undefined) add('返回值', v.ret, 'hi');
+    varsBox.innerHTML = rows.join('');
+    var keys = Object.keys(ev.lastMap), chips = [];
+    keys.forEach(function (k) {
+      var col = colorOf(curEx.s, k);
+      chips.push('<span class="chip" style="background:' + col.f + ';border-color:' + col.m + ';color:' + col.t + '">' + esc(k) + ' → ' + ev.lastMap[k] + '</span>');
+    });
+    lastBox.innerHTML = chips.length ? chips.join('') : '<span class="muted" style="font-size:11px">（空）</span>';
+  }
+
+  function applyEv() {
+    var ev = trace[step], n = model.n, i;
+    var hasR = ev.right >= 0;
+    for (i = 0; i < n; i++) {
+      var o = cellEls[i], col = colorOf(curEx.s, curEx.s[i]);
+      var inWin = hasR && i >= ev.left && i <= ev.right;
+      if (inWin) {
+        o.rect.setAttribute('fill', col.f);
+        o.rect.setAttribute('stroke', col.m);
+        o.rect.setAttribute('stroke-width', 2.4);
+        o.lab.setAttribute('fill', col.t);
+        o.rect.setAttribute('opacity', 1);
+        o.lab.setAttribute('opacity', 1);
+      } else {
+        o.rect.setAttribute('fill', col.f);
+        o.rect.setAttribute('stroke', col.m);
+        o.rect.setAttribute('stroke-width', 1.2);
+        o.lab.setAttribute('fill', col.t);
+        o.rect.setAttribute('opacity', .32);
+        o.lab.setAttribute('opacity', .38);
+      }
+    }
+    if (hasR) {
+      band.setAttribute('display', '');
+      band.setAttribute('x', OX + ev.left * PITCH - 5);
+      band.setAttribute('width', (ev.right - ev.left) * PITCH + CELL + 10);
+      var lx = OX + ev.left * PITCH + CELL / 2 - 13;
+      var rx = OX + ev.right * PITCH + CELL / 2 + 13;
+      lptr.setAttribute('display', '');
+      lptr.children[0].setAttribute('x1', lx); lptr.children[0].setAttribute('x2', lx);
+      lptr.children[1].setAttribute('x', lx);
+      rptr.setAttribute('display', '');
+      rptr.children[0].setAttribute('x1', rx); rptr.children[0].setAttribute('x2', rx);
+      rptr.children[1].setAttribute('x', rx);
+    } else {
+      band.setAttribute('display', 'none');
+      lptr.setAttribute('display', 'none');
+      rptr.setAttribute('display', 'none');
+    }
+    var isRec = ev.kind === 'rec';
+    recRing.setAttribute('display', isRec ? '' : 'none');
+    if (isRec) {
+      recRing.setAttribute('x', OX + ev.left * PITCH - 8);
+      recRing.setAttribute('width', (ev.right - ev.left) * PITCH + CELL + 16);
+    }
+    recBadge.setAttribute('display', isRec ? '' : 'none');
+    if (isRec) {
+      recBadge.innerHTML = '';
+      var bx = OX + ev.right * PITCH + CELL / 2, by = OY - 30;
+      var bw = 74;
+      var g = mk('g', {});
+      g.appendChild(mk('rect', { x: bx - bw / 2, y: by - 11, width: bw, height: 20, rx: 10, fill: '#d9a406' }));
+      var bt = mk('text', { x: bx, y: by + 3.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#fff' });
+      bt.style.fontFamily = 'var(--font-mono)';
+      bt.textContent = '✨ ans = ' + ev.ans;
+      g.appendChild(bt);
+      recBadge.appendChild(g);
+    }
+    arcG.innerHTML = '';
+    if (ev.vars.jump) {
+      var x1 = OX + ev.vars.jumpFrom * PITCH + CELL / 2, x2 = OX + ev.vars.jumpTo * PITCH + CELL / 2;
+      var y0 = OY + CELL + 34;
+      var mid = (x1 + x2) / 2;
+      arcG.appendChild(mk('path', { d: 'M ' + x1 + ' ' + y0 + ' Q ' + mid + ' ' + (y0 + 24) + ' ' + x2 + ' ' + y0, fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.2, 'marker-end': 'url(#swArc)' }));
+      var at = mk('text', { x: mid, y: y0 + 26, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 600, fill: '#b45309' });
+      at.style.fontFamily = 'var(--font-sans)';
+      at.textContent = 'left 跳跃';
+      arcG.appendChild(at);
+    }
+    for (i = 0; i < clines.length; i++) clines[i].classList.toggle('on', i === ev.line);
+    var win = '';
+    for (i = ev.left; hasR && i <= ev.right; i++) win += curEx.s[i];
+    var wchips = '';
+    if (win) for (i = ev.left; i <= ev.right; i++) wchips += charPill(curEx.s[i]);
+    winBox.innerHTML = wchips || '<span class="muted" style="font-size:11px">（尚未开始）</span>';
+    statChips.innerHTML = '<span class="chip">s = "' + esc(curEx.s) + '"</span>' +
+      '<span class="chip" style="border-color:#d9a406;color:#b45309;font-weight:600">ans = ' + ev.ans + '</span>';
+    renderVars(ev);
+    cnt.textContent = (step + 1) + ' / ' + trace.length;
+    msg.textContent = ev.msg;
+    msg.classList.toggle('done', ev.kind === 'done');
+    msg.classList.toggle('jump', ev.kind === 'jump');
+    msg.classList.toggle('rec', ev.kind === 'rec');
+    btnPrev.disabled = step === 0;
+    btnNext.disabled = step === trace.length - 1;
+  }
+
+  function stop() { playing = false; if (timer) { clearTimeout(timer); timer = null; } btnPlay.textContent = '播放'; }
+  function tick() {
+    if (!playing) return;
+    if (step < trace.length - 1) { step++; applyEv(); timer = setTimeout(tick, +speedSel.value); }
+    else stop();
+  }
+  function load(idx) {
+    stop();
+    curEx = EXS[idx];
+    buildSvg(curEx);
+    trace = buildTrace(curEx);
+    step = 0;
+    applyEv();
+  }
+  btnNext.onclick = function () { stop(); if (step < trace.length - 1) { step++; applyEv(); } };
+  btnPrev.onclick = function () { stop(); if (step > 0) { step--; applyEv(); } };
+  btnReset.onclick = function () { stop(); step = 0; applyEv(); };
+  btnPlay.onclick = function () {
+    if (playing) { stop(); return; }
+    if (step >= trace.length - 1) { step = 0; applyEv(); }
+    playing = true; btnPlay.textContent = '暂停'; timer = setTimeout(tick, +speedSel.value);
+  };
+  exSel.onchange = function () { load(+exSel.value); };
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName;
+    if (tg === 'SELECT' || tg === 'INPUT') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); btnNext.onclick(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); btnPrev.onclick(); }
+  });
+  load(0);
+})();
+</script>
+
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg>
+<style>
+#widget-root{max-width:1480px!important;margin:0 auto!important;padding:10px!important}
+#swBox{font-size:16px!important}
+#swBox .card{padding:16px 18px!important;border-radius:12px!important}
+.grid2{grid-template-columns:320px 1fr!important;gap:12px!important}
+#swBox .chip{font-size:13px!important;padding:3px 10px!important}
+#swBox button{font-size:15px!important;padding:8px 14px!important}
+#swBox h3,#swBox h4{font-size:17px!important}
+#swBox .muted,#swBox .hint{font-size:14px!important}
+#swBox pre,#swBox code{font-size:14px!important}
+#swBox pre{line-height:1.95!important}
+#swBox .cline{font-size:14px!important;line-height:1.95!important}
+#codeBox{max-height:340px}
+</style>
+</body></html>

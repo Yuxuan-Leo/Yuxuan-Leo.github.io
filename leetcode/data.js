@@ -12,6 +12,27 @@
  */
 window.LEETCODE = [
   {
+    id: "3",
+    title: "无重复字符的最长子串",
+    tag: "滑动窗口",
+    method: "双指针",
+    demo: "assets/sliding-window-3.html?v=20261211-1",
+    brief: "用左右指针维护一个没有重复字符的窗口：右端不断扩张，遇到重复就把左端跳到重复字符的下一位，全程 O(n)。",
+    steps: [
+      "右指针 r 逐个前进，把 s[r] 放进窗口",
+      "用哈希表记录每个字符最后一次出现的位置",
+      "若 s[r] 上次出现的位置在窗口内，左指针跳到该位置 + 1",
+      "每步用 r - l + 1 更新最长窗口长度"
+    ],
+    note: "本题是滑动窗口的经典题：窗口内保持「无重复」这个不变量；参考题解区的滑动窗口写法，和 209 的收缩逻辑正好互补。",
+    created: "2026-12-11 11:05",
+    updated: "2026-12-11 11:05",
+    links: [
+      { label: "题目 · 3 无重复字符的最长子串", url: "https://leetcode.cn/problems/longest-substring-without-repeating-characters/description/" },
+      { label: "题解 · 滑动窗口合集", url: "https://leetcode.cn/problems/longest-substring-without-repeating-characters/solutions/" }
+    ]
+  },
+  {
     id: "209",
     title: "长度最小的子数组",
     tag: "滑动窗口",
