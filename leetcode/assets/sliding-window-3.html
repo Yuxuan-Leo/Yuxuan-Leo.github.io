@@ -512,9 +512,23 @@ p{margin:0 0 6px;font-size:12.5px}
 <script>
 (function(){
   var raw = "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        left = 0\n        ans = -inf\n        last = {}\n\n        for right in range(len(s)):\n            if last.get(s[right], -1) >= left:\n                left = last[s[right]] + 1\n\n            last[s[right]] = right\n            ans = max(ans, right - left + 1)\n\n        return ans if ans != -inf else 0";
-  var esc = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  esc = esc.replace(/(#[^\n]*)/g, '<span style="color:#7c8a9c">$1</span>');
-  document.getElementById('myCodePre').innerHTML = esc;
+  var re = /(#.*$)|(\bdef\s+)([A-Za-z_]\w*)|(\bclass\s+)([A-Za-z_]\w*)|\b(class|def|for|in|if|else|elif|while|return|and|or|not|is|import|from|as|lambda|with|try|except|finally|pass|break|continue|None|True|False)\b|\b(self|len|range|max|min|sum|enumerate|dict|list|str|int|float|print|inf)\b|\b(\d+)\b/gm;
+  var out = '', last = 0, m;
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function span(c,s){ return '<span style="color:' + c + '">' + esc(s) + '</span>'; }
+  while ((m = re.exec(raw))) {
+    out += esc(raw.slice(last, m.index));
+    var t = m[0];
+    if (m[1]) out += span('#7f848e', t);
+    else if (m[2]) out += span('#c678dd', m[2]) + span('#61afef', m[3]);
+    else if (m[4]) out += span('#c678dd', m[4]) + span('#e5c07b', m[5]);
+    else if (m[6]) out += span('#c678dd', t);
+    else if (m[7]) out += span('#61afef', t);
+    else out += span('#d19a66', t);
+    last = re.lastIndex;
+  }
+  out += esc(raw.slice(last));
+  document.getElementById('myCodePre').innerHTML = out;
 })();
 </script>
 </div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg>
