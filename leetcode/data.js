@@ -12,6 +12,27 @@
  */
 window.LEETCODE = [
   {
+    id: "209",
+    title: "长度最小的子数组",
+    tag: "滑动窗口",
+    method: "滑动窗口",
+    demo: "assets/sliding-window-209.html?v=20261211-1",
+    brief: "在正整数数组里找和 ≥ target 的最短连续子数组：枚举右端点、累加和，一旦够 target 就收缩左端点，全程 O(n)。",
+    steps: [
+      "右端点 r 逐个右移，把 nums[r] 加进窗口和",
+      "窗口和 ≥ target 时，先更新最短长度，再左移 l 收缩",
+      "收缩到刚好不够 target 为止，继续右移 r",
+      "每个元素最多进出窗口一次，所以是 O(n)"
+    ],
+    note: "参考题解：LeetCode 209 官方题解区的滑动窗口写法（前缀和 + 二分是另一条 O(n log n) 路线）。",
+    created: "2026-12-11 10:15",
+    updated: "2026-12-11 10:15",
+    links: [
+      { label: "题目 · 209 长度最小的子数组", url: "https://leetcode.cn/problems/minimum-size-subarray-sum/" },
+      { label: "题解 · 滑动窗口", url: "https://leetcode.cn/problems/minimum-size-subarray-sum/solutions/1959532/biao-ti-xia-biao-zong-suan-cuo-qing-kan-k81nh/" }
+    ]
+  },
+  {
     id: "",
     title: "策略梯度与 REINFORCE",
     tag: "强化学习",

@@ -201,7 +201,7 @@
   }
 
   function buildTags() {
-    var ORDER = ["全部", "树", "图", "机器学习", "强化学习", "大模型"];
+    var ORDER = ["全部", "滑动窗口", "树", "图", "机器学习", "强化学习", "大模型"];
     var present = ["全部"];
     DATA.forEach(function (it) {
       if (it.tag && present.indexOf(it.tag) < 0) present.push(it.tag);
