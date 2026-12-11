@@ -15,7 +15,7 @@ window.LEETCODE = [
     id: "209",
     title: "长度最小的子数组",
     tag: "滑动窗口",
-    method: "滑动窗口",
+    method: "双指针",
     demo: "assets/sliding-window-209.html?v=20261211-1",
     brief: "在正整数数组里找和 ≥ target 的最短连续子数组：枚举右端点、累加和，一旦够 target 就收缩左端点，全程 O(n)。",
     steps: [
