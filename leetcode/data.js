@@ -16,7 +16,7 @@ window.LEETCODE = [
     title: "CNN 参数计算",
     tag: "CNN",
     path: ["大模型", "计算机视觉", "CNN"],
-    method: "参数",
+    method: "",
     demo: "assets/cnn-params.html?v=20261212-1",
     brief: "从一个 3×3 核的 10 个参数出发，解释卷积为什么省参数：同一套权重在所有空间位置复用，核数只按输出通道增长。",
     steps: [
