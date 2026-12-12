@@ -11,7 +11,7 @@
 - `meta_`     元信息（项目、主题、文件名对照）
 
 ## 已归档
-- `5问题/2026-12-12/` · slug `5wenti-site-lecture-notes`
+- `5问题/连接github/2026-12-12/` · slug `5wenti-site-lecture-notes`
   · Yuxuan-Leo.github.io 主页 + leetcode 实验页（含 CNN / 检测 / PCA / RL）
   · 原始日志 12.9 MB
 
