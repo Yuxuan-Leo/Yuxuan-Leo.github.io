@@ -15,6 +15,12 @@
   · Yuxuan-Leo.github.io 主页 + leetcode 实验页（含 CNN / 检测 / PCA / RL）
   · 原始日志 12.9 MB
 
+- `5问题/2026-12-12/` · slug `bb-download`
+  · bb1 + bb2 的 Blackboard 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史
+
+- `5问题/2026-12-12/` · slug `bb-download`
+  · bb1 + bb2 的 Blackboard 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史
+
 解压：
 ```bash
 zstd -d session_5wenti-site-lecture-notes_2026-12-12.v4.jsonl.zstd -o session.jsonl
