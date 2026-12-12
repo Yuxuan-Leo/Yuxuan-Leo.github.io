@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>flatten_256_with_concat</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">八乘八乘四输出先逐格编号，再把四个六十四维向量段首尾拼接成一条二百五十六维向量</h2>
+<style>
+#fl256 .top{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}#fl256 .status{text-align:center;font:13px var(--font-mono);color:var(--accent);margin-bottom:8px}
+#fl256 .maps{display:grid;grid-template-columns:repeat(2,minmax(160px,190px));justify-content:center;gap:10px;margin-bottom:10px}#fl256 .map{text-align:center;padding:7px;border:1px solid var(--border);border-radius:8px}
+#fl256 .map h4{margin:0 0 5px;font-size:12px;font-weight:500;color:var(--text-secondary)}#fl256 .grid{display:grid;grid-template-columns:repeat(8,19px);gap:1px;justify-content:center}
+#fl256 .grid i{height:19px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface-1);border-radius:2px;font:8px var(--font-mono);color:var(--text-muted)}
+#fl256 .grid i.done{background:var(--bg-success);color:var(--success)}#fl256 .grid i.now{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+#fl256 .vrow{display:grid;grid-template-columns:105px 1fr;gap:7px;align-items:center;margin:5px 0}#fl256 .vlabel{font:11px var(--font-mono);color:var(--text-secondary);text-align:right}
+#fl256 .vcells{display:grid;grid-template-columns:repeat(64,1fr);gap:1px}#fl256 .vcells i{height:15px;background:var(--surface-2);border:1px solid var(--border);border-radius:1px}
+#fl256 .vcells i.done{background:var(--bg-success);border-color:var(--c-green-stroke)}#fl256 .vcells i.now{background:var(--accent);border-color:var(--accent)}
+#fl256 .joinwrap{margin-top:12px;text-align:center}#fl256 .joinarrow{font-size:22px;color:var(--accent)}#fl256 .jointitle{font-size:13px;color:var(--accent);font-weight:500;margin:4px 0 8px}
+#fl256 .jlabels{display:grid;grid-template-columns:repeat(4,1fr);font:10px var(--font-mono);color:var(--text-secondary);margin-bottom:3px}#fl256 .jvector{display:grid;grid-template-columns:repeat(256,1fr);gap:1px;height:21px}
+#fl256 .jvector i{background:var(--surface-2);border:1px solid var(--border);border-radius:1px}#fl256 .jvector i.filled{background:var(--bg-success);border-color:var(--c-green-stroke)}#fl256 .jvector i.current{background:var(--accent);border-color:var(--accent)}
+#fl256 .jlen{font:12px var(--font-mono);color:var(--accent);margin-top:6px}#fl256 .mathbox{display:flex;justify-content:center;padding:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;margin-top:12px}#fl256 math{font-size:15px;color:var(--text-primary)}
+#fl256 .final{text-align:center;border:2px solid var(--success);background:var(--bg-success);border-radius:8px;padding:9px;margin-top:10px;font-size:13px;line-height:1.6}
+</style>
+<div id="fl256">
+  <div class="top"><button id="fl-play" class="primary">暂停</button><button id="fl-prev">上一格</button><button id="fl-next">下一格</button><button id="fl-reset">从 1 开始</button><button id="fl-join">演示拼接</button><button id="fl-end">直接看结果</button><label style="font-size:12px">速度 <select id="fl-speed"><option value="160">慢</option><option value="70" selected>正常</option><option value="25">快</option></select></label></div>
+  <div class="status" id="fl-status">通道 1 展开中：当前第 1 / 64 格</div>
+  <div class="maps">
+    <div class="map"><h4>通道 1：y₁～y₆₄</h4><div class="grid" id="fl-map0"></div></div>
+    <div class="map"><h4>通道 2：y₆₅～y₁₂₈</h4><div class="grid" id="fl-map1"></div></div>
+    <div class="map"><h4>通道 3：y₁₂₉～y₁₉₂</h4><div class="grid" id="fl-map2"></div></div>
+    <div class="map"><h4>通道 4：y₁₉₃～y₂₅₆</h4><div class="grid" id="fl-map3"></div></div>
+  </div>
+  <div style="text-align:center;font-size:12px;color:var(--text-secondary);margin-bottom:5px">先得到四个 64 维分段</div>
+  <div id="fl-vector"></div>
+  <div class="joinwrap" id="fl-join-panel" style="display:none">
+    <div class="joinarrow">↓</div><div class="jointitle">最后：四段首尾拼接成一条长向量</div>
+    <div class="jlabels"><span>通道 1</span><span>通道 2</span><span>通道 3</span><span>通道 4</span></div>
+    <div class="jvector" id="fl-jvector"></div>
+    <div class="jlen" id="fl-jlen">当前长度：64</div>
+  </div>
+  <div class="mathbox"><math><msub><mi>x</mi><mtext>flat</mtext></msub><mo>=</mo><mo>[</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mn>64</mn></msub><mo>|</mo><msub><mi>y</mi><mn>65</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mn>128</mn></msub><mo>|</mo><msub><mi>y</mi><mn>129</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mn>192</mn></msub><mo>|</mo><msub><mi>y</mi><mn>193</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>y</mi><mn>256</mn></msub><mo>]</mo></math></div>
+  <div class="mathbox"><math><msub><mi>P</mi><mtext>FC</mtext></msub><mo>=</mo><mn>256</mn><mo>×</mo><mo>(</mo><mn>100</mn><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>25856</mn></math></div>
+  <div class="final"><b>拼接只是把四段放到同一条向量中，不增加输出数值，也不产生新参数。</b><br>256 个输出单元随后分别连接 100 个输入并配 1 个偏置，因此全连接共有 25856 个参数。</div>
+</div>
+<script>
+(function(){
+'use strict';
+var maps=[],segments=[],joinCells=[],scan=0,join=0,playing=true,last=0;
+for(var ch=0;ch<4;ch++){
+ var g=document.getElementById('fl-map'+ch),cells=[];
+ for(var i=0;i<64;i++){var c=document.createElement('i');g.appendChild(c);cells.push(c);}
+ maps.push(cells);
+ var row=document.createElement('div');row.className='vrow';
+ var start=ch*64+1,end=(ch+1)*64;
+ row.innerHTML='<div class="vlabel">通道 '+(ch+1)+'：y'+start+'～y'+end+'</div><div class="vcells"></div>';
+ var grid=row.querySelector('.vcells'),vc=[];
+ for(i=0;i<64;i++){var v=document.createElement('i');grid.appendChild(v);vc.push(v);}
+ segments.push(vc);document.getElementById('fl-vector').appendChild(row);
+}
+var jg=document.getElementById('fl-jvector');
+for(i=0;i<256;i++){var jc=document.createElement('i');jg.appendChild(jc);joinCells.push(jc);}
+function draw(){
+ var ch=Math.floor(scan/64),pos=scan%64;
+ for(var c=0;c<4;c++)for(var i=0;i<64;i++){
+  var global=c*64+i,mc=maps[c][i],vc=segments[c][i];
+  mc.className=global===scan?'now':(global<scan?'done':'');
+  mc.textContent=global===scan?String(global+1):(global<scan?'✓':'');
+  vc.className=global===scan?'now':(global<scan?'done':'');
+ }
+ if(join===0){
+  document.getElementById('fl-status').textContent=scan===255?'256 格已准备好，下一步开始拼接':'通道 '+(ch+1)+' 展开中：本通道第 '+(pos+1)+' / 64 格，总序号 y'+(scan+1)+' / 256';
+ }else if(join<4){
+  document.getElementById('fl-status').textContent='正在接入第 '+join+' 段：通道 '+join+' 的 64 个数';
+ }else{
+  document.getElementById('fl-status').textContent='拼接完成：64 + 64 + 64 + 64 = 256';
+ }
+ document.getElementById('fl-join-panel').style.display=join>0?'block':'none';
+ for(i=0;i<256;i++){
+  var seg=Math.floor(i/64);
+  joinCells[i].className=i<join*64?(seg===join-1?'current':'filled'):'';
+ }
+ if(join>0)document.getElementById('fl-jlen').textContent='当前长度：'+(join*64)+(join===4?' = 256':'');
+ document.getElementById('fl-play').textContent=playing?'暂停':'播放';
+}
+function setPlaying(v){playing=v;last=0;draw();}
+function next(){
+ if(scan<255)scan++;
+ else if(join<4)join++;
+ else{scan=0;join=0;}
+ draw();
+}
+document.getElementById('fl-play').onclick=function(){setPlaying(!playing);};
+document.getElementById('fl-next').onclick=function(){setPlaying(false);next();};
+document.getElementById('fl-prev').onclick=function(){setPlaying(false);if(join>0)join--;else if(scan>0)scan--;else{scan=255;join=4;}draw();};
+document.getElementById('fl-reset').onclick=function(){scan=0;join=0;setPlaying(true);};
+document.getElementById('fl-join').onclick=function(){scan=255;join=0;setPlaying(true);};
+document.getElementById('fl-end').onclick=function(){scan=255;join=4;setPlaying(false);};
+function frame(ts){
+ if(!last)last=ts;
+ var delay=scan<255?Number(document.getElementById('fl-speed').value):700;
+ if(playing&&ts-last>delay){last=ts;if(scan<255)scan++;else if(join<4)join++;else playing=false;draw();}
+ requestAnimationFrame(frame);
+}
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)playing=false;
+draw();requestAnimationFrame(frame);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>

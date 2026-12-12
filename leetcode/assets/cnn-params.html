@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>conv_params_full_separate_sizes</title><style>:root{
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'self'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>conv_params_full_separate_sizes</title><style>:root{
 --surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
 --text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
 --border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
@@ -194,6 +194,39 @@ function frame(ts){
 }
 if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)playing=false;
 render();requestAnimationFrame(frame);
+})();
+</script>
+
+<style>
+#widget-root .flatcard{margin:14px auto 0;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px 10px;max-width:1100px}
+#widget-root .flatcard h4{margin:0 0 4px;font-size:16px;color:var(--text-primary)}
+#widget-root .flatcard p{margin:0 0 8px;font-size:13.5px;color:var(--text-muted)}
+#widget-root .flatcard iframe{width:100%;border:0;display:block;background:transparent}
+</style>
+
+<div class="flatcard">
+  <h4>附 · Flatten 演示：8×8×4 = 256，怎么排成一条向量</h4>
+  <p>四个通道各 64 格，按通道顺序首尾拼接：y₁…y₆₄ → y₆₅…y₁₂₈ → y₁₂₉…y₁₉₂ → y₁₉₃…y₂₅₆。</p>
+  <iframe id="pcf-flat" src="flatten-256.html?v=20261212-1" scrolling="no" title="Flatten 演示"></iframe>
+</div>
+<script>
+(function(){
+  var f = document.getElementById('pcf-flat');
+  function styleChild(){
+    try {
+      var d=f.contentDocument;
+      if(!d.getElementById('pcf-flat-style')){
+        var st=d.createElement('style'); st.id='pcf-flat-style';
+        st.textContent='#widget-root{max-width:100%!important;width:100%!important;padding:0!important;margin:0!important}'+
+          'body{background:transparent!important}'+
+          'button{font-size:14px!important;padding:7px 12px!important}'+
+          'h4{font-size:15px!important}';
+        d.head.appendChild(st);
+      }
+    } catch(e){}
+  }
+  function fit(){ try { styleChild(); var d=f.contentDocument; f.style.height = Math.max(320, d.documentElement.scrollHeight) + 'px'; } catch(e){} }
+  f.addEventListener('load', function(){ fit(); setTimeout(fit, 300); setTimeout(fit, 1200); setTimeout(fit, 2500); });
 })();
 </script>
 </div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg>
