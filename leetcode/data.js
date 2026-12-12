@@ -12,6 +12,25 @@
  */
 window.LEETCODE = [
   {
+    id: "",
+    title: "CNN 卷积流水线",
+    tag: "CNN",
+    path: ["大模型", "计算机视觉", "CNN"],
+    method: "卷积",
+    demo: "assets/cnn-pipeline.html?v=20261212-1",
+    brief: "把 Conv2d → 池化 → 展平 → 全连接 的尺寸与通道变化一步步走完，每一步都给出公式和 shape 推导。",
+    steps: [
+      "输入张量按 NCHW 排布，先看通道与空间尺寸",
+      "每个卷积核在输入上滑动，跨通道逐项乘加得到输出特征图",
+      "输出尺寸由卷积核大小、padding、stride 决定",
+      "池化下采样、展平成一维、全连接输出类别分数"
+    ],
+    note: "把 CNN 的前向过程拆成四段动画，适合和 PyTorch 的 nn.Conv2d 参数逐项对上。",
+    created: "2026-12-12 08:00",
+    updated: "2026-12-12 08:00",
+    links: []
+  },
+  {
     id: "3",
     title: "无重复字符的最长子串",
     tag: "滑动窗口",
@@ -57,6 +76,7 @@ window.LEETCODE = [
     id: "",
     title: "策略梯度与 REINFORCE",
     tag: "强化学习",
+    path: ["大模型", "强化学习"],
     method: "策略梯度",
     demo: "assets/rl-combined.html?v=20261210-1",
     brief: "策略网络直接学「在状态 s 下每个动作被选中的概率」；从目标函数、对数梯度技巧到 REINFORCE，十二帧把公式一步步推出来，并对照 DQN 讲清差别。",
@@ -98,6 +118,7 @@ window.LEETCODE = [
     id: "",
     title: "DQN 训练过程",
     tag: "强化学习",
+    path: ["大模型", "强化学习"],
     method: "DQN",
     demo: "assets/rl-dqn.html?v=20261209-3",
     brief: "从环境交互到目标网络：七步拆开 DQN 的采样、回放、目标 Q 计算与参数更新；下面附经验回放的六帧专题解释。",

@@ -6,6 +6,8 @@
   var tagsBox = document.getElementById("tags");
   var subBox = null;
   var activeMethod = "全部";
+  var activeMid = "";
+  var activeLeaf = "";
   var countBox = document.getElementById("count");
   var active = "全部";
   var openIndex = null;
@@ -140,9 +142,12 @@
 
   function render() {
     var list = DATA.filter(function (it) {
-      var okTag = active === "全部" || it.tag === active;
+      var p = it.path || [it.tag];
+      var okTag = active === "全部" || p[0] === active;
+      var okMid = !activeMid || p[1] === activeMid;
+      var okLeaf = !activeLeaf || p[2] === activeLeaf;
       var okMethod = activeMethod === "全部" || it.method === activeMethod;
-      return okTag && okMethod;
+      return okTag && okMid && okLeaf && okMethod;
     });
     if (openIndex !== null && DATA[openIndex]) {
       grid.classList.add("detail");
@@ -201,53 +206,88 @@
   }
 
   function buildTags() {
-    var ORDER = ["全部", "滑动窗口", "树", "图", "机器学习", "强化学习", "大模型"];
+    var ORDER = ["全部", "滑动窗口", "树", "图", "机器学习", "大模型"];
     var present = ["全部"];
     DATA.forEach(function (it) {
-      if (it.tag && present.indexOf(it.tag) < 0) present.push(it.tag);
+      var p = it.path || [it.tag];
+      if (p[0] && present.indexOf(p[0]) < 0) present.push(p[0]);
     });
     var tags = ORDER.filter(function (t) { return present.indexOf(t) >= 0; }).concat(
       present.filter(function (t) { return ORDER.indexOf(t) < 0; })
     );
-    tagsBox.innerHTML = tags
-      .map(function (t) {
-        return '<button class="chip" type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + esc(t) + "</button>";
-      })
-      .join("");
+    tagsBox.innerHTML = tags.map(function (t) {
+      return '<button class="chip" type="button" data-tag="' + esc(t) + '" aria-pressed="' +
+        (active === t ? "true" : "false") + '">' + esc(t) + "</button>";
+    }).join("");
 
     var sub = document.getElementById("subtags");
+    var sub2 = document.getElementById("subtags2");
+    var mb = document.getElementById("methods");
+
+    var mids = [];
+    if (active !== "全部") DATA.forEach(function (it) {
+      var p = it.path || [it.tag];
+      if (p[0] === active && p[1] && mids.indexOf(p[1]) < 0) mids.push(p[1]);
+    });
+    if (mids.length) {
+      sub.hidden = false;
+      sub.innerHTML = ["全部"].concat(mids).map(function (m) {
+        return '<button class="chip chip-sm" type="button" data-mid="' + esc(m) + '" aria-pressed="' +
+          (activeMid === m ? "true" : "false") + '">' + esc(m) + "</button>";
+      }).join("");
+    } else { sub.hidden = true; sub.innerHTML = ""; }
+
+    var leaves = [];
+    if (activeMid) DATA.forEach(function (it) {
+      var p = it.path || [it.tag];
+      if (p[0] === active && p[1] === activeMid && p[2] && leaves.indexOf(p[2]) < 0) leaves.push(p[2]);
+    });
+    if (leaves.length) {
+      sub2.hidden = false;
+      sub2.innerHTML = ["全部"].concat(leaves).map(function (m) {
+        return '<button class="chip chip-sm" type="button" data-leaf="' + esc(m) + '" aria-pressed="' +
+          (activeLeaf === m ? "true" : "false") + '">' + esc(m) + "</button>";
+      }).join("");
+    } else { sub2.hidden = true; sub2.innerHTML = ""; }
+
     var methods = [];
     DATA.forEach(function (it) {
-      if (active !== "全部" && it.tag === active && it.method && methods.indexOf(it.method) < 0) methods.push(it.method);
+      var p = it.path || [it.tag];
+      var okTag = active === "全部" || p[0] === active;
+      var okMid = !activeMid || p[1] === activeMid;
+      var okLeaf = !activeLeaf || p[2] === activeLeaf;
+      if (okTag && okMid && okLeaf && it.method && methods.indexOf(it.method) < 0) methods.push(it.method);
     });
-    if (methods.length) {
-      sub.hidden = false;
-      sub.innerHTML = ["全部"].concat(methods).map(function (m) {
+    if (methods.length > 1) {
+      mb.hidden = false;
+      mb.innerHTML = ["全部"].concat(methods).map(function (m) {
         return '<button class="chip chip-sm" type="button" data-method="' + esc(m) + '" aria-pressed="' +
           (activeMethod === m ? "true" : "false") + '">' + esc(m) + "</button>";
       }).join("");
-    } else {
-      sub.hidden = true;
-      sub.innerHTML = "";
-    }
+    } else { mb.hidden = true; mb.innerHTML = ""; }
 
-    tagsBox.addEventListener("click", function (e) {
-      var b = e.target.closest(".chip");
-      if (!b) return;
-      active = b.dataset.tag;
+    tagsBox.onclick = function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      active = b.dataset.tag; activeMid = ""; activeLeaf = ""; activeMethod = "全部";
+      openIndex = null; buildTags(); render();
+    };
+    sub.onclick = function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      activeMid = b.dataset.mid === "全部" ? "" : b.dataset.mid;
+      activeLeaf = ""; activeMethod = "全部";
+      openIndex = null; buildTags(); render();
+    };
+    sub2.onclick = function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      activeLeaf = b.dataset.leaf === "全部" ? "" : b.dataset.leaf;
       activeMethod = "全部";
-      openIndex = null;
-      buildTags();
-      render();
-    });
-    sub.addEventListener("click", function (e) {
-      var b = e.target.closest(".chip");
-      if (!b) return;
+      openIndex = null; buildTags(); render();
+    };
+    mb.onclick = function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
       activeMethod = b.dataset.method;
-      openIndex = null;
-      buildTags();
-      render();
-    });
+      openIndex = null; buildTags(); render();
+    };
   }
 
   buildTags();
