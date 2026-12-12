@@ -138,7 +138,11 @@ html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-widt
 
   
 
-  <section class="stage card" id="pcf-s3"><h3>④ 全连接为什么有 H、W</h3><p class="explain">全连接的每个输出单元都独立连接全部输入，不再共享同一套核。</p><div class="mathbox"><math display="block"><msub><mi>P</mi><mtext>FC</mtext></msub><mo>=</mo><mn>256</mn><mo>×</mo><mo>(</mo><mn>100</mn><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>25856</mn></math><div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:4px">256 = 4 个卷积核 × 8×8 输出位置（输出元素数，不是参数量）</div></div><div class="row"><div class="panel"><div class="lbl">卷积：空间位置共享</div><div class="big">40</div><p class="explain">参数只看核大小、输入通道与核个数。</p></div><div class="panel"><div class="lbl">全连接：输出各自独立</div><div class="big">25856</div><p class="explain">256 个输出单元，各自有 100 权重 + 1 偏置。</p></div></div><div class="final"><b>考试答案</b><br>输出：8×8×4 = 256（4 个卷积核各出一张 8×8，共 256 个输出元素；这是输出数量，不是参数量）　｜　卷积参数：40（4 个核 × 10）　｜　全连接参数：25856<br>输入分辨率翻倍只增加输出位置与计算量，不改变卷积参数。</div></section>
+  <section class="stage card" id="pcf-s3"><h3>④ 全连接为什么有 H、W</h3><p class="explain">全连接的每个输出单元都独立连接全部输入，不再共享同一套核。</p><div class="mathbox"><math display="block"><msub><mi>P</mi><mtext>FC</mtext></msub><mo>=</mo><mn>256</mn><mo>×</mo><mo>(</mo><mn>100</mn><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>25856</mn></math><div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:4px">256 = 4 个卷积核 × 8×8 输出位置（输出元素数，不是参数量）</div></div><div class="row"><div class="panel"><div class="lbl">卷积：空间位置共享</div><div class="big">40</div><p class="explain">参数只看核大小、输入通道与核个数。</p></div><div class="panel"><div class="lbl">全连接：输出各自独立</div><div class="big">25856</div><p class="explain">256 个输出单元，各自有 100 权重 + 1 偏置。</p></div></div><div class="final"><b>考试答案</b><br>输出：8×8×4 = 256（4 个卷积核各出一张 8×8，共 256 个输出元素；这是输出数量，不是参数量）　｜　卷积参数：40（4 个核 × 10）　｜　全连接参数：25856<br>输入分辨率翻倍只增加输出位置与计算量，不改变卷积参数。</div><div class="flatcard">
+  <h4>附 · Flatten 演示：8×8×4 = 256，怎么排成一条向量</h4>
+  <p>四个通道各 64 格，按通道顺序首尾拼接：y₁…y₆₄ → y₆₅…y₁₂₈ → y₁₂₉…y₁₉₂ → y₁₉₃…y₂₅₆。</p>
+  <iframe id="pcf-flat" src="flatten-256.html?v=20261212-1" scrolling="no" title="Flatten 演示"></iframe>
+</div></section>
 </div>
 <script>
 (function(){
@@ -204,11 +208,7 @@ render();requestAnimationFrame(frame);
 #widget-root .flatcard iframe{width:100%;border:0;display:block;background:transparent}
 </style>
 
-<div class="flatcard">
-  <h4>附 · Flatten 演示：8×8×4 = 256，怎么排成一条向量</h4>
-  <p>四个通道各 64 格，按通道顺序首尾拼接：y₁…y₆₄ → y₆₅…y₁₂₈ → y₁₂₉…y₁₉₂ → y₁₉₃…y₂₅₆。</p>
-  <iframe id="pcf-flat" src="flatten-256.html?v=20261212-1" scrolling="no" title="Flatten 演示"></iframe>
-</div>
+
 <script>
 (function(){
   var f = document.getElementById('pcf-flat');
