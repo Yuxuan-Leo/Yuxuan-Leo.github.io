@@ -15,11 +15,8 @@
   · Yuxuan-Leo.github.io 主页 + leetcode 实验页（含 CNN / 检测 / PCA / RL）
   · 原始日志 12.9 MB
 
-- `5问题/2026-12-12/` · slug `bb-download`
-  · bb1 + bb2 的 Blackboard 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史
-
-- `5问题/2026-12-12/` · slug `bb-download`
-  · bb1 + bb2 的 Blackboard 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史
+- `5问题/BB课件下载/` · bb1 + bb2 的 Blackboard 课件下载日志
+  · 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史；bb2 为王梦然账号，仅下载查看
 
 解压：
 ```bash
