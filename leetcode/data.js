@@ -17,7 +17,7 @@ window.LEETCODE = [
     tag: "R-CNN",
     path: ["大模型", "计算机视觉", "目标检测和分割"],
     method: "",
-    demo: "assets/rcnn-family.html?v=20261212-1",
+    demo: "assets/detection/rcnn-family.html?v=20261212-1",
     brief: "两两并排：R-CNN 的选择性搜索与逐区域 CNN、Fast R-CNN 的 RoI pooling、Faster R-CNN 的 RPN 12 步，以及 RPN 输出详解。",
     steps: [
       "R-CNN：选择性搜索出约 2000 个候选框，逐个裁剪送 CNN",
@@ -35,7 +35,7 @@ window.LEETCODE = [
     tag: "DETR",
     path: ["大模型", "计算机视觉", "目标检测和分割"],
     method: "",
-    demo: "assets/detr.html?v=20261212-1",
+    demo: "assets/detection/detr.html?v=20261212-1",
     brief: "CNN 主干 → Transformer 编解码 → 二分匹配做集合预测，跳过锚框与 NMS，直接输出一组 (class, box)。",
     steps: [
       "主干提特征并压平成一串 token，加位置编码",
@@ -53,7 +53,7 @@ window.LEETCODE = [
     tag: "YOLO",
     path: ["大模型", "计算机视觉", "目标检测和分割"],
     method: "",
-    demo: "assets/yolo.html?v=20261212-1",
+    demo: "assets/detection/yolo.html?v=20261212-1",
     brief: "把检测当成一次回归：整图划成 S×S 网格，每个格子直接出 B 个框和置信度，单次前向即可预测。",
     steps: [
       "输入整图，一次前向得到 S×S×(B×5+C) 的张量",
@@ -71,7 +71,7 @@ window.LEETCODE = [
     tag: "CNN",
     path: ["大模型", "计算机视觉", "CNN"],
     method: "",
-    demo: "assets/cnn-params.html?v=20261212-1",
+    demo: "assets/cnn/cnn-params.html?v=20261212-1",
     brief: "从一个 3×3 核的 10 个参数出发，解释卷积为什么省参数：同一套权重在所有空间位置复用，核数只按输出通道增长。",
     steps: [
       "一个 3×3 核 + 1 个偏置 = 10 个参数",
@@ -90,7 +90,7 @@ window.LEETCODE = [
     tag: "CNN",
     path: ["大模型", "计算机视觉", "CNN"],
     method: "卷积",
-    demo: "assets/cnn-pipeline.html?v=20261212-1",
+    demo: "assets/cnn/cnn-pipeline.html?v=20261212-1",
     brief: "把 Conv2d → 池化 → 展平 → 全连接 的尺寸与通道变化一步步走完，每一步都给出公式和 shape 推导。",
     steps: [
       "输入张量按 NCHW 排布，先看通道与空间尺寸",
@@ -109,7 +109,7 @@ window.LEETCODE = [
     path: ["LeetCode", "滑动窗口", "双指针"],
     tag: "滑动窗口",
     method: "双指针",
-    demo: "assets/sliding-window-3.html?v=20261211-1",
+    demo: "assets/leetcode/sliding-window-3.html?v=20261211-1",
     brief: "用左右指针维护一个没有重复字符的窗口：右端不断扩张，遇到重复就把左端跳到重复字符的下一位，全程 O(n)。",
     steps: [
       "右指针 r 逐个前进，把 s[r] 放进窗口",
@@ -131,7 +131,7 @@ window.LEETCODE = [
     path: ["LeetCode", "滑动窗口", "双指针"],
     tag: "滑动窗口",
     method: "双指针",
-    demo: "assets/sliding-window-209.html?v=20261211-1",
+    demo: "assets/leetcode/sliding-window-209.html?v=20261211-1",
     brief: "在正整数数组里找和 ≥ target 的最短连续子数组：枚举右端点、累加和，一旦够 target 就收缩左端点，全程 O(n)。",
     steps: [
       "右端点 r 逐个右移，把 nums[r] 加进窗口和",
@@ -153,7 +153,7 @@ window.LEETCODE = [
     tag: "强化学习",
     path: ["大模型", "强化学习"],
     method: "策略梯度",
-    demo: "assets/rl-combined.html?v=20261210-1",
+    demo: "assets/rl/rl-combined.html?v=20261210-1",
     brief: "策略网络直接学「在状态 s 下每个动作被选中的概率」；从目标函数、对数梯度技巧到 REINFORCE，十二帧把公式一步步推出来，并对照 DQN 讲清差别。",
     steps: [
       "策略网络输出动作概率 πθ(a|s)，目标是让期望回报 J(θ) 尽量大",
@@ -175,7 +175,7 @@ window.LEETCODE = [
     path: ["LeetCode", "树", "线段树"],
     tag: "树",
     method: "线段树",
-    demo: "assets/invent-segment-tree.html?v=20261210-3",
+    demo: "assets/ds/invent-segment-tree.html?v=20261210-3",
     brief: "从「怎样不逐格检查、还能跳过整块区间」这个需求出发，二分拆分、建树、单点修改与查询，八步把线段树一步步「发明」出来。",
     steps: [
       "先明确需求：无序数组中反复查询「最左边 ≥ X 的数在哪里」，逐格扫太慢",
@@ -196,7 +196,7 @@ window.LEETCODE = [
     tag: "强化学习",
     path: ["大模型", "强化学习"],
     method: "DQN",
-    demo: "assets/rl-dqn.html?v=20261209-3",
+    demo: "assets/rl/rl-dqn.html?v=20261209-3",
     brief: "从环境交互到目标网络：七步拆开 DQN 的采样、回放、目标 Q 计算与参数更新；下面附经验回放的六帧专题解释。",
     steps: [
       "智能体与环境交互，把 (s, a, r, s′, done) 存进经验回放池",
@@ -217,7 +217,7 @@ window.LEETCODE = [
     path: ["机器学习"],
     tag: "机器学习",
     method: "PCA",
-    demo: "assets/pca-combined.html?v=20261209-26",
+    demo: "assets/ml/pca-combined.html?v=20261209-26",
     brief: "从「找一条让数据摊得最开的方向」出发，走到协方差矩阵、特征分解与降维；下面附一道手算例题和一份可直接对照的代码实现 + 五个面试追问。",
     steps: [
       "先看中心化后的数据：哪个方向上的投影方差最大，那个方向就是第一主成分",
@@ -237,7 +237,7 @@ window.LEETCODE = [
     tag: "机器学习",
     method: "优化器",
     title: "优化器公式",
-    demo: "assets/optimizers.html?v=20261208-4",
+    demo: "assets/ml/optimizers.html?v=20261208-4",
     brief: "SGD、动量法、AGD（Nesterov）、RMSProp、Adam、AdamW：更新式、几何直觉与轨迹动画。",
     created: "2026-12-07"
   },
@@ -247,7 +247,7 @@ window.LEETCODE = [
     path: ["LeetCode", "图", "DFS"],
     tag: "图",
     method: "DFS",
-    demo: "assets/course-schedule-207.html",
+    demo: "assets/leetcode/course-schedule-207.html",
     brief: "给你 numCourses 门课和先修关系 prerequisites，判断能不能修完所有课程。它等价于在有向图里找环：DFS 三色标记——白色未访问、灰色在当前递归路径上、黑色已完成，一旦走到灰色节点就说明有环。",
     io: [
       { label: "示例 1", input: "numCourses = 2, prerequisites = [[1,0]]", output: "true" },
@@ -266,9 +266,9 @@ window.LEETCODE = [
     title: "二叉树的最近公共祖先 II",
     path: ["LeetCode", "树", "二叉树"],
     tag: "树",
-    demo: "assets/lca-68-ii.html",
+    demo: "assets/leetcode/lca-68-ii.html",
     brief: "给定一棵二叉树和其中两个节点 p、q，返回它们的最近公共祖先（LCA）。递归的写法就是：左右子树各自去找，哪边找到了就往上抛；两边都找到，当前节点就是答案。",
-    example: "assets/lca-example.png",
+    example: "assets/leetcode/lca-example.png",
     exampleCap: "示例 1 的树",
     io: { input: "root = [3,5,1,6,2,0,8,null,null,7,4]\np = 5, q = 1", output: "3" },
     steps: [
@@ -290,7 +290,7 @@ window.LEETCODE = [
     path: ["LeetCode", "图", "DFS"],
     tag: "图",
     method: "DFS",
-    demo: "assets/islands-200.html",
+    demo: "assets/leetcode/islands-200.html",
     brief: "给你一个由 '1'（陆地）和 '0'（水）组成的二维网格，岛屿由水平或垂直方向相邻的陆地连接而成，求岛屿数量。这里用 DFS 把连通块整块淹掉。",
     steps: [
       "遍历每个格子，遇到 '1' 就从这里开始一次 DFS",
@@ -323,7 +323,7 @@ window.LEETCODE = [
     path: ["LeetCode", "图", "BFS"],
     tag: "图",
     method: "BFS",
-    demo: "assets/oranges-994.html",
+    demo: "assets/leetcode/oranges-994.html",
     brief: "网格里 0 是空格、1 是新鲜橘子、2 是腐烂橘子。每分钟，腐烂橘子会把上下左右的新鲜橘子变烂。求全部腐烂所需的最少分钟数，不可能则返回 -1。",
     steps: [
       "先把所有腐烂橘子同时入队（多源），这就是第 0 分钟",
@@ -356,7 +356,7 @@ window.LEETCODE = [
     path: ["LeetCode", "图", "BFS"],
     tag: "图",
     method: "BFS",
-    demo: "assets/shortest-path-binary-matrix-1091.html?v=20261208-1",
+    demo: "assets/leetcode/shortest-path-binary-matrix-1091.html?v=20261208-1",
     brief: "n×n 的 0/1 矩阵，0 可通行、1 是墙，允许八邻域移动，求从左上角到右下角的最短路径长度。BFS 一层层向外扩，第一次到达终点就是最短；访问时直接把 grid 写成距离，省掉单独的 visited 数组。",
     io: [
       { label: "示例 1", input: "grid = [[0,1],[1,0]]", output: "2" },
@@ -376,7 +376,7 @@ window.LEETCODE = [
     path: ["LeetCode", "图", "网络流"],
     tag: "图",
     method: "网络流",
-    demo: "assets/network-flow-mincut.html?v=20261208-12",
+    demo: "assets/graph/network-flow-mincut.html?v=20261208-12",
     brief: "把流网络、残量网络、增广路径到最小割的整套流程串起来：每条割边的容量逐条算，红圈标出当前割，再枚举其他分法对照，验证最大流 = 最小割。不需要背代码，跟着动图把流程走一遍即可。",
     steps: [
       "看残量网络里还能不能找到增广路径（BFS、DFS 都可以，只影响找路径的顺序）",
