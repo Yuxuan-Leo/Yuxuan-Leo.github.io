@@ -13,6 +13,60 @@
 window.LEETCODE = [
   {
     id: "",
+    title: "R-CNN 家族：R-CNN / Fast / Faster",
+    tag: "R-CNN",
+    path: ["大模型", "计算机视觉", "目标检测和分割"],
+    method: "",
+    demo: "assets/rcnn-family.html?v=20261212-1",
+    brief: "两两并排：R-CNN 的选择性搜索与逐区域 CNN、Fast R-CNN 的 RoI pooling、Faster R-CNN 的 RPN 12 步，以及 RPN 输出详解。",
+    steps: [
+      "R-CNN：选择性搜索出约 2000 个候选框，逐个裁剪送 CNN",
+      "Fast R-CNN：整图一次卷积，RoI pooling 把每个候选对齐到同一尺寸",
+      "Faster R-CNN：RPN 直接在共享特征图上出候选框，再走 RoI 头",
+      "右下是 RPN 输出的完整拆解：7×7×512 → 分类 2k + 回归 4k"
+    ],
+    note: "四份原件并排成一个 2×2 卡片墙，逐份保留各自的分步动画与旁注。",
+    created: "2026-12-12 15:30",
+    updated: "2026-12-12 15:30"
+  },
+  {
+    id: "",
+    title: "DETR：集合预测目标检测",
+    tag: "DETR",
+    path: ["大模型", "计算机视觉", "目标检测和分割"],
+    method: "",
+    demo: "assets/detr.html?v=20261212-1",
+    brief: "CNN 主干 → Transformer 编解码 → 二分匹配做集合预测，跳过锚框与 NMS，直接输出一组 (class, box)。",
+    steps: [
+      "主干提特征并压平成一串 token，加位置编码",
+      "编码器建模全局关系，解码器用 N 个 object query 交叉注意力",
+      "每个 query 预测一个 (类别, 框)，训练用匈牙利匹配一一对齐",
+      "推理直接取预测，不需要 NMS"
+    ],
+    note: "对照 R-CNN 家族：从「候选框 + 后处理」一路走到「集合预测 + 匹配」。",
+    created: "2026-12-12 15:30",
+    updated: "2026-12-12 15:30"
+  },
+  {
+    id: "",
+    title: "YOLO：单阶段检测",
+    tag: "YOLO",
+    path: ["大模型", "计算机视觉", "目标检测和分割"],
+    method: "",
+    demo: "assets/yolo.html?v=20261212-1",
+    brief: "把检测当成一次回归：整图划成 S×S 网格，每个格子直接出 B 个框和置信度，单次前向即可预测。",
+    steps: [
+      "输入整图，一次前向得到 S×S×(B×5+C) 的张量",
+      "每个格子负责中心落在其中的目标",
+      "置信度 = 有目标的概率 × IoU，训练直接回归框坐标",
+      "推理只做阈值筛选与 NMS，速度优先"
+    ],
+    note: "与两阶段 / 集合预测路线并列：速度、精度、后处理三者的取舍。",
+    created: "2026-12-12 15:30",
+    updated: "2026-12-12 15:30"
+  },
+  {
+    id: "",
     title: "CNN 参数计算",
     tag: "CNN",
     path: ["大模型", "计算机视觉", "CNN"],

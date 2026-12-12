@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>faster_rcnn_12_steps_animation</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Faster R-CNN 十二步动画，逐步展示输入、计算和输出张量的具体形状。</h2>
+<style>
+.fr-wrap{display:grid;gap:12px;max-width:100%}.fr-nav{display:flex;flex-wrap:wrap;gap:6px}.fr-step{min-width:34px;padding:6px 8px}.fr-step.active[data-stage="0"]{color:var(--c-purple-text);background:var(--c-purple-fill);border-color:var(--c-purple-stroke)}.fr-step.active[data-stage="1"]{color:var(--c-teal-text);background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}.fr-step.active[data-stage="2"]{color:var(--c-coral-text);background:var(--c-coral-fill);border-color:var(--c-coral-stroke)}
+.fr-shape{padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);min-width:0;overflow-wrap:anywhere}.fr-shape b{display:block;margin-top:4px;font:500 13px var(--font-mono);color:var(--text-primary)}.fr-art{width:100%;height:auto;display:block}.fr-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fr-track{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden}.fr-fill{height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center}.fr-note{font-size:12px;line-height:1.55;margin:0;color:var(--text-secondary)}
+@media (prefers-reduced-motion:no-preference){.fr-flow{animation:frFlow 1.6s linear infinite}.fr-pulse{animation:frPulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.fr-pop{animation:frPop 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.fr-refine{animation:frRefine 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.fr-fade{animation:frFade 1.6s ease-in-out infinite}.fr-grow{animation:frGrow 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}.fr-back{animation:frBack 1.6s linear infinite}@keyframes frFlow{0%{transform:translateX(-12px);opacity:0}25%,70%{opacity:1}100%{transform:translateX(14px);opacity:0}}@keyframes frBack{0%{transform:translateX(12px);opacity:0}25%,70%{opacity:1}100%{transform:translateX(-14px);opacity:0}}@keyframes frPulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.06);opacity:1}}@keyframes frPop{0%,100%{transform:scale(.86);opacity:.35}50%{transform:scale(1);opacity:1}}@keyframes frRefine{0%,20%{transform:translate(0,0) scale(1)}70%,100%{transform:translate(12px,-7px) scale(.84,1.08)}}@keyframes frFade{0%,25%{opacity:1}75%,100%{opacity:.12}}@keyframes frGrow{0%,15%{transform:scaleX(.15);opacity:.4}75%,100%{transform:scaleX(1);opacity:1}}}
+</style>
+<div class="fr-wrap">
+  <div class="card" style="display:grid;gap:12px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+      <span id="fr-stage" class="chip c-purple">第一阶段 · RPN</span>
+      <span class="muted" style="font-size:12px">HWC 展示 · 省略 batch 维 · C=20，背景另计</span>
+    </div>
+    <div class="fr-nav" id="fr-nav" aria-label="十二步导航">
+      <button type="button" class="fr-step active" data-stage="0" data-i="0" aria-label="第1步 提取特征图">1</button><button type="button" class="fr-step" data-stage="0" data-i="1" aria-label="第2步 生成锚框">2</button><button type="button" class="fr-step" data-stage="0" data-i="2" aria-label="第3步 RPN打分">3</button><button type="button" class="fr-step" data-stage="0" data-i="3" aria-label="第4步 一阶微调">4</button><button type="button" class="fr-step" data-stage="0" data-i="4" aria-label="第5步 坐标映射">5</button><button type="button" class="fr-step" data-stage="0" data-i="5" aria-label="第6步 边界截断">6</button><button type="button" class="fr-step" data-stage="1" data-i="6" aria-label="第7步 RoI池化">7</button><button type="button" class="fr-step" data-stage="1" data-i="7" aria-label="第8步 全连接层提纯">8</button><button type="button" class="fr-step" data-stage="1" data-i="8" aria-label="第9步 双检测头">9</button><button type="button" class="fr-step" data-stage="1" data-i="9" aria-label="第10步 二次精修">10</button><button type="button" class="fr-step" data-stage="2" data-i="10" aria-label="第11步 NMS去重">11</button><button type="button" class="fr-step" data-stage="2" data-i="11" aria-label="第12步 四路损失监督">12</button>
+    </div>
+    <div>
+      <p id="fr-title" style="font-weight:500;font-size:17px;margin:0 0 4px">1 / 12 · 提取特征图</p>
+      <p id="fr-action" class="muted" style="margin:0;font-size:13px">共享卷积网络下采样 16 倍</p>
+    </div>
+    <div id="fr-art">
+      <svg class="fr-art" viewBox="0 0 680 250" role="img" aria-label="原始图像经过共享卷积网络变成32乘32乘512特征图"><title>提取特征图</title><desc>512乘512乘3的图像变为32乘32乘512的特征图。</desc><rect x="35" y="35" width="155" height="155" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)"/><path d="M35 155 L85 105 L120 140 L150 115 L190 155 L190 190 L35 190 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><circle cx="145" cy="75" r="18" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="112" y="220" text-anchor="middle" font-size="13" fill="var(--text-primary)">512×512×3</text><path d="M235 115 H405" stroke="var(--text-muted)" stroke-width="2"/><path d="M405 115 l-10 -6 v12 z" fill="var(--text-muted)"/><text x="320" y="94" text-anchor="middle" font-size="13" fill="var(--text-secondary)">共享卷积 · stride 16</text><rect x="475" y="45" width="140" height="140" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><rect x="460" y="60" width="140" height="140" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><rect x="445" y="75" width="140" height="140" rx="6" fill="var(--surface-1)" stroke="var(--c-purple)"/><text x="515" y="150" text-anchor="middle" font-size="15" fill="var(--c-purple-text)">32×32</text><text x="515" y="235" text-anchor="middle" font-size="13" fill="var(--text-primary)">F：32×32×512</text></svg>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center">
+      <div class="fr-shape"><span class="muted" style="font-size:12px">输入形状</span><b id="fr-input">512×512×3</b></div>
+      <span aria-hidden="true" style="color:var(--text-muted)">→</span>
+      <div class="fr-shape"><span class="muted" style="font-size:12px">输出形状</span><b id="fr-output">F：32×32×512</b></div>
+    </div>
+    <p id="fr-note" class="fr-note">32×32=1024 个空间位置，每个位置有 512 个通道。</p>
+    <div class="fr-track" aria-hidden="true"><div id="fr-progress" class="fr-fill"></div></div>
+    <div class="fr-controls">
+      <button type="button" id="fr-prev">上一步</button><button type="button" id="fr-play" class="primary">暂停</button><button type="button" id="fr-next">下一步</button>
+      <label class="muted" style="font-size:12px;margin-left:auto">速度 <select id="fr-speed" aria-label="自动播放速度"><option value="6200">慢速</option><option value="4400" selected>标准</option><option value="2800">快速</option></select></label>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+var steps=[
+ {stage:0,title:'提取特征图',action:'共享卷积网络下采样 16 倍',input:'512×512×3',output:'F：32×32×512',note:'32×32=1024 个空间位置，每个位置有 512 个通道。'},
+ {stage:0,title:'生成锚框',action:'每个空间位置放置 3 种尺度 × 3 种比例，共 9 个锚框',input:'F 的 32×32=1024 个位置',output:'A：9216×4',note:'32×32×9=9216；每个锚框用 4 个数 (x1,y1,x2,y2) 表示。'},
+ {stage:0,title:'RPN 打分',action:'两个 1×1 卷积分支，分别预测物体分数与锚框偏移',input:'F：32×32×512',output:'分数：9216×2；偏移：9216×4',note:'卷积分支原始输出分别是 32×32×18 与 32×32×36，再重排为逐锚框形状。'},
+ {stage:0,title:'一阶微调',action:'解码偏移量拉扯锚框，过滤低分背景并精简候选框',input:'9216×4 + 9216×2 + 9216×4',output:'P：2000×4；分数：2000×1',note:'每个保留框仍是 4 个坐标；本例固定保留 2000 个 Proposals。'},
+ {stage:0,title:'坐标映射',action:'原图坐标除以特征步长 16，映射到特征图坐标系',input:'P：2000×4（原图坐标）',output:'Pf：2000×4（F 坐标）',note:'单框示例：[64,80,320,400] ÷ 16 = [4,5,20,25]。'},
+ {stage:0,title:'边界截断',action:'将坐标裁剪到 [0,32]，或剔除严重越界的框',input:'Pf：2000×4',output:'RoI：2000×4（合法坐标）',note:'单框示例：[-4,5,20,40] → [0,5,20,32]；为保持形状一致，本例只截断、不删框。'},
+ {stage:1,title:'RoI 池化',action:'每个不同大小的 RoI 划分为 7×7 网格，逐格做最大池化',input:'2000 个不同 h×w×512 的 RoI 特征',output:'R：2000×7×7×512',note:'每个候选区域单独变成 7×7×512；空间尺寸统一，通道数保持 512。'},
+ {stage:1,title:'全连接层提纯',action:'Flatten 后送入全连接层，得到高级语义向量',input:'R：2000×7×7×512',output:'Z：2000×4096',note:'7×7×512=25088，因此中间展平形状是 2000×25088，再映射为每个 RoI 的 4096 维向量。'},
+ {stage:1,title:'双检测头',action:'分类头判断具体类别，回归头产生第二次类别相关偏移',input:'Z：2000×4096',output:'S：2000×21；Δ₂：2000×84',note:'21=20 个前景类+1 个背景类；84=21×4。若采用类别无关回归，回归输出则是 2000×4。'},
+ {stage:1,title:'二次精修',action:'选择对应类别的回归量，解码并第二次调整候选框',input:'P：2000×4 + Δ₂：2000×84',output:'B：2000×4',note:'精修只改变坐标数值，不改变单个框的 4 维坐标结构。'},
+ {stage:2,title:'NMS 去重（推理）',action:'同类框按分数排序，保留最高分，删除高 IoU 的重叠框',input:'B：2000×4 + S：2000×21',output:'D：37×6（本例 K=37）',note:'每行是 [x1,y1,x2,y2,score,class]；K 是 NMS 后的保留数，会随图片变化。'},
+ {stage:2,title:'四路损失监督（训练）',action:'RPN 与检测头各有一路分类损失和一路回归损失',input:'4 组预测 + 对应 Ground Truth',output:'四路损失均为标量；总 Loss 为标量',note:'L = L_RPN_cls + L_RPN_reg + L_det_cls + L_det_reg；总损失反向传播更新共享参数。'}
+];
+var stageInfo=[['第一阶段 · RPN','c-purple'],['第二阶段 · RoI Head','c-teal'],['后处理与训练','c-coral']];
+var current=0,playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,delay=4400,last=0,frame=0;
+var artEl=document.getElementById('fr-art'),progress=document.getElementById('fr-progress'),playBtn=document.getElementById('fr-play');
+function txt(x,y,s,size,anchor,color){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" font-size="'+(size||13)+'" fill="'+(color||'var(--text-primary)')+'">'+s+'</text>';}
+function panel(x,y,w,h,label,color){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="var(--c-'+color+'-fill)" stroke="var(--c-'+color+'-stroke)"/>'+txt(x+w/2,y+h/2+5,label,13,'middle','var(--c-'+color+'-text)');}
+function grid(x,y,w,h,n,color){var s='',i;for(i=1;i<n;i++){s+='<line x1="'+(x+w*i/n)+'" y1="'+y+'" x2="'+(x+w*i/n)+'" y2="'+(y+h)+'" stroke="'+(color||'var(--border)')+'" stroke-width="1"/><line x1="'+x+'" y1="'+(y+h*i/n)+'" x2="'+(x+w)+'" y2="'+(y+h*i/n)+'" stroke="'+(color||'var(--border)')+'" stroke-width="1"/>';}return s;}
+function arrow(x1,y1,x2,y2){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--text-muted)" stroke-width="2" marker-end="url(#fr-arrow)"/>';}
+function dots(y,x,color,back){return '<circle class="'+(back?'fr-back':'fr-flow')+'" cx="'+x+'" cy="'+y+'" r="4" fill="var(--c-'+color+')"/><circle class="'+(back?'fr-back':'fr-flow')+'" style="animation-delay:.45s" cx="'+(x-24)+'" cy="'+y+'" r="3" fill="var(--c-'+color+')"/>';}
+function svg(title,body){return '<svg class="fr-art" viewBox="0 0 680 250" role="img"><title>'+title+'</title><desc>'+title+'的输入输出形状与数据变化动画。</desc><defs><marker id="fr-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--text-muted)"/></marker></defs>'+body+'</svg>';}
+function art(i){var s='',r,c,x,y,w,h;
+ if(i===0){
+  s+='<rect x="35" y="30" width="155" height="155" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)"/><path d="M35 150 L85 100 L120 135 L150 110 L190 150 L190 185 L35 185 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><circle cx="145" cy="70" r="18" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>'+txt(112,215,'512×512×3')+arrow(230,110,400,110)+txt(315,88,'共享卷积 · stride 16',13,'middle','var(--text-secondary)')+dots(110,300,'purple');
+  s+='<rect x="475" y="35" width="140" height="140" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><rect x="460" y="50" width="140" height="140" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><rect x="445" y="65" width="140" height="140" rx="6" fill="var(--surface-1)" stroke="var(--c-purple)"/>'+grid(445,65,140,140,8)+txt(515,140,'32×32',15,'middle','var(--c-purple-text)')+txt(515,230,'F：32×32×512');
+ }else if(i===1){
+  s+='<rect x="45" y="35" width="160" height="160" fill="var(--surface-1)" stroke="var(--c-purple)"/>'+grid(45,35,160,160,8)+'<rect class="fr-pulse" x="105" y="95" width="20" height="20" fill="var(--c-purple-fill)" stroke="var(--c-purple)"/><circle cx="115" cy="105" r="4" fill="var(--c-purple)"/>'+txt(125,220,'1024 个位置')+arrow(235,115,355,115)+dots(115,295,'purple');
+  for(r=0;r<3;r++){for(c=0;c<3;c++){x=405+c*75;y=48+r*55;w=[30,42,54][c];h=[w*.55,w,w*1.55][r];s+='<rect class="fr-pop" style="animation-delay:'+((r*3+c)*.09)+'s" x="'+(x+(54-w)/2)+'" y="'+(y+(42-h)/2)+'" width="'+w+'" height="'+h+'" rx="2" fill="var(--c-purple-fill)" stroke="var(--c-purple)"/>';}}
+  s+=txt(520,28,'每个位置 9 个锚框',13)+txt(480,225,'3 尺度 × 3 比例')+txt(340,242,'32×32×9 = 9216；坐标形状 9216×4',13);
+ }else if(i===2){
+  s+=panel(30,82,120,80,'z：1×1×512','purple')+txt(90,188,'来自 F：32×32×512',12)+arrow(155,115,255,68)+arrow(155,130,255,177)+dots(100,210,'purple')+panel(265,35,125,64,'1×1 Conv','purple')+panel(265,150,125,64,'1×1 Conv','purple')+arrow(395,67,480,67)+arrow(395,182,480,182)+dots(67,435,'purple')+dots(182,435,'purple')+panel(490,32,150,70,'18 通道','purple')+panel(490,147,150,70,'36 通道','purple')+txt(565,123,'32×32×18 → 9216×2',12)+txt(565,238,'32×32×36 → 9216×4',12)+txt(325,121,'分类：背景 / 物体',12,'middle','var(--text-secondary)')+txt(330,143,'回归：4 个偏移',12,'middle','var(--text-secondary)');
+ }else if(i===3){
+  s+=txt(130,28,'9216 个原始锚框',13)+'<rect x="55" y="60" width="130" height="105" fill="none" stroke="var(--c-purple)" stroke-dasharray="6 5"/><rect x="75" y="48" width="150" height="120" fill="none" stroke="var(--c-purple)" stroke-dasharray="6 5"/><rect class="fr-fade" x="35" y="82" width="115" height="90" fill="none" stroke="var(--c-coral)" stroke-dasharray="5 5"/>'+txt(120,195,'低分框淡出',12,'middle','var(--text-secondary)')+arrow(250,115,370,115)+txt(310,88,'decode + 筛选',13,'middle','var(--text-secondary)')+dots(115,305,'purple')+'<rect x="455" y="55" width="145" height="125" fill="none" stroke="var(--c-teal)" stroke-dasharray="6 5"/><rect class="fr-refine" x="455" y="55" width="145" height="125" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>'+txt(530,205,'2000 个 Proposals',14)+txt(530,228,'P：2000×4',12,'middle','var(--text-secondary)');
+ }else if(i===4){
+  s+='<rect x="30" y="25" width="240" height="185" rx="6" fill="var(--surface-2)" stroke="var(--border-strong)"/><rect x="60" y="54" width="120" height="145" fill="var(--c-purple-fill)" stroke="var(--c-purple)"/>'+txt(45,20,'0',11)+txt(270,225,'512',11)+txt(120,45,'[64,80,320,400]',12,'middle','var(--c-purple-text)')+txt(150,235,'原图坐标')+arrow(300,115,390,115)+txt(345,88,'÷ 16',16)+dots(115,340,'purple')+'<rect x="455" y="40" width="150" height="150" fill="var(--surface-1)" stroke="var(--c-teal)"/>'+grid(455,40,150,150,8)+'<rect class="fr-pulse" x="474" y="63" width="75" height="94" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>'+txt(530,29,'32×32 特征图',12)+txt(530,211,'[4,5,20,25]',13,'middle','var(--c-teal-text)')+txt(530,233,'Pf：2000×4',12);
+ }else if(i===5){
+  s+=txt(150,25,'越界坐标',13)+'<rect x="70" y="40" width="170" height="170" fill="var(--surface-1)" stroke="var(--border-strong)"/>'+grid(70,40,170,170,8)+'<rect class="fr-fade" x="42" y="65" width="205" height="180" fill="var(--c-coral-fill)" stroke="var(--c-coral)" stroke-dasharray="6 5"/>'+txt(150,232,'[-4,5,20,40]',13)+arrow(275,120,390,120)+txt(333,91,'clip 到 [0,32]',12,'middle','var(--text-secondary)')+dots(120,335,'teal')+'<rect x="445" y="40" width="170" height="170" fill="var(--surface-1)" stroke="var(--border-strong)"/>'+grid(445,40,170,170,8)+'<rect class="fr-pulse" x="445" y="65" width="125" height="145" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>'+txt(530,232,'[0,5,20,32]',13);
+ }else if(i===6){
+  s+=txt(120,27,'不同大小的 RoI 特征',13)+'<rect x="35" y="55" width="150" height="90" fill="var(--c-teal-fill)" stroke="var(--c-teal)"/>'+grid(35,55,150,90,5)+'<rect x="85" y="115" width="105" height="95" fill="var(--surface-1)" stroke="var(--c-teal)"/>'+txt(120,232,'h×w×512（h、w 不同）',12)+arrow(225,120,360,120)+txt(292,91,'7×7 max pool',12,'middle','var(--text-secondary)')+dots(120,295,'teal')+'<rect x="425" y="35" width="175" height="175" fill="var(--surface-1)" stroke="var(--c-teal)" stroke-width="2"/>'+grid(425,35,175,175,7,'var(--c-teal-stroke)');
+  for(r=0;r<7;r+=2){for(c=(r/2)%2;c<7;c+=3){s+='<rect class="fr-pulse" style="animation-delay:'+((r+c)*.06)+'s" x="'+(425+c*25+2)+'" y="'+(35+r*25+2)+'" width="21" height="21" fill="var(--c-teal-fill)"/>';}}
+  s+=txt(512,230,'每个 RoI：7×7×512',13);
+ }else if(i===7){
+  s+='<rect x="40" y="58" width="105" height="105" fill="var(--c-teal-fill)" stroke="var(--c-teal)"/><rect x="30" y="68" width="105" height="105" fill="var(--surface-1)" stroke="var(--c-teal)"/>'+grid(30,68,105,105,7)+txt(82,202,'7×7×512',12)+arrow(155,120,205,120)+'<rect x="220" y="98" width="150" height="42" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal)"/>';
+  for(c=1;c<12;c++){s+='<line x1="'+(220+c*12.5)+'" y1="98" x2="'+(220+c*12.5)+'" y2="140" stroke="var(--c-teal-stroke)"/>';}
+  s+=txt(295,89,'Flatten',12)+txt(295,166,'25088',13)+dots(119,188,'teal')+arrow(380,120,430,120)+panel(442,76,82,88,'FC','teal')+arrow(530,120,565,120)+'<rect class="fr-grow" x="578" y="91" width="55" height="58" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal)"/>'+txt(605,174,'4096',13)+txt(340,229,'2000×7×7×512 → 2000×25088 → 2000×4096',13);
+ }else if(i===8){
+  s+=panel(28,91,120,62,'Z：4096','teal')+txt(88,178,'每个 RoI 一个向量',12)+arrow(155,112,250,66)+arrow(155,132,250,180)+dots(103,205,'teal')+panel(260,35,120,62,'分类 FC','teal')+panel(260,150,120,62,'回归 FC','teal')+arrow(385,66,455,66)+arrow(385,181,455,181);
+  for(c=0;c<7;c++){s+='<rect class="fr-grow" style="animation-delay:'+(c*.1)+'s" x="475" y="'+(35+c*10)+'" width="'+([135,105,80,120,62,90,45][c])+'" height="6" rx="3" fill="var(--c-teal)"/>';}
+  s+=txt(550,126,'S：2000×21',13)+'<rect x="475" y="155" width="140" height="54" fill="var(--surface-1)" stroke="var(--c-teal)"/>'+grid(475,155,140,54,7,'var(--c-teal-stroke)')+txt(545,232,'Δ₂：2000×84 = 2000×(21×4)',12);
+ }else if(i===9){
+  s+=txt(135,28,'候选框 P：2000×4',13)+'<rect x="45" y="55" width="160" height="125" fill="none" stroke="var(--c-teal)" stroke-dasharray="6 5"/>'+panel(72,192,115,38,'Δ₂：21×4','teal')+arrow(250,120,380,120)+txt(315,91,'decode Δ₂',13,'middle','var(--text-secondary)')+dots(120,310,'teal')+'<rect x="455" y="55" width="160" height="125" fill="none" stroke="var(--border-strong)" stroke-dasharray="6 5"/><rect class="fr-refine" x="455" y="55" width="160" height="125" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>'+txt(535,207,'最终预测框 B',14)+txt(535,230,'2000×4',12,'middle','var(--text-secondary)');
+ }else if(i===10){
+  s+='<rect x="25" y="35" width="260" height="180" rx="6" fill="var(--surface-2)" stroke="var(--border-strong)"/><rect class="fr-fade" x="65" y="62" width="150" height="125" fill="none" stroke="var(--c-coral)" stroke-width="2"/>'+txt(72,57,'0.71',11,'start','var(--c-coral-text)')+'<rect class="fr-fade" style="animation-delay:.3s" x="80" y="55" width="145" height="135" fill="none" stroke="var(--c-coral)" stroke-width="2"/>'+txt(86,50,'0.88',11,'start','var(--c-coral-text)')+'<rect x="72" y="68" width="155" height="120" fill="var(--c-coral-fill)" stroke="var(--c-coral)" stroke-width="2"/>'+txt(78,63,'0.96',11,'start','var(--c-coral-text)')+arrow(310,120,390,120)+txt(350,91,'同类 NMS',13,'middle','var(--text-secondary)')+txt(350,143,'高 IoU 删除',11,'middle','var(--text-secondary)')+dots(120,345,'coral')+'<rect x="430" y="35" width="210" height="180" rx="6" fill="var(--surface-2)" stroke="var(--border-strong)"/><rect class="fr-pulse" x="465" y="65" width="140" height="115" rx="3" fill="var(--c-coral-fill)" stroke="var(--c-coral)" stroke-width="2"/>'+panel(475,45,92,28,'猫 0.96','coral')+txt(535,237,'D：K×6；本例 37×6',13);
+ }else{
+  s+=txt(150,24,'预测 + Ground Truth',13)+panel(25,45,150,58,'RPN cls · 标量','coral')+panel(195,45,150,58,'RPN reg · 标量','coral')+panel(25,135,150,58,'Det cls · 标量','coral')+panel(195,135,150,58,'Det reg · 标量','coral')+arrow(180,75,405,113)+arrow(350,75,420,105)+arrow(180,164,405,132)+arrow(350,164,420,140)+'<circle class="fr-pulse" cx="440" cy="123" r="35" fill="var(--c-coral-fill)" stroke="var(--c-coral)" stroke-width="2"/>'+txt(440,132,'Σ',22,'middle','var(--c-coral-text)')+arrow(480,123,545,123)+dots(123,512,'coral')+panel(555,91,95,64,'L · 标量','coral')+arrow(600,185,115,185)+txt(360,177,'反向传播 · 更新共享参数 θ',12,'middle','var(--text-secondary)')+dots(185,350,'coral',true)+txt(360,229,'L = L_RPN_cls + L_RPN_reg + L_det_cls + L_det_reg',12);
+ }
+ return svg(steps[i].title,s);
+}
+function show(){var d=steps[current],info=stageInfo[d.stage],buttons=document.querySelectorAll('.fr-step');document.getElementById('fr-title').textContent=(current+1)+' / 12 · '+d.title;document.getElementById('fr-action').textContent=d.action;document.getElementById('fr-input').textContent=d.input;document.getElementById('fr-output').textContent=d.output;document.getElementById('fr-note').textContent=d.note;var st=document.getElementById('fr-stage');st.textContent=info[0];st.className='chip '+info[1];artEl.innerHTML=art(current);for(var i=0;i<buttons.length;i++){buttons[i].classList.toggle('active',i===current);if(i===current){buttons[i].setAttribute('aria-current','step');}else{buttons[i].removeAttribute('aria-current');}}last=0;progress.style.transform='scaleX(0)';}
+function tick(ts){if(!playing){frame=0;return;}if(!last){last=ts;}var elapsed=ts-last;if(elapsed>=delay){current=(current+1)%steps.length;show();last=ts;elapsed=0;}progress.style.transform='scaleX('+Math.min(1,elapsed/delay)+')';frame=requestAnimationFrame(tick);}
+function setPlaying(v){playing=v;playBtn.textContent=playing?'暂停':'播放';playBtn.setAttribute('aria-label',playing?'暂停自动播放':'开始自动播放');if(playing){last=0;if(!frame){frame=requestAnimationFrame(tick);}}else{if(frame){cancelAnimationFrame(frame);frame=0;}last=0;progress.style.transform='scaleX(0)';}}
+document.getElementById('fr-prev').onclick=function(){current=(current+steps.length-1)%steps.length;show();};
+document.getElementById('fr-next').onclick=function(){current=(current+1)%steps.length;show();};
+playBtn.onclick=function(){setPlaying(!playing);};
+document.getElementById('fr-speed').onchange=function(){delay=Number(this.value);last=0;};
+document.getElementById('fr-nav').onclick=function(e){var b=e.target.closest('button[data-i]');if(b){current=Number(b.getAttribute('data-i'));show();}};
+show();setPlaying(playing);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
