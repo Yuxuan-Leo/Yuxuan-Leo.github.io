@@ -33,6 +33,7 @@ window.LEETCODE = [
   {
     id: "3",
     title: "无重复字符的最长子串",
+    path: ["LeetCode", "滑动窗口", "双指针"],
     tag: "滑动窗口",
     method: "双指针",
     demo: "assets/sliding-window-3.html?v=20261211-1",
@@ -54,6 +55,7 @@ window.LEETCODE = [
   {
     id: "209",
     title: "长度最小的子数组",
+    path: ["LeetCode", "滑动窗口", "双指针"],
     tag: "滑动窗口",
     method: "双指针",
     demo: "assets/sliding-window-209.html?v=20261211-1",
@@ -97,6 +99,7 @@ window.LEETCODE = [
   {
     id: "",
     title: "手把手「发明」线段树",
+    path: ["LeetCode", "树", "线段树"],
     tag: "树",
     method: "线段树",
     demo: "assets/invent-segment-tree.html?v=20261210-3",
@@ -138,6 +141,7 @@ window.LEETCODE = [
   {
     id: "",
     title: "主成分分析 PCA",
+    path: ["机器学习"],
     tag: "机器学习",
     method: "PCA",
     demo: "assets/pca-combined.html?v=20261209-26",
@@ -167,6 +171,7 @@ window.LEETCODE = [
   {
     id: "207",
     title: "课程表",
+    path: ["LeetCode", "图", "DFS"],
     tag: "图",
     method: "DFS",
     demo: "assets/course-schedule-207.html",
@@ -186,6 +191,7 @@ window.LEETCODE = [
   {
     id: "LCR 194",
     title: "二叉树的最近公共祖先 II",
+    path: ["LeetCode", "树", "二叉树"],
     tag: "树",
     demo: "assets/lca-68-ii.html",
     brief: "给定一棵二叉树和其中两个节点 p、q，返回它们的最近公共祖先（LCA）。递归的写法就是：左右子树各自去找，哪边找到了就往上抛；两边都找到，当前节点就是答案。",
@@ -208,6 +214,7 @@ window.LEETCODE = [
   {
     id: "200",
     title: "岛屿数量",
+    path: ["LeetCode", "图", "DFS"],
     tag: "图",
     method: "DFS",
     demo: "assets/islands-200.html",
@@ -240,6 +247,7 @@ window.LEETCODE = [
   {
     id: "994",
     title: "腐烂的橘子",
+    path: ["LeetCode", "图", "BFS"],
     tag: "图",
     method: "BFS",
     demo: "assets/oranges-994.html",
@@ -272,6 +280,7 @@ window.LEETCODE = [
   {
     id: "1091",
     title: "二进制矩阵中的最短路径",
+    path: ["LeetCode", "图", "BFS"],
     tag: "图",
     method: "BFS",
     demo: "assets/shortest-path-binary-matrix-1091.html?v=20261208-1",
@@ -291,6 +300,7 @@ window.LEETCODE = [
   {
     id: "CSC5001",
     title: "最大流与最小割",
+    path: ["LeetCode", "图", "网络流"],
     tag: "图",
     method: "网络流",
     demo: "assets/network-flow-mincut.html?v=20261208-12",

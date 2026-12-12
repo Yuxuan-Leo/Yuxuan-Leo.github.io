@@ -206,7 +206,7 @@
   }
 
   function buildTags() {
-    var ORDER = ["全部", "滑动窗口", "树", "图", "机器学习", "大模型"];
+    var ORDER = ["全部", "LeetCode", "机器学习", "大模型"];
     var present = ["全部"];
     DATA.forEach(function (it) {
       var p = it.path || [it.tag];
