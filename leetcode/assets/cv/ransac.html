@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RANSAC：原理与九步手算</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:1180px;margin:0 auto;padding:18px 20px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">RANSAC 算法原理动图：问题定义、算法步骤、关键公式、整体流程与应用场景。</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{display:grid;gap:14px}
+.sec{border:1px solid var(--border);border-radius:12px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.shd{display:flex;align-items:center;gap:8px}
+.bdg{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:7px;background:var(--c-blue-fill);border:1px solid var(--c-blue-stroke);color:var(--c-blue-text);font-weight:500;font-size:13px}
+.stt{font-size:16px;font-weight:500;color:var(--text-primary);display:inline-block;border-bottom:3px solid var(--c-amber);padding-bottom:2px}
+.stn{font-size:12px;color:var(--text-secondary)}
+.mx{font-family:'Times New Roman',Times,Georgia,serif;font-size:14px;line-height:1.8;color:var(--text-primary)}
+.mx i{font-style:italic;padding:0 1px}
+.mx sub,.mx sup{font-size:10px}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;font-size:11.5px;line-height:1.3;margin:0 2px}
+.fr span{display:block;padding:0 4px}
+.fr span:first-child{border-bottom:1.2px solid currentColor}
+.gbox{border:1.5px solid var(--border);border-radius:10px;padding:8px 11px;background:var(--surface-2)}
+.gh{font-weight:500;font-size:13px;margin-bottom:4px}
+.li{font-size:12px;line-height:1.7;color:var(--text-primary)}
+.mut{color:var(--text-secondary)}
+.g1{display:grid;grid-template-columns:1.02fr 1.15fr 1.02fr 1.12fr;gap:12px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g5{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acard{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:8px 6px;text-align:center;display:grid;gap:4px;justify-items:center}
+.acard b{font-weight:500;font-size:12px;color:var(--text-primary)}
+.acard span{font-size:11px;color:var(--text-muted)}
+.steps{display:flex;align-items:stretch;gap:3px}
+.pcard{flex:1;min-width:124px;border:1.5px solid var(--c-blue-stroke);border-radius:10px;background:var(--surface-1);padding:8px;display:flex;flex-direction:column;gap:5px}
+.pcard h4{margin:0;font-size:12.5px;font-weight:500;color:var(--c-blue-text)}
+.pcard p{margin:0;font-size:11.5px;line-height:1.55;color:var(--text-primary)}
+.pfoot{margin-top:auto;font-size:11px;color:var(--text-secondary);display:grid;gap:2px}
+.arw{align-self:center;flex:0 0 22px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:3px}
+.tr{display:flex;gap:10px;align-items:stretch}
+.tbox{flex:1.2;border:1.5px solid var(--c-amber);border-radius:10px;padding:8px 12px;background:var(--surface-2)}
+.obox{flex:1;border:1.5px solid var(--c-blue);border-radius:10px;padding:8px 12px;background:var(--surface-2)}
+.frow{display:flex;align-items:stretch;gap:2px}
+.fb{flex:1;min-width:84px;border:1px solid var(--border);border-top-width:3px;border-radius:9px;background:var(--surface-2);padding:7px 5px;text-align:center;display:grid;gap:3px;justify-items:center}
+.fb b{font-weight:500;font-size:12px;line-height:1.3}
+.fb span{font-size:11px;color:var(--text-muted);line-height:1.4}
+.tips{display:flex;align-items:center;gap:8px;border:1.5px solid var(--c-amber);border-radius:10px;background:var(--c-amber-fill);padding:8px 12px}
+.tips p{margin:0;font-size:12.5px;line-height:1.6;color:var(--text-primary);flex:1}
+@media(max-width:700px){.g1{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.g1,.g3,.g5{grid-template-columns:1fr}.apps{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+.anim-pulse{animation:kPulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.anim-pop{animation:kPop 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.anim-spin{animation:kSpin 3.6s linear infinite;transform-box:fill-box;transform-origin:center}
+.anim-dash{stroke-dasharray:6 5;animation:kDash 1.3s linear infinite}
+.anim-dashS{stroke-dasharray:7 5;animation:kDash 2.6s linear infinite}
+.fl{animation:kFloat 3.2s ease-in-out infinite;transform-box:fill-box}
+.beat{animation:kBeat 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fdot{animation:kFlow 1.7s linear infinite}
+.cyc{animation:kCycle 12.5s infinite}
+.gdot,.rdot{animation:kPop 2.4s ease-in-out infinite;display:inline-block}
+@keyframes kPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes kPop{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1);opacity:1}}
+@keyframes kSpin{to{transform:rotate(360deg)}}
+@keyframes kDash{to{stroke-dashoffset:-22}}
+@keyframes kFlow{0%{transform:translateX(-5px);opacity:0}30%,70%{opacity:1}100%{transform:translateX(7px);opacity:0}}
+@keyframes kCycle{0%,17%{border-color:var(--c-blue);background:var(--c-blue-fill)}22%,100%{border-color:var(--c-blue-stroke);background:var(--surface-1)}}
+@keyframes kFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes kBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.12)}48%{transform:scale(1)}}}
+
+.sec-h{margin:26px 0 12px;font-size:24px;font-weight:600;color:var(--c-blue-text);border-left:4px solid var(--c-amber);padding-left:12px;line-height:1.4}
+.sec-h:first-child{margin-top:4px}
+@media(max-width:760px){#widget-root{padding:12px}.sec-h{font-size:20px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="arrG"><line x1="1" y1="6" x2="14" y2="6" stroke="var(--text-muted)" stroke-width="1.6"/><polygon points="14,2.5 21,6 14,9.5" fill="var(--text-muted)"/><circle class="fdot" cx="4" cy="6" r="2" fill="var(--c-blue)"/></g>
+<g id="arrD"><line x1="6" y1="1" x2="6" y2="28" stroke="var(--text-muted)" stroke-width="1.6"/><polygon points="2.5,28 6,35 9.5,28" fill="var(--text-muted)"/></g>
+<path id="chkG" d="M2 6.5 L5 9.5 L10 3" fill="none" stroke="var(--c-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="crxG" d="M3 3 L9 9 M9 3 L3 9" fill="none" stroke="var(--c-red)" stroke-width="2" stroke-linecap="round"/>
+<g id="bulbG"><circle cx="8" cy="6.5" r="5" fill="none" stroke="var(--c-amber)" stroke-width="1.8"/><line x1="6" y1="12.5" x2="10" y2="12.5" stroke="var(--c-amber)" stroke-width="1.8"/><line x1="6.5" y1="14.5" x2="9.5" y2="14.5" stroke="var(--c-amber)" stroke-width="1.8"/></g>
+</defs></svg>
+<h2 class="sec-h">一 · 原理：RANSAC 在做什么</h2>
+<div class="wrap">
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;font-size:24px;font-weight:500;color:var(--c-blue-text)">RANSAC 算法原理</h3>
+      <svg class="anim-pulse" width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="目标图标"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--c-red)" stroke-width="2"/><circle cx="13" cy="13" r="5.5" fill="none" stroke="var(--c-red)" stroke-width="2"/><circle cx="13" cy="13" r="2" fill="var(--c-red)"/><line x1="13" y1="0" x2="13" y2="5" stroke="var(--c-red)" stroke-width="2"/><line x1="13" y1="21" x2="13" y2="26" stroke="var(--c-red)" stroke-width="2"/><line x1="0" y1="13" x2="5" y2="13" stroke="var(--c-red)" stroke-width="2"/><line x1="21" y1="13" x2="26" y2="13" stroke="var(--c-red)" stroke-width="2"/></svg></div>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--text-primary);display:inline-block;border-bottom:3px solid var(--c-amber);padding-bottom:3px">在大量离群点中，找到最优模型的“鲁棒估计”方法！</p>
+    </div>
+    <div class="gbox" style="border-color:var(--c-blue-stroke)">
+      <div class="gh c-teal" style="display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#bulbG"/></svg>核心思想</div>
+      <p class="li" style="margin:0">从数据中随机抽取最小样本估计模型，用所有数据验证模型，不断迭代，找到最大内点集的最优模型，抵抗离群点干扰！</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="shd"><span class="bdg">1</span><span class="stt">问题定义</span></div>
+    <div class="g1">
+      <div style="display:grid;gap:8px;align-content:start">
+        <p class="li" style="margin:0">数据集 <span class="mx"><i>D</i></span>（<span class="mx"><i>N</i></span> 个点）</p>
+        <p class="li" style="margin:0"><span class="dot" style="background:var(--c-green)"></span>内点（符合模型）</p>
+        <p class="li" style="margin:0"><span class="dot" style="background:var(--c-red)"></span>离群点（不符合模型）</p>
+        <p class="li mut" style="margin:2px 0 0">目标：在含有大量离群点的数据中，估计出最优模型 <span class="mx"><i>M</i></span>（如直线、平面等）</p>
+      </div>
+      <svg viewBox="0 0 220 170" role="img" style="width:100%;height:auto"><title>含内点与离群点的数据集散点图</title>
+        <circle cx="28" cy="118" r="5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-.4s"/><circle cx="42" cy="62" r="5" fill="var(--c-green)"/><circle cx="55" cy="96" r="5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-1.6s"/><circle cx="68" cy="30" r="5" fill="var(--c-green)"/><circle cx="82" cy="140" r="5" fill="var(--c-green)"/><circle cx="95" cy="74" r="5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-2.2s"/><circle cx="108" cy="46" r="5" fill="var(--c-green)"/><circle cx="122" cy="108" r="5" fill="var(--c-green)"/><circle cx="138" cy="26" r="5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-1s"/><circle cx="150" cy="86" r="5" fill="var(--c-green)"/><circle cx="165" cy="132" r="5" fill="var(--c-green)"/><circle cx="180" cy="56" r="5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-2.8s"/><circle cx="196" cy="104" r="5" fill="var(--c-green)"/><circle cx="70" cy="152" r="5" fill="var(--c-green)"/>
+        <circle cx="20" cy="72" r="5" fill="var(--c-red)"/><circle cx="52" cy="18" r="5" fill="var(--c-red)"/><circle cx="92" cy="158" r="5" fill="var(--c-red)" class="anim-pop" style="animation-delay:-.8s"/><circle cx="112" cy="16" r="5" fill="var(--c-red)"/><circle cx="148" cy="60" r="5" fill="var(--c-red)"/><circle cx="168" cy="20" r="5" fill="var(--c-red)" class="anim-pop" style="animation-delay:-2s"/><circle cx="185" cy="148" r="5" fill="var(--c-red)"/><circle cx="205" cy="40" r="5" fill="var(--c-red)"/><circle cx="35" cy="150" r="5" fill="var(--c-red)"/><circle cx="128" cy="150" r="5" fill="var(--c-red)"/>
+      </svg>
+      <svg viewBox="0 0 200 170" role="img" style="width:100%;height:auto;border:1.5px dashed var(--border-strong);border-radius:10px"><title>理想模型示意：一条直线与内点、离群点</title>
+        <text x="100" y="16" text-anchor="middle" font-size="11" fill="var(--text-secondary)">理想模型示意（以直线为例）</text>
+        <line class="anim-dashS" x1="22" y1="138" x2="178" y2="40" stroke="var(--text-primary)" stroke-width="2"/>
+        <circle cx="40" cy="126" r="4.5" fill="var(--c-green)"/><circle cx="62" cy="112" r="4.5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-.7s"/><circle cx="84" cy="98" r="4.5" fill="var(--c-green)"/><circle cx="106" cy="84" r="4.5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-1.5s"/><circle cx="128" cy="71" r="4.5" fill="var(--c-green)"/><circle cx="150" cy="57" r="4.5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-2.3s"/>
+        <circle cx="60" cy="148" r="4.5" fill="var(--c-red)"/><circle cx="162" cy="92" r="4.5" fill="var(--c-red)"/>
+        <circle cx="148" cy="120" r="4.5" fill="var(--c-green)"/><text x="158" y="124" font-size="11" fill="var(--text-primary)">内点</text>
+        <circle cx="148" cy="140" r="4.5" fill="var(--c-red)"/><text x="158" y="144" font-size="11" fill="var(--text-primary)">离群点</text>
+      </svg>
+      <div style="display:grid;gap:10px">
+        <div class="gbox" style="border-color:var(--c-green)">
+          <div class="gh c-teal">符号说明</div>
+          <div class="li"><span class="mx"><i>D</i></span>：数据集（<span class="mx"><i>N</i></span> 个点）</div>
+          <div class="li"><span class="mx"><i>s</i></span>：最小样本数（如直线 <span class="mx"><i>s</i></span>=2 个点）</div>
+          <div class="li"><span class="mx"><i>N</i></span>：最大迭代次数</div>
+          <div class="li"><span class="mx"><i>τ</i></span>：内点阈值（距离容差）</div>
+          <div class="li"><span class="mx"><i>w</i></span>：内点比例（未知）</div>
+          <div class="li"><span class="mx"><i>p</i></span>：期望成功率（如 0.99）</div>
+          <div class="li"><span class="mx"><i>M</i></span>：模型（如直线、平面等）</div>
+        </div>
+        <div class="gbox">
+          <div class="gh c-blue" style="text-align:center">迭代次数估计公式</div>
+          <div class="mx" style="text-align:center"><i>N</i> = <span class="fr"><span>log(1 − <i>p</i>)</span><span>log(1 − <i>w</i><sup>s</sup>)</span></span></div>
+          <p class="li mut" style="margin:2px 0 0;text-align:center"><span class="mx"><i>w</i></span> 估计越大，所需迭代次数越少</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="shd"><span class="bdg">2</span><span class="stt">算法步骤</span><span class="stn">（迭代流程）</span></div>
+    <div class="steps">
+      <div class="pcard cyc" style="animation-delay:0s"><h4>(1) 随机采样</h4><p>从数据集 <span class="mx"><i>D</i></span> 中随机抽取最小样本 <span class="mx"><i>s</i></span> 个点</p>
+        <svg viewBox="0 0 150 84" style="width:100%;height:auto" aria-hidden="true"><circle cx="24" cy="60" r="4" fill="var(--c-gray)"/><circle cx="40" cy="44" r="4" fill="var(--c-gray)"/><circle cx="52" cy="66" r="4" fill="var(--c-gray)"/><circle cx="88" cy="58" r="4" fill="var(--c-gray)"/><circle cx="104" cy="40" r="4" fill="var(--c-gray)"/><circle cx="122" cy="62" r="4" fill="var(--c-gray)"/><circle cx="128" cy="26" r="4" fill="var(--c-gray)"/><circle cx="30" cy="22" r="4" fill="var(--c-gray)"/><circle cx="112" cy="16" r="4" fill="var(--c-gray)"/><circle cx="58" cy="38" r="4.5" fill="var(--c-green)" class="anim-pop"/><circle cx="72" cy="30" r="4.5" fill="var(--c-green)" class="anim-pop" style="animation-delay:-1.3s"/><ellipse class="anim-dash" cx="65" cy="34" rx="22" ry="16" fill="none" stroke="var(--text-primary)" stroke-width="1.5"/></svg>
+        <div class="pfoot">随机选择样本</div>
+      </div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true"><use href="#arrG"/></svg>
+      <div class="pcard cyc" style="animation-delay:-2.5s"><h4>(2) 模型估计</h4><p>根据最小样本计算模型 <span class="mx"><i>M</i></span>（如直线、平面等）</p>
+        <svg viewBox="0 0 150 84" style="width:100%;height:auto" aria-hidden="true"><line x1="14" y1="72" x2="140" y2="72" stroke="var(--border-strong)"/><line x1="14" y1="72" x2="14" y2="8" stroke="var(--border-strong)"/><line class="anim-pulse" x1="22" y1="62" x2="132" y2="26" stroke="var(--c-blue)" stroke-width="2.5"/><circle cx="42" cy="52" r="4" fill="var(--c-green)"/><circle cx="72" cy="42" r="4" fill="var(--c-green)"/><circle cx="102" cy="32" r="4" fill="var(--c-green)"/><circle cx="52" cy="24" r="4" fill="var(--c-red)"/><circle cx="112" cy="58" r="4" fill="var(--c-red)"/><circle cx="90" cy="64" r="4" fill="var(--c-gray)"/></svg>
+        <div class="pfoot">计算候选模型 <span class="mx"><i>M</i></span></div>
+      </div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true"><use href="#arrG"/></svg>
+      <div class="pcard cyc" style="animation-delay:-5s"><h4>(3) 计算内点集</h4><p>用模型 <span class="mx"><i>M</i></span> 计算所有点到模型的距离，小于阈值 <span class="mx"><i>τ</i></span> 的点为内点</p>
+        <svg viewBox="0 0 150 84" style="width:100%;height:auto" aria-hidden="true"><line x1="14" y1="72" x2="140" y2="72" stroke="var(--border-strong)"/><line x1="14" y1="72" x2="14" y2="8" stroke="var(--border-strong)"/><line class="anim-pulse" x1="22" y1="62" x2="132" y2="26" stroke="var(--c-blue)" stroke-width="2.5"/><circle cx="42" cy="52" r="4" fill="var(--c-green)"/><circle cx="72" cy="42" r="4" fill="var(--c-green)"/><circle cx="102" cy="32" r="4" fill="var(--c-green)"/><line class="anim-dash" x1="52" y1="24" x2="58" y2="40" stroke="var(--c-red)" stroke-width="1.5"/><circle cx="52" cy="24" r="4" fill="var(--c-red)"/><line class="anim-dash" x1="112" y1="58" x2="106" y2="47" stroke="var(--c-red)" stroke-width="1.5" style="animation-delay:-.6s"/><circle cx="112" cy="58" r="4" fill="var(--c-red)"/></svg>
+        <div class="pfoot"><span><span style="display:inline-block;width:3px;height:11px;background:var(--c-green);border-radius:2px;margin-right:5px;vertical-align:-1px"></span>∣ ＜ <span class="mx"><i>τ</i></span> ：内点</span><span><span style="display:inline-block;width:3px;height:11px;background:var(--c-red);border-radius:2px;margin-right:5px;vertical-align:-1px"></span>∣ ≥ <span class="mx"><i>τ</i></span> ：离群点</span></div>
+      </div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true"><use href="#arrG"/></svg>
+      <div class="pcard cyc" style="animation-delay:-7.5s"><h4>(4) 评估模型</h4><p>统计内点数量 <span class="mx"><i>K</i></span>，若 <span class="mx"><i>K</i></span>＞<span class="mx"><i>K</i><sub>best</sub></span>，则更新最优模型 <span class="mx"><i>M</i><sub>best</sub></span></p>
+        <div style="font-size:11.5px;color:var(--text-primary)">当前模型内点数 <span class="mx"><i>K</i></span></div>
+        <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">内点：<span class="gdot" style="background:var(--c-green);animation-delay:0s"></span><span class="gdot" style="background:var(--c-green);animation-delay:-.3s"></span><span class="gdot" style="background:var(--c-green);animation-delay:-.6s"></span><span class="gdot" style="background:var(--c-green);animation-delay:-.9s"></span><span class="gdot" style="background:var(--c-green);animation-delay:-1.2s"></span></div>
+        <div style="font-size:11.5px;color:var(--text-secondary)">离群点：<span class="rdot" style="background:var(--c-red);animation-delay:-1.5s"></span><span class="rdot" style="background:var(--c-red);animation-delay:-1.8s"></span><span class="rdot" style="background:var(--c-red);animation-delay:-2.1s"></span><span class="rdot" style="background:var(--c-red);animation-delay:-2.4s"></span></div>
+      </div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true"><use href="#arrG"/></svg>
+      <div class="pcard cyc" style="animation-delay:-10s"><h4>(5) 重复迭代</h4><p>重复 (1)~(4) 步骤，直到达到最大迭代次数 <span class="mx"><i>N</i></span></p>
+        <svg viewBox="0 0 150 84" style="width:100%;height:auto" aria-hidden="true"><g class="anim-spin"><path d="M55 40 A20 20 0 0 1 95 40" fill="none" stroke="var(--c-blue)" stroke-width="2.5"/><polygon points="95,34 99,44 89,42" fill="var(--c-blue)"/><path d="M95 44 A20 20 0 0 1 55 44" fill="none" stroke="var(--c-blue)" stroke-width="2.5"/><polygon points="55,50 51,40 61,42" fill="var(--c-blue)"/></g><text x="75" y="76" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">重复迭代</text></svg>
+      </div>
+    </div>
+    <div class="tr">
+      <div class="tbox">
+        <div class="gh c-amber">终止条件</div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#chkG"/></svg> 迭代次数达到 <span class="mx"><i>N</i></span></div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#chkG"/></svg> 找到的内点数满足要求</div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#chkG"/></svg> 模型得分不再提升</div>
+      </div>
+      <div style="flex:1;display:grid;gap:2px;justify-items:center;align-content:end">
+        <svg viewBox="0 0 12 38" width="12" height="38" aria-hidden="true"><use href="#arrD"/></svg>
+        <div class="obox" style="width:100%">
+          <div class="gh c-blue">输出结果</div>
+          <p class="li" style="margin:0">输出内点数最多的最优模型 <span class="mx"><i>M</i><sub>best</sub></span>，及其内点集</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="shd"><span class="bdg">3</span><span class="stt">关键公式与要点</span></div>
+    <div class="g3">
+      <div class="gbox" style="border-color:var(--c-green)">
+        <div class="gh c-teal">内点判定</div>
+        <p class="li" style="margin:0 0 4px">点到模型的距离 <span class="mx"><i>d</i><sub>i</sub></span> ＜ 阈值 <span class="mx"><i>τ</i></span> 则该点为内点：</p>
+        <div class="mx"><i>d</i><sub>i</sub> = <span style="font-size:28px;line-height:1;vertical-align:middle">{</span><span style="display:inline-flex;flex-direction:column;vertical-align:middle;font-size:12.5px;line-height:1.7"><span>＜ <span class="mx"><i>τ</i></span> ，内点</span><span>≥ <span class="mx"><i>τ</i></span> ，离群点</span></span></div>
+      </div>
+      <div class="gbox" style="border-color:var(--c-green)">
+        <div class="gh c-teal">内点比例与迭代次数</div>
+        <p class="li" style="margin:0">设内点比例为 <span class="mx"><i>w</i></span>，最小样本数为 <span class="mx"><i>s</i></span>，期望成功概率为 <span class="mx"><i>p</i></span>，则</p>
+        <div class="mx" style="text-align:center;margin:4px 0"><i>N</i> = <span class="fr"><span>log(1 − <i>p</i>)</span><span>log(1 − <i>w</i><sup>s</sup>)</span></span></div>
+        <p class="li mut" style="margin:0;text-align:center">（<span class="mx"><i>w</i></span> 越大，所需迭代次数越少）</p>
+      </div>
+      <div class="gbox" style="border-color:var(--c-green)">
+        <div class="gh c-teal">模型重估（可选）</div>
+        <p class="li" style="margin:0">用所有内点重新拟合模型，可提高精度和稳定性。</p>
+      </div>
+      <div class="gbox" style="border-color:var(--c-amber)">
+        <div class="gh c-amber">优缺点</div>
+        <div class="li"><b style="font-weight:500">优点：</b></div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#chkG"/></svg> 抗离群点能力强，鲁棒性好</div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#chkG"/></svg> 适用于多种模型（直线、平面、圆等）</div>
+        <div class="li" style="margin-top:3px"><b style="font-weight:500">缺点：</b></div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#crxG"/></svg> 需要多次迭代，计算量较大</div>
+        <div class="li"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><use href="#crxG"/></svg> 当内点比例很低时，迭代次数会增多</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="shd"><span class="bdg">4</span><span class="stt">整体流程图</span></div>
+    <div class="frow">
+      <div class="fb" style="border-top-color:var(--c-blue)"><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><ellipse cx="11" cy="5" rx="8" ry="3.2" fill="none" stroke="var(--c-blue)" stroke-width="1.8"/><path d="M3 5 V14 a8 3.2 0 0 0 16 0 V5" fill="none" stroke="var(--c-blue)" stroke-width="1.8"/><path d="M3 9.5 a8 3.2 0 0 0 16 0" fill="none" stroke="var(--c-blue)" stroke-width="1.8"/></svg><b class="c-blue">输入</b><span>数据集 <span class="mx"><i>D</i></span><br>参数：<span class="mx"><i>s</i></span>, <span class="mx"><i>τ</i></span>, <span class="mx"><i>N</i></span>, <span class="mx"><i>p</i></span></span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-green)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14" rx="3" fill="none" stroke="var(--c-green)" stroke-width="1.8" class="anim-pulse"/><circle cx="8.5" cy="8.5" r="1.5" fill="var(--c-green)"/><circle cx="13.5" cy="8.5" r="1.5" fill="var(--c-green)"/><circle cx="8.5" cy="13.5" r="1.5" fill="var(--c-green)"/><circle cx="13.5" cy="13.5" r="1.5" fill="var(--c-green)"/></svg><b class="c-teal">随机采样</b><span>随机选择 <span class="mx"><i>s</i></span> 个点</span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-purple)"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><line x1="3" y1="17" x2="21" y2="17" stroke="var(--border-strong)"/><line x1="3" y1="17" x2="3" y2="3" stroke="var(--border-strong)"/><line x1="5" y1="14" x2="20" y2="6" stroke="var(--c-purple)" stroke-width="2"/><circle cx="9" cy="11.6" r="2" fill="var(--c-purple)" class="anim-pop"/><circle cx="15" cy="8.5" r="2" fill="var(--c-purple)" class="anim-pop" style="animation-delay:-1.3s"/></svg><b class="c-purple">模型估计</b><span>计算候选模型 <span class="mx"><i>M</i></span></span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-amber)"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><line x1="3" y1="17" x2="21" y2="17" stroke="var(--border-strong)"/><line x1="5" y1="14" x2="20" y2="6" stroke="var(--c-amber)" stroke-width="2"/><circle cx="9" cy="11.6" r="2" fill="var(--c-green)" class="anim-pop"/><circle cx="15" cy="8.5" r="2" fill="var(--c-green)" class="anim-pop" style="animation-delay:-.9s"/><circle cx="6" cy="6" r="2" fill="var(--c-red)"/><circle cx="19" cy="14" r="2" fill="var(--c-red)" class="anim-pop" style="animation-delay:-1.8s"/></svg><b class="c-amber">计算内点集</b><span>统计内点数 <span class="mx"><i>K</i></span></span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-red)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" class="anim-pulse"><path d="M6 4 h10 v5 a5 5 0 0 1 -10 0 z" fill="none" stroke="var(--c-red)" stroke-width="1.8"/><line x1="11" y1="14" x2="11" y2="17" stroke="var(--c-red)" stroke-width="1.8"/><line x1="7" y1="18.5" x2="15" y2="18.5" stroke="var(--c-red)" stroke-width="1.8"/><path d="M6 5 H3 a3 3 0 0 0 3 4 M16 5 h3 a3 3 0 0 1 -3 4" fill="none" stroke="var(--c-red)" stroke-width="1.5"/></svg><b class="c-coral">更新最优</b><span>若 <span class="mx"><i>K</i></span>＞<span class="mx"><i>K</i><sub>best</sub></span>，更新 <span class="mx"><i>M</i><sub>best</sub></span></span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-teal)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--c-teal)" stroke-width="1.8"/><path d="M7 11.5 L10 14.5 L15 8" fill="none" stroke="var(--c-teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="c-teal">判断终止</b><span>是否达到 <span class="mx"><i>N</i></span> 次或满足条件？</span></div>
+      <svg class="arw" viewBox="0 0 22 12" aria-hidden="true" style="align-self:center"><use href="#arrG"/></svg>
+      <div class="fb" style="border-top-color:var(--c-blue)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" class="anim-pulse"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--c-blue)" stroke-width="1.8"/><circle cx="11" cy="11" r="5" fill="none" stroke="var(--c-blue)" stroke-width="1.8"/><circle cx="11" cy="11" r="1.8" fill="var(--c-blue)"/></svg><b class="c-blue">输出</b><span>最优模型 <span class="mx"><i>M</i><sub>best</sub></span><br>及内点集</span></div>
+    </div>
+    <svg viewBox="0 0 700 40" style="width:100%;height:auto" role="img"><title>未满足终止条件时回到随机采样的循环箭头</title><path class="anim-dashS" d="M632 4 V24 H70 V8" fill="none" stroke="var(--c-coral)" stroke-width="1.8"/><polygon points="65,9 70,1 75,9" fill="var(--c-coral)"/><text x="644" y="34" font-size="11.5" fill="var(--text-secondary)">否 · 未满足则继续迭代</text></svg>
+  </div>
+
+  <div class="sec">
+    <div class="shd"><span class="bdg">5</span><span class="stt">应用场景</span></div>
+    <div class="g5">
+      <div class="apps">
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl"><line x1="4" y1="24" x2="40" y2="6" stroke="var(--c-purple)" stroke-width="2"/><circle cx="12" cy="19" r="2.5" fill="var(--c-teal)"/><circle cx="22" cy="14" r="2.5" fill="var(--c-teal)" class="anim-pop"/><circle cx="32" cy="9" r="2.5" fill="var(--c-teal)"/><circle cx="8" cy="8" r="2.5" fill="var(--c-coral)"/><circle cx="36" cy="24" r="2.5" fill="var(--c-coral)" class="anim-pop" style="animation-delay:-1.3s"/></svg><b>直线拟合</b><span>（含离群点）</span></div>
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl" style="animation-delay:-.5s"><polygon points="6,22 16,7 40,7 30,22" fill="var(--surface-1)" stroke="var(--border-strong)"/><circle cx="16" cy="17" r="2" fill="var(--c-teal)"/><circle cx="24" cy="13" r="2" fill="var(--c-teal)" class="anim-pop"/><circle cx="31" cy="11" r="2" fill="var(--c-teal)"/><circle cx="21" cy="18" r="2" fill="var(--c-teal)"/></svg><b>平面拟合</b><span>&nbsp;</span></div>
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl" style="animation-delay:-1s"><rect x="2" y="7" width="13" height="17" fill="var(--surface-1)" stroke="var(--border-strong)"/><rect x="29" y="7" width="13" height="17" fill="var(--surface-1)" stroke="var(--border-strong)"/><line x1="15" y1="11" x2="29" y2="10" stroke="var(--c-teal)" stroke-width="1.8"/><line x1="15" y1="17" x2="29" y2="18" stroke="var(--c-teal)" stroke-width="1.8"/><line x1="15" y1="23" x2="29" y2="12" stroke="var(--c-coral)" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M20 16 l5 5 M25 16 l-5 5" stroke="var(--c-coral)" stroke-width="1.5"/></svg><b>特征匹配剔除误配</b><span>（如图像匹配）</span></div>
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl" style="animation-delay:-1.5s"><rect x="10" y="5" width="24" height="15" rx="3" fill="var(--surface-1)" stroke="var(--border-strong)"/><rect x="16" y="2" width="7" height="4" fill="var(--surface-1)" stroke="var(--border-strong)"/><circle cx="22" cy="12.5" r="4.5" fill="none" stroke="var(--c-purple)" stroke-width="2" class="anim-pulse"/><circle cx="8" cy="26" r="1.8" fill="var(--c-teal)"/><circle cx="18" cy="27" r="1.8" fill="var(--c-teal)"/><circle cx="34" cy="26" r="1.8" fill="var(--c-teal)" class="anim-pop"/></svg><b>相机位姿估计</b><span>（PnP问题）</span></div>
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl" style="animation-delay:-2s"><circle cx="12" cy="10" r="2" fill="var(--c-teal)"/><circle cx="20" cy="7" r="2" fill="var(--c-teal)" class="anim-pop"/><circle cx="16" cy="17" r="2" fill="var(--c-teal)"/><circle cx="25" cy="14" r="2" fill="var(--c-teal)"/><circle cx="33" cy="9" r="2" fill="var(--c-coral)" class="anim-pop" style="animation-delay:-.8s"/><circle cx="37" cy="18" r="2" fill="var(--c-coral)"/><circle cx="35" cy="13.5" r="6.5" fill="none" stroke="var(--c-coral)" stroke-width="1.2" stroke-dasharray="3 2"/></svg><b>点云配准中的</b><span>初始匹配</span></div>
+        <div class="acard"><svg width="44" height="30" viewBox="0 0 44 30" aria-hidden="true" class="fl" style="animation-delay:-2.5s"><text x="22" y="14" text-anchor="middle" font-size="13" fill="var(--text-muted)">……</text><circle cx="12" cy="23" r="4" fill="none" stroke="var(--border-strong)" stroke-width="1.5"/><rect x="21" y="19" width="7" height="7" fill="none" stroke="var(--border-strong)" stroke-width="1.5"/><polygon points="33,19 38,26 28,26" fill="none" stroke="var(--border-strong)" stroke-width="1.5"/></svg><b>更多场景</b><span>（……）</span></div>
+      </div>
+      <div class="gbox" style="border-color:var(--c-green);display:grid;gap:6px;align-content:start">
+        <div class="gh c-teal" style="display:flex;align-items:center;gap:6px"><svg class="anim-pulse" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="var(--c-green)" opacity=".18"/><path d="M5 9.5 L8 12.5 L13 6" fill="none" stroke="var(--c-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>总结</div>
+        <p class="li" style="margin:0">RANSAC 通过“随机采样 + 模型验证 + 迭代优化”，在含有大量离群点的数据中，快速找到最优模型，是计算机视觉、点云处理、机器人等领域的重要基础算法！</p>
+      </div>
+    </div>
+    <div class="tips">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="anim-pulse"><use href="#bulbG"/></svg>
+      <p><b style="font-weight:500">小贴士：</b>阈值 <span class="mx"><i>τ</i></span> 的选择很关键！太小会丢失内点，太大会引入离群点；可结合数据尺度和噪声水平合理设置！</p>
+      <svg class="beat" width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 16 C4 12 1 8.5 1 5.5 C1 2.8 3.2 1 5.6 1 C7.4 1 9 2 10 3.8 C11 2 12.6 1 14.4 1 C16.8 1 19 2.8 19 5.5 C19 8.5 16 12 10 16 Z" fill="var(--c-red)"/></svg>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec-h">二 · 举例：九步手算一条直线</h2>
+<div class="wrap-exam">
+<h2 class="sr-only">RANSAC 九步动画：第四题直线拟合手算，图与公式分区排版</h2>
+<style>
+.rx-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,1fr);gap:14px;align-items:start}
+.rx-grid>*{min-width:0}
+.rx-row{padding:8px 0;border-top:1px dashed var(--border)}
+.rx-row:first-child{border-top:0;padding-top:0}
+.rx-lab{font-size:12px;color:var(--text-muted);margin:0 0 3px}
+.rx-math{font-size:13.5px;line-height:1.6;margin:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac>span{white-space:nowrap;padding:1px 8px;font-size:12.5px;line-height:1.4}
+.frac>span+span{border-top:1.4px solid var(--text-primary)}
+.rx-dot{min-width:30px;height:30px;padding:0 6px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary);font-size:13px;cursor:pointer}
+.rx-dot.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.rx-pt{padding:2px 8px;border-radius:6px;background:var(--surface-2);font-size:12.5px;white-space:nowrap}
+@media(max-width:620px){.rx-grid{grid-template-columns:1fr}}
+</style>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+  <span class="chip">第四题 · 直线手算</span>
+  <span style="font-size:12.5px;color:var(--text-secondary)"><span style="color:var(--c-purple)">●</span> 抽中 / 候选模型</span>
+  <span style="font-size:12.5px;color:var(--text-secondary)"><span style="color:var(--c-teal)">●</span> 内点 / 最终模型</span>
+  <span style="font-size:12.5px;color:var(--text-secondary)"><span style="color:var(--c-coral)">●</span> 外点</span>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+  <button class="rx-dot" data-s="1" aria-label="第 1 步">1</button>
+  <button class="rx-dot" data-s="2" aria-label="第 2 步">2</button>
+  <button class="rx-dot" data-s="3" aria-label="第 3 步">3</button>
+  <button class="rx-dot" data-s="4" aria-label="第 4 步">4</button>
+  <button class="rx-dot" data-s="5" aria-label="第 5 步">5</button>
+  <button class="rx-dot" data-s="6" aria-label="第 6 步">6</button>
+  <button class="rx-dot" data-s="7" aria-label="第 7 步">7</button>
+  <button class="rx-dot" data-s="8" aria-label="第 8 步">8</button>
+  <button class="rx-dot" data-s="9" aria-label="第 9 步">9</button>
+</div>
+<p id="rx-title" style="font-weight:500;font-size:15px;margin:0 0 2px">1 / 9 · 给定五个匹配点与判定规则</p>
+<p id="rx-body" class="muted" style="margin:0 0 12px">RANSAC 的目标不是让某个点误差最小，而是找到获得最多点支持的模型。</p>
+<div class="rx-grid">
+  <div>
+    <div id="rx-chart">
+      <svg viewBox="0 0 380 268" role="img" aria-label="五个匹配点散点图" style="width:100%;height:auto;display:block"><title>五个匹配点</title><desc>P1 至 P5 的散点图，尚未拟合直线</desc><line x1="34" y1="14" x2="34" y2="244" stroke="var(--border-strong)"/><line x1="34" y1="244" x2="366" y2="244" stroke="var(--border-strong)"/><line x1="107.8" y1="14" x2="107.8" y2="244" stroke="var(--border)"/><line x1="181.6" y1="14" x2="181.6" y2="244" stroke="var(--border)"/><line x1="255.3" y1="14" x2="255.3" y2="244" stroke="var(--border)"/><line x1="329.1" y1="14" x2="329.1" y2="244" stroke="var(--border)"/><line x1="34" y1="216.9" x2="366" y2="216.9" stroke="var(--border)"/><line x1="34" y1="189.9" x2="366" y2="189.9" stroke="var(--border)"/><line x1="34" y1="162.8" x2="366" y2="162.8" stroke="var(--border)"/><line x1="34" y1="135.8" x2="366" y2="135.8" stroke="var(--border)"/><line x1="34" y1="108.7" x2="366" y2="108.7" stroke="var(--border)"/><line x1="34" y1="81.6" x2="366" y2="81.6" stroke="var(--border)"/><line x1="34" y1="54.6" x2="366" y2="54.6" stroke="var(--border)"/><line x1="34" y1="27.5" x2="366" y2="27.5" stroke="var(--border)"/><text x="34" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">0</text><text x="107.8" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">1</text><text x="181.6" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">2</text><text x="255.3" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">3</text><text x="329.1" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">4</text><text x="27" y="248" text-anchor="end" font-size="11" fill="var(--text-muted)">0</text><text x="27" y="220.9" text-anchor="end" font-size="11" fill="var(--text-muted)">1</text><text x="27" y="193.9" text-anchor="end" font-size="11" fill="var(--text-muted)">2</text><text x="27" y="166.8" text-anchor="end" font-size="11" fill="var(--text-muted)">3</text><text x="27" y="139.8" text-anchor="end" font-size="11" fill="var(--text-muted)">4</text><text x="27" y="112.7" text-anchor="end" font-size="11" fill="var(--text-muted)">5</text><text x="27" y="85.6" text-anchor="end" font-size="11" fill="var(--text-muted)">6</text><text x="27" y="58.6" text-anchor="end" font-size="11" fill="var(--text-muted)">7</text><text x="27" y="31.5" text-anchor="end" font-size="11" fill="var(--text-muted)">8</text><text x="372" y="248" font-size="11" fill="var(--text-muted)">x</text><text x="14" y="20" font-size="11" fill="var(--text-muted)">y</text><circle cx="34" cy="189.9" r="4.5" fill="var(--c-gray)"/><circle cx="107.8" cy="165.5" r="4.5" fill="var(--c-gray)"/><circle cx="181.6" cy="135.8" r="4.5" fill="var(--c-gray)"/><circle cx="255.3" cy="103.3" r="4.5" fill="var(--c-gray)"/><circle cx="329.1" cy="27.5" r="4.5" fill="var(--c-gray)"/><text x="43" y="182.9" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">P₁(0,2)</text><text x="116.8" y="181.5" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">P₂(1,2.9)</text><text x="190.6" y="128.8" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">P₃(2,4)</text><text x="264.3" y="96.3" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">P₄(3,5.2)</text><text x="320.1" y="20.5" text-anchor="end" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">P₅(4,8)</text></svg>
+    </div>
+    <p id="rx-cap" class="muted" style="font-size:12px;margin:6px 0 0">五个匹配点与判定阈值：|残差| ≤ 0.5</p>
+  </div>
+  <div class="card" id="rx-panel" aria-live="polite" style="padding:12px 14px">
+    <div class="rx-row"><p class="rx-lab">数据</p><div style="display:flex;flex-wrap:wrap;gap:5px"><span class="rx-pt">P₁(0, 2)</span><span class="rx-pt">P₂(1, 2.9)</span><span class="rx-pt">P₃(2, 4)</span><span class="rx-pt">P₄(3, 5.2)</span><span class="rx-pt">P₅(4, 8)</span></div></div>
+    <div class="rx-row"><p class="rx-lab">判定规则</p><p class="rx-math">对候选直线逐点检查：|残差| ≤ 0.5 判为内点</p></div>
+    <div class="rx-row"><p class="rx-lab">目标</p><p class="rx-math">找到获得<span style="font-weight:500">最多点支持</span>的直线，而非让某个点误差最小</p></div>
+  </div>
+</div>
+<div style="height:4px;background:var(--border);border-radius:2px;margin:14px 0 10px"><div id="rx-prog" style="height:4px;width:11%;background:var(--accent);border-radius:2px"></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <button id="rx-prev">上一步</button>
+  <button id="rx-play" class="primary" style="min-width:64px">播放</button>
+  <button id="rx-next">下一步</button>
+  <span style="flex:1"></span>
+  <span class="muted" style="font-size:12.5px">速度</span>
+  <select id="rx-speed"><option>慢速</option><option selected>标准</option><option>快速</option></select>
+</div>
+<script>
+(function(){
+var pts=[[0,2,"P₁"],[1,2.9,"P₂"],[2,4,"P₃"],[3,5.2,"P₄"],[4,8,"P₅"]];
+var MODELS=[[1.5,2],[1.1,1.8],[1.07,1.92]];
+var LOFF=[[9,-7,"start"],[9,16,"start"],[9,-7,"start"],[9,-7,"start"],[-9,-7,"end"]];
+var S=[null,
+ {sample:null,line:null,cls:null,cap:"五个匹配点与判定阈值：|残差| ≤ 0.5"},
+ {sample:[0,4],line:null,cls:null,cap:"紫点为本次抽中的两点"},
+ {sample:[0,4],line:0,cls:null,cap:"紫色直线：过抽中两点的候选模型"},
+ {sample:[0,4],line:0,cls:0,cap:"阴影带：|残差| ≤ 0.5 的判定区域"},
+ {sample:[1,2],line:1,cls:null,cap:"第二次抽中的 P₂、P₃ 确定新候选模型"},
+ {sample:[1,2],line:1,cls:1,cap:"同样的判定规则，这次围住 4 个内点"},
+ {sample:null,line:2,cls:2,cap:"青色直线为用 4 个内点最小二乘重估的最终模型"},
+ {sample:null,line:2,cls:2,cap:"输出最终模型，P₅ 判为外点"},
+ {sample:null,line:2,cls:2,cap:"RANSAC：抽样 → 拟合 → 计数，内点最多者胜"}];
+var T=["","给定五个匹配点与判定规则","第一次随机抽样：抽中 P₁、P₅","由抽中的两点求候选模型","用阈值逐点判定内点","第二次随机抽样：抽中 P₂、P₃","新候选模型得到 4 个内点","用最佳一致集重估参数","达到停止条件，输出最终模型","小结：RANSAC 的核心思想"];
+var B=["","RANSAC 的目标不是让某个点误差最小，而是找到获得最多点支持的模型。","两点即可确定一条直线。这一步完全随机，抽到外点也不奇怪。","用 P₁、P₅ 算出第一条候选直线，等待逐点检验。","对候选直线逐点检查：只有 P₁、P₅ 落在阈值内，支持数仅 2。","换一组抽样重新拟合，再检验一次。","同样的判定规则，新直线围住 4 个内点，成为当前最佳一致集。","对 4 个内点做最小二乘，避免参数只取决于偶然抽中的两点。","抽样次数用完，输出内点最多的模型；P₅ 与直线相距 1.80，判为外点。","抽样 → 拟合 → 计数：目标是“最多支持”而非“最小误差”，因此对外点鲁棒。"];
+function frac(t,b){return '<span class="frac"><span>'+t+'</span><span>'+b+'</span></span>';}
+function em(t,c){return '<span style="font-weight:500;color:var(--c-'+c+')">'+t+'</span>';}
+function rtable(m){
+ var mm=MODELS[m],h='<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;font-weight:400;color:var(--text-muted);padding:0 6px 2px 0">点</th><th style="text-align:right;font-weight:400;color:var(--text-muted);padding:0 6px 2px">ŷ</th><th style="text-align:right;font-weight:400;color:var(--text-muted);padding:0 6px 2px">|残差|</th><th style="text-align:right;font-weight:400;color:var(--text-muted);padding:0 0 2px 6px">判定</th></tr></thead><tbody>';
+ for(var i=0;i<5;i++){var p=pts[i],yh=mm[0]*p[0]+mm[1],r=Math.abs(p[1]-yh),ok=r<=0.5+1e-9;
+  h+='<tr><td style="padding:3px 6px 3px 0;white-space:nowrap">'+p[2]+'('+p[0]+', '+p[1]+')</td><td style="padding:3px 6px;text-align:right">'+yh.toFixed(2)+'</td><td style="padding:3px 6px;text-align:right">'+r.toFixed(2)+'</td><td style="padding:3px 0 3px 6px;text-align:right" class="'+(ok?'c-teal':'c-coral')+'">'+(ok?'内点':'外点')+'</td></tr>';}
+ return h+'</tbody></table>';
+}
+var chips1='<div style="display:flex;flex-wrap:wrap;gap:5px">';
+for(var i=0;i<5;i++)chips1+='<span class="rx-pt">'+pts[i][2]+'('+pts[i][0]+', '+pts[i][1]+')</span>';
+chips1+='</div>';
+var PANELS=[null,
+ [["数据",chips1],["判定规则",'<p class="rx-math">对候选直线逐点检查：|残差| ≤ 0.5 判为内点</p>'],["目标",'<p class="rx-math">找到获得<span style="font-weight:500">最多点支持</span>的直线，而非让某个点误差最小</p>']],
+ [["本次抽中",'<p class="rx-math">'+em("P₁(0, 2)","purple")+' 与 '+em("P₅(4, 8)","purple")+'</p>'],["说明",'<p class="rx-math">抽样完全随机——外点也可能被抽中，所以需要多次抽样。</p>']],
+ [["斜率",'<p class="rx-math">a = '+frac("y₂ − y₁","x₂ − x₁")+' = '+frac("8 − 2","4 − 0")+' = '+em("1.5","purple")+'</p>'],["截距",'<p class="rx-math">b = y₁ − a·x₁ = 2 − 1.5 × 0 = '+em("2","purple")+'</p>'],["候选模型",'<span class="chip c-purple">ŷ = 1.5 x + 2</span>']],
+ [["判定规则",'<p class="rx-math">|残差| ≤ 0.5 → 内点</p>'],["逐点检查（候选 ŷ = 1.5x + 2）",rtable(0)],["统计结果",'<p class="rx-math">内点仅 '+em("2 / 5","coral")+'（P₁、P₅），此模型较差</p>']],
+ [["斜率",'<p class="rx-math">a = '+frac("y₂ − y₁","x₂ − x₁")+' = '+frac("4 − 2.9","2 − 1")+' = '+em("1.1","purple")+'</p>'],["截距",'<p class="rx-math">b = y₂ − a·x₂ = 2.9 − 1.1 × 1 = '+em("1.8","purple")+'</p>'],["候选模型",'<span class="chip c-purple">ŷ = 1.1 x + 1.8</span>']],
+ [["逐点检查（候选 ŷ = 1.1x + 1.8）",rtable(1)],["统计结果",'<p class="rx-math">内点 '+em("4 / 5","teal")+'，多于上一次的 2 个 → 更新最佳一致集</p>']],
+ [["均值（P₁–P₄）",'<p class="rx-math">x̄ = (0+1+2+3) / 4 = 1.5</p><p class="rx-math" style="color:var(--text-secondary)">ȳ = (2+2.9+4+5.2) / 4 = 3.525</p>'],["斜率",'<p class="rx-math">a = '+frac("Σ(xᵢ−x̄)(yᵢ−ȳ)","Σ(xᵢ−x̄)²")+'</p><p class="rx-math" style="margin-top:4px">= '+frac("5.35","5")+' = '+em("1.07","teal")+'</p>'],["截距",'<p class="rx-math">b = ȳ − a·x̄ = 3.525 − 1.07 × 1.5 = '+em("1.92","teal")+'</p>'],["最终模型",'<span class="chip c-teal">ŷ = 1.07 x + 1.92</span>']],
+ [["停止条件",'<p class="rx-math">达到预设抽样次数，取内点最多的模型</p>'],["内点占比",'<p class="rx-math">4 / 5 = 80%</p>'],["最终模型",'<span class="chip c-teal">ŷ = 1.07 x + 1.92</span>'],["外点",'<p class="rx-math">'+em("P₅(4, 8)","coral")+'：残差 1.80，远超阈值</p>']],
+ [["循环",'<p class="rx-math">抽样 → 拟合 → 计数，重复多次</p>'],["胜出规则",'<p class="rx-math">内点最多的一致集获胜</p>'],["本题结论",'<p class="rx-math">'+em("ŷ = 1.07 x + 1.92","teal")+'；P₁–P₄ 内点，P₅ 外点</p>'],["核心思想",'<p class="rx-math">参数由多数内点决定，不被个别外点带偏</p>']]];
+function chart(st){
+ var X0=34,X1=366,Y0=244,Y1=14,XM=4.5,YM=8.5;
+ function px(x){return (X0+x/XM*(X1-X0)).toFixed(1);}
+ function py(y){return (Y0-y/YM*(Y0-Y1)).toFixed(1);}
+ var s='<svg viewBox="0 0 380 268" role="img" aria-label="RANSAC 当前步骤散点图与拟合直线" style="width:100%;height:auto;display:block"><title>散点图</title><desc>五个匹配点与当前模型直线</desc>';
+ var gx,gy;
+ for(gx=0;gx<=4;gx++)s+='<line x1="'+px(gx)+'" y1="'+Y1+'" x2="'+px(gx)+'" y2="'+Y0+'" stroke="var(--border)"/>';
+ for(gy=0;gy<=8;gy++)s+='<line x1="'+X0+'" y1="'+py(gy)+'" x2="'+X1+'" y2="'+py(gy)+'" stroke="var(--border)"/>';
+ s+='<line x1="'+X0+'" y1="'+Y1+'" x2="'+X0+'" y2="'+Y0+'" stroke="var(--border-strong)"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X1+'" y2="'+Y0+'" stroke="var(--border-strong)"/>';
+ for(gx=0;gx<=4;gx++)s+='<text x="'+px(gx)+'" y="260" text-anchor="middle" font-size="11" fill="var(--text-muted)">'+gx+'</text>';
+ for(gy=0;gy<=8;gy++)s+='<text x="27" y="'+(parseFloat(py(gy))+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="var(--text-muted)">'+gy+'</text>';
+ s+='<text x="372" y="248" font-size="11" fill="var(--text-muted)">x</text><text x="14" y="20" font-size="11" fill="var(--text-muted)">y</text>';
+ if(st.line!==null){
+  var m=MODELS[st.line],a=m[0],b=m[1],col=(st.line===2?'var(--c-teal)':'var(--c-purple)');
+  var x1=0,y1=b,x2=XM,y2=a*XM+b;
+  if(y1<0){x1=-b/a;y1=0;} if(y1>YM){x1=(YM-b)/a;y1=YM;}
+  if(y2<0){x2=-b/a;y2=0;} if(y2>YM){x2=(YM-b)/a;y2=YM;}
+  var t1=Math.min(y1+0.5,YM),u1=Math.max(y1-0.5,0),t2=Math.min(y2+0.5,YM),u2=Math.max(y2-0.5,0);
+  s+='<polygon points="'+px(x1)+','+py(t1)+' '+px(x2)+','+py(t2)+' '+px(x2)+','+py(u2)+' '+px(x1)+','+py(u1)+'" fill="'+col+'" fill-opacity="0.12"/>';
+  s+='<line x1="'+px(x1)+'" y1="'+py(y1)+'" x2="'+px(x2)+'" y2="'+py(y2)+'" stroke="'+col+'" stroke-width="2.5"/>';
+ }
+ if(st.sample&&st.line===null){
+  var A=pts[st.sample[0]],Bp=pts[st.sample[1]];
+  s+='<line x1="'+px(A[0])+'" y1="'+py(A[1])+'" x2="'+px(Bp[0])+'" y2="'+py(Bp[1])+'" stroke="var(--c-purple)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+ }
+ for(var i=0;i<5;i++){
+  var p=pts[i],samp=st.sample!==null&&st.sample.indexOf(i)>=0,col2;
+  if(samp)col2='var(--c-purple)';
+  else if(st.cls!==null){var mm=MODELS[st.cls];col2=(Math.abs(p[1]-(mm[0]*p[0]+mm[1]))<=0.5+1e-9)?'var(--c-teal)':'var(--c-coral)';}
+  else col2='var(--c-gray)';
+  if(samp)s+='<circle cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="9" fill="none" stroke="var(--c-purple)" stroke-width="1.5"/>';
+  s+='<circle cx="'+px(p[0])+'" cy="'+py(p[1])+'" r="'+(samp?5:4.5)+'" fill="'+col2+'"/>';
+  var o=LOFF[i];
+  s+='<text x="'+(parseFloat(px(p[0]))+o[0]).toFixed(1)+'" y="'+(parseFloat(py(p[1]))+o[1]).toFixed(1)+'" text-anchor="'+o[2]+'" font-size="11" fill="var(--text-primary)" style="paint-order:stroke" stroke="var(--surface-0)" stroke-width="3">'+p[2]+'('+p[0]+','+p[1]+')</text>';
+ }
+ return s+'</svg>';
+}
+function rowsHtml(arr){var h='';for(var i=0;i<arr.length;i++)h+='<div class="rx-row"><p class="rx-lab">'+arr[i][0]+'</p>'+arr[i][1]+'</div>';return h;}
+var el=function(id){return document.getElementById(id);};
+var cur=7,playing=false,timer=null,SPD={"慢速":4200,"标准":2600,"快速":1400};
+function render(){
+ el("rx-title").textContent=cur+" / 9 · "+T[cur];
+ el("rx-body").textContent=B[cur];
+ el("rx-cap").textContent=S[cur].cap;
+ el("rx-chart").innerHTML=chart(S[cur]);
+ el("rx-panel").innerHTML=rowsHtml(PANELS[cur]);
+ el("rx-prog").style.width=(cur/9*100).toFixed(1)+"%";
+ var ds=document.querySelectorAll(".rx-dot");
+ for(var i=0;i<ds.length;i++)ds[i].classList.toggle("on",+ds[i].getAttribute("data-s")===cur);
+ el("rx-play").textContent=playing?"暂停":"播放";
+}
+function schedule(){if(timer){clearTimeout(timer);timer=null;}if(playing)timer=setTimeout(function(){go(cur===9?1:cur+1);},SPD[el("rx-speed").value]);}
+function go(n){cur=n;render();schedule();}
+el("rx-next").onclick=function(){go(cur===9?1:cur+1);};
+el("rx-prev").onclick=function(){go(cur===1?9:cur-1);};
+el("rx-play").onclick=function(){playing=!playing;render();schedule();};
+el("rx-speed").onchange=function(){schedule();};
+var ds=document.querySelectorAll(".rx-dot");
+for(var i=0;i<ds.length;i++)(function(b){b.onclick=function(){go(+b.getAttribute("data-s"));};})(ds[i]);
+render();
+})();
+</script>
+</div>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
