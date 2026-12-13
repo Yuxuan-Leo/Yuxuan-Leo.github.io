@@ -112,15 +112,16 @@ html,body{background:transparent!important}html{overflow-y:auto}#widget-root{max
 <body><div id="widget-root">
 <h2 class="sr-only">SGD、动量法、AGD、RMSProp、Adam 和 AdamW 的公式与轨迹动画</h2>
 <style>
-#ow .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-  #ow .card{grid-column:span 2}
-  #ow .card:nth-child(4),#ow .card:nth-child(5){grid-column:span 3}
-  #ow .card.wide{grid-column:span 6}
-  #ow .card:nth-child(5){grid-column:span 3}
-  #ow .momentum-long{white-space:normal}
+#ow .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #ow .card{padding:16px 20px;margin:0}
-#ow .card.wide{grid-column:span 6}
-  #ow .card:nth-child(5){grid-column:span 3}
+#ow .card.wide{grid-column:1/-1}
+#ow .momentum-long{white-space:normal}
+#ow .verify{margin-top:16px}
+#ow .verify .bar{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important;margin-top:12px!important}
+#ow .verify .bar #owv-label{white-space:nowrap}
+#ow .verify .bar button,#ow .verify .bar label,#ow .verify .bar select{white-space:nowrap;flex:none}
+#ow .verify .bar input[type=range]{flex:1 1 auto!important;min-width:120px!important;margin:0}
+#ow .verify svg{display:block;width:100%;height:auto}
 #ow .head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
 #ow .badge{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;transform:translateY(3px)}
 #ow h3{margin:0;font-size:16px}
@@ -137,7 +138,7 @@ html,body{background:transparent!important}html{overflow-y:auto}#widget-root{max
 #ow .bar{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
 #ow .form-tag{font-size:11px;color:var(--c-teal-text);margin-top:8px;font-weight:500}
 #ow .momentum-long{font-size:13px}
-@media(max-width:900px){#ow .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#ow .card,#ow .card:nth-child(4),#ow .card:nth-child(5){grid-column:auto}#ow .card.wide{grid-column:1/-1}}
+@media(max-width:900px){#ow .grid{grid-template-columns:1fr}}
 @media(max-width:600px){#ow .grid{grid-template-columns:1fr}#ow .momentum-long{font-size:12px}}
 </style>
 <div id="ow">
@@ -207,7 +208,22 @@ html,body{background:transparent!important}html{overflow-y:auto}#widget-root{max
 </svg>
 </div>
 <div class="card">
-<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">4</span><h3>RMSProp</h3><span class="sub">均方根传播</span></div>
+<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">4</span><h3>AdaGrad</h3><span class="sub">累积平方梯度</span></div>
+<div class="eq"><i>G</i><sub><i>t</i></sub> = <i>G</i><sub><i>t</i>−1</sub> + <i>g</i><sub><i>t</i></sub> ⊙ <i>g</i><sub><i>t</i></sub></div>
+<div class="eq"><i>α</i><sub><i>t</i></sub> = <span class="frac"><span><i>η</i></span><span class="den">√<span class="rad"><i>G</i><sub><i>t</i></sub></span> + <i>ε</i></span></span></div>
+<div class="eq"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ</i><sub><i>t</i></sub> − <i>α</i><sub><i>t</i></sub> ⊙ <i>g</i><sub><i>t</i></sub></div>
+<div class="note">η = 0.8：平方、开方、除法与 ⊙ 都按坐标逐个进行；梯度越猛的方向，累积 G 越大、有效步长越小，后期几乎停走</div>
+<svg class="plot" viewBox="0 0 640 220" role="img"><title>AdaGrad 数值迭代轨迹</title><desc>按 AdaGrad 公式迭代三十步的离散点连线。</desc>
+<path d="M40 140H600M270 20V205" stroke="var(--border)" stroke-dasharray="4 5" fill="none"/>
+<g fill="none" stroke="var(--border-strong)"><ellipse cx="315" cy="104" rx="225" ry="79.5" opacity=".25"/><ellipse cx="315" cy="104" rx="180" ry="63.6" opacity=".35"/><ellipse cx="315" cy="104" rx="135" ry="47.7" opacity=".45"/><ellipse cx="315" cy="104" rx="90" ry="31.8" opacity=".6"/><ellipse cx="315" cy="104" rx="45" ry="15.9" opacity=".8"/></g>
+<path id="agPath" d="M450 50" fill="none" stroke="var(--c-teal)" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="450" cy="50" r="4" fill="var(--text-secondary)"/><circle cx="315" cy="104" r="4" fill="var(--border-strong)"/>
+<text x="459" y="43" font-size="12" fill="var(--text-secondary)">θ₀</text><text x="324" y="94" font-size="12" fill="var(--text-secondary)">θ*</text><text x="588" y="134" font-size="12" fill="var(--text-secondary)">x</text><text x="278" y="31" font-size="12" fill="var(--text-secondary)">y</text>
+<circle id="agDot" r="5.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5" transform="translate(450 50)"/>
+</svg>
+</div>
+<div class="card">
+<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">5</span><h3>RMSProp</h3><span class="sub">均方根传播</span></div>
 <div class="eq"><i>G</i><sub><i>t</i></sub> = <i>β</i>·<i>G</i><sub><i>t</i>−1</sub> + (1−<i>β</i>)·<i>g</i><sub><i>t</i></sub><sup>2</sup></div>
 <div class="eq"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ</i><sub><i>t</i></sub> − <span class="frac"><span><i>η</i>·<i>g</i><sub><i>t</i></sub></span><span class="den">√<span class="rad"><i>G</i><sub><i>t</i></sub>+<i>ε</i></span></span></span></div>
 <div class="note">β ≈ 0.9：按梯度幅值自适应缩放各方向步长——陡处小步、缓处大步</div>
@@ -224,25 +240,43 @@ html,body{background:transparent!important}html{overflow-y:auto}#widget-root{max
 <circle id="b3" r="4" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5" transform="translate(46 66)"/>
 </svg>
 </div>
-<div class="card wide">
-<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">5</span><h3>Adam</h3><span class="sub">自适应矩估计</span></div>
-<div class="eq"><i>v</i><sub><i>t</i></sub> = <i>β</i><sub>1</sub>·<i>v</i><sub><i>t</i>−1</sub> + (1−<i>β</i><sub>1</sub>)·<i>g</i><sub><i>t</i></sub></div>
-<div class="eq"><i>G</i><sub><i>t</i></sub> = <i>β</i><sub>2</sub>·<i>G</i><sub><i>t</i>−1</sub> + (1−<i>β</i><sub>2</sub>)·<i>g</i><sub><i>t</i></sub><sup>2</sup></div>
-<div class="eq"><i>v&#770;</i><sub><i>t</i></sub> = <i>v</i><sub><i>t</i></sub> / (1−<i>β</i><sub>1</sub><sup><i>t</i></sup>)&nbsp;&nbsp;&nbsp;<i>Ĝ</i><sub><i>t</i></sub> = <i>G</i><sub><i>t</i></sub> / (1−<i>β</i><sub>2</sub><sup><i>t</i></sup>)</div>
-<div class="eq center"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ</i><sub><i>t</i></sub> − <i>η</i>·<span class="frac"><span><i>v&#770;</i><sub><i>t</i></sub></span><span class="den">√<span class="rad"><i>Ĝ</i><sub><i>t</i></sub>+<i>ε</i></span></span></span></div>
-<div class="note">结合动量法与 RMSProp 的优点：动量提供方向惯性，RMSProp 提供自适应步长，并加入偏差修正</div>
+<div class="card">
+<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">6</span><h3>Adam</h3><span class="sub">一阶矩 + 二阶矩 + 偏差修正</span></div>
+<div class="eq"><i>m</i><sub><i>t</i></sub> = <i>β</i><sub>1</sub><i>m</i><sub><i>t</i>−1</sub> + (1−<i>β</i><sub>1</sub>)<i>g</i><sub><i>t</i></sub></div>
+<div class="eq"><i>v</i><sub><i>t</i></sub> = <i>β</i><sub>2</sub><i>v</i><sub><i>t</i>−1</sub> + (1−<i>β</i><sub>2</sub>)<i>g</i><sub><i>t</i></sub> ⊙ <i>g</i><sub><i>t</i></sub></div>
+<div class="eq"><i>m̂</i><sub><i>t</i></sub> = <i>m</i><sub><i>t</i></sub>/(1−<i>β</i><sub>1</sub><sup><i>t</i></sup>)&nbsp;&nbsp;&nbsp;<i>v̂</i><sub><i>t</i></sub> = <i>v</i><sub><i>t</i></sub>/(1−<i>β</i><sub>2</sub><sup><i>t</i></sup>)</div>
+<div class="eq"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ</i><sub><i>t</i></sub> − <i>η</i>·<i>m̂</i><sub><i>t</i></sub>/(√<i>v̂</i><sub><i>t</i></sub> + <i>ε</i>)</div>
+<div class="note">η = 0.18，β₁ = 0.9，β₂ = 0.999；m₀ = v₀ = 0。偏差修正让早期的小矩估计不被放大过度</div>
+<svg class="plot" viewBox="0 0 640 220" role="img"><title>Adam 数值迭代轨迹</title><desc>按 Adam 公式迭代三十步，含零初始化与偏差修正。</desc>
+<path d="M40 140H600M270 20V205" stroke="var(--border)" stroke-dasharray="4 5" fill="none"/>
+<g fill="none" stroke="var(--border-strong)"><ellipse cx="315" cy="104" rx="225" ry="79.5" opacity=".25"/><ellipse cx="315" cy="104" rx="180" ry="63.6" opacity=".35"/><ellipse cx="315" cy="104" rx="135" ry="47.7" opacity=".45"/><ellipse cx="315" cy="104" rx="90" ry="31.8" opacity=".6"/><ellipse cx="315" cy="104" rx="45" ry="15.9" opacity=".8"/></g>
+<path id="adamPath" d="M450 50" fill="none" stroke="var(--c-teal)" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="450" cy="50" r="4" fill="var(--text-secondary)"/><circle cx="315" cy="104" r="4" fill="var(--border-strong)"/>
+<text x="459" y="43" font-size="12" fill="var(--text-secondary)">θ₀</text><text x="324" y="94" font-size="12" fill="var(--text-secondary)">θ*</text><text x="588" y="134" font-size="12" fill="var(--text-secondary)">x</text><text x="278" y="31" font-size="12" fill="var(--text-secondary)">y</text>
+<circle id="adamDot" r="5.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5" transform="translate(450 50)"/>
+</svg>
 </div>
-<div class="card wide">
-<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">6</span><h3>AdamW</h3><span class="sub">解耦权重衰减</span></div>
-<div class="eq center" style="font-size:18px"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ</i><sub><i>t</i></sub> − <i>η</i>·<span class="frac"><span><i>v&#770;</i><sub><i>t</i></sub></span><span class="den">√<span class="rad"><i>Ĝ</i><sub><i>t</i></sub>+<i>ε</i></span></span></span> − <i>η</i>·<i>λ</i>·<i>θ</i><sub><i>t</i></sub></div>
-<div class="eq center">⇓ 合并衰减项：提取公因子 <i>θ</i><sub><i>t</i></sub></div>
-<div class="eq center" style="font-size:18px"><i>θ</i><sub><i>t</i>+1</sub> = (1 − <i>η</i>·<i>λ</i>)·<i>θ</i><sub><i>t</i></sub> − <i>η</i>·<span class="frac"><span><i>v&#770;</i><sub><i>t</i></sub></span><span class="den">√<span class="rad"><i>Ĝ</i><sub><i>t</i></sub>+<i>ε</i></span></span></span></div>
-<div class="eq">Adam：权重衰减并入梯度 <i>g</i><sub><i>t</i></sub>，间接影响 <i>v&#770;</i><sub><i>t</i></sub> 与 <i>Ĝ</i><sub><i>t</i></sub></div>
-<div class="eq">AdamW：衰减直接作用于 <i>θ</i><sub><i>t</i></sub>，每步等效乘上 (1 − <i>η</i>·<i>λ</i>)</div>
-<div class="note">λ 不进入梯度与矩估计，权重衰减与自适应步长解耦</div>
+<div class="card">
+<div class="head"><span class="badge" style="background:var(--c-teal-fill);color:var(--c-teal-text)">7</span><h3>AdamW</h3><span class="sub">解耦权重衰减</span></div>
+<div class="eq"><i>u</i><sub><i>t</i></sub> = <span class="frac"><span><i>m̂</i><sub><i>t</i></sub></span><span class="den">√<span class="rad"><i>v̂</i><sub><i>t</i></sub></span> + <i>ε</i></span></span></div>
+<div class="eq"><i>θ̄</i><sub><i>t</i></sub> = (1−<i>η</i>·<i>λ</i>)·<i>θ</i><sub><i>t</i></sub></div>
+<div class="eq"><i>θ</i><sub><i>t</i>+1</sub> = <i>θ̄</i><sub><i>t</i></sub> − <i>η</i>·<i>u</i><sub><i>t</i></sub>&nbsp;&nbsp;=&nbsp;&nbsp;(1−<i>η</i>·<i>λ</i>)<i>θ</i><sub><i>t</i></sub> − <i>η</i>·<i>u</i><sub><i>t</i></sub></div>
+<div class="note">与 Adam 相同的矩估计；λ = 0.15，每步先独立乘 (1−ηλ) = 0.973 再走自适应步——衰减不进入梯度与矩估计</div>
+<svg class="plot" viewBox="0 0 640 220" role="img"><title>Adam 与 AdamW 数值轨迹对比</title><desc>灰色虚线为 Adam，绿色曲线为 AdamW；橙色 O 为独立衰减中心。</desc>
+<path d="M40 140H600M270 20V205" stroke="var(--border)" stroke-dasharray="4 5" fill="none"/>
+<g fill="none" stroke="var(--border-strong)"><ellipse cx="315" cy="104" rx="225" ry="79.5" opacity=".25"/><ellipse cx="315" cy="104" rx="180" ry="63.6" opacity=".35"/><ellipse cx="315" cy="104" rx="135" ry="47.7" opacity=".45"/><ellipse cx="315" cy="104" rx="90" ry="31.8" opacity=".6"/><ellipse cx="315" cy="104" rx="45" ry="15.9" opacity=".8"/></g>
+<path id="adamwCmpPath" d="M450 50" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"/>
+<path id="adamwPath" d="M450 50" fill="none" stroke="var(--c-teal)" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="450" cy="50" r="4" fill="var(--text-secondary)"/><circle cx="315" cy="104" r="4" fill="var(--border-strong)"/><circle cx="270" cy="140" r="4.5" fill="var(--c-amber)"/>
+<text x="459" y="43" font-size="12" fill="var(--text-secondary)">θ₀</text><text x="324" y="94" font-size="12" fill="var(--text-secondary)">θ*</text><text x="247" y="161" font-size="12" fill="var(--text-secondary)">O</text>
+<path d="M380 197H402" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"/><text x="410" y="201" font-size="12" fill="var(--text-secondary)">Adam</text>
+<path d="M478 197H500" fill="none" stroke="var(--c-teal)" stroke-width="2.4"/><text x="508" y="201" font-size="12" fill="var(--text-secondary)">AdamW</text>
+<circle id="adamwDot" r="5.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5" transform="translate(450 50)"/>
+</svg>
 </div>
 </div>
-<div class="bar"><button id="ow-toggle" class="primary">暂停</button><label class="muted" for="ow-speed">速度</label><select id="ow-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div class="verify"><div class="bar"><button id="owv-play" class="primary" type="button">播放</button><button id="owv-step" type="button">单步</button><span id="owv-label" class="muted">t = 0 / 30</span><input id="owv-range" type="range" min="0" max="30" step="1" value="0" aria-label="迭代步数"><label class="muted" for="owv-speed">速度</label><select id="owv-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></div>
+
 </div>
 <script>
 (function(){
@@ -260,12 +294,37 @@ var sel=document.getElementById('ow-speed');if(sel)sel.onchange=function(){speed
 render();play();
 })();
 </script>
+<script>
+(function(){
+var N=30,eps=1e-8,start=[4,2];
+function grad(p){return [p[0]-1, 8*(p[1]-0.8)];}
+function scr(p){return [270+45*p[0], 140-45*p[1]];}
+function adaGrad(){var p=start.slice(),G=[0,0],arr=[p.slice()],eta=0.8;for(var t=1;t<=N;t++){var g=grad(p);G[0]+=g[0]*g[0];G[1]+=g[1]*g[1];p[0]-=eta*g[0]/(Math.sqrt(G[0])+eps);p[1]-=eta*g[1]/(Math.sqrt(G[1])+eps);arr.push(p.slice());}return arr;}
+function adam(lam){var p=start.slice(),m=[0,0],v=[0,0],arr=[p.slice()],eta=0.18,b1=0.9,b2=0.999;for(var t=1;t<=N;t++){var g=grad(p);for(var j=0;j<2;j++){m[j]=b1*m[j]+(1-b1)*g[j];v[j]=b2*v[j]+(1-b2)*g[j]*g[j];var mh=m[j]/(1-Math.pow(b1,t)),vh=v[j]/(1-Math.pow(b2,t));var u=mh/(Math.sqrt(vh)+eps);p[j]=(1-eta*lam)*p[j]-eta*u;}arr.push(p.slice());}return arr;}
+var ag=adaGrad(),ad=adam(0),aw=adam(0.15);
+function d(arr){return arr.map(function(p,i){var q=scr(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join("");}
+document.getElementById("agPath").setAttribute("d",d(ag));
+document.getElementById("adamPath").setAttribute("d",d(ad));
+document.getElementById("adamwCmpPath").setAttribute("d",d(ad));
+document.getElementById("adamwPath").setAttribute("d",d(aw));
+var items=[{el:document.getElementById("agDot"),pts:ag},{el:document.getElementById("adamDot"),pts:ad},{el:document.getElementById("adamwDot"),pts:aw}];
+var pos=0,playing=false,speed=1,last=0,raf=0;
+var btn=document.getElementById("owv-play"),stepBtn=document.getElementById("owv-step"),range=document.getElementById("owv-range"),label=document.getElementById("owv-label");
+function render(){items.forEach(function(it){var i=Math.min(Math.floor(pos),N-1),f=Math.max(0,Math.min(1,pos-i)),a=it.pts[i],b=it.pts[i+1]||a,p=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],q=scr(p);it.el.setAttribute("transform","translate("+q[0].toFixed(1)+" "+q[1].toFixed(1)+")");});range.value=Math.round(pos);label.textContent="t = "+Math.round(pos)+" / "+N;btn.textContent=pos>=N?"重播":(playing?"暂停":"播放");}
+function tick(ts){if(!playing){raf=0;return;}if(!last)last=ts;pos+=Math.min(64,ts-last)/1800*N*speed;last=ts;if(pos>=N){pos=N;playing=false;}render();if(playing)raf=requestAnimationFrame(tick);else raf=0;}
+btn.onclick=function(){if(pos>=N)pos=0;playing=!playing;if(playing){last=0;raf=requestAnimationFrame(tick);}render();};
+stepBtn.onclick=function(){playing=false;pos=Math.min(N,Math.floor(pos)+1);render();};
+range.oninput=function(){playing=false;pos=Number(range.value);render();};
+document.getElementById("owv-speed").onchange=function(){speed=Number(this.value)||1;};
+render();
+})();
+</script>
 </div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style id="ow-fluid">
 #ow .card{padding:clamp(16px,1.25vw,24px) clamp(18px,1.5vw,28px)}
 #ow h3{font-size:clamp(17px,1.2vw,21px)}
 #ow .badge{width:clamp(22px,1.6vw,27px);height:clamp(22px,1.6vw,27px);font-size:clamp(12px,.95vw,14px)}
 #ow .sub{font-size:clamp(12.5px,.9vw,14.5px)}
-#ow .eq{font-size:clamp(16.5px,1.3vw,22px);margin:9px 0;line-height:1.62}
+#ow .eq{font-size:clamp(17.5px,1.35vw,23px);margin:10px 0;line-height:1.62}
 #ow .center{font-size:clamp(18px,1.45vw,25px);margin-top:12px}
 #ow .note{font-size:clamp(13px,1vw,15.5px);margin-top:11px;line-height:1.7}
 #ow .momentum-long{font-size:clamp(14.5px,1.1vw,18px)}
