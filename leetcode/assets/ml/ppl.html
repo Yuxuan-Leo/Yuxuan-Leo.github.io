@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPL · 图解与分布实验</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  body{padding:2px 0 20px;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#2f3430}
+  .note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin:0 0 18px;border:1px solid #e3dac4;background:#fdf9ec;border-radius:12px}
+  .note b{color:#8a6a2f}
+  .note p{margin:0;font-size:17px;line-height:1.75}
+  .note .k{flex:none;font:600 12px/1.6 "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6a2f;border:1px solid #d9c79a;border-radius:999px;padding:4px 10px;background:#fff}
+  .block{margin:0 0 20px}
+  .block:last-child{margin-bottom:0}
+  .cap{font-size:28px;letter-spacing:.06em;color:#8a6a2f;margin:0 0 10px 6px;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .cap small{font-size:15px;letter-spacing:0;color:#8a7a5c;font-weight:400}
+  .cap .pin{font-size:13px;letter-spacing:.04em;color:#7a5f1f;background:#f6e6bb;border-radius:999px;padding:3px 10px;font-weight:500}
+  iframe{display:block;width:100%;border:0;background:transparent}
+  .hint{margin:8px 6px 0;font-size:15px;color:#8a7a5c}
+</style></head>
+<body>
+  <div class="note"><span class="k">一句话</span><p>困惑度这名字很形象：<b>在若干候选词里，你有多大把握选到对的</b>？把握越小、越“心里没底”，困惑度越高。<br>先看下面 <b>前 6 步</b>——第 6 步把 PPL 换成“<b>等效几面骰子</b>”，名字一下就懂了；再往下自己动手调概率。</p></div>
+
+  <div class="block"><p class="cap">01 · 九步图解 · 从 Loss 到困惑度 <span class="pin">重点看第 6 步</span><small>点击圆点 / 上一步下一步可单看</small></p><iframe id="f1" src="ppl-guide.html?v=20261213-1" scrolling="no" title="困惑度九步图解"></iframe><p class="hint">第 6 步「等效骰子」：PPL = 10 就是“在 10 个等概率候选里瞎猜”，PPL = 100 就是 100 面骰子。</p></div>
+
+  <div class="block"><p class="cap">02 · 分布实验 · 自己动手调 <small>把正确词概率调高调低，看 PPL 怎么变</small></p><iframe id="f2" src="ppl-explorer.html?v=20261213-1" scrolling="no" title="分布与困惑度实验"></iframe></div>
+
+<script>
+  var frames = [document.getElementById('f1'), document.getElementById('f2')];
+  function fit(f) {
+    try {
+      var d = f.contentDocument;
+      if (!d) return;
+      var root = d.getElementById('widget-root') || d.body;
+      var h = Math.ceil(root.getBoundingClientRect().height + 6);
+      if (h > 60) f.style.height = h + 'px';
+    } catch (e) {}
+  }
+  function report() { frames.forEach(fit); }
+  frames.forEach(function (f) { f.addEventListener('load', function () { setTimeout(report, 150); }); });
+  window.addEventListener('resize', report);
+  setTimeout(report, 400); setTimeout(report, 900); setTimeout(report, 1600);
+  setInterval(report, 700);
+</script>
+</body></html>

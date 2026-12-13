@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ppl_distribution_explorer_math</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">交互式概率分布与困惑度实验室，采用标准分数线、上划线和上标公式排版</h2>
+<style>
+.px-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.px-tabs,.px-presets{display:flex;gap:6px;flex-wrap:wrap}
+.px-tab{padding:5px 12px;border-radius:99px;font-size:13px;background:var(--surface-1);border:1px solid var(--border)}
+.px-tab.on{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary);font-weight:500}
+.px-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:start}
+.px-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.px-hd-t{font-size:14px;font-weight:500;margin:0}
+.px-badge{font:500 12px var(--font-mono);color:var(--text-secondary)}
+.px-bar{display:flex;height:28px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-strong);margin-bottom:12px}
+.px-seg{display:flex;align-items:center;justify-content:center;font:500 12px var(--font-mono);white-space:nowrap;overflow:hidden;transition:width .12s ease}
+.px-srow{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.px-srow:last-child{margin-bottom:0}
+.px-val{font:500 13px var(--font-mono);text-align:right}
+.px-wrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.px-wbtn{padding:4px 12px;border-radius:99px;font-size:13px;background:var(--surface-2);border:1px solid var(--border)}
+.px-wbtn.on{font-weight:500;border-width:1.5px}
+.px-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.px-kpi{padding:8px 6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);text-align:center}
+.px-kpi-lbl{display:block;font-size:11px;color:var(--text-secondary);line-height:1.4}
+.px-kpi strong{display:block;font:500 17px var(--font-mono);margin-top:2px}
+.px-dice{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);margin-bottom:10px}
+.px-cell{width:18px;height:18px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface-1);font:400 11px var(--font-mono);display:flex;align-items:center;justify-content:center;color:var(--text-muted)}
+.px-cell.hit{border-width:1.5px;font-weight:500}
+.px-loss-list{display:grid;gap:6px;margin-bottom:10px}
+.px-lrow{display:grid;grid-template-columns:44px 1fr 48px;align-items:center;gap:8px;font-size:12px}
+.px-ltrack{height:10px;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.px-lfill{height:100%;border-radius:4px;transition:width .15s ease}
+.px-eq{padding:10px 12px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);display:grid;gap:8px}
+.mx{font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.5;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.mx var{font-style:italic;font-family:Georgia,"Times New Roman",serif}
+.mx-in{font-family:Georgia,"Times New Roman",serif;font-size:inherit}
+.mx-in var{font-style:italic}
+.mx-bar{display:inline-block;border-top:1.3px solid currentColor;line-height:1;padding-top:1px;margin:0 1px}
+.mx-sup{font-size:0.75em;vertical-align:super;line-height:0;margin-left:1px}
+.mx-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:0.9em;line-height:1.15}
+.mx-num{border-bottom:1.2px solid currentColor;padding:0 4px 2px}
+.mx-den{padding:2px 4px 0}
+</style>
+<div class="px-top">
+  <div class="px-tabs" role="tablist" aria-label="计算视角">
+    <button class="px-tab on" id="tab-step" role="tab" aria-selected="true">单步预测（考 1 词）</button>
+    <button class="px-tab" id="tab-avg" role="tab" aria-selected="false">三词平均（各考 1 次）</button>
+  </div>
+  <div class="px-presets">
+    <button class="px-pre" data-p="33,33,34">均匀 1/3</button>
+    <button class="px-pre" data-p="85,10,5">押宝猫 85%</button>
+    <button class="px-pre" data-p="2,96,2">偏心狗 96%</button>
+  </div>
+</div>
+<div class="px-grid">
+  <div class="card">
+    <div class="px-hd">
+      <p class="px-hd-t">1. 概率分配（总和恒为 1）</p>
+      <span class="px-badge" id="px-sum">0.33 + 0.33 + 0.34 = 1.00</span>
+    </div>
+    <div class="px-bar" id="px-bar" aria-label="概率占比条"></div>
+    <div class="px-srow">
+      <span style="color:var(--c-purple-text);font-weight:500">猫</span>
+      <input id="s0" type="range" min="1" max="98" value="33" aria-label="猫的概率">
+      <span id="v0" class="px-val" style="color:var(--c-purple-text)">0.33</span>
+    </div>
+    <div class="px-srow">
+      <span style="color:var(--c-teal-text);font-weight:500">狗</span>
+      <input id="s1" type="range" min="1" max="98" value="33" aria-label="狗的概率">
+      <span id="v1" class="px-val" style="color:var(--c-teal-text)">0.33</span>
+    </div>
+    <div class="px-srow">
+      <span style="color:var(--c-coral-text);font-weight:500">鱼</span>
+      <input id="s2" type="range" min="1" max="98" value="34" aria-label="鱼的概率">
+      <span id="v2" class="px-val" style="color:var(--c-coral-text)">0.34</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="px-hd">
+      <p class="px-hd-t" id="px-rtitle">2. 单步预测困惑度</p>
+      <span class="px-badge" id="px-rsub">只考当前这 1 个词</span>
+    </div>
+    <div id="px-step-ctrl" class="px-wrow">
+      <span class="muted" style="font-size:12px">真实答案：</span>
+      <button class="px-wbtn on c-purple" data-w="0">猫</button>
+      <button class="px-wbtn" data-w="1">狗</button>
+      <button class="px-wbtn" data-w="2">鱼</button>
+    </div>
+    <div id="px-avg-bars" class="px-loss-list" style="display:none"></div>
+    <div class="px-kpis">
+      <div class="px-kpi"><span class="px-kpi-lbl" id="k0-l">命中概率 <span class="mx-in"><var>p</var></span></span><strong id="k0-v">0.33</strong></div>
+      <div class="px-kpi"><span class="px-kpi-lbl" id="k1-l">Loss = −ln <span class="mx-in"><var>p</var></span></span><strong id="k1-v">1.11</strong></div>
+      <div class="px-kpi c-teal"><span class="px-kpi-lbl" id="k2-l">等效 PPL = 1/<span class="mx-in"><var>p</var></span></span><strong id="k2-v">3.03</strong></div>
+    </div>
+    <div class="muted" id="px-dlabel" style="font-size:12px;margin-bottom:5px">相当于在 3.0 个等概率选项中盲猜（✓ 为正确答案）：</div>
+    <div class="px-dice" id="px-dice"></div>
+    <div class="px-eq" id="px-eq"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var raw=[33,33,34],correct=0,mode="step";
+  var words=["猫","狗","鱼"],ramps=["purple","teal","coral"];
+  function $(id){return document.getElementById(id);}
+  function frac(num,den){return '<span class="mx-frac"><span class="mx-num">'+num+'</span><span class="mx-den">'+den+'</span></span>';}
+  function lbar(){return '<span class="mx-in"><span class="mx-bar"><var>L</var></span></span>';}
+  function renderDice(ppl,hitColor){
+    var total=Math.max(1,Math.round(ppl)),show=Math.min(36,total),html="";
+    for(var i=0;i<show;i++){
+      if(i===0){html+='<span class="px-cell hit '+hitColor+'">✓</span>';}
+      else{html+='<span class="px-cell">'+(i+1)+'</span>';}
+    }
+    if(total>36){html+='<span class="muted" style="font:500 11px var(--font-mono);align-self:center;padding:0 4px">+'+(total-36)+'</span>';}
+    $("px-dice").innerHTML=html;
+  }
+  function render(){
+    var p=[raw[0]/100,raw[1]/100,raw[2]/100];
+    var loss=p.map(function(x){return -Math.log(x);});
+    var bar="";
+    for(var i=0;i<3;i++){
+      $("s"+i).value=raw[i];
+      $("v"+i).textContent=p[i].toFixed(2);
+      var bdr=(mode==="step"&&i===correct)?"2px solid var(--c-"+ramps[i]+"-stroke)":"none";
+      var txt=raw[i]>=14?words[i]+" "+raw[i]+"%":"";
+      bar+='<div class="px-seg c-'+ramps[i]+'" style="width:'+raw[i]+'%;outline:'+bdr+';outline-offset:-2px">'+txt+'</div>';
+    }
+    $("px-bar").innerHTML=bar;
+    $("px-sum").textContent=p[0].toFixed(2)+" + "+p[1].toFixed(2)+" + "+p[2].toFixed(2)+" = 1.00";
+    if(mode==="step"){
+      $("px-rtitle").textContent="2. 单步预测困惑度";
+      $("px-rsub").textContent="只考当前这 1 个词";
+      $("px-step-ctrl").style.display="flex";
+      $("px-avg-bars").style.display="none";
+      var wbtns=document.querySelectorAll(".px-wbtn");
+      for(var w=0;w<wbtns.length;w++){
+        wbtns[w].className="px-wbtn"+(w===correct?" on c-"+ramps[w]:"");
+      }
+      var pc=p[correct],lc=loss[correct],ppl=1/pc;
+      $("k0-l").innerHTML='命中概率 <span class="mx-in"><var>p</var></span>';
+      $("k0-v").textContent=pc.toFixed(2);
+      $("k1-l").innerHTML='<span class="mx-in"><var>L</var> = −ln <var>p</var></span>';
+      $("k1-v").textContent=lc.toFixed(2);
+      $("k2-l").innerHTML='等效 <span class="mx-in">PPL = '+frac("1","<var>p</var>")+'</span>';
+      $("k2-v").textContent=ppl.toFixed(2);
+      $("px-dlabel").textContent="相当于在 "+ppl.toFixed(1)+" 个等概率选项中盲猜（✓ 为正确答案）：";
+      renderDice(ppl,"c-"+ramps[correct]);
+      $("px-eq").innerHTML=
+        '<div class="mx"><var>L</var> = −ln('+pc.toFixed(2)+') = <b>'+lc.toFixed(2)+'</b></div>'+
+        '<div class="mx">PPL = <var>e</var><sup class="mx-sup"><var>L</var></sup> = <var>e</var><sup class="mx-sup">'+lc.toFixed(2)+'</sup> = '+frac("1",pc.toFixed(2))+' = <b>'+ppl.toFixed(2)+'</b></div>';
+    }else{
+      $("px-rtitle").textContent="2. 三词轮流考核困惑度";
+      $("px-rsub").textContent="猫、狗、鱼各当 1 次答案";
+      $("px-step-ctrl").style.display="none";
+      $("px-avg-bars").style.display="grid";
+      var rows="";
+      for(var j=0;j<3;j++){
+        var pct=Math.min(100,Math.round(loss[j]/4.61*100));
+        rows+='<div class="px-lrow"><span style="color:var(--c-'+ramps[j]+'-text);font-weight:500">'+words[j]+'</span><div class="px-ltrack"><div class="px-lfill" style="width:'+pct+'%;background:var(--c-'+ramps[j]+')"></div></div><span style="font:400 12px var(--font-mono);text-align:right">'+loss[j].toFixed(2)+'</span></div>';
+      }
+      $("px-avg-bars").innerHTML=rows;
+      var avg=(loss[0]+loss[1]+loss[2])/3,pplAvg=Math.exp(avg),acc=100/pplAvg;
+      $("k0-l").innerHTML='平均 Loss '+lbar();
+      $("k0-v").textContent=avg.toFixed(2);
+      $("k1-l").innerHTML='整体 <span class="mx-in">PPL = <var>e</var><sup class="mx-sup">'+lbar()+'</sup></span>';
+      $("k1-v").textContent=pplAvg.toFixed(2);
+      $("k2-l").innerHTML='等效猜对率 <span class="mx-in">'+frac("1","PPL")+'</span>';
+      $("k2-v").textContent=acc.toFixed(1)+"%";
+      $("px-dlabel").textContent="平均相当于在 "+pplAvg.toFixed(1)+" 个等概率选项中盲猜（均匀分布时最小 = 3）：";
+      renderDice(pplAvg,"c-teal");
+      $("px-eq").innerHTML=
+        '<div class="mx">'+lbar()+' = '+frac(loss[0].toFixed(2)+' + '+loss[1].toFixed(2)+' + '+loss[2].toFixed(2),'3')+' = <b>'+avg.toFixed(2)+'</b></div>'+
+        '<div class="mx">PPL = <var>e</var><sup class="mx-sup">'+avg.toFixed(2)+'</sup> = <b>'+pplAvg.toFixed(2)+'</b></div>';
+    }
+  }
+  function onSlide(i){
+    var v=Number($("s"+i).value),rem=100-v;
+    var o=[0,1,2].filter(function(x){return x!==i;});
+    var a=raw[o[0]],b=raw[o[1]],na,nb;
+    if(a+b<=0){na=Math.floor(rem/2);nb=rem-na;}
+    else{na=Math.round(rem*a/(a+b));na=Math.max(1,Math.min(rem-1,na));nb=rem-na;}
+    raw[i]=v;raw[o[0]]=na;raw[o[1]]=nb;
+    render();
+  }
+  [0,1,2].forEach(function(k){$("s"+k).addEventListener("input",function(){onSlide(k);});});
+  $("tab-step").onclick=function(){mode="step";this.classList.add("on");this.setAttribute("aria-selected","true");$("tab-avg").classList.remove("on");$("tab-avg").setAttribute("aria-selected","false");render();};
+  $("tab-avg").onclick=function(){mode="avg";this.classList.add("on");this.setAttribute("aria-selected","true");$("tab-step").classList.remove("on");$("tab-step").setAttribute("aria-selected","false");render();};
+  var pres=document.querySelectorAll(".px-pre");
+  for(var i=0;i<pres.length;i++){pres[i].onclick=function(){raw=this.getAttribute("data-p").split(",").map(Number);render();};}
+  var wbs=document.querySelectorAll(".px-wbtn");
+  for(var j=0;j<wbs.length;j++){wbs[j].onclick=function(){correct=Number(this.getAttribute("data-w"));render();};}
+  render();
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg><style>#widget-root{max-width:860px!important;padding:6px 8px!important}#widget-root>h2{font-size:20px!important}</style>
+</body></html>
