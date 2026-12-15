@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel2Mesh · 单图到 3D 网格</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  body{padding:2px 0 20px;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#2f3430}
+  .note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin:0 0 18px;border:1px solid #e3dac4;background:#fdf9ec;border-radius:12px}
+  .note b{color:#8a6a2f}
+  .note p{margin:0;font-size:17px;line-height:1.75}
+  .note .k{flex:none;font:600 12px/1.6 "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6a2f;border:1px solid #d9c79a;border-radius:999px;padding:4px 10px;background:#fff}
+  .block{margin:0 0 22px}
+  .block:last-child{margin-bottom:0}
+  .cap{font-size:28px;letter-spacing:.06em;color:#8a6a2f;margin:0 0 10px 6px;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .cap small{font-size:15px;letter-spacing:0;color:#8a7a5c;font-weight:400}
+  .cap .pin{font-size:13px;letter-spacing:.04em;color:#7a5f1f;background:#f6e6bb;border-radius:999px;padding:3px 10px;font-weight:500}
+  iframe{display:block;width:100%;border:0;background:transparent}
+  .hint{margin:8px 6px 0;font-size:15px;color:#8a7a5c}
+</style></head>
+<body>
+  <div class="note"><span class="k">一句话</span><p><b>不经过体素或点云，直接拿一张 2D 图，把网格顶点一步步“拉”到 3D 形状上</b>：CNN 提多层特征 → 椭球模板 → 射线采样 → 图卷积形变 → 边中点细分 → 损失优化。<br>上面这段是<b>实时交互动画</b>，可切视角、拖动网格；下面是<b>六步逐帧精简版</b>，先快速过一遍流程。</p></div>
+
+  <div class="block"><p class="cap">01 · 3D 实时变形演示 <span class="pin">可切视角 · 拖动 360°</span><small>点步骤 / 暂停 / 0.6× 慢放</small></p><iframe id="f1" src="demo.html?v=20261215-3" scrolling="no" title="Pixel2Mesh 3D 实时变形演示"></iframe><p class="hint">切「相机视角」看投影轮廓与输入图像是否重合；切「3D 立体视角」拖动网格，看顶点如何被一步步拉起。</p></div>
+
+  <div class="block"><p class="cap">02 · 六步逐帧动画 <small>精简版：只保留六个关键帧</small></p><iframe id="f2" src="animation.html?v=20261215-3" scrolling="no" title="Pixel2Mesh 六步逐帧动画"></iframe><p class="hint">依次是 CNN 特征、模板初始化（V/H，156 顶点）、感知池化（1283 维）、图卷积变形 ΔV、图反池化细分 156→628→2466、CD + 正则损失。</p></div>
+
+<script>
+  var frames = [document.getElementById('f1'), document.getElementById('f2')];
+  function fit(f) {
+    try {
+      var d = f.contentDocument;
+      if (!d) return;
+      var root = d.getElementById('widget-root') || d.body;
+      var h = Math.ceil(root.getBoundingClientRect().height + 6);
+      if (h > 60) f.style.height = h + 'px';
+    } catch (e) {}
+  }
+  function report() { frames.forEach(fit); }
+  frames.forEach(function (f) { f.addEventListener('load', function () { setTimeout(report, 150); }); });
+  window.addEventListener('resize', report);
+  setTimeout(report, 400); setTimeout(report, 900); setTimeout(report, 1600);
+  setInterval(report, 900);
+</script>
+</body></html>
