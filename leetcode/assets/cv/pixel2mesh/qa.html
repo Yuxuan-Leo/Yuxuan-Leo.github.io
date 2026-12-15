@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pixel2mesh_qa_embedded_combined</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Pixel2Mesh 考点动图合集：例2 消融实验与 H2 拓扑限制，题目与答案嵌入图中</h2>
+<style>
+  .qbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+  .qsec { display:flex; align-items:flex-start; gap:8px; padding:9px 12px; border-radius:9px; background:var(--bg-accent); border:1px solid var(--accent); margin-bottom:10px; }
+  .qsec .tag { flex-shrink:0; font-size:11.5px; font-weight:500; color:#fff; background:var(--accent); border-radius:5px; padding:2px 8px; margin-top:1px; }
+  .qsec .qtxt { font-size:13px; line-height:1.55; color:var(--text-primary); }
+  .qgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin-bottom:16px; }
+  .qpanel { border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--surface-1); }
+  .qhead { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }
+  .qtitle { font-size:12.5px; font-weight:500; color:var(--text-primary); }
+  .qpanel svg { display:block; width:100%; }
+  .ans { font-size:12px; line-height:1.55; color:var(--text-secondary); margin:6px 0 0; padding-left:8px; border-left:3px solid var(--success); }
+  .ans b { color:var(--text-primary); }
+</style>
+
+<div class="qbar">
+  <button id="qx-play" type="button" class="primary">暂停</button>
+  <button id="qx-slow" type="button">0.6x 慢放</button>
+  <span style="font-size:12px;color:var(--text-muted);margin-left:auto">青虚线＝照片/目标证据 · 紫网＝预测网格 · 红＝失败/对应射线</span>
+</div>
+
+<div class="qsec">
+  <span class="tag">题目 · 例 2</span>
+  <span class="qtxt"><b>假如去掉某个模块会怎样？</b>依次去掉：感知特征池化（局部图像采样）/ 图反池化 / 邻接聚合——对重建结果各有什么影响？</span>
+</div>
+
+<div class="qgrid" id="qx-grid"></div>
+
+<div class="qsec">
+  <span class="tag">题目 · H2</span>
+  <span class="qtxt"><b>从椭球开始，只允许顶点移动与普通边细分，能否保证重建任意有孔洞的真实物体？</b>与传统多视图方法相比，哪种信息来自训练集，哪种信息来自额外视角？</span>
+</div>
+
+<div class="qgrid">
+  <div class="qpanel">
+    <div class="qhead"><span class="qtitle">① 变形＋细分能否打出孔洞？</span><span class="chip c-coral">拓扑不变量</span></div>
+    <svg viewBox="0 0 320 230" role="img" aria-label="椭球可变形成飞机，但无法形成环形孔洞">
+      <path id="cA" d="" fill="none" stroke="var(--c-purple)" stroke-width="1" opacity="0.9"/>
+      <text x="78" y="196" font-size="11" fill="var(--c-teal-text)" text-anchor="middle">同拓扑 → 可达</text>
+      <circle cx="240" cy="116" r="50" fill="none" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75"/>
+      <circle cx="240" cy="116" r="18" fill="none" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75"/>
+      <circle id="cbA" cx="222" cy="116" r="32" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.2" opacity="0.85"/>
+      <circle id="cbB" cx="258" cy="116" r="32" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.2" opacity="0.85"/>
+      <line x1="232" y1="108" x2="248" y2="124" stroke="var(--c-coral)" stroke-width="2.4"/>
+      <line x1="248" y1="108" x2="232" y2="124" stroke="var(--c-coral)" stroke-width="2.4"/>
+      <text id="cSC" x="240" y="52" font-size="11" fill="var(--c-coral-text)" text-anchor="middle" opacity="0">硬凹中间 → 自交</text>
+      <text x="240" y="196" font-size="11" fill="var(--c-coral-text)" text-anchor="middle">孔洞 g = 0 · 打不开</text>
+    </svg>
+    <p class="ans"><b>答案：</b>不能。连续变形与边细分都是同胚操作，亏格不变：g(椭球)=0 → g(输出)=0；想硬凹出孔只会自交。</p>
+  </div>
+
+  <div class="qpanel">
+    <div class="qhead"><span class="qtitle">② 反池化加了什么、没加什么？</span><span class="chip c-purple">只加点 · 不改 𝓕</span></div>
+    <svg viewBox="0 0 320 230" role="img" aria-label="网格细分增加顶点与面数，但孔洞数不变">
+      <text id="dN" x="14" y="44" font-size="12" fill="var(--text-primary)">顶点: 12</text>
+      <text id="dF" x="14" y="68" font-size="12" fill="var(--text-primary)">三角形面: 22</text>
+      <text x="14" y="92" font-size="12" font-weight="500" fill="var(--accent)">孔洞 g = 0 · 恒不变</text>
+      <text x="14" y="116" font-size="11" fill="var(--text-muted)">橙点＝边中点新顶点</text>
+      <path id="dSp" d="" fill="none" stroke="var(--c-purple)" stroke-width="1" opacity="0.75"/>
+      <path id="dBd" d="" fill="none" stroke="var(--c-purple)" stroke-width="1.6" opacity="0.95"/>
+      <circle cx="208" cy="118" r="3.5" fill="var(--c-purple)"/>
+      <g id="dDots"></g>
+    </svg>
+    <p class="ans"><b>答案：</b>反池化只在边中点加点（12→24→48，面×4），从不改连接 𝓕 → 孔洞数恒为 0，拓扑类型锁死。</p>
+  </div>
+
+  <div class="qpanel">
+    <div class="qhead"><span class="qtitle">③ 信息来源：先验 vs 视差</span><span class="chip c-teal">H2 后半问</span></div>
+    <svg viewBox="0 0 320 230" role="img" aria-label="单图方法靠训练集先验，多视图方法靠视差计算深度">
+      <line x1="160" y1="14" x2="160" y2="216" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+      <text x="14" y="22" font-size="11.5" font-weight="500" fill="var(--text-primary)">单图 (Pixel2Mesh)</text>
+      <text x="172" y="22" font-size="11.5" font-weight="500" fill="var(--text-primary)">传统多视图 (MVS)</text>
+      <rect x="20" y="40" width="74" height="54" rx="4" fill="var(--c-teal-fill)" stroke="var(--border-strong)"/>
+      <path id="eImg" d="" fill="var(--c-teal)" opacity="0.85"/>
+      <text x="124" y="50" font-size="13" fill="var(--accent)" text-anchor="middle">?</text>
+      <ellipse id="eEf" cx="124" cy="92" rx="26" ry="22" fill="none" stroke="var(--c-purple)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <ellipse id="eEt" cx="124" cy="92" rx="26" ry="8" fill="none" stroke="var(--c-purple)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="124" y="130" font-size="11" fill="var(--text-muted)" text-anchor="middle">同一轮廓 · 深度多解</text>
+      <rect x="16" y="150" width="46" height="10" rx="2" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="16" y="163" width="46" height="10" rx="2" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="16" y="176" width="46" height="10" rx="2" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text x="16" y="199" font-size="11" fill="var(--text-muted)">ShapeNet 训练集</text>
+      <path id="eFlow" d="M64,155 C 88,142 102,124 106,106" fill="none" stroke="var(--c-teal)" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="16" y="216" font-size="11" fill="var(--c-teal-text)">背面深度 ← 训练集先验</text>
+      <path id="eSil" d="" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.3"/>
+      <rect x="170" y="28" width="26" height="16" rx="3" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <rect x="284" y="28" width="26" height="16" rx="3" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <line id="eR1" x1="183" y1="46" x2="212.8" y2="81.6" stroke="var(--c-coral)" stroke-width="1.6"/>
+      <line id="eR2" x1="297" y1="46" x2="212.8" y2="81.6" stroke="var(--c-coral)" stroke-width="1.6"/>
+      <circle id="eP1" cx="201" cy="68.3" r="3" fill="var(--c-teal)"/>
+      <circle id="eP2" cx="244.8" cy="58.6" r="3" fill="var(--c-teal)"/>
+      <line x1="201" y1="68.3" x2="244.8" y2="58.6" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 3"/>
+      <circle cx="212.8" cy="81.6" r="3.5" fill="var(--c-coral)"/>
+      <text x="232" y="150" font-size="11" fill="var(--text-muted)" text-anchor="middle">同一个物点 → 两个像</text>
+      <text x="240" y="174" font-size="12" fill="var(--text-primary)" text-anchor="middle">Z = f·B / d</text>
+      <text x="240" y="198" font-size="11" fill="var(--c-coral-text)" text-anchor="middle">深度 ← 额外视角 (视差)</text>
+    </svg>
+    <p class="ans"><b>答案：</b>单图法背面来自<b>训练集先验</b>；多视图来自<b>额外视角</b>的跨图对应与视差 Z=fB/d。遮挡/弱纹理处两者都可能不准，但原因不同：先验没见过 vs 匹配不上。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TAU = Math.PI * 2;
+  var HALF = [
+    [1.15, 0], [0.62, 0.055], [0.30, 0.085], [-0.30, 0.68],
+    [-0.52, 0.92], [-0.64, 0.88], [-0.46, 0.52], [-0.20, 0.18],
+    [-0.75, 0.30], [-1.10, 0.38], [-1.15, 0.05], [-1.15, 0]
+  ];
+  var POLY = HALF.slice();
+  for (var i = HALF.length - 2; i >= 1; i--) POLY.push([HALF[i][0], -HALF[i][1]]);
+
+  var NT = 720, RT = new Float32Array(NT);
+  (function () {
+    for (var k = 0; k < NT; k++) {
+      var th = k / NT * TAU, dx = Math.cos(th), dy = Math.sin(th), best = 1e9;
+      for (var e2 = 0; e2 < POLY.length; e2++) {
+        var P = POLY[e2], Q = POLY[(e2 + 1) % POLY.length];
+        var ex = Q[0] - P[0], ey = Q[1] - P[1];
+        var den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        var t = (P[0] * ey - P[1] * ex) / den;
+        var s = (P[0] * dy - P[1] * dx) / den;
+        if (t > 0 && s >= 0 && s <= 1 && t < best) best = t;
+      }
+      RT[k] = best < 1e8 ? best : 0.4;
+    }
+  })();
+  function Rplane(th) {
+    var u = (((th % TAU) + TAU) % TAU) / TAU * NT;
+    var i0 = Math.floor(u) % NT, i1 = (i0 + 1) % NT, f = u - Math.floor(u);
+    return RT[i0] * (1 - f) + RT[i1] * f;
+  }
+  var AE = 1.02, BE = 0.52;
+  function Rell(th) {
+    var c = Math.cos(th), s = Math.sin(th);
+    return 1 / Math.sqrt((c * c) / (AE * AE) + (s * s) / (BE * BE));
+  }
+  function smoothstep(a, b, x) {
+    var t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function easeIO(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function polyPath(cx, cy, s) {
+    var d = "M";
+    for (var i = 0; i < POLY.length; i++) {
+      d += (i ? "L" : "") + (cx + POLY[i][0] * s).toFixed(1) + " " + (cy - POLY[i][1] * s).toFixed(1);
+    }
+    return d + "Z";
+  }
+
+  /* ========== 例2 消融四格 ========== */
+  var CX = 150, CY = 103, SC = 92;
+  function px(x) { return (CX + SC * x).toFixed(1); }
+  function py(y) { return (CY - SC * y).toFixed(1); }
+  function P(v) { return px(v[0]) + " " + py(v[1]); }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var panelsCfg = [
+    { title: "对照 · 完整模型", chip: "池化＋聚合＋细分", chipCls: "chip c-purple",
+      ans: "<b>答案（基准）：</b>池化给局部证据、聚合管协同、细分给分辨率 → 轮廓贴合照片，翼尖薄而尖。",
+      I: 20, J: 6, mode: "full", dotClr: "var(--c-purple)", meshW: 1 },
+    { title: "A · 去掉感知特征池化", chip: "只剩全局向量", chipCls: "chip c-coral",
+      ans: "<b>答案：</b>仍可凭训练集学到的类别先验猜出大致形状，但顶点缺少自己头顶像素的局部证据 → 整体歪斜、机翼短粗，对不齐这张照片。",
+      I: 20, J: 6, mode: "pool", dotClr: "var(--c-purple)", meshW: 1 },
+    { title: "B · 去掉图反池化", chip: "顶点数锁死", chipCls: "chip c-coral",
+      ans: "<b>答案：</b>椭球照样能变形，但顶点数锁死 → 分辨率不足，细机翼糊成厚板、翼尖被直弦切平（“加点”与“移点”是两个独立操作）。",
+      I: 12, J: 3, mode: "unpool", dotClr: "var(--c-coral)", meshW: 1.5 },
+    { title: "C · 去掉邻接聚合", chip: "N(i) 断开", chipCls: "chip c-coral",
+      ans: "<b>答案：</b>各点仍能采样自己的图像特征，但相邻面失去协调 → 撕裂、自交、尖刺；只能靠 L_CD、‖LV‖²F、L_norm 事后拉回，且仅凭 2D 轮廓无法唯一确定背面。",
+      I: 20, J: 6, mode: "adj", dotClr: "var(--c-coral)", meshW: 1 }
+  ];
+
+  var grid = document.getElementById("qx-grid");
+  var svgNS = "http://www.w3.org/2000/svg";
+  function S(tag, at, style) {
+    var el = document.createElementNS(svgNS, tag);
+    for (var k in at) el.setAttribute(k, at[k]);
+    if (style) el.setAttribute("style", style);
+    return el;
+  }
+
+  var ghostD = "M";
+  POLY.forEach(function (pt, i) { ghostD += (i ? "L" : "") + px(pt[0]) + " " + py(pt[1]); });
+  ghostD += "Z";
+
+  var ablPanels = panelsCfg.map(function (cfg) {
+    var panel = document.createElement("div");
+    panel.className = "qpanel";
+    var head = document.createElement("div");
+    head.className = "qhead";
+    var t = document.createElement("span");
+    t.className = "qtitle";
+    t.textContent = cfg.title;
+    var chip = document.createElement("span");
+    chip.className = cfg.chipCls;
+    chip.textContent = cfg.chip;
+    head.appendChild(t); head.appendChild(chip);
+    var svg = S("svg", { viewBox: "0 0 300 206", role: "img" });
+    svg.appendChild(S("path", { d: ghostD }, "fill:none;stroke:var(--c-teal);stroke-width:1.6;stroke-dasharray:5 4;opacity:0.7"));
+    var mesh = S("path", { d: "" }, "fill:none;stroke:var(--c-purple);stroke-width:" + cfg.meshW + ";opacity:0.9;stroke-linejoin:round");
+    svg.appendChild(mesh);
+    var dotsG = S("g", {});
+    svg.appendChild(dotsG);
+    panel.appendChild(head); panel.appendChild(svg);
+    var ans = document.createElement("p");
+    ans.className = "ans";
+    ans.innerHTML = cfg.ans;
+    panel.appendChild(ans);
+    grid.appendChild(panel);
+
+    var I = cfg.I, J = cfg.J;
+    var dots = [];
+    for (var i = 0; i < I; i++) {
+      var c = S("circle", { r: 2.5 }, "fill:" + cfg.dotClr + ";opacity:0.95");
+      dotsG.appendChild(c);
+      dots.push(c);
+    }
+    var jparam = null;
+    if (cfg.mode === "adj") {
+      var rnd = mulberry32(20240612);
+      jparam = new Array(I * J);
+      for (var k = 0; k < I * J; k++) {
+        jparam[k] = { a: (rnd() < 0.07 ? 1.8 : 0.45 + rnd() * 0.75), w1: 2 + rnd() * 3, w2: 2 + rnd() * 3, p1: rnd() * TAU, p2: rnd() * TAU };
+      }
+    }
+    return { cfg: cfg, I: I, J: J, mesh: mesh, dots: dots, jparam: jparam };
+  });
+
+  function frameVertices(p, e, gtS) {
+    var I = p.I, J = p.J;
+    var pts = new Array(I * J + 1);
+    var mode = p.cfg.mode;
+    for (var j = 1; j <= J; j++) {
+      var s = j / J;
+      for (var i = 0; i < I; i++) {
+        var th = i / I * TAU;
+        var rE = Rell(th);
+        var ex = s * rE * Math.cos(th), ey = s * rE * Math.sin(th);
+        var tx, ty;
+        if (mode === "pool") {
+          var rT = 0.45 * Rplane(th - 0.26) + 0.55 * rE;
+          tx = 0.07 * e + s * rT * Math.cos(th);
+          ty = 0.05 * e + s * rT * Math.sin(th);
+        } else {
+          var rP = Rplane(th);
+          tx = s * rP * Math.cos(th);
+          ty = s * rP * Math.sin(th);
+        }
+        var x = ex + (tx - ex) * e, y = ey + (ty - ey) * e;
+        if (mode === "adj") {
+          var jp = p.jparam[(j - 1) * I + i];
+          x += e * 0.13 * jp.a * Math.sin(jp.w1 * gtS + jp.p1) + e * 0.10 * s * Math.sin(3 * th + 1.2);
+          y += e * 0.13 * jp.a * Math.cos(jp.w2 * gtS + jp.p2);
+        }
+        pts[(j - 1) * I + i] = [CX + SC * x, CY - SC * y];
+      }
+    }
+    pts[I * J] = mode === "pool" ? [CX + SC * 0.07 * e, CY - SC * 0.05 * e] : [CX, CY];
+    return pts;
+  }
+
+  function buildPath(p, pts) {
+    var I = p.I, J = p.J, d = "", i, j;
+    for (j = 1; j <= J; j++) {
+      d += "M";
+      for (i = 0; i < I; i++) d += (i ? "L" : "") + P(pts[(j - 1) * I + i]);
+      d += "Z";
+    }
+    for (i = 0; i < I; i++) {
+      d += "M" + P(pts[I * J]);
+      for (j = 1; j <= J; j++) d += "L" + P(pts[(j - 1) * I + i]);
+    }
+    for (j = 2; j <= J; j++) {
+      for (i = 0; i < I; i++) {
+        d += "M" + P(pts[(j - 1) * I + i]) + "L" + P(pts[(j - 2) * I + ((i + 1) % I)]);
+      }
+    }
+    return d;
+  }
+
+  function updateAbl(e, gtS) {
+    ablPanels.forEach(function (p) {
+      var pts = frameVertices(p, e, gtS);
+      p.mesh.setAttribute("d", buildPath(p, pts));
+      for (var i = 0; i < p.I; i++) {
+        var v = pts[(p.J - 1) * p.I + i];
+        p.dots[i].setAttribute("cx", v[0]);
+        p.dots[i].setAttribute("cy", v[1]);
+      }
+    });
+  }
+
+  /* ========== H2 三格 ========== */
+  function morphPath(e) {
+    var K = 90, d = "M";
+    for (var k = 0; k < K; k++) {
+      var th = k / K * TAU;
+      var r = Rell(th) + (Rplane(th) - Rell(th)) * e;
+      d += (k ? "L" : "") + (78 + r * Math.cos(th) * 52).toFixed(1) + " " + (118 - r * Math.sin(th) * 52).toFixed(1);
+    }
+    return d + "Z";
+  }
+  function ringPaths(N) {
+    var pts = [], i;
+    for (i = 0; i < N; i++) {
+      var a = i / N * TAU;
+      pts.push([208 + 72 * Math.cos(a), 118 - 72 * Math.sin(a)]);
+    }
+    var bd = "M";
+    for (i = 0; i < N; i++) bd += (i ? "L" : "") + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+    bd += "Z";
+    var sp = "";
+    for (i = 0; i < N; i++) sp += "M208 118L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+    return { bd: bd, sp: sp };
+  }
+
+  document.getElementById("eImg").setAttribute("d", polyPath(57, 67, 22));
+  document.getElementById("eSil").setAttribute("d", polyPath(232, 108, 30));
+
+  var dDots = document.getElementById("dDots");
+  var dotEls = [];
+  for (var di = 0; di < 24; di++) {
+    var c = document.createElementNS(svgNS, "circle");
+    c.setAttribute("r", "3.2");
+    c.setAttribute("fill", "var(--c-coral)");
+    c.setAttribute("opacity", "0");
+    dDots.appendChild(c);
+    dotEls.push(c);
+  }
+
+  var cA = document.getElementById("cA");
+  var cbA = document.getElementById("cbA");
+  var cbB = document.getElementById("cbB");
+  var cSC = document.getElementById("cSC");
+  var dN = document.getElementById("dN");
+  var dF = document.getElementById("dF");
+  var dSp = document.getElementById("dSp");
+  var dBd = document.getElementById("dBd");
+  var eEf = document.getElementById("eEf");
+  var eEt = document.getElementById("eEt");
+  var eFlow = document.getElementById("eFlow");
+  var eR1 = document.getElementById("eR1");
+  var eR2 = document.getElementById("eR2");
+  var eP1 = document.getElementById("eP1");
+  var eP2 = document.getElementById("eP2");
+
+  function updateH2(t) {
+    var tn = (t % 5200) / 5200;
+    var e = easeIO(smoothstep(0.02, 0.42, tn)) * (1 - smoothstep(0.72, 0.92, tn));
+    cA.setAttribute("d", morphPath(e));
+
+    var cxo = 18.5 + 8.5 * Math.cos(TAU * t / 2600);
+    cbA.setAttribute("cx", (240 - cxo).toFixed(1));
+    cbB.setAttribute("cx", (240 + cxo).toFixed(1));
+    cSC.setAttribute("opacity", (1 - smoothstep(11, 15, cxo)).toFixed(2));
+
+    var stepT = t % 4200;
+    var idx = Math.floor(stepT / 1400);
+    var N = [12, 24, 48][idx];
+    var r = ringPaths(N);
+    dBd.setAttribute("d", r.bd);
+    dSp.setAttribute("d", r.sp);
+    dN.textContent = "顶点: " + N;
+    dF.textContent = "三角形面: " + (2 * N - 2);
+
+    var phase = (stepT % 1400) / 1400;
+    var dotOp = idx > 0 ? 0.9 * (1 - smoothstep(0.55, 1, phase)) : 0;
+    for (var k = 0; k < 24; k++) {
+      if (idx > 0 && k < N / 2) {
+        var a = (2 * k + 1) / N * TAU;
+        dotEls[k].setAttribute("cx", (208 + 72 * Math.cos(a)).toFixed(1));
+        dotEls[k].setAttribute("cy", (118 - 72 * Math.sin(a)).toFixed(1));
+        dotEls[k].setAttribute("opacity", dotOp.toFixed(2));
+      } else {
+        dotEls[k].setAttribute("opacity", "0");
+      }
+    }
+
+    var wob = 0.5 + 0.5 * Math.sin(t / 700);
+    eEf.setAttribute("opacity", (0.55 + 0.35 * wob).toFixed(2));
+    eEt.setAttribute("opacity", (0.55 + 0.35 * (1 - wob)).toFixed(2));
+    eFlow.setAttribute("stroke-dashoffset", (-(t * 0.02) % 9).toFixed(1));
+
+    var w2 = 0.5 + 0.5 * Math.sin(t / 500);
+    eR1.setAttribute("opacity", (0.35 + 0.55 * w2).toFixed(2));
+    eR2.setAttribute("opacity", (0.35 + 0.55 * (1 - w2)).toFixed(2));
+    eP1.setAttribute("opacity", (0.4 + 0.6 * w2).toFixed(2));
+    eP2.setAttribute("opacity", (0.4 + 0.6 * (1 - w2)).toFixed(2));
+  }
+
+  /* ========== 主循环 ========== */
+  var CYC = 5200;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduceMotion;
+  var speed = 1;
+  var gt = reduceMotion ? 2600 : 0;
+  var lastTs = null;
+
+  var btnPlay = document.getElementById("qx-play");
+  var btnSlow = document.getElementById("qx-slow");
+  if (reduceMotion) btnPlay.textContent = "播放";
+
+  function currentE() {
+    var t = (gt % CYC) / CYC;
+    return easeIO(smoothstep(0, 0.55, t)) * (1 - smoothstep(0.85, 1, t));
+  }
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = ts - lastTs;
+    lastTs = ts;
+    if (playing) {
+      gt += dt * speed;
+      updateAbl(currentE(), gt / 1000);
+      updateH2(gt);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.onclick = function () {
+    playing = !playing;
+    btnPlay.textContent = playing ? "暂停" : "播放";
+  };
+  btnSlow.onclick = function () {
+    speed = speed === 1 ? 0.6 : 1;
+    btnSlow.textContent = speed === 1 ? "0.6x 慢放" : "1.0x 原速";
+  };
+
+  updateAbl(currentE(), gt / 1000);
+  updateH2(gt);
+  requestAnimationFrame(tick);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
