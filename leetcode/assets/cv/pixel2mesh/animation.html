@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pixel2mesh_v8_concise</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Pixel2Mesh 完整六步逐帧动图（精简版）</h2>
+<style>
+  .p2m-ctrl { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; padding-right:76px; }
+  .p2m-btns, .p2m-pills { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .p2m-pill { padding:4px 9px; font-size:12px; border-radius:6px; cursor:pointer; }
+  .p2m-pill.active { background:var(--bg-accent); color:var(--accent); border-color:var(--accent); font-weight:500; }
+  .p2m-prog-wrap { width:100%; height:4px; background:var(--surface-2); border-radius:2px; overflow:hidden; margin-bottom:10px; }
+  .p2m-prog-bar { height:100%; width:0%; background:var(--accent); }
+  .p2m-embed { margin-top:10px; padding:14px 16px; border-radius:10px; background:var(--surface-1); border:1px solid var(--border); display:flex; flex-direction:column; gap:9px; }
+  .p2m-embed-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; }
+  .p2m-embed-title { font-size:14.5px; font-weight:500; color:var(--text-primary); }
+  .p2m-io-grid { display:grid; grid-template-columns:1fr; gap:6px; font-size:13px; line-height:1.6; }
+  .p2m-io-row { display:flex; gap:8px; align-items:baseline; }
+  .p2m-io-lbl { flex-shrink:0; font-size:11.5px; font-weight:500; padding:1px 7px; border-radius:4px; background:var(--surface-2); color:var(--text-primary); border:1px solid var(--border); }
+  .p2m-io-txt { color:var(--text-secondary); }
+  .p2m-vh-box { display:none; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; }
+  .p2m-vh-box.show { display:grid; }
+  .p2m-vh-card { padding:8px 11px; border-radius:7px; background:var(--surface-2); border:1px solid var(--border); font-size:12.5px; line-height:1.55; color:var(--text-secondary); }
+  .p2m-vh-card strong { color:var(--text-primary); font-weight:500; }
+  .p2m-math-box { padding:9px 14px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-size:14.5px; color:var(--text-primary); overflow-x:auto; }
+  .p2m-math-box .mline { line-height:2.05; }
+  .p2m-math-box .mnote { font-size:12px; color:var(--text-muted); line-height:1.65; margin-top:3px; }
+  .p2m-math-box .shape { color:var(--accent); font-weight:500; }
+  .m, .p2m-math-box { font-variant-numeric:lining-nums; }
+  .m i, .p2m-math-box i { font-family:Georgia,'Times New Roman',serif; font-style:italic; padding:0 1px; }
+  .m b, .p2m-math-box b { font-family:Georgia,'Times New Roman',serif; font-weight:600; font-style:normal; }
+  .m .cal, .p2m-math-box .cal { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-weight:500; }
+  .m .rm, .p2m-math-box .rm { font-family:var(--font-sans); font-style:normal; font-weight:400; }
+  .m sub, .p2m-math-box sub { font-size:74%; vertical-align:-0.25em; line-height:0; }
+  .m sup, .p2m-math-box sup { font-size:74%; vertical-align:0.48em; line-height:0; }
+  .p2m-math-box .op { margin:0 7px; }
+  .p2m-math-box .big { font-size:18px; margin:0 2px; }
+  .p2m-math-box .fr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px; line-height:1.25; }
+  .p2m-math-box .fr > span { display:block; padding:0 5px; font-size:12.5px; }
+  .p2m-math-box .fr > span:first-child { border-bottom:1.3px solid var(--text-primary); }
+  .p2m-note { font-size:12.5px; color:var(--text-primary); margin:0; padding-left:10px; border-left:3px solid var(--accent); line-height:1.55; }
+</style>
+
+<div class="p2m-ctrl">
+  <div class="p2m-btns">
+    <button id="btn-prev" type="button">上一帧</button>
+    <button id="btn-play" type="button" class="primary">暂停</button>
+    <button id="btn-next" type="button">下一帧</button>
+    <button id="btn-speed" type="button">0.6x 慢放</button>
+  </div>
+  <div class="p2m-pills" id="frame-pills">
+    <button type="button" class="p2m-pill" data-f="0">1 CNN特征</button>
+    <button type="button" class="p2m-pill active" data-f="1">2 模板初始化</button>
+    <button type="button" class="p2m-pill" data-f="2">3 感知池化</button>
+    <button type="button" class="p2m-pill" data-f="3">4 图卷积变形</button>
+    <button type="button" class="p2m-pill" data-f="4">5 图反池化</button>
+    <button type="button" class="p2m-pill" data-f="5">6 损失函数</button>
+  </div>
+</div>
+
+<div class="p2m-prog-wrap"><div id="prog-bar" class="p2m-prog-bar"></div></div>
+
+<svg id="p2m-svg" width="100%" viewBox="0 0 680 422" role="img">
+  <title>Pixel2Mesh 完整六步逐帧动图（精简版）</title>
+  <desc>六帧动态演示 Pixel2Mesh：CNN 特征提取、椭球模板与 V/H 初始化、感知特征池化、图卷积变形、图反池化细分和损失优化。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <g id="top-steps" font-family="var(--font-sans)">
+    <g class="step-node c-gray" data-s="0" style="cursor:pointer">
+      <rect x="20" y="8" width="142" height="36" rx="7" stroke-width="1.2"/>
+      <text x="91" y="23" font-size="11" font-weight="500" text-anchor="middle">1. 2D CNN 特征分支</text>
+      <text x="91" y="37" font-size="11" text-anchor="middle" opacity="0.88">I → {F₁, F₂, F₃, F₄}</text>
+    </g>
+
+    <g class="step-node c-purple" data-s="1" style="cursor:pointer">
+      <rect x="20" y="50" width="142" height="36" rx="7" stroke-width="1.5"/>
+      <text x="91" y="65" font-size="11" font-weight="500" text-anchor="middle">2. 3D 模板（独立）</text>
+      <text x="91" y="79" font-size="11" text-anchor="middle" opacity="0.88">V⁽⁰⁾ = H⁽⁰⁾ (156×3)</text>
+    </g>
+
+    <path d="M164,26 L180,26 L180,43 L194,43" fill="none" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+    <path d="M164,68 L180,68 L180,51 L194,51" fill="none" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+
+    <g class="step-node c-gray" data-s="2" style="cursor:pointer">
+      <rect x="198" y="22" width="102" height="50" rx="8" stroke-width="1.2"/>
+      <text x="249" y="42" font-size="11" font-weight="500" text-anchor="middle">3. 感知特征池化</text>
+      <text x="249" y="59" font-size="11" text-anchor="middle" opacity="0.88">Hⁱⁿ (N×1283)</text>
+    </g>
+    <line x1="302" y1="47" x2="314" y2="47" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+
+    <g class="step-node c-gray" data-s="3" style="cursor:pointer">
+      <rect x="318" y="22" width="102" height="50" rx="8" stroke-width="1.2"/>
+      <text x="369" y="42" font-size="11" font-weight="500" text-anchor="middle">4. 图卷积变形</text>
+      <text x="369" y="59" font-size="11" text-anchor="middle" opacity="0.88">输出 ΔV (N×3)</text>
+    </g>
+    <line x1="422" y1="47" x2="434" y2="47" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+
+    <g class="step-node c-gray" data-s="4" style="cursor:pointer">
+      <rect x="438" y="22" width="110" height="50" rx="8" stroke-width="1.2"/>
+      <text x="493" y="42" font-size="11" font-weight="500" text-anchor="middle">5. 图反池化细分</text>
+      <text x="493" y="59" font-size="11" text-anchor="middle" opacity="0.88">156 → 628 → 2466</text>
+    </g>
+    <line x1="550" y1="47" x2="562" y2="47" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#arr)"/>
+
+    <g class="step-node c-gray" data-s="5" style="cursor:pointer">
+      <rect x="566" y="22" width="94" height="50" rx="8" stroke-width="1.2"/>
+      <text x="613" y="42" font-size="11" font-weight="500" text-anchor="middle">6. 损失优化</text>
+      <text x="613" y="59" font-size="11" text-anchor="middle" opacity="0.88">CD + 正则</text>
+    </g>
+  </g>
+
+  <rect x="20" y="96" width="252" height="266" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1"/>
+  <text x="34" y="116" font-size="12" font-weight="500" fill="var(--text-primary)">2D 图像分支：RGB → 多尺度特征</text>
+
+  <g id="img-box">
+    <rect x="32" y="128" width="106" height="82" rx="6" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+    <path d="M46 172 L72 162 L88 136 L102 162 L120 158 L126 146 L130 164 L122 170 L102 174 L96 196 L80 174 L46 176 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+    <text x="85" y="224" font-size="11" fill="var(--text-secondary)" text-anchor="middle">输入 I (3 × H × W)</text>
+    <rect id="cnn-scan" x="36" y="132" width="22" height="22" rx="3" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.5" opacity="0.15"/>
+  </g>
+
+  <g id="feat-maps">
+    <rect id="fm0" x="152" y="128" width="48" height="40" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+    <text x="176" y="152" font-size="11" fill="var(--c-teal-text)" text-anchor="middle">F₁(64)</text>
+    <rect id="fm1" x="206" y="132" width="50" height="36" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+    <text x="231" y="154" font-size="11" fill="var(--c-teal-text)" text-anchor="middle">F₂(128)</text>
+    <rect id="fm2" x="152" y="176" width="48" height="34" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+    <text x="176" y="197" font-size="11" fill="var(--c-teal-text)" text-anchor="middle">F₃(256)</text>
+    <rect id="fm3" x="206" y="178" width="50" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+    <text x="231" y="198" font-size="11" fill="var(--c-teal-text)" text-anchor="middle">F₄(512)</text>
+    <text x="204" y="224" font-size="11" fill="var(--text-secondary)" text-anchor="middle">C × H × W（尺度减半）</text>
+  </g>
+
+  <g id="cnn-summary-card" opacity="0">
+    <rect x="32" y="238" width="228" height="110" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="146" y="257" font-size="11.5" font-weight="500" fill="var(--text-primary)" text-anchor="middle">四层输出形状（C × H × W）</text>
+    <text x="44" y="277" font-size="11" fill="var(--text-secondary)">F₁ : 64 × H/2 × W/2（轮廓边缘）</text>
+    <text x="44" y="296" font-size="11" fill="var(--text-secondary)">F₂ : 128 × H/4 × W/4</text>
+    <text x="44" y="315" font-size="11" fill="var(--text-secondary)">F₃ : 256 × H/8 × W/8</text>
+    <text x="44" y="334" font-size="11" fill="var(--text-secondary)">F₄ : 512 × H/16 × W/16（部件语义）</text>
+  </g>
+
+  <g id="tmpl-input-card" opacity="1">
+    <rect x="32" y="238" width="228" height="110" rx="8" fill="var(--surface-2)" stroke="var(--c-purple-stroke)" stroke-width="1.2"/>
+    <text x="146" y="260" font-size="11.5" font-weight="500" fill="var(--c-purple)" text-anchor="middle">V 与 H：第 2 步同起点，第 3 步分家</text>
+    <text x="44" y="282" font-size="11" fill="var(--text-primary)">• V⁽⁰⁾ (156×3)：空间位置 (X, Y, Z)</text>
+    <text x="44" y="302" font-size="11" fill="var(--text-primary)">• H⁽⁰⁾ (156×3)：节点特征 (GNN 用)</text>
+    <text x="44" y="324" font-size="11" fill="var(--text-secondary)">还没看图 → 暂令 H⁽⁰⁾ = V⁽⁰⁾</text>
+  </g>
+
+  <g id="sample-points" opacity="0">
+    <circle cx="66" cy="154" r="3.2" fill="var(--c-coral)"/>
+    <circle cx="94" cy="144" r="3.2" fill="var(--c-coral)"/>
+    <circle cx="80" cy="184" r="3.2" fill="var(--c-coral)"/>
+    <circle cx="160" cy="136" r="4" fill="none" stroke="var(--c-coral)" stroke-width="1.4"/>
+    <circle cx="214" cy="140" r="4" fill="none" stroke="var(--c-coral)" stroke-width="1.4"/>
+    <circle cx="160" cy="184" r="4" fill="none" stroke="var(--c-coral)" stroke-width="1.4"/>
+    <circle cx="214" cy="186" r="4" fill="none" stroke="var(--c-coral)" stroke-width="1.4"/>
+    <rect x="32" y="238" width="228" height="110" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="146" y="257" font-size="11.5" font-weight="500" fill="var(--text-primary)" text-anchor="middle">实心点 = 投影位置 · 圆圈 = 采样点</text>
+    <line x1="112" y1="274" x2="180" y2="274" stroke="var(--border-strong)" stroke-width="1"/>
+    <line x1="112" y1="310" x2="180" y2="310" stroke="var(--border-strong)" stroke-width="1"/>
+    <line x1="112" y1="274" x2="112" y2="310" stroke="var(--border-strong)" stroke-width="1"/>
+    <line x1="180" y1="274" x2="180" y2="310" stroke="var(--border-strong)" stroke-width="1"/>
+    <circle cx="112" cy="274" r="3.5" fill="var(--c-teal)"/>
+    <circle cx="180" cy="274" r="3.5" fill="var(--c-teal)"/>
+    <circle cx="112" cy="310" r="3.5" fill="var(--c-teal)"/>
+    <circle cx="180" cy="310" r="3.5" fill="var(--c-teal)"/>
+    <circle id="interp-dot" cx="144" cy="292" r="4.5" fill="var(--c-coral)"/>
+    <text x="146" y="335" font-size="11" fill="var(--c-coral-text)" text-anchor="middle">四邻双线性插值 @ (uᵢ, vᵢ) = π(vᵢ)</text>
+  </g>
+
+  <rect x="372" y="96" width="288" height="266" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1"/>
+  <text x="386" y="116" font-size="12" font-weight="500" fill="var(--text-primary)">3D 相机视角空间：网格初始化与变形</text>
+
+  <g id="cam-axes" opacity="0.85">
+    <line x1="388" y1="142" x2="416" y2="142" stroke="var(--text-muted)" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="388" y1="142" x2="388" y2="168" stroke="var(--text-muted)" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="421" y="146" font-size="11" fill="var(--text-muted)">X</text>
+    <text x="384" y="180" font-size="11" fill="var(--text-muted)">Y (Z&gt;0 向前)</text>
+  </g>
+
+  <g id="init-steps-overlay" opacity="1">
+    <rect x="496" y="124" width="152" height="58" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="504" y="140" font-size="11" fill="var(--text-primary)">① 移至相机前 Z₀ &gt; 0</text>
+    <text x="504" y="156" font-size="11" fill="var(--text-primary)">② 由面片 ℱ⁽⁰⁾ 建边 ℰ⁽⁰⁾</text>
+    <text x="504" y="172" font-size="11" fill="var(--text-primary)">③ 令 H⁽⁰⁾ = V⁽⁰⁾</text>
+  </g>
+
+  <g id="gt-ghost" opacity="0"></g>
+  <g id="mesh-faces"></g>
+  <g id="mesh-edges"></g>
+  <g id="mesh-sub-edges"></g>
+  <g id="mesh-verts"></g>
+  <g id="mesh-sub-verts"></g>
+  <g id="mesh-arrows"></g>
+
+  <g id="canvas-callout">
+    <rect x="386" y="318" width="260" height="30" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text id="mesh-stat" x="516" y="337" font-size="11.5" font-weight="500" fill="var(--text-primary)" text-anchor="middle">输出：V⁽⁰⁾ = H⁽⁰⁾ ∈ ℝ¹⁵⁶ˣ³</text>
+  </g>
+
+  <g id="bridge-layer" opacity="0.16">
+    <line x1="398" y1="220" x2="264" y2="152" stroke="var(--c-coral)" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <line x1="398" y1="246" x2="264" y2="196" stroke="var(--c-coral)" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <line x1="264" y1="174" x2="394" y2="232" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="280" y="142" width="84" height="22" rx="4" fill="var(--surface-2)" stroke="var(--c-coral-stroke)"/>
+    <text x="322" y="157" font-size="11" font-weight="500" fill="var(--c-coral-text)" text-anchor="middle">投影 π(vᵢ)</text>
+    <rect x="280" y="218" width="84" height="22" rx="4" fill="var(--surface-2)" stroke="var(--c-teal-stroke)"/>
+    <text x="322" y="233" font-size="11" font-weight="500" fill="var(--c-teal-text)" text-anchor="middle">回传特征</text>
+  </g>
+
+  <g id="svg-banner">
+    <rect x="20" y="374" width="640" height="38" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text id="banner-txt" x="340" y="397" font-size="12" font-weight="500" fill="var(--text-primary)" text-anchor="middle">步骤 2/6（独立于图像）：把固定椭球放到相机前，令 H⁽⁰⁾ = V⁽⁰⁾ ∈ ℝ¹⁵⁶ˣ³</text>
+  </g>
+</svg>
+
+<div class="p2m-embed">
+  <div class="p2m-embed-head">
+    <span id="embed-title" class="p2m-embed-title">帧 2 / 6 · 3D 模板初始化（网格分支）</span>
+    <span id="embed-tag" class="chip c-purple">网格分支</span>
+  </div>
+  <div class="p2m-io-grid">
+    <div class="p2m-io-row"><span class="p2m-io-lbl">输入</span><span id="io-in" class="p2m-io-txt m"></span></div>
+    <div class="p2m-io-row"><span class="p2m-io-lbl">处理</span><span id="io-proc" class="p2m-io-txt m"></span></div>
+    <div class="p2m-io-row"><span class="p2m-io-lbl">输出</span><span id="io-out" class="p2m-io-txt m"></span></div>
+  </div>
+  <div id="vh-box" class="p2m-vh-box m show">
+    <div class="p2m-vh-card"><strong><b>V</b><sup>(0)</sup> ∈ ℝ<sup>156×3</sup>（位置）</strong>：存 (<i>X</i><sub><i>i</i></sub>, <i>Y</i><sub><i>i</i></sub>, <i>Z</i><sub><i>i</i></sub>)，列数恒为 3；管它在哪 &amp; 投影回图。</div>
+    <div class="p2m-vh-card"><strong><b>H</b><sup>(0)</sup> ∈ ℝ<sup>156×3</sup>（特征）</strong>：供 GNN 聚合用；还没看图，暂借坐标充当初始特征，第 3 步拼图像特征后分家。</div>
+  </div>
+  <div id="embed-math" class="p2m-math-box"></div>
+  <p id="embed-note" class="p2m-note m"></p>
+</div>
+
+<script>
+(function () {
+  var ellipV = [
+    [446, 238], [472, 198], [472, 278], [514, 186],
+    [514, 290], [522, 206], [522, 272], [558, 198],
+    [558, 278], [578, 220], [586, 238], [574, 258]
+  ];
+  var planeV = [
+    [400, 244], [462, 218], [462, 256], [510, 210],
+    [510, 258], [544, 156], [540, 308], [572, 216],
+    [572, 248], [612, 170], [626, 228], [616, 260]
+  ];
+  var fineV = [
+    [392, 246], [458, 214], [458, 260], [510, 206],
+    [510, 262], [550, 148], [546, 312], [574, 214],
+    [574, 250], [616, 162], [632, 228], [620, 264]
+  ];
+  var tris = [
+    [0, 1, 2], [1, 3, 2], [2, 3, 4], [1, 5, 3],
+    [2, 4, 6], [3, 7, 4], [4, 7, 8], [7, 9, 10],
+    [7, 10, 8], [8, 10, 11]
+  ];
+  var edges = [];
+  var edgeMap = {};
+  tris.forEach(function (t) {
+    for (var k = 0; k < 3; k++) {
+      var a = t[k], b = t[(k + 1) % 3];
+      var key = a < b ? a + "_" + b : b + "_" + a;
+      if (!edgeMap[key]) { edgeMap[key] = 1; edges.push([a, b]); }
+    }
+  });
+
+  var framesData = [
+    {
+      banner: "步骤 1/6（图像分支）：CNN 把 I ∈ ℝ³ˣᴴˣᵂ 编码成 4 张多尺度特征图",
+      title: "帧 1 / 6 · 2D CNN 多尺度特征提取（图像分支）",
+      tag: "图像分支", ramp: "c-teal",
+      inHtml: '单张 RGB 图像 <b>I</b> ∈ ℝ<sup>3×<i>H</i>×<i>W</i></sup>（通道×高×宽）',
+      procHtml: '多层 3×3 卷积 + 2×2 池化下采样，保留 4 个分辨率尺度',
+      outHtml: '特征金字塔 {<b>F</b><sub>1</sub>, <b>F</b><sub>2</sub>, <b>F</b><sub>3</sub>, <b>F</b><sub>4</sub>}（供第 3 步按投影位置采样）',
+      math: '<div class="mline"><b>I</b><span class="op">∈</span>ℝ<sup>3×<i>H</i>×<i>W</i></sup><span class="op">⟶</span>{ <b>F</b><sub>1</sub>, <b>F</b><sub>2</sub>, <b>F</b><sub>3</sub>, <b>F</b><sub>4</sub> }</div><div class="mnote shape"><b>F</b><sub>1</sub>: 64×<i>H</i>/2×<i>W</i>/2 &nbsp;·&nbsp; <b>F</b><sub>2</sub>: 128×<i>H</i>/4×<i>W</i>/4 &nbsp;·&nbsp; <b>F</b><sub>3</sub>: 256×<i>H</i>/8×<i>W</i>/8 &nbsp;·&nbsp; <b>F</b><sub>4</sub>: 512×<i>H</i>/16×<i>W</i>/16</div>',
+      noteHtml: '<b>一句话</b>：浅层留轮廓边缘，深层留部件语义；第 1、2 步并行独立，第 3 步才汇合。'
+    },
+    {
+      banner: "步骤 2/6（独立于图像）：固定椭球放到相机前并建图，令 H⁽⁰⁾ = V⁽⁰⁾ ∈ ℝ¹⁵⁶ˣ³",
+      title: "帧 2 / 6 · 3D 模板初始化与 V / H（网格分支）",
+      tag: "网格分支", ramp: "c-purple",
+      inHtml: '固定单位椭球 <span class="cal">M</span><sub>unit</sub> = (<b>V</b><sub>unit</sub>, <span class="cal">F</span><sup>(0)</sup>)（156 顶点，与图像无关）',
+      procHtml: '① 移到相机前 <i>Z</i><sub>0</sub> &gt; 0 得 <b>V</b><sup>(0)</sup>；② 由 <span class="cal">F</span><sup>(0)</sup> 建边 <span class="cal">E</span><sup>(0)</sup>；③ 借坐标当初始特征 <b>H</b><sup>(0)</sup> = <b>V</b><sup>(0)</sup>',
+      outHtml: '<b>V</b><sup>(0)</sup> = <b>H</b><sup>(0)</sup> ∈ ℝ<sup>156×3</sup> 及邻接边集 <span class="cal">E</span><sup>(0)</sup>',
+      math: '<div class="mline"><b>v</b><sub><i>i</i></sub><sup>(0)</sup><span class="op">=</span><b>v</b><sub><i>i</i>,unit</sub><span class="op">+</span>(0, 0, <i>Z</i><sub>0</sub>)<sup>⊤</sup><span class="op">,</span>&nbsp;&nbsp;<b>h</b><sub><i>i</i></sub><sup>(0)</sup><span class="op">=</span><b>v</b><sub><i>i</i></sub><sup>(0)</sup><span class="op">∈</span>ℝ<sup>3</sup></div><div class="mnote shape">输出：<b>V</b><sup>(0)</sup> = <b>H</b><sup>(0)</sup> ∈ ℝ<sup>156×3</sup>（面片索引 <span class="cal">F</span><sup>(0)</sup> 全程不变）</div>',
+      noteHtml: '<b>一句话</b>：先把固定椭球放进相机视角空间（<i>Z</i> &gt; 0 才能直接投影），用坐标暂代特征，等第 3 步取图像线索。'
+    },
+    {
+      banner: "步骤 3/6（两路汇合）：V 算投影坐标，双线性抠出 1280 维图像特征拼进 H",
+      title: "帧 3 / 6 · 感知特征池化 (Perceptual Feature Pooling)",
+      tag: "两路汇合", ramp: "c-teal",
+      inHtml: '图像特征 {<b>F</b><sub><i>l</i></sub>} ＋ 网格坐标 <b>V</b><sup>(<i>s</i>)</sup> ∈ ℝ<sup><i>N</i>×3</sup> 与特征 <b>H</b><sup>(<i>s</i>)</sup>',
+      procHtml: '① 内参投影算像素 (<i>u</i><sub><i>i</i></sub>, <i>v</i><sub><i>i</i></sub>)；② 在各层 <b>F</b><sub><i>l</i></sub> 双线性插值抠 1280 维图像特征；③ 与 3 维自身特征硬拼接',
+      outHtml: '<b>h</b><sub><i>i</i></sub><sup>in</sup> ∈ ℝ<sup>1283</sup>，全体组成矩阵 <b>H</b><sup>in</sup> ∈ ℝ<sup><i>N</i>×1283</sup>（<b>V</b> 不变）',
+      math: '<div class="mline"><i>u</i><sub><i>i</i></sub><span class="op">=</span><i>f</i><sub><i>x</i></sub><span class="fr"><span><i>X</i><sub><i>i</i></sub></span><span><i>Z</i><sub><i>i</i></sub></span></span><span class="op">+</span><i>c</i><sub><i>x</i></sub><span class="op">,</span>&nbsp;&nbsp;<i>v</i><sub><i>i</i></sub><span class="op">=</span><i>f</i><sub><i>y</i></sub><span class="fr"><span><i>Y</i><sub><i>i</i></sub></span><span><i>Z</i><sub><i>i</i></sub></span></span><span class="op">+</span><i>c</i><sub><i>y</i></sub></div><div class="mline"><b>h</b><sub><i>i</i></sub><sup>in</sup><span class="op">=</span>[ <span class="big">⊕</span><sub><i>l</i></sub> <span class="rm">Bilinear</span>(<b>F</b><sub><i>l</i></sub>, <i>π</i><sub><i>l</i></sub>(<b>v</b><sub><i>i</i></sub>)) <span class="op">∥</span> <b>h</b><sub><i>i</i></sub><sup>mesh</sup> ]<span class="op">∈</span>ℝ<sup>1283</sup></div><div class="mnote shape">首轮：256+512+512 = 1280 维图像特征 ∥ 3 维自身特征 → <b>H</b><sup>in</sup> ∈ ℝ<sup><i>N</i>×1283</sup></div>',
+      noteHtml: '<b>一句话</b>：不是加权求和，就是把 1280 维图像特征 + 3 维自身坐标硬拼成 1283 维，送进第 4 步图卷积。'
+    },
+    {
+      banner: "步骤 4/6：图卷积沿网格边聚合邻居特征，同时更新 H 与坐标位移 ΔV",
+      title: "帧 4 / 6 · 图卷积网格变形 (Graph Convolution)",
+      tag: "协调移动", ramp: "c-purple",
+      inHtml: '融合特征 <b>H</b><sup>in</sup> ∈ ℝ<sup><i>N</i>×1283</sup>、边集 <span class="cal">E</span>、当前坐标 <b>V</b> ∈ ℝ<sup><i>N</i>×3</sup>',
+      procHtml: '多层 G-ResNet 沿边聚合一阶邻居 <span class="cal">N</span>(<i>i</i>) 更新特征，末层回归每点 3D 位移 Δ<b>v</b><sub><i>i</i></sub>',
+      outHtml: '位移 Δ<b>V</b> ∈ ℝ<sup><i>N</i>×3</sup>、更新坐标 <b>V</b>′ = <b>V</b> + Δ<b>V</b> ∈ ℝ<sup><i>N</i>×3</sup> 及新特征 <b>H</b><sup>mesh</sup> ∈ ℝ<sup><i>N</i>×128</sup>',
+      math: '<div class="mline"><b>h</b><sub><i>i</i></sub><sup>(<i>k</i>+1)</sup><span class="op">=</span><b>W</b><sub>0</sub><b>h</b><sub><i>i</i></sub><sup>(<i>k</i>)</sup><span class="op">+</span><span class="big">Σ</span><sub><i>j</i>∈<span class="cal">N</span>(<i>i</i>)</sub><b>W</b><sub>1</sub><b>h</b><sub><i>j</i></sub><sup>(<i>k</i>)</sup><span class="op">,</span>&nbsp;&nbsp;<b>V</b>′<span class="op">=</span><b>V</b><span class="op">+</span>Δ<b>V</b></div><div class="mnote shape">输出：Δ<b>V</b>, <b>V</b>′ ∈ ℝ<sup><i>N</i>×3</sup>，<b>H</b><sup>mesh</sup> ∈ ℝ<sup><i>N</i>×128</sup>（下轮须用 <b>V</b>′ 重投影）</div>',
+      noteHtml: '<b>一句话</b>：邻居共享权重 <b>W</b><sub>1</sub> 一起算位移，表面才不会撕裂；移动后旧投影作废。'
+    },
+    {
+      banner: "步骤 5/6：图反池化在边中点插新点，同步加密 V 与 H（156 → 628 → 2466）",
+      title: "帧 5 / 6 · 图反池化细分 (Graph Unpooling)",
+      tag: "由粗到细", ramp: "c-purple",
+      inHtml: '变形后网格 (<b>V</b>′, <span class="cal">F</span>) 与节点特征 <b>H</b><sup>mesh</sup> ∈ ℝ<sup><i>N</i>×128</sup>',
+      procHtml: '每条边中点插新点，坐标与特征均取两端平均，三角面一分为四',
+      outHtml: '加密坐标 <b>V</b><sup>(<i>s</i>+1)</sup> ∈ ℝ<sup><i>N</i><sub><i>s</i>+1</sub>×3</sup> 与特征 <b>H</b><sup>(<i>s</i>+1)</sup> ∈ ℝ<sup><i>N</i><sub><i>s</i>+1</sub>×128</sup>（再入步骤 3、4）',
+      math: '<div class="mline"><b>v</b><sub>new</sub><span class="op">=</span><span class="fr"><span><b>v</b><sub><i>i</i></sub><span class="op">+</span><b>v</b><sub><i>j</i></sub></span><span>2</span></span><span class="op">,</span>&nbsp;&nbsp;<b>h</b><sub>new</sub><span class="op">=</span><span class="fr"><span><b>h</b><sub><i>i</i></sub><span class="op">+</span><b>h</b><sub><i>j</i></sub></span><span>2</span></span></div><div class="mnote shape">顶点数：<b>V</b><sup>(0)</sup> ∈ ℝ<sup>156×3</sup> → <b>V</b><sup>(1)</sup> ∈ ℝ<sup>628×3</sup> → <b>V</b><sup>(2)</sup> ∈ ℝ<sup>2466×3</sup></div>',
+      noteHtml: '<b>一句话</b>：加点只增自由度、不改轮廓；靠下一轮变形把新点推向机翼细节（但变不出孔洞）。'
+    },
+    {
+      banner: "步骤 6/6：可微采样算倒角距离，联合拉普拉斯平滑、法向与边长正则训练",
+      title: "帧 6 / 6 · 训练损失函数 (Data Term + 正则化)",
+      tag: "端到端训练", ramp: "c-coral",
+      inHtml: '三阶段预测网格 <span class="cal">M</span><sup>(1..3)</sup> 与真值网格 <span class="cal">M</span><sub>GT</sub>',
+      procHtml: '表面可微采样算双向倒角距离，叠加拉普拉斯平滑、法向一致与边长正则反向传播',
+      outHtml: '标量总损失 <span class="cal">L</span> ∈ ℝ，端到端同时更新 2D CNN 与 3D GCN',
+      math: '<div class="mline"><span class="cal">L</span><span class="op">=</span><span class="cal">L</span><sub>CD</sub>(<i>S</i><sub>1</sub>, <i>S</i><sub>2</sub>)<span class="op">+</span><i>λ</i><sub>1</sub>‖<b>L</b><b>V</b>‖<sub><i>F</i></sub><sup>2</sup><span class="op">+</span><i>λ</i><sub>2</sub><span class="cal">L</span><sub>norm</sub><span class="op">+</span><i>λ</i><sub>3</sub><span class="cal">L</span><sub>edge</sub></div><div class="mnote shape">采样点集：<i>S</i><sub>1</sub>, <i>S</i><sub>2</sub> ⊂ ℝ<sup>3</sup>（点数可不同）&nbsp;·&nbsp; 输出标量：<span class="cal">L</span> ∈ ℝ</div>',
+      noteHtml: '<b>一句话</b>：倒角距离对齐真值点云，正则项利用网格边抑制飞点和尖刺。'
+    }
+  ];
+
+  var curFrame = 1, playing = true, speedMult = 1.0;
+  var frameElapsed = 0, lastTs = null, FRAME_DUR = 4800;
+
+  var svgNS = "http://www.w3.org/2000/svg";
+  var gFaces = document.getElementById("mesh-faces");
+  var gEdges = document.getElementById("mesh-edges");
+  var gSubEdges = document.getElementById("mesh-sub-edges");
+  var gVerts = document.getElementById("mesh-verts");
+  var gSubVerts = document.getElementById("mesh-sub-verts");
+  var gArrows = document.getElementById("mesh-arrows");
+  var gGhost = document.getElementById("gt-ghost");
+  var statText = document.getElementById("mesh-stat");
+  var bannerTxt = document.getElementById("banner-txt");
+  var embedTitle = document.getElementById("embed-title");
+  var embedTag = document.getElementById("embed-tag");
+  var ioIn = document.getElementById("io-in");
+  var ioProc = document.getElementById("io-proc");
+  var ioOut = document.getElementById("io-out");
+  var vhBox = document.getElementById("vh-box");
+  var embedMath = document.getElementById("embed-math");
+  var embedNote = document.getElementById("embed-note");
+  var progBar = document.getElementById("prog-bar");
+  var btnPlay = document.getElementById("btn-play");
+  var btnSpeed = document.getElementById("btn-speed");
+  var pills = document.querySelectorAll(".p2m-pill");
+  var topNodes = document.querySelectorAll(".step-node");
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(svgNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function lerpV(a, b, t) {
+    return a.map(function (p, i) {
+      return [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t];
+    });
+  }
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  function drawMesh(pts, subRatio, showDisp, dispFrom, showLoss, showNbr) {
+    gFaces.innerHTML = ""; gEdges.innerHTML = ""; gSubEdges.innerHTML = "";
+    gVerts.innerHTML = ""; gSubVerts.innerHTML = ""; gArrows.innerHTML = ""; gGhost.innerHTML = "";
+
+    if (showLoss) {
+      gGhost.setAttribute("opacity", "0.78");
+      tris.forEach(function (t) {
+        var d = "M" + fineV[t[0]][0] + " " + (fineV[t[0]][1] - 8) +
+                " L" + fineV[t[1]][0] + " " + (fineV[t[1]][1] - 8) +
+                " L" + fineV[t[2]][0] + " " + (fineV[t[2]][1] - 8) + " Z";
+        el("path", { d: d, fill: "none", stroke: "var(--c-teal)", "stroke-width": "1.2", "stroke-dasharray": "3 3" }, gGhost);
+      });
+    } else {
+      gGhost.setAttribute("opacity", "0");
+    }
+
+    tris.forEach(function (t) {
+      var d = "M" + pts[t[0]][0] + " " + pts[t[0]][1] +
+              " L" + pts[t[1]][0] + " " + pts[t[1]][1] +
+              " L" + pts[t[2]][0] + " " + pts[t[2]][1] + " Z";
+      el("path", { d: d, fill: "var(--c-purple-fill)", "fill-opacity": "0.55", stroke: "none" }, gFaces);
+    });
+
+    edges.forEach(function (e) {
+      var isNbrEdge = showNbr && ((e[0] === 3 && (e[1] === 1 || e[1] === 4 || e[1] === 5 || e[1] === 7)) || (e[1] === 3 && (e[0] === 1 || e[0] === 4 || e[0] === 5 || e[0] === 7)));
+      el("line", {
+        x1: pts[e[0]][0], y1: pts[e[0]][1],
+        x2: pts[e[1]][0], y2: pts[e[1]][1],
+        stroke: isNbrEdge ? "var(--c-coral)" : "var(--c-purple-stroke)",
+        "stroke-width": isNbrEdge ? "2.4" : "1.3"
+      }, gEdges);
+    });
+
+    if (subRatio > 0) {
+      tris.forEach(function (t) {
+        var m01 = [(pts[t[0]][0] + pts[t[1]][0]) / 2, (pts[t[0]][1] + pts[t[1]][1]) / 2];
+        var m12 = [(pts[t[1]][0] + pts[t[2]][0]) / 2, (pts[t[1]][1] + pts[t[2]][1]) / 2];
+        var m20 = [(pts[t[2]][0] + pts[t[0]][0]) / 2, (pts[t[2]][1] + pts[t[0]][1]) / 2];
+        [[m01, m12], [m12, m20], [m20, m01]].forEach(function (sp) {
+          el("line", {
+            x1: sp[0][0], y1: sp[0][1], x2: sp[1][0], y2: sp[1][1],
+            stroke: "var(--c-coral)", "stroke-width": "0.9", "stroke-opacity": (subRatio * 0.8).toFixed(2)
+          }, gSubEdges);
+        });
+      });
+      edges.forEach(function (e) {
+        var mx = (pts[e[0]][0] + pts[e[1]][0]) / 2;
+        var my = (pts[e[0]][1] + pts[e[1]][1]) / 2;
+        el("circle", { cx: mx, cy: my, r: 2.6 * subRatio, fill: "var(--c-coral)", opacity: (subRatio * 0.9).toFixed(2) }, gSubVerts);
+      });
+    }
+
+    pts.forEach(function (p, i) {
+      var hl = (curFrame === 2 && (i === 0 || i === 5 || i === 6 || i === 9)) || (showNbr && i === 3);
+      el("circle", { cx: p[0], cy: p[1], r: hl ? 4.4 : 3, fill: hl ? "var(--c-coral)" : "var(--c-purple)" }, gVerts);
+    });
+
+    if (showDisp && dispFrom) {
+      [0, 5, 6, 9, 10].forEach(function (idx) {
+        var p0 = dispFrom[idx], p1 = pts[idx];
+        if ((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1]) > 9) {
+          el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: "var(--c-coral)", "stroke-width": "1.6", "marker-end": "url(#arr)" }, gArrows);
+        }
+      });
+    }
+
+    if (showLoss) {
+      [5, 9].forEach(function (idx) {
+        el("line", { x1: pts[idx][0], y1: pts[idx][1], x2: fineV[idx][0], y2: fineV[idx][1] - 8, stroke: "var(--c-coral)", "stroke-width": "1.8" }, gArrows);
+      });
+      el("line", { x1: 510, y1: 206, x2: 506, y2: 182, stroke: "var(--c-teal)", "stroke-width": "1.6", "marker-end": "url(#arr)" }, gArrows);
+      el("line", { x1: 484, y1: 212, x2: 480, y2: 188, stroke: "var(--c-teal)", "stroke-width": "1.6", "marker-end": "url(#arr)" }, gArrows);
+    }
+  }
+
+  function applyFrameMeta(f) {
+    var d = framesData[f];
+    for (var i = 0; i < pills.length; i++) pills[i].classList.toggle("active", i === f);
+    for (var j = 0; j < topNodes.length; j++) {
+      topNodes[j].setAttribute("class", "step-node " + (j === f ? d.ramp : "c-gray"));
+    }
+    bannerTxt.textContent = d.banner;
+    embedTitle.textContent = d.title;
+    embedTag.textContent = d.tag;
+    embedTag.className = "chip " + d.ramp;
+    ioIn.innerHTML = d.inHtml;
+    ioProc.innerHTML = d.procHtml;
+    ioOut.innerHTML = d.outHtml;
+    vhBox.classList.toggle("show", f === 1);
+    embedMath.innerHTML = d.math;
+    embedNote.innerHTML = d.noteHtml;
+  }
+
+  function updateAnim(f, p) {
+    progBar.style.width = (p * 100).toFixed(1) + "%";
+
+    var scan = document.getElementById("cnn-scan");
+    var sampleGrp = document.getElementById("sample-points");
+    var cnnSum = document.getElementById("cnn-summary-card");
+    var tmplCard = document.getElementById("tmpl-input-card");
+    var initOv = document.getElementById("init-steps-overlay");
+    var bridge = document.getElementById("bridge-layer");
+    var fms = [document.getElementById("fm0"), document.getElementById("fm1"), document.getElementById("fm2"), document.getElementById("fm3")];
+
+    scan.setAttribute("opacity", f === 0 ? "0.95" : "0.15");
+    if (f === 0) {
+      scan.setAttribute("x", (36 + p * 74).toFixed(1));
+      scan.setAttribute("y", (132 + Math.sin(p * Math.PI * 3) * 20 + 20).toFixed(1));
+    }
+
+    fms.forEach(function (fm, idx) {
+      var active = f === 0 ? (p * 4 > idx) : (f === 2);
+      fm.setAttribute("stroke-width", active ? "2.2" : "1.1");
+      fm.setAttribute("opacity", (f === 0 || f === 2 || f === 3) ? "1" : "0.55");
+    });
+
+    cnnSum.setAttribute("opacity", (f !== 1 && f !== 2) ? "1" : "0");
+    tmplCard.setAttribute("opacity", f === 1 ? "1" : "0");
+    sampleGrp.setAttribute("opacity", f === 2 ? "1" : "0");
+    initOv.setAttribute("opacity", f === 1 ? "1" : "0");
+
+    if (f === 2) {
+      var dot = document.getElementById("interp-dot");
+      dot.setAttribute("cx", (146 + Math.sin(p * Math.PI * 2) * 18).toFixed(1));
+      dot.setAttribute("cy", (292 + Math.cos(p * Math.PI * 2) * 8).toFixed(1));
+    }
+
+    bridge.setAttribute("opacity", f === 2 ? "1" : (f === 3 ? "0.45" : "0.14"));
+
+    if (f === 0) {
+      gFaces.innerHTML = ""; gEdges.innerHTML = ""; gSubEdges.innerHTML = "";
+      gVerts.innerHTML = ""; gSubVerts.innerHTML = ""; gArrows.innerHTML = ""; gGhost.innerHTML = "";
+      statText.textContent = "右路将在第 2 步独立初始化椭球模板";
+    } else if (f === 1) {
+      var shift = ease(Math.min(1, p * 1.4));
+      var shifted = ellipV.map(function (pt) { return [pt[0] - 16 * (1 - shift), pt[1] + 6 * (1 - shift)]; });
+      drawMesh(shifted, 0, false, null, false, false);
+      statText.textContent = "输出：V⁽⁰⁾ = H⁽⁰⁾ ∈ ℝ¹⁵⁶ˣ³（拓扑 ℱ⁽⁰⁾ 不变）";
+    } else if (f === 2) {
+      drawMesh(ellipV, 0, false, null, false, false);
+      statText.textContent = "两路汇合：V 算 π(vᵢ) → H 扩为 N×1283";
+    } else if (f === 3) {
+      var t = ease(Math.min(1, p * 1.15));
+      drawMesh(lerpV(ellipV, planeV, t), 0, true, ellipV, false, true);
+      statText.textContent = "输出：ΔV ∈ ℝᴺˣ³，V′ = V + ΔV";
+    } else if (f === 4) {
+      var subR = Math.min(1, p * 1.8);
+      var refT = ease(Math.max(0, (p - 0.42) / 0.58));
+      drawMesh(lerpV(planeV, fineV, refT), subR, false, null, false, false);
+      statText.textContent = p < 0.45 ? "边中点加点：156 → 628 → 2466 顶点" : "再经第 3/4 步精细变形出机翼";
+    } else if (f === 5) {
+      drawMesh(fineV, 0.35, false, null, true, false);
+      statText.textContent = "虚线 = 真值 · 红线 = 倒角距离 · 绿箭头 = 法向对齐";
+    }
+  }
+
+  function setFrame(f) {
+    curFrame = (f + 6) % 6;
+    frameElapsed = 0;
+    applyFrameMeta(curFrame);
+    updateAnim(curFrame, 0.18);
+  }
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = (ts - lastTs) * speedMult;
+    lastTs = ts;
+    if (playing) {
+      frameElapsed += dt;
+      if (frameElapsed >= FRAME_DUR) {
+        frameElapsed = 0;
+        curFrame = (curFrame + 1) % 6;
+        applyFrameMeta(curFrame);
+      }
+    } else {
+      frameElapsed = (frameElapsed + dt * 0.35) % FRAME_DUR;
+    }
+    updateAnim(curFrame, frameElapsed / FRAME_DUR);
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById("btn-prev").onclick = function () { playing = false; btnPlay.textContent = "播放"; setFrame(curFrame - 1); };
+  document.getElementById("btn-next").onclick = function () { playing = false; btnPlay.textContent = "播放"; setFrame(curFrame + 1); };
+  btnPlay.onclick = function () { playing = !playing; btnPlay.textContent = playing ? "暂停" : "播放"; };
+  btnSpeed.onclick = function () {
+    speedMult = speedMult === 1.0 ? 0.6 : 1.0;
+    btnSpeed.textContent = speedMult === 1.0 ? "0.6x 慢放" : "1.0x 原速";
+  };
+  for (var i = 0; i < pills.length; i++) {
+    (function (idx) { pills[idx].onclick = function () { setFrame(idx); }; })(i);
+  }
+  for (var j = 0; j < topNodes.length; j++) {
+    (function (idx) { topNodes[idx].onclick = function () { setFrame(idx); }; })(j);
+  }
+
+  applyFrameMeta(1);
+  updateAnim(1, 0.2);
+  requestAnimationFrame(tick);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
