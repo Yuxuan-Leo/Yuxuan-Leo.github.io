@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pixel2mesh_ablation_animated</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Pixel2Mesh 消融对比动图：去掉感知池化、图反池化或邻接聚合各自会出什么问题</h2>
+<style>
+  .abl-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+  .abl-legend { font-size:12px; color:var(--text-muted); margin-left:auto; }
+  .abl-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; }
+  .abl-panel { border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--surface-1); }
+  .abl-head { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }
+  .abl-title { font-size:12.5px; font-weight:500; color:var(--text-primary); }
+  .abl-cap { font-size:12px; line-height:1.5; color:var(--text-secondary); margin:6px 0 0; }
+  .abl-panel svg { display:block; width:100%; }
+</style>
+
+<div class="abl-bar">
+  <button id="abl-play" type="button" class="primary">暂停</button>
+  <button id="abl-slow" type="button">0.6x 慢放</button>
+  <span class="abl-legend">虚线＝照片真实轮廓 · 紫网＝预测网格 · 红点＝外圈顶点</span>
+</div>
+
+<div class="abl-grid" id="abl-grid"></div>
+
+<script>
+(function () {
+  var TAU = Math.PI * 2;
+
+  /* 目标飞机俯视图轮廓（星形域，极坐标可填充） */
+  var HALF = [
+    [1.15, 0], [0.62, 0.055], [0.30, 0.085], [-0.30, 0.68],
+    [-0.52, 0.92], [-0.64, 0.88], [-0.46, 0.52], [-0.20, 0.18],
+    [-0.75, 0.30], [-1.10, 0.38], [-1.15, 0.05], [-1.15, 0]
+  ];
+  var POLY = HALF.slice();
+  for (var i = HALF.length - 2; i >= 1; i--) POLY.push([HALF[i][0], -HALF[i][1]]);
+
+  /* 预计算 R(θ)：沿 θ 方向到轮廓的距离表 */
+  var NT = 720, RT = new Float32Array(NT);
+  (function () {
+    for (var k = 0; k < NT; k++) {
+      var th = k / NT * TAU, dx = Math.cos(th), dy = Math.sin(th), best = 1e9;
+      for (var e2 = 0; e2 < POLY.length; e2++) {
+        var P = POLY[e2], Q = POLY[(e2 + 1) % POLY.length];
+        var ex = Q[0] - P[0], ey = Q[1] - P[1];
+        var den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        var t = (P[0] * ey - P[1] * ex) / den;
+        var s = (P[0] * dy - P[1] * dx) / den;
+        if (t > 0 && s >= 0 && s <= 1 && t < best) best = t;
+      }
+      RT[k] = best < 1e8 ? best : 0.4;
+    }
+  })();
+  function Rplane(th) {
+    var u = (((th % TAU) + TAU) % TAU) / TAU * NT;
+    var i0 = Math.floor(u) % NT, i1 = (i0 + 1) % NT, f = u - Math.floor(u);
+    return RT[i0] * (1 - f) + RT[i1] * f;
+  }
+  var AE = 1.02, BE = 0.52;
+  function Rell(th) {
+    var c = Math.cos(th), s = Math.sin(th);
+    return 1 / Math.sqrt((c * c) / (AE * AE) + (s * s) / (BE * BE));
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function smoothstep(a, b, x) {
+    var t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function easeIO(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+  var CX = 150, CY = 105, SC = 100;
+  function px(x) { return (CX + SC * x).toFixed(1); }
+  function py(y) { return (CY - SC * y).toFixed(1); }
+  function P(v) { return px(v[0]) + " " + py(v[1]); }
+
+  /* 四个消融面板配置 */
+  var panelsCfg = [
+    { title: "对照 · 完整 Pixel2Mesh", chip: "池化＋聚合＋细分", chipCls: "chip c-purple",
+      cap: "采样给局部证据、聚合管协同、细分给分辨率：轮廓贴住照片，翼尖薄而尖。",
+      I: 20, J: 6, mode: "full", dotClr: "var(--c-purple)", meshW: 1 },
+    { title: "A · 去掉感知特征池化", chip: "只剩全局向量", chipCls: "chip c-coral",
+      cap: "顶点拿不到自己头顶的像素证据，只能整体背“飞机平均长相”：歪斜 15°、机翼短粗、对不齐照片。",
+      I: 20, J: 6, mode: "pool", dotClr: "var(--c-purple)", meshW: 1 },
+    { title: "B · 去掉图反池化", chip: "顶点数锁死(示意156)", chipCls: "chip c-coral",
+      cap: "永远只有稀疏顶点：机身能对上，但细机翼糊成厚板，翼尖与尾根被直弦切平。",
+      I: 12, J: 3, mode: "unpool", dotClr: "var(--c-coral)", meshW: 1.5 },
+    { title: "C · 去掉邻接聚合", chip: "N(i) 断开", chipCls: "chip c-coral",
+      cap: "各顶点只按自己的采样独立乱动：表面撕裂、三角形自交、长出尖刺，正则也难完全拉回。",
+      I: 20, J: 6, mode: "adj", dotClr: "var(--c-coral)", meshW: 1 }
+  ];
+
+  var grid = document.getElementById("abl-grid");
+  var svgNS = "http://www.w3.org/2000/svg";
+  function S(tag, at, style) {
+    var el = document.createElementNS(svgNS, tag);
+    for (var k in at) el.setAttribute(k, at[k]);
+    if (style) el.setAttribute("style", style);
+    return el;
+  }
+
+  /* 静态真值轮廓虚线路径 */
+  var ghostD = "M";
+  POLY.forEach(function (pt, i) { ghostD += (i ? "L" : "") + px(pt[0]) + " " + py(pt[1]); });
+  ghostD += "Z";
+
+  var panels = panelsCfg.map(function (cfg) {
+    var panel = document.createElement("div");
+    panel.className = "abl-panel";
+    var head = document.createElement("div");
+    head.className = "abl-head";
+    var t = document.createElement("span");
+    t.className = "abl-title";
+    t.textContent = cfg.title;
+    var chip = document.createElement("span");
+    chip.className = cfg.chipCls;
+    chip.textContent = cfg.chip;
+    head.appendChild(t); head.appendChild(chip);
+    var svg = S("svg", { viewBox: "0 0 300 210", role: "img" });
+    var ghost = S("path", { d: ghostD },
+      "fill:none;stroke:var(--c-teal);stroke-width:1.6;stroke-dasharray:5 4;opacity:0.7");
+    svg.appendChild(ghost);
+    var mesh = S("path", { d: "" },
+      "fill:none;stroke:var(--c-purple);stroke-width:" + cfg.meshW + ";opacity:0.9;stroke-linejoin:round");
+    svg.appendChild(mesh);
+    var dotsG = S("g", {});
+    svg.appendChild(dotsG);
+    var cap = document.createElement("p");
+    cap.className = "abl-cap";
+    cap.textContent = cfg.cap;
+    panel.appendChild(head); panel.appendChild(svg); panel.appendChild(cap);
+    grid.appendChild(panel);
+
+    var I = cfg.I, J = cfg.J, count = I * J;
+    var dots = [];
+    for (var i = 0; i < I; i++) {
+      var c = S("circle", { r: 2.6 }, "fill:" + cfg.dotClr + ";opacity:0.95");
+      dotsG.appendChild(c);
+      dots.push(c);
+    }
+
+    var jparam = null;
+    if (cfg.mode === "adj") {
+      var rnd = mulberry32(20240612);
+      jparam = new Array(count);
+      for (var k = 0; k < count; k++) {
+        jparam[k] = {
+          a: (rnd() < 0.07 ? 1.8 : 0.45 + rnd() * 0.75),
+          w1: 2 + rnd() * 3, w2: 2 + rnd() * 3,
+          p1: rnd() * TAU, p2: rnd() * TAU
+        };
+      }
+    }
+
+    return { cfg: cfg, I: I, J: J, mesh: mesh, dots: dots, jparam: jparam };
+  });
+
+  function frameVertices(p, e, gtS) {
+    var I = p.I, J = p.J;
+    var pts = new Array(I * J + 1);
+    var mode = p.cfg.mode;
+    for (var j = 1; j <= J; j++) {
+      var s = j / J;
+      for (var i = 0; i < I; i++) {
+        var th = i / I * TAU;
+        var rE = Rell(th);
+        var ex = s * rE * Math.cos(th), ey = s * rE * Math.sin(th);
+        var tx, ty;
+        if (mode === "pool") {
+          var rT = 0.45 * Rplane(th - 0.26) + 0.55 * rE;
+          tx = 0.07 * e + s * rT * Math.cos(th);
+          ty = 0.05 * e + s * rT * Math.sin(th);
+        } else {
+          var rP = Rplane(th);
+          tx = s * rP * Math.cos(th);
+          ty = s * rP * Math.sin(th);
+        }
+        var x = ex + (tx - ex) * e, y = ey + (ty - ey) * e;
+        if (mode === "adj") {
+          var jp = p.jparam[(j - 1) * I + i];
+          x += e * 0.13 * jp.a * Math.sin(jp.w1 * gtS + jp.p1) + e * 0.10 * s * Math.sin(3 * th + 1.2);
+          y += e * 0.13 * jp.a * Math.cos(jp.w2 * gtS + jp.p2);
+        }
+        pts[(j - 1) * I + i] = [CX + SC * x, CY - SC * y];
+      }
+    }
+    pts[I * J] = mode === "pool" ? [CX + SC * 0.07 * e, CY - SC * 0.05 * e] : [CX, CY];
+    return pts;
+  }
+
+  function buildPath(p, pts) {
+    var I = p.I, J = p.J, d = "", i, j;
+    for (j = 1; j <= J; j++) {
+      d += "M";
+      for (i = 0; i < I; i++) d += (i ? "L" : "") + P(pts[(j - 1) * I + i]);
+      d += "Z";
+    }
+    for (i = 0; i < I; i++) {
+      d += "M" + P(pts[I * J]);
+      for (j = 1; j <= J; j++) d += "L" + P(pts[(j - 1) * I + i]);
+    }
+    for (j = 2; j <= J; j++) {
+      for (i = 0; i < I; i++) {
+        d += "M" + P(pts[(j - 1) * I + i]) + "L" + P(pts[(j - 2) * I + ((i + 1) % I)]);
+      }
+    }
+    return d;
+  }
+
+  function update(e, gtS) {
+    panels.forEach(function (p) {
+      var pts = frameVertices(p, e, gtS);
+      p.mesh.setAttribute("d", buildPath(p, pts));
+      var I = p.I, J = p.J;
+      for (var i = 0; i < I; i++) {
+        var v = pts[(J - 1) * I + i];
+        p.dots[i].setAttribute("cx", v[0]);
+        p.dots[i].setAttribute("cy", v[1]);
+      }
+    });
+  }
+
+  var CYC = 5200;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduceMotion;
+  var speed = 1;
+  var gt = reduceMotion ? CYC * 0.35 : 0;
+  var lastTs = null;
+
+  var btnPlay = document.getElementById("abl-play");
+  var btnSlow = document.getElementById("abl-slow");
+  if (reduceMotion) btnPlay.textContent = "播放";
+
+  function currentE() {
+    var t = (gt % CYC) / CYC;
+    return easeIO(smoothstep(0, 0.55, t)) * (1 - smoothstep(0.85, 1, t));
+  }
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = ts - lastTs;
+    lastTs = ts;
+    if (playing) {
+      gt += dt * speed;
+      update(currentE(), gt / 1000);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.onclick = function () {
+    playing = !playing;
+    btnPlay.textContent = playing ? "暂停" : "播放";
+  };
+  btnSlow.onclick = function () {
+    speed = speed === 1 ? 0.6 : 1;
+    btnSlow.textContent = speed === 1 ? "0.6x 慢放" : "1.0x 原速";
+  };
+
+  update(currentE(), gt / 1000);
+  requestAnimationFrame(tick);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
