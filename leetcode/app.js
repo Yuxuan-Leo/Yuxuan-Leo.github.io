@@ -229,6 +229,8 @@
       var p = it.path || [it.tag];
       if (p[0] === active && p[1] && mids.indexOf(p[1]) < 0) mids.push(p[1]);
     });
+    var MID_LAST = ["评测指标"];
+    mids.sort(function (a, b) { var ia = MID_LAST.indexOf(a), ib = MID_LAST.indexOf(b); if (ia >= 0 || ib >= 0) return (ia < 0 ? 0 : 1) - (ib < 0 ? 0 : 1); return 0; });
     if (mids.length) {
       sub.hidden = false;
       sub.innerHTML = ["全部"].concat(mids).map(function (m) {
