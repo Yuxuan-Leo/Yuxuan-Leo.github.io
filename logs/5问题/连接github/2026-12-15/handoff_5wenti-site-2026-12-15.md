@@ -1,4 +1,4 @@
-﻿# Handoff · 5问题 / 连接github · 2026-12-15
+# Handoff · 5问题 / 连接github · 2026-12-15
 
 ## 仓库与路径
 - 个人站点：`https://github.com/Yuxuan-Leo/Yuxuan-Leo.github.io`，本地 `E:\temp\5问题\_gh\site`，线上 <https://yuxuan-leo.github.io/>；动画子站 <https://yuxuan-leo.github.io/leetcode/>
@@ -23,3 +23,10 @@
 - 会话原始 `*.jsonl.zstd` 未导出（DSH 会话目录被保护），logs 里只有 summary/handoff。
 - PPL 页、优化器页、Pixel2Mesh 合并页均已线上验证 200；无未提交改动。
 - 版权：课程资料仓库仅校内学习使用，勿放公开站点；站点里的动画均为手写 HTML，可直接公开。
+
+## 补记（2026-12-16）· CSC5041 数据库参考卷
+- 用户转发助教 `final exam reference.zip`（3.1 MB），已归档到 `cuhksz/CSC5041/Final Exam Reference/`：2023-2024 / 2024-2025 / 2025-2026 三套参考卷、`2023 数据库原理与系统期末考试评分细则.docx`、`2024 期末考试答案.pptx`、`2025 期末考试答案.docx`、`Quiz_1_Solutions.pdf`、`Quiz_2_Solutions.pdf`。
+- 新增 `2025-2026 期末试卷解析.md`（逐题解析 + 参考答案勘误）与目录 `README.md`；更新 `CSC5041/README.md` 与根 `README.md`（选课攻略里“这里没放”已改为指向该目录）。
+- 助教原话：**参考答案很不好，只有 2025-2026 的卷子可以真的参考**；该卷卷首为 **Exam Paper of SJTU (2025-2026-1)**（外校参考卷）。
+- cuhksz 提交 `0de4eeb` 已推到 `origin/main`（文件经 GitHub API 核对存在）；站点无页面/data 改动，无需 Pages 校验。
+- 推送经验：本机 git 用 credential manager 时 MSYS `sh.exe` 报 `couldn't create signal pipe Win32 error 5`，改用 `GIT_ASKPASS` 指向输出 `gh auth token` 的临时 cmd 脚本并 `-c credential.helper=` 推送成功。
