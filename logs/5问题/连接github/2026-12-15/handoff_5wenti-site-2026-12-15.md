@@ -68,3 +68,9 @@
 - 同学 A 再补一句：「B是unfitting，早停」。第 2 题已知选项：A/C = overfitting + 方法；B = unfitting，早停（D 待补）。
 - MD/TeX/PDF 已更新：§1.1 单选 2 补入，附录 A 增至 72 条；PDF 仍 11 页。
 - cuhksz 新提交已推送 origin/main。
+
+## 补记（2026-12-16）· AIR5011 期末回忆：第 2 题 D 选项 + 分值确认
+- 同学 A 再补：第 2 题「D是unfitting，加一个方法但是这个是对的方法是哪个方法忘了」；并给出算分原话「16*4+6*6」「分值」→ 即 **16 道选择题×4 分 + 6 道大题×6 分 = 100 分**。
+- 依据该算分把大题整理为 6 个主题（推测对应 6 道大题，题号待题干确认）：Transformer encoder/decoder、ViT 特征融合、GCN、Faster R-CNN、LSTM（含简化版）、word2vec；原文把 2.3 拆成 GCN 与 Faster R-CNN 两节并重新编号，P1 表分值改为 4 分/题（64 分）与 6 分/题（36 分）。
+- MD/TeX/PDF 已更新：待补清单勾掉题量与分值，新增「第 2 题正确答案与方法」待补；附录 A 增至 75 条（D 选项、16*4+6*6、分值）。PDF 仍 11 页。
+- cuhksz 提交 `2cbf216` 已推送 origin/main；站点无页面/data 改动，无需 Pages 校验。
