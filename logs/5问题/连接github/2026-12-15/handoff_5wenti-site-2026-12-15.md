@@ -30,3 +30,14 @@
 - 助教原话：**参考答案很不好，只有 2025-2026 的卷子可以真的参考**；该卷卷首为 **Exam Paper of SJTU (2025-2026-1)**（外校参考卷）。
 - cuhksz 提交 `0de4eeb` 已推到 `origin/main`（文件经 GitHub API 核对存在）；站点无页面/data 改动，无需 Pages 校验。
 - 推送经验：本机 git 用 credential manager 时 MSYS `sh.exe` 报 `couldn't create signal pipe Win32 error 5`，改用 `GIT_ASKPASS` 指向输出 `gh auth token` 的临时 cmd 脚本并 `-c credential.helper=` 推送成功。
+
+## 补记（2026-12-16）· AIR5011 深度学习资料与期末回忆
+- 用户任务：把 `bb2/AIR5011` 的深度学习资料并入库、更新 README、把同学回忆整理成 MD + LaTeX PDF（PDF 第 1 页为题目与分值，暂不加独立计算题板块；后续还会补充细节）。
+- cuhksz 改动（提交 `4c8a933` 已推送 `origin/main`）：
+  - 新增 `AIR5011/Assignments/一些QA.txt`（Final Project 论文复现问答）。
+  - 新增 `AIR5011/复习手册/AIR5011_期末复习讲义_完整版(1).pdf`；把原先散在 `AIR5011/` 根目录的 `DL期末复习手册.pdf`、`DLAndApps Sample Exam 2025(1).pdf` 一并挪入 `复习手册/`（Git 识别为 rename）。
+  - 新增 `AIR5011/exam回忆/AIR5011 期末考试回忆.{md,pdf,tex}`：PDF 6 页（XeLaTeX + ctex），P1 为题目与分值速览（题量按「16 单选 + 6 多选」记录，多数题号/分值暂标待补），附录 A 逐条保留 65 条聊天原话；正文不做任何补题、不加计算题板块。
+  - 刷新 `AIR5011/README.md`（补全 19 份 Content、更新复习/回忆目录表）与根 `README.md` 的 AIR5011 一行。
+- 参考：`AIR5011_期末复习讲义_完整版(1).pdf` 31 页（Topic 1 笔记 + Topic 2–10 全课件 + 22 道模拟题 + 2025 样卷精讲）；`DL期末复习手册.pdf` 97 页。
+- 待补：同学回忆的题号、分值、题干/选项、「lom」指标等，用户稍后会继续补充。
+- 经验：MiKTeX 的 `xelatex` 配 `ctexart` `fontset=windows` 可直接编译中文；长表格用 `longtable`，编译后删 `.aux/.log/.out` 再提交。

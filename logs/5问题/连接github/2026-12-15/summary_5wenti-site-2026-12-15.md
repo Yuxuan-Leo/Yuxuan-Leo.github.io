@@ -13,6 +13,7 @@
 
 ## 补记（2026-12-16）
 - CSC5041：助教发的 `final exam reference.zip` 归档到 cuhksz `CSC5041/Final Exam Reference/`（三套参考卷 + 评分细则/答案 + Quiz 1/2 标准答案），并新增 `2025-2026 期末试卷解析.md`；更新两级 README；cuhksz 提交 `0de4eeb` 已推送。助教说只有 2025-2026 卷真能参考，卷首为 SJTU 参考卷。
+- AIR5011：把 `bb2/AIR5011` 的 `一些QA.txt`、`AIR5011_期末复习讲义_完整版(1).pdf` 并入 cuhksz，复习 PDF 统一收进 `复习手册/`；新增 `exam回忆/AIR5011 期末考试回忆.md`、`.tex`、`.pdf`（6 页，P1 题目与分值、附录 65 条原话、待补清单）；更新两级 README；cuhksz 提交 `4c8a933` 已推送。
 
 ## 约定
 - 新条目一律 `assets/<方向>/<子目录>/`，`data.js` 写相对路径并带 `?v=日期-序号`；`index.html` 同步 bump `data.js?v`
