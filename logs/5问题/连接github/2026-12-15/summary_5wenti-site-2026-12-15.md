@@ -39,3 +39,9 @@
 - 同学 A 补充第 2 题（训练/测试错误率都高、早停还是加大学习率）的选项记忆：「第二题选项我记得」→「AC，是overfiting，然后后面加一个方法」。
 - MD/TeX/PDF 已更新：§1.1 单选 2 补入该原话，附录 A 增至 71 条；PDF 由 10 页增至 11 页。
 - cuhksz 新提交已推送 origin/main。
+
+## 补记（2026-12-16）· AIR5011 期末回忆：第 2 题 B 选项
+
+- 同学 A 再补一句：「B是unfitting，早停」。第 2 题已知选项：A/C = overfitting + 方法；B = unfitting，早停（D 待补）。
+- MD/TeX/PDF 已更新：§1.1 单选 2 补入，附录 A 增至 72 条；PDF 仍 11 页。
+- cuhksz 新提交已推送 origin/main。
