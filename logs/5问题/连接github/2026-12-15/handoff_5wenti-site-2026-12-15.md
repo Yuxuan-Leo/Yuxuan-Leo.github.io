@@ -124,3 +124,4 @@
 - 用户补充 CIE6004 选课信息：韩老师口碑反转？倒数第二节课透露考试题；根 README 的 CIE6004 条目已补上这句话；cuhksz 提交 `6aa5364` 已推送。
 - 用户要求暂时去掉 GitHub 个人主页（Yuxuan-Leo/Yuxuan-Leo）README 的 Homepage 链接；只保留邮箱；profile 仓库提交 `44d8982` 已推送。站点无改动。
 - 用户要求把 `bb1/AIR5023` 传到 cuhksz：新增 `AIR5023 机器人数学基础/`，含 `course_content/`（20 份讲义 + 三次作业题目/答案）、`作业/`（HW1–HW3 解答与 LaTeX）、`开卷参考/`（3 份开卷复习 PDF + `课件译文/` 的 PDF/MD/分篇/逐页/LaTeX）；`_bb_sync/` 按 `.gitignore` 未纳入；重写课程 README 目录说明，根 README 结构表与选课攻略 AIR5023 条目同步更新。cuhksz 提交 `8ccd69f` 已推送。
+- 用户补 CIE6004 选课提醒：作业一定认真写，助教真的会一个个看（有同学因此只拿到 80 来分，血亏）；根 README 的 CIE6004 条目已加粗写入；cuhksz 提交 `5a88c72` 已推送。
