@@ -41,3 +41,11 @@
 - 参考：`AIR5011_期末复习讲义_完整版(1).pdf` 31 页（Topic 1 笔记 + Topic 2–10 全课件 + 22 道模拟题 + 2025 样卷精讲）；`DL期末复习手册.pdf` 97 页。
 - 待补：同学回忆的题号、分值、题干/选项、「lom」指标等，用户稍后会继续补充。
 - 经验：MiKTeX 的 `xelatex` 配 `ctexart` `fontset=windows` 可直接编译中文；长表格用 `longtable`，编译后删 `.aux/.log/.out` 再提交。
+
+## 补记（2026-12-16）· AIR5011 期末回忆第 2 版
+
+- 用户补充 8 张同学回忆截图并备注：**中间几张对应大题；最后一张提到的 PDF 指最后做的复习 PDF**。
+- 新增来源：同学 B（大题：Transformer encoder/decoder 与 BERT/GPT-2 的 encoder-only/decoder/encoder-decoder 归类；「VI bird v bird」如何融合图像特征；GCN/图神经网络；Faster R-CNN；LSTM 的门与简化版两个门；word2vec 疑似 CBOW/Skip-gram）、同学 C（选择题：词袋模型、Word2Vec、TP 公式计算、CNN 层数与参数量/步长与填充/给定步长卷积核输入填充计算输出，并说「都是选择」）、闺蜜（ViT、GNN，\"我感觉就是我做的这个pdf里的\"）。
+- 题型口径调整：原按「16 单选 + 6 多选」记录，现按用户备注暂改为 **16 道选择题 + 6 道大题（16+6，待确认）**；选择题中既有单选也有多选（QKV 为多选、GRU 为单选）。计算内容（卷积输出/参数量、TP 公式）都来自选择题回忆，仍不单独设计算题板块。
+- cuhksz/AIR5011/exam回忆/AIR5011 期末考试回忆.{md,tex,pdf} 同步更新：PDF 6 页 → 10 页，新增「§2 大题回忆」、附录 B（同学 B 语音转写）、附录 C（同学 C 逐条）、附录 D（闺蜜）；附录 A 增至 66 条（补尾句「ok」）。原话不纠错，存疑词（VI bird v bird、多远、迭代器计算、work to victor 等）均保留原文并标待确认。
+- cuhksz 提交 10fcdd4 已推送 origin/main；站点无页面/data 改动，无需 Pages 校验。
