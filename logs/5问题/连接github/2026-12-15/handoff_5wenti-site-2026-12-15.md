@@ -127,3 +127,5 @@
 - 用户补 CIE6004 选课提醒：作业一定认真写，助教真的会一个个看（有同学因此只拿到 80 来分，血亏）；根 README 的 CIE6004 条目已加粗写入；cuhksz 提交 `5a88c72` 已推送。
 - 用户指出要的是荧光笔高亮而非加粗；已改为 `<mark>**作业一定认真写**：助教真的会一个个看（有同学因此只拿到 80 来分，血亏）。</mark>`（GitHub 渲染为黄色高亮）；cuhksz 提交 `6eccf96` 已推送。
 - 用户 2026-12-16 补 AIR5058 具身智能选课信息：期中占 30 分，有两个仿真、几次作业和一个 pre；根 README 的 AIR5058 条目已追加「期中占 30 分，有两个仿真、几次作业和一个 pre」；cuhksz 提交 `37d6522` 已推送。
+
+- 2026-12-17：用户交来 `frustum_pointnets_2d_to_3d_box_strict.html`，接入站点 `leetcode/assets/cv/frustum_pointnets.html`，分类 `大模型 / 计算机视觉 / 2D-3D`（新建叶子；原文件即按 2D 框→3D 框组织，没有挪到「目标检测和分割」）。排版调整：容器放宽到 1040px、列表/按钮/公式/标题字号整体放大、桌面详情双栏 1.12fr/1fr、SVG 文字 1.1 倍、≤760px 单列（曾因媒体查询放在第一段 style 被后面的 `.fp7-grid` 基础规则覆盖，已移到第二段 style 之后）。`leetcode/data.js` 新增 Frustum 条目（`assets/cv/frustum_pointnets.html?v=20261217-1`），`leetcode/index.html` 的 `data.js?v=` 从 `20261215-8` bump 到 `20261217-1`。站点提交 `1eef83e` 已推送；线上校验 data.js 含 `2D-3D` 字符串、asset 200（41664 bytes）、index 的 `data.js?v=20261217-1` 生效；本地 1280/390 列表与详情无横向溢出。分类判断：放在 `2D-3D` 合理（Frustum PointNets 的起点就是 2D 检测框 + 视锥），但与现有 `目标检测和分割` 有主题交叉，若以后条目变多可考虑在 `2D-3D` 下再细分或把检测类条目归一。
