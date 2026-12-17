@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>frustum_pointnets_2d_to_3d_box_strict</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}
+#widget-root{max-width:1040px;margin:0 auto;padding:20px 22px 26px}
+.fp7-grid .card{padding:16px 18px}
+</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Frustum PointNets 原理动图（严格几何与比例版）：真实行人尺寸与对称视锥下的六步检测推演</h2>
+<style>
+.fp7{font-family:var(--font-sans);color:var(--text-primary)}
+.fp7-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.fp7-main-title{font-size:20px;font-weight:600;line-height:1.4;color:var(--text-primary)}
+.fp7-stat{font:13px var(--font-mono);color:var(--text-secondary)}
+.fp7-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fp7-tabs button{font-size:14px;padding:8px 13px}
+.fp7-tabs button.active{border-color:var(--c-teal);color:var(--c-teal);font-weight:500}
+.fp7-svg{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1)}
+.fp7-svg text{font-family:var(--font-sans);font-weight:400;fill:var(--text-secondary)}
+.fp7-svg .m{font-family:var(--font-mono)}
+.fp7-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,1fr);gap:14px;margin-top:14px}
+.fp7-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.fp7-list li{display:flex;gap:10px;font-size:15.5px;line-height:1.65;color:var(--text-primary)}
+.fp7-idx{flex:none;width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font:500 12px var(--font-mono);color:var(--text-secondary);margin-top:2px}
+.fp7-eq{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;overflow-x:auto}
+.fp7-eq math{font-size:17px;max-width:100%}
+.fp7-key{margin-top:10px;padding:10px 12px;border-left:3px solid var(--c-teal);background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0;font-size:15px;line-height:1.6;color:var(--text-secondary)}
+.fp7-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.fp7-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fp7-btns button{font-size:14.5px;padding:8px 15px}
+.fp7-prog{height:4px;background:var(--surface-2);border-radius:2px;margin-top:12px;overflow:hidden}
+.fp7-prog i{display:block;height:100%;background:var(--c-teal);width:0}
+</style>
+<style>
+@media (max-width:760px){
+  #widget-root{padding:14px 12px 18px}
+  .fp7-main-title{font-size:18px}
+  .fp7-stat{font-size:12px}
+  .fp7-tabs{gap:6px}
+  .fp7-tabs button{font-size:13px;padding:7px 11px}
+  .fp7-grid{grid-template-columns:1fr;gap:10px}
+  .fp7-list li{font-size:15px;gap:8px}
+  .fp7-key{font-size:14px}
+  .fp7-btns button{font-size:13.5px;padding:8px 12px}
+}
+</style>
+<div class="fp7">
+  <div class="fp7-head">
+    <div class="fp7-main-title">Frustum PointNets：从“带墙的二维框”到完整三维框</div>
+    <div class="fp7-stat" id="fp7Stat">1 / 6 · 播放中</div>
+  </div>
+  <div class="fp7-tabs" id="fp7Tabs">
+    <button class="active" data-i="0">1. 视锥提取</button>
+    <button data-i="1">2. 逐点分割</button>
+    <button data-i="2">3. 中心校正</button>
+    <button data-i="3">4. Amodal 框</button>
+    <button data-i="4">5. 置换不变</button>
+    <button data-i="5">6. 答题总览</button>
+  </div>
+
+  <svg class="fp7-svg" id="fp7Svg" viewBox="0 0 680 340" role="img" aria-label="Frustum PointNets 严格几何与比例动画">
+    <title>Frustum PointNets 三维检测过程动画</title>
+    <desc>按真实行人尺寸 0.5m 宽 1.7m 高在 Z=5m 处严格计算 2D 框 [45,55]×[33,67] 与对称视锥 X/Z∈[-0.05,+0.05]，演示视锥筛点、实例分割去墙、中心校正、Amodal 框回归与置换不变性。</desc>
+    <defs>
+      <marker id="fp7AG" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--text-secondary)"/></marker>
+      <marker id="fp7AT" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--c-teal)"/></marker>
+      <marker id="fp7AC" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--c-coral)"/></marker>
+      <marker id="fp7AP" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--c-purple)"/></marker>
+    </defs>
+    <g id="fp7G"></g>
+  </svg>
+
+  <div class="fp7-grid">
+    <div class="card">
+      <div style="font-size:16px;font-weight:600;line-height:1.5;margin-bottom:10px" id="fp7Title">第 1 步：2D 检测框与对称 3D 视锥提取</div>
+      <ul class="fp7-list" id="fp7Pts">
+        <li><span class="fp7-idx">1</span><span>行人 (0.5m×1.7m) 在光轴 Z=5m 处，投影为 [45,55]×[33,67]（10×34 竖框）。</span></li>
+        <li><span class="fp7-idx">2</span><span>俯视图（fx=100, cx=50）按 u∈[45,55] 展开对称视锥 X/Z∈[−0.05, +0.05]。</span></li>
+        <li><span class="fp7-idx">3</span><span>A(0,0,5) 与墙点 D(0,0,20) 同投中心 (50,50)；B(0.5,0,5) 投在 u=60 被剔除。</span></li>
+      </ul>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="fp7-eq" id="fp7Eq">
+        <math display="block"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>f</mi><mi>x</mi></msub><mfrac><mi>X</mi><mi>Z</mi></mfrac><mo>+</mo><msub><mi>c</mi><mi>x</mi></msub><mo>,</mo><mspace width="10px"/><mi>v</mi><mo>=</mo><msub><mi>f</mi><mi>y</mi></msub><mfrac><mi>Y</mi><mi>Z</mi></mfrac><mo>+</mo><msub><mi>c</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">u=f_x\frac{X}{Z}+c_x,\quad v=f_y\frac{Y}{Z}+c_y</annotation></semantics></math>
+      </div>
+      <div class="fp7-key" id="fp7Key">2D 框宽高比 10:34 与 3D 行人物理尺寸、视锥射线斜率严格自洽。</div>
+    </div>
+  </div>
+
+  <div class="fp7-ctrl">
+    <div class="fp7-btns">
+      <button id="fp7Prev">上一步</button>
+      <button id="fp7Play" class="primary">暂停</button>
+      <button id="fp7Replay">重播本步</button>
+      <button id="fp7Next">下一步</button>
+    </div>
+    <button id="fp7Shuffle" style="display:none">打乱点云行序</button>
+  </div>
+  <div class="fp7-prog"><i id="fp7Bar"></i></div>
+</div>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var G=document.getElementById("fp7G");
+var tabs=Array.prototype.slice.call(document.querySelectorAll("#fp7Tabs button"));
+var btnPrev=document.getElementById("fp7Prev");
+var btnPlay=document.getElementById("fp7Play");
+var btnReplay=document.getElementById("fp7Replay");
+var btnNext=document.getElementById("fp7Next");
+var btnShuffle=document.getElementById("fp7Shuffle");
+var statEl=document.getElementById("fp7Stat");
+var titleEl=document.getElementById("fp7Title");
+var ptsEl=document.getElementById("fp7Pts");
+var eqEl=document.getElementById("fp7Eq");
+var keyEl=document.getElementById("fp7Key");
+var barEl=document.getElementById("fp7Bar");
+
+var TEAL="var(--c-teal)",TEAL_F="var(--c-teal-fill)",TEAL_S="var(--c-teal-stroke)",TEAL_T="var(--c-teal-text)";
+var CORAL="var(--c-coral)",CORAL_F="var(--c-coral-fill)",CORAL_S="var(--c-coral-stroke)",CORAL_T="var(--c-coral-text)";
+var PUR="var(--c-purple)",PUR_F="var(--c-purple-fill)",PUR_S="var(--c-purple-stroke)",PUR_T="var(--c-purple-text)";
+var GRAY="var(--c-gray)",INK="var(--text-primary)",MUT="var(--text-secondary)",BRD="var(--border)",SUR1="var(--surface-1)",SUR2="var(--surface-2)";
+
+function S(tag,attrs,p){
+  if(!p||typeof p.appendChild!=="function")return null;
+  var e=document.createElementNS(NS,tag);
+  for(var k in attrs){if(attrs[k]!=null)e.setAttribute(k,attrs[k]);}
+  p.appendChild(e);
+  return e;
+}
+function T(p,x,y,s,o){
+  o=o||{};
+  if(!p)return null;
+  var a={x:x,y:y,fill:o.c||MUT,"font-size":(o.z||12)*1.1,"text-anchor":o.a||"start",opacity:o.o==null?1:o.o};
+  if(o.m)a["class"]="m";
+  if(o.w)a["font-weight"]=o.w;
+  var e=S("text",a,p);
+  if(e)e.textContent=(s==null?"":String(s));
+  return e;
+}
+function R(p,x,y,w,h,o){
+  o=o||{};
+  return S("rect",{x:x,y:y,width:w,height:h,rx:o.r==null?8:o.r,fill:o.f||"none",stroke:o.k||BRD,"stroke-width":o.sw||1.2,opacity:o.o==null?1:o.o,"stroke-dasharray":o.d||null},p);
+}
+function L(p,x1,y1,x2,y2,o){
+  o=o||{};
+  var pr=o.pr==null?1:o.pr;
+  if(pr<=0||!p)return null;
+  return S("line",{x1:x1,y1:y1,x2:x1+(x2-x1)*pr,y2:y1+(y2-y1)*pr,stroke:o.k||GRAY,"stroke-width":o.w||1.5,opacity:o.o==null?1:o.o,"stroke-dasharray":o.d||null,"marker-end":(o.mk&&pr>0.88)?"url(#"+o.mk+")":null},p);
+}
+function C(p,cx,cy,r,o){
+  o=o||{};
+  return S("circle",{cx:cx,cy:cy,r:r,fill:o.f||TEAL,stroke:o.k||"none","stroke-width":o.sw||1.4,opacity:o.o==null?1:o.o},p);
+}
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function F(t,a,b){return sm((t-a)/(b-a));}
+function M(inner,tex){return '<math display="block"><semantics><mrow>'+inner+'</mrow><annotation encoding="application/x-tex">'+tex+'</annotation></semantics></math>';}
+
+/* Step 1: Realistic 0.5m x 1.7m pedestrian at Z=5m -> u∈[45,55] (10px), v∈[33,67] (34px)
+   Symmetric frustum X/Z ∈ [-0.05, +0.05], perspective wall at Z=20m */
+function draw0(t){
+  var p1=F(t,0.02,0.28),p2=F(t,0.24,0.62),p3=F(t,0.52,0.9);
+  T(G,24,26,"1. RGB 图像平面 (精确 10:34 竖框)",{c:INK,z:12.5,w:500,o:p1});
+  T(G,244,26,"2. 对称视锥俯视图 (X-Z: Z向右, X向下)",{c:INK,z:12.5,w:500,o:p2});
+
+  /* Left: RGB image box x=24..218 (center 121), y=42..278 (center 160) */
+  R(G,24,42,194,236,{f:SUR2,k:BRD,o:p1});
+  /* Perspective ground plane from Z=5 (y=228) receding to Z=20 wall base (y=177) */
+  S("polygon",{points:"26,228 216,228 216,177 26,177",fill:SUR1,stroke:"none",opacity:0.55*p1},G);
+  /* Distant wide building wall at Z=20m: Y∈[-2.65,+0.85] -> v∈[36.75, 54.25] -> y=107..177 */
+  R(G,30,107,182,70,{f:CORAL_F,k:CORAL_S,sw:1,r:2,o:0.8*p1});
+  /* Small perspective brick lines on Z=20m wall to convey 4x distance */
+  L(G,30,130,212,130,{k:CORAL_S,w:0.6,o:0.45*p1});
+  L(G,30,153,212,153,{k:CORAL_S,w:0.6,o:0.45*p1});
+  T(G,121,60,"宽墙 Z=20m (透视远小, 高3.5m)",{a:"middle",z:11,c:CORAL_T,o:p1});
+
+  /* Pedestrian at Z=5m, width=0.5m (40px), height=1.7m (136px), centered at (121,160) -> x=101..141, y=92..228 */
+  C(G,121,106,8,{f:TEAL,k:SUR1,sw:1.3,o:p1});
+  R(G,111,116,20,52,{f:TEAL,k:SUR1,sw:1.1,r:6,o:p1});
+  R(G,113,170,7,54,{f:TEAL,k:SUR1,sw:1.1,r:3,o:p1});
+  R(G,122,170,7,54,{f:TEAL,k:SUR1,sw:1.1,r:3,o:p1});
+
+  /* Exact 40 x 136 (10:34) 2D detection box centered at u=50,v=50 -> (121,160) */
+  R(G,101,92,40,136,{k:TEAL,sw:2,r:2,o:F(t,0.12,0.34)});
+  T(G,121,84,"[45,55]×[33,67] (10×34)",{a:"middle",m:1,z:11,c:TEAL_T,o:F(t,0.14,0.36)});
+  /* Co-projected A and D at exact center (50,50) */
+  C(G,121,160,4,{f:CORAL,k:SUR1,sw:1.2,o:p3});
+  T(G,121,264,"中心 (50,50) 同时命中行人 A 与墙点 D",{a:"middle",z:11,c:CORAL_T,o:p3});
+
+  /* Right: Symmetric Top-Down X-Z Frustum
+     camX = 276, camY = 160; Z scale = 16 px/m; X scale = 90 px/m
+     u∈[45,55] => X/Z ∈ [-0.05, +0.05] */
+  R(G,244,42,412,236,{f:SUR2,k:BRD,o:p2});
+  var camX=276,camY=160;
+  /* Mini axes in top-left empty space */
+  L(G,260,58,296,58,{k:MUT,w:1.2,mk:"fp7AG",o:p2});
+  T(G,301,62,"Z",{m:1,z:11,c:MUT,o:p2});
+  L(G,260,58,260,88,{k:MUT,w:1.2,mk:"fp7AG",o:p2});
+  T(G,256,100,"X",{m:1,z:11,c:MUT,o:p2});
+
+  /* Frustum Z=0..22 (x=276..628), half-width at Z=22 is 1.1m * 90 = 99px -> y=61..259 */
+  var ex=camX+352*p2;
+  var dy=(99)*(ex-camX)/352;
+  S("polygon",{points:camX+","+camY+" "+ex+","+(camY-dy)+" "+ex+","+(camY+dy),fill:TEAL_F,stroke:"none",opacity:0.55*p2},G);
+  L(G,camX,camY,ex,camY-dy,{k:TEAL,w:1.4,d:"5 4",o:p2});
+  L(G,camX,camY,ex,camY+dy,{k:TEAL,w:1.4,d:"5 4",o:p2});
+
+  /* Imaging plane at Z=4 (x=340); rays at Z=4 are X=±0.2m -> ±18px (y=142..178) */
+  var imgX=340;
+  L(G,imgX,64,imgX,256,{k:BRD,w:1.3,o:p2});
+  L(G,imgX,142,imgX,178,{k:TEAL,w:4,o:p2});
+  T(G,352,60,"成像面 u∈[45,55]",{a:"start",z:11,c:MUT,o:p2});
+
+  /* Optical center O */
+  C(G,camX,camY,5.5,{f:INK,o:p2});
+  T(G,camX,camY+20,"光心 O",{a:"middle",z:11,c:MUT,o:p2});
+
+  /* Wall at Z=20 (x=596) */
+  R(G,590,64,12,192,{f:CORAL_F,k:CORAL_S,r:3,o:p2});
+  T(G,610,152,"后方墙",{z:11,c:CORAL_T,o:p2});
+  T(G,610,167,"Z=20",{m:1,z:11,c:CORAL_T,o:p2});
+
+  /* Central sight ray u=50 (X=0) */
+  L(G,camX,camY,596,camY,{k:CORAL,w:1.3,d:"4 3",pr:p3,o:0.85});
+
+  /* Points at exact (X, Z) with 90 px/m lateral and 16 px/m depth:
+     A(0,0,5)    -> (356, 160), u=50 (inside)
+     B(0.5,0,5)  -> (356, 205), u=60 (outside [45,55], frustum bottom at Z=5 is 182.5)
+     C(0.2,0,10) -> (436, 178), u=52 (inside [45,55], frustum bottom at Z=10 is 205)
+     D(0,0,20)   -> (596, 160), u=50 (inside, on wall)
+  */
+  var pts3d=[
+    {x:356,y:160,lbl:"A(0,0,5)",col:TEAL,inF:true,dx:6,dy:-10,anchor:"start"},
+    {x:356,y:205,lbl:"B(0.5,0,5) 框外 u=60",col:GRAY,inF:false,dx:0,dy:18,anchor:"middle"},
+    {x:436,y:178,lbl:"C(0.2,0,10) u=52",col:TEAL,inF:true,dx:8,dy:6,anchor:"start"},
+    {x:596,y:160,lbl:"D(0,0,20)",col:CORAL,inF:true,dx:-12,dy:-10,anchor:"end"}
+  ];
+  var i;
+  for(i=0;i<pts3d.length;i++){
+    var q=pts3d[i],op=F(t,0.48+i*0.08,0.68+i*0.08);
+    if(op<=0)continue;
+    C(G,q.x,q.y,q.inF?5.5:4.5,{f:q.col,k:SUR1,sw:1.4,o:q.inF?op:0.6*op});
+    T(G,q.x+q.dx,q.y+q.dy,q.lbl,{a:q.anchor,m:1,z:11,c:q.inF?(q.col===CORAL?CORAL_T:TEAL_T):MUT,o:op});
+  }
+  /* Realistic pedestrian width dots at Z=5m (X∈[-0.22,+0.22] -> y∈[140,180]) */
+  var ped=[[353,144],[358,151],[354,169],[359,176],[432,172],[440,184]];
+  for(i=0;i<ped.length;i++)C(G,ped[i][0],ped[i][1],3,{f:TEAL,o:0.8*p3});
+  var wall=[[596,80],[596,102],[596,124],[596,184],[596,208],[596,236]];
+  for(i=0;i<wall.length;i++)C(G,wall[i][0],wall[i][1],3.5,{f:CORAL,o:0.8*p3});
+
+  R(G,24,292,632,34,{f:SUR2,k:BRD,o:F(t,0.72,0.95)});
+  T(G,340,313,"0.5m×1.7m 行人在 Z=5m 严格投成 10×34 竖框；A,C,D 在视锥内(n=800)，B 在框外被剔除",{a:"middle",z:11.8,c:INK,o:F(t,0.72,0.95)});
+}
+
+/* Step 2: PointNet Instance Segmentation */
+function draw1(t){
+  var p1=F(t,0.02,0.28),p2=F(t,0.25,0.62),p3=F(t,0.58,0.92);
+  T(G,24,26,"输入：视锥点云 (n=800)",{c:INK,z:12.5,w:500,o:p1});
+  T(G,242,26,"PointNet 逐点实例分割",{c:INK,z:12.5,w:500,o:p2});
+  T(G,480,26,"输出：前景点 (m=260)",{c:INK,z:12.5,w:500,o:p3});
+
+  R(G,24,42,174,236,{f:SUR2,k:BRD,o:p1});
+  var pedPts=[[76,122],[92,134],[80,148],[102,158],[88,176],[98,194],[78,208],[104,224],[84,236]];
+  var wallPts=[[154,78],[162,98],[150,118],[164,138],[156,162],[166,184],[152,206],[162,228],[154,248]];
+  var i;
+  for(i=0;i<pedPts.length;i++)C(G,pedPts[i][0],pedPts[i][1],5,{f:TEAL,o:p1});
+  for(i=0;i<wallPts.length;i++)C(G,wallPts[i][0],wallPts[i][1],5,{f:CORAL,o:p1});
+  T(G,111,264,"行人 + 墙 + 地面",{a:"middle",z:11.5,c:MUT,o:p1});
+
+  L(G,202,156,232,156,{pr:p2,k:GRAY,mk:"fp7AG"});
+  R(G,238,52,196,48,{f:PUR_F,k:PUR_S,o:p2});
+  T(G,336,74,"共享 MLP (每点独立)",{a:"middle",z:12,c:PUR_T,w:500,o:p2});
+  T(G,336,91,"3+k 维 → 局部特征",{a:"middle",m:1,z:11,c:MUT,o:p2});
+
+  L(G,336,102,336,124,{pr:p2,k:PUR,mk:"fp7AP"});
+  R(G,238,128,196,46,{f:SUR2,k:BRD,o:p2});
+  T(G,336,149,"Max Pooling (按通道)",{a:"middle",z:12,c:INK,w:500,o:p2});
+  T(G,336,166,"→ 全局上下文特征",{a:"middle",z:11,c:MUT,o:p2});
+
+  S("path",{d:"M238,76 L220,76 L220,224 L236,224",fill:"none",stroke:PUR,"stroke-width":1.4,"stroke-dasharray":"4 3",opacity:p2},G);
+  L(G,336,176,336,198,{pr:p2,k:GRAY,mk:"fp7AG"});
+  R(G,238,202,196,52,{f:TEAL_F,k:TEAL_S,o:p2});
+  T(G,336,225,"拼接 [局部, 全局] → MLP",{a:"middle",z:12,c:TEAL_T,w:500,o:p2});
+  T(G,336,244,"逐点输出: 前景 vs 背景",{a:"middle",z:11,c:MUT,o:p2});
+
+  L(G,438,156,472,156,{pr:p3,k:TEAL,mk:"fp7AT"});
+  R(G,478,42,178,236,{f:SUR2,k:TEAL_S,o:p3});
+  var fade=1-0.84*p3;
+  for(i=0;i<wallPts.length;i++)C(G,wallPts[i][0]+454,wallPts[i][1],4.5,{f:CORAL,o:Math.max(0.14,fade)*p3});
+  for(i=0;i<pedPts.length;i++)C(G,pedPts[i][0]+454,pedPts[i][1],5.5,{f:TEAL,k:SUR1,sw:1,o:p3});
+  T(G,567,82,"墙点背景已过滤",{a:"middle",z:11.5,c:CORAL_T,o:p3});
+  T(G,567,264,"行人点 m = 260",{a:"middle",m:1,z:12,c:TEAL_T,w:500,o:p3});
+
+  R(G,24,292,632,34,{f:SUR2,k:BRD,o:p3});
+  T(G,340,313,"同时结合逐点三维坐标与视锥全局结构，把 Z=20m 后方墙点从 Z=5m 行人中分离",{a:"middle",z:12,c:INK,o:p3});
+}
+
+/* Step 3: Centering (label transitions cleanly to local origin (0,0)) + T-Net Residual */
+function draw2(t){
+  var p1=F(t,0.04,0.42),p2=F(t,0.38,0.74),p3=F(t,0.7,0.95);
+  T(G,24,26,"1. 减均值 p̄ 平移到局部原点 (0,0)",{c:INK,z:12.5,w:500,o:F(t,0.02,0.25)});
+  T(G,356,26,"2. T-Net 在局部系预测残差 Δc",{c:INK,z:12.5,w:500,o:p2});
+
+  R(G,24,42,296,236,{f:SUR2,k:BRD,o:F(t,0.02,0.2)});
+  var orgX=162,orgY=158;
+  L(G,54,orgY,290,orgY,{k:BRD,w:1.2,o:F(t,0.02,0.2)});
+  L(G,orgX,64,orgX,248,{k:BRD,w:1.2,o:F(t,0.02,0.2)});
+  T(G,284,orgY-6,"Z'",{m:1,z:11,c:MUT,o:F(t,0.02,0.2)});
+  T(G,orgX+8,74,"X'",{m:1,z:11,c:MUT,o:F(t,0.02,0.2)});
+  T(G,orgX-8,orgY+14,"(0,0)",{a:"end",m:1,z:11,c:MUT,o:F(t,0.02,0.2)});
+
+  var startCX=224,startCY=206;
+  var shiftX=(orgX-startCX)*p1,shiftY=(orgY-startCY)*p1;
+  var arc=[[228,182],[220,196],[216,210],[222,222],[234,230]];
+  var i;
+  for(i=0;i<arc.length;i++)C(G,arc[i][0]+shiftX,arc[i][1]+shiftY,5,{f:TEAL,o:F(t,0.02,0.2)});
+  C(G,startCX+shiftX,startCY+shiftY,5.5,{f:CORAL,k:SUR1,sw:1.4,o:F(t,0.02,0.2)});
+  var centered=(p1>=0.85);
+  T(G,startCX+shiftX+10,startCY+shiftY-6,centered?"局部原点 (0,0)":"均值 p̄",{m:1,z:11.5,c:CORAL_T,o:F(t,0.02,0.2)});
+  T(G,172,268,centered?"原均值 p̄ 已对齐到局部原点":"只采到朝向相机的表面点",{a:"middle",z:11.5,c:MUT,o:F(t,0.02,0.2)});
+
+  L(G,324,160,350,160,{pr:p2,k:GRAY,mk:"fp7AG"});
+
+  R(G,356,42,300,236,{f:SUR2,k:TEAL_S,o:p2});
+  S("ellipse",{cx:524,cy:160,rx:46,ry:32,fill:PUR_F,stroke:PUR_S,"stroke-dasharray":"4 3","stroke-width":1.4,opacity:p2},G);
+  T(G,524,116,"真实人体横截面 (含背面)",{a:"middle",z:11,c:PUR_T,o:p2});
+  var surf=[[484,142],[479,154],[478,164],[482,176],[490,185]];
+  for(i=0;i<surf.length;i++)C(G,surf[i][0],surf[i][1],5,{f:TEAL,o:p2});
+  C(G,482,162,5.5,{f:CORAL,k:SUR1,sw:1.4,o:p2});
+  T(G,468,148,"局部 (0,0)",{a:"end",m:1,z:11,c:CORAL_T,o:p2});
+  L(G,488,162,517,162,{pr:p3,k:TEAL,w:2.2,mk:"fp7AT"});
+  T(G,502,152,"Δc",{a:"middle",m:1,z:12,c:TEAL_T,w:500,o:p3});
+  if(p3>0.4){
+    C(G,524,162,6.5,{f:TEAL,k:SUR1,sw:1.5,o:p3});
+    T(G,536,166,"ĉ = p̄ + Δc",{m:1,z:12,c:TEAL_T,w:500,o:p3});
+  }
+  T(G,506,258,"局部中心仍偏前，T-Net 补回中心偏移",{a:"middle",z:11.5,c:MUT,o:p3});
+
+  R(G,24,292,632,34,{f:SUR2,k:BRD,o:p3});
+  T(G,340,313,"先减 p̄ 移至局部原点消除绝对位置差异，再预测 Δc 还原真实中心 ĉ = p̄ + Δc",{a:"middle",z:12,c:INK,o:p3});
+}
+
+/* Step 4: Amodal 3D Bounding Box Estimation */
+function draw3(t){
+  var p1=F(t,0.02,0.32),p2=F(t,0.32,0.75),p3=F(t,0.7,0.95);
+  T(G,24,26,"Amodal 3D 边界框估计（补全遮挡部分）",{c:INK,z:12.5,w:500,o:p1});
+  T(G,430,26,"输出 7 个几何参数",{c:INK,z:12.5,w:500,o:p2});
+
+  R(G,24,42,380,236,{f:SUR2,k:BRD,o:p1});
+  var dx=42*p2,dy=-20*p2;
+  if(p2>0.05){
+    S("polygon",{points:(176+dx)+","+(84+dy)+" "+(246+dx)+","+(84+dy)+" "+(246+dx)+","+(248+dy)+" 246,248 176,248 176,84",fill:PUR_F,stroke:"none",opacity:0.45*p2},G);
+    R(G,176+dx,84+dy,70,164,{k:PUR,sw:1.5,d:"5 4",r:2,o:p2});
+    L(G,176,84,176+dx,84+dy,{k:PUR,w:1.4,d:"5 4",o:p2});
+    L(G,246,84,246+dx,84+dy,{k:TEAL,w:1.8,o:p2});
+    L(G,176,248,176+dx,248+dy,{k:PUR,w:1.4,d:"5 4",o:p2});
+    L(G,246,248,246+dx,248+dy,{k:TEAL,w:1.8,o:p2});
+  }
+  R(G,176,84,70,164,{k:TEAL,sw:2,r:2,o:p1});
+  var vis=[[211,112],[203,138],[219,144],[206,172],[221,178],[205,208],[218,224]];
+  var i;
+  for(i=0;i<vis.length;i++)C(G,vis[i][0],vis[i][1],5,{f:TEAL,k:SUR1,sw:1.2,o:p1});
+  C(G,211+dx/2,166+dy/2,5.5,{f:CORAL,k:SUR1,sw:1.4,o:p2});
+  T(G,219+dx/2,162+dy/2,"(x,y,z)",{m:1,z:11.5,c:CORAL_T,o:p2});
+  L(G,211+dx/2,248+dy/2,254+dx/2,230+dy/2,{pr:p3,k:CORAL,w:2,mk:"fp7AC"});
+  T(G,260+dx/2,232+dy/2,"朝向 θ",{m:1,z:11.5,c:CORAL_T,o:p3});
+
+  T(G,166,168,"h",{a:"end",m:1,z:12,c:TEAL_T,o:p2});
+  T(G,211,264,"w",{a:"middle",m:1,z:12,c:TEAL_T,o:p2});
+  T(G,274,244,"l",{m:1,z:12,c:PUR_T,o:p2});
+  T(G,94,112,"仅见正面点",{a:"middle",z:11,c:MUT,o:p1});
+  T(G,336,104,"补全背面遮挡",{a:"middle",z:11,c:PUR_T,o:p2});
+
+  R(G,426,42,230,236,{f:SUR2,k:TEAL_S,o:p2});
+  var rows=[["中心位置","(x, y, z)",TEAL_T],["三维尺寸","(l, w, h)",PUR_T],["偏航朝向","θ (heading)",CORAL_T],["语义类别","行人 + 分数",INK]];
+  for(i=0;i<rows.length;i++){
+    var ry=64+i*52,rop=F(t,0.35+i*0.1,0.55+i*0.1);
+    R(G,442,ry,198,42,{f:SUR1,k:BRD,r:7,o:rop});
+    T(G,454,ry+25,rows[i][0],{z:12,c:MUT,o:rop});
+    T(G,628,ry+25,rows[i][1],{a:"end",m:1,z:12,c:rows[i][2],w:500,o:rop});
+  }
+
+  R(G,24,292,632,34,{f:SUR2,k:BRD,o:p3});
+  T(G,340,313,"回归 PointNet 结合可见表面与行人尺寸先验，直接预测覆盖遮挡区的完整三维框",{a:"middle",z:12,c:INK,o:p3});
+}
+
+/* Step 5: Permutation Invariance */
+var perm=[0,1,2];
+var featData=[
+  {id:"p₁",vals:[1,4]},
+  {id:"p₂",vals:[3,0]},
+  {id:"p₃",vals:[2,5]}
+];
+function draw4(t){
+  var p1=F(t,0.02,0.32),p2=F(t,0.3,0.68),p3=F(t,0.65,0.95);
+  T(G,24,26,"1. 共享 MLP 逐点特征矩阵 (N × 2)",{c:INK,z:12.5,w:500,o:p1});
+  T(G,280,26,"2. 按通道对称聚合 (max)",{c:INK,z:12.5,w:500,o:p2});
+  T(G,500,26,"3. 全局特征",{c:INK,z:12.5,w:500,o:p3});
+
+  R(G,24,42,232,236,{f:SUR2,k:BRD,o:p1});
+  T(G,108,68,"通道 1",{a:"middle",z:11.5,c:MUT,o:p1});
+  T(G,192,68,"通道 2",{a:"middle",z:11.5,c:MUT,o:p1});
+
+  var i,rowY=[94,154,214];
+  for(i=0;i<3;i++){
+    var item=featData[perm[i]],ry=rowY[i],rop=F(t,0.05+i*0.08,0.28+i*0.08);
+    T(G,42,ry+22,item.id,{m:1,z:13,c:INK,w:500,o:rop});
+    var isMax1=(item.vals[0]===3),isMax2=(item.vals[1]===5);
+    R(G,78,ry,60,34,{f:(isMax1&&p2>0.5)?TEAL_F:SUR1,k:(isMax1&&p2>0.5)?TEAL:BRD,sw:(isMax1&&p2>0.5)?1.8:1.2,r:6,o:rop});
+    T(G,108,ry+22,String(item.vals[0]),{a:"middle",m:1,z:14,c:(isMax1&&p2>0.5)?TEAL_T:INK,w:500,o:rop});
+    R(G,162,ry,60,34,{f:(isMax2&&p2>0.5)?PUR_F:SUR1,k:(isMax2&&p2>0.5)?PUR:BRD,sw:(isMax2&&p2>0.5)?1.8:1.2,r:6,o:rop});
+    T(G,192,ry+22,String(item.vals[1]),{a:"middle",m:1,z:14,c:(isMax2&&p2>0.5)?PUR_T:INK,w:500,o:rop});
+  }
+
+  for(i=0;i<3;i++)L(G,260,rowY[i]+17,312,160,{pr:p2,k:GRAY,w:1.4,mk:"fp7AG"});
+
+  R(G,318,96,136,128,{f:SUR2,k:TEAL_S,sw:1.5,o:p2});
+  T(G,386,128,"Max Pooling",{a:"middle",z:13,c:INK,w:500,o:p2});
+  T(G,386,154,"col1: max{1,3,2}",{a:"middle",m:1,z:11.5,c:TEAL_T,o:p2});
+  T(G,386,178,"col2: max{4,0,5}",{a:"middle",m:1,z:11.5,c:PUR_T,o:p2});
+  T(G,386,204,"取最大值与顺序无关",{a:"middle",z:11,c:MUT,o:p2});
+
+  L(G,458,160,492,160,{pr:p3,k:TEAL,w:1.8,mk:"fp7AT"});
+
+  R(G,498,96,158,128,{f:SUR2,k:TEAL,sw:1.8,o:p3});
+  T(G,577,128,"全局特征 g",{a:"middle",z:13,c:INK,w:500,o:p3});
+  R(G,518,148,54,38,{f:TEAL_F,k:TEAL,sw:1.5,r:6,o:p3});
+  T(G,545,173,"3",{a:"middle",m:1,z:16,c:TEAL_T,w:500,o:p3});
+  R(G,582,148,54,38,{f:PUR_F,k:PUR,sw:1.5,r:6,o:p3});
+  T(G,609,173,"5",{a:"middle",m:1,z:16,c:PUR_T,w:500,o:p3});
+  T(G,577,208,"当前行序: "+perm.map(function(idx){return featData[idx].id;}).join("→"),{a:"middle",m:1,z:11,c:MUT,o:p3});
+
+  R(G,24,292,632,34,{f:SUR2,k:BRD,o:p3});
+  T(G,340,313,"点下方「打乱点云行序」按钮，可以看到输入顺序改变后，全局特征始终是 (3, 5)",{a:"middle",z:12,c:INK,o:p3});
+}
+
+/* Step 6: Exam Summary */
+function draw5(t){
+  var p1=F(t,0.02,0.35),p2=F(t,0.32,0.72),p3=F(t,0.68,0.95);
+  T(G,24,26,"第 7 题完整流程（5 个得分点，共 10 分）",{c:INK,z:13,w:500,o:p1});
+
+  var stages=[
+    {x:24,w:122,t1:"RGB + 点云",t2:"2D 框 + 投影",c:BRD,bg:SUR2},
+    {x:166,w:122,t1:"3D 视锥",t2:"n = 800 点",c:TEAL_S,bg:TEAL_F},
+    {x:308,w:122,t1:"PointNet 分割",t2:"去墙 → m=260",c:CORAL_S,bg:CORAL_F},
+    {x:450,w:206,t1:"中心校正 + Amodal 回归",t2:"(x,y,z, l,w,h, θ)",c:PUR_S,bg:PUR_F}
+  ];
+  var i;
+  for(i=0;i<stages.length;i++){
+    var st=stages[i],op=F(t,0.04+i*0.09,0.24+i*0.09);
+    R(G,st.x,48,st.w,66,{f:st.bg,k:st.c,sw:1.4,o:op});
+    T(G,st.x+st.w/2,76,st.t1,{a:"middle",z:12,c:INK,w:500,o:op});
+    T(G,st.x+st.w/2,98,st.t2,{a:"middle",m:1,z:11.5,c:MUT,o:op});
+    if(i<3)L(G,st.x+st.w+2,81,stages[i+1].x-2,81,{pr:op,k:GRAY,mk:"fp7AG"});
+  }
+
+  var rubric=[
+    ["① 视锥提范围 (2分)","2D 框+投影筛出视锥点"],
+    ["② 逐点去墙 (2分)","PointNet 分割前景/背景"],
+    ["③ 中心化校正 (2分)","减均值+T-Net 预测 Δc"],
+    ["④ 完整 7 参数 (2分)","估计含遮挡区的 Amodal 框"],
+    ["⑤ 置换不变性 (2分)","共享 MLP + Max Pooling"]
+  ];
+  for(i=0;i<5;i++){
+    var col=i%3,row=Math.floor(i/3),rx=24+col*214,ry=140+row*70,rop=F(t,0.34+i*0.07,0.54+i*0.07);
+    R(G,rx,ry,202,56,{f:SUR2,k:TEAL_S,r:8,o:rop});
+    T(G,rx+12,ry+23,rubric[i][0],{z:12,c:TEAL_T,w:500,o:rop});
+    T(G,rx+12,ry+43,rubric[i][1],{z:11.5,c:MUT,o:rop});
+  }
+
+  R(G,24,292,632,34,{f:CORAL_F,k:CORAL_S,o:p3});
+  T(G,340,313,"常见局限：强依赖 2D 检测（漏检即无视锥）；单个视锥难处理多目标重度遮挡",{a:"middle",z:11.8,c:CORAL_T,o:p3});
+}
+
+var steps=[
+  {
+    title:"第 1 步：2D 检测框与对称 3D 视锥提取",
+    dur:5200,draw:draw0,
+    pts:[
+      "行人 (0.5m×1.7m) 在光轴 Z=5m 处，投影为 [45,55]×[33,67]（10×34 竖框）。",
+      "俯视图（fx=100, cx=50）按 u∈[45,55] 展开对称视锥 X/Z∈[−0.05, +0.05]。",
+      "A(0,0,5) 与墙点 D(0,0,20) 同投中心 (50,50)；B(0.5,0,5) 投在 u=60 被剔除。"
+    ],
+    eq:M('<mi>u</mi><mo>=</mo><msub><mi>f</mi><mi>x</mi></msub><mfrac><mi>X</mi><mi>Z</mi></mfrac><mo>+</mo><msub><mi>c</mi><mi>x</mi></msub><mo>,</mo><mspace width="10px"/><mi>v</mi><mo>=</mo><msub><mi>f</mi><mi>y</mi></msub><mfrac><mi>Y</mi><mi>Z</mi></mfrac><mo>+</mo><msub><mi>c</mi><mi>y</mi></msub>',"u=f_x\\frac{X}{Z}+c_x,\\quad v=f_y\\frac{Y}{Z}+c_y"),
+    key:"2D 框宽高比 10:34 与 3D 行人物理尺寸、对称视锥射线斜率严格自洽。"
+  },
+  {
+    title:"第 2 步：PointNet 实例分割（排除墙点）",
+    dur:5200,draw:draw1,
+    pts:[
+      "视锥内 n=800 个点输入 PointNet，共享 MLP 提取每点局部特征。",
+      "Max Pooling 聚合全局特征并与局部特征拼接，给每点判别前景/背景。",
+      "直接过滤掉 Z=20m 墙点与地面点，保留前景行人点集（m=260）。"
+    ],
+    eq:M('<mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo>×</mo><mo>(</mo><mn>3</mn><mo>+</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>→</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo>×</mo><mn>2</mn></mrow></msup><mo>,</mo><mspace width="10px"/><mi>n</mi><mo>=</mo><mn>800</mn><mo>→</mo><mi>m</mi><mo>=</mo><mn>260</mn>',"f:\\mathbb{R}^{n\\times(3+k)}\\to\\mathbb{R}^{n\\times 2},\\quad n=800\\to m=260"),
+    key:"虽然 A、D 投影到同一像素 (50,50)，但它们的深度 Z 相差 15m，PointNet 能轻易分离。"
+  },
+  {
+    title:"第 3 步：减均值中心化与 T-Net 中心校正",
+    dur:5200,draw:draw2,
+    pts:[
+      "传感器只拍到行人朝向相机的一面，点云均值 p̄ 会向相机侧偏移。",
+      "先减去 p̄ 将点云平移到局部原点 (0,0)，消除场景绝对位置差异。",
+      "再由轻量 T-Net 预测残差 Δc，把中心推回真实人体几何中心 ĉ。"
+    ],
+    eq:M('<msubsup><mi>p</mi><mi>i</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><mover><mi>p</mi><mo>¯</mo></mover><mo>,</mo><mspace width="10px"/><mover><mi>c</mi><mo>^</mo></mover><mo>=</mo><mover><mi>p</mi><mo>¯</mo></mover><mo>+</mo><mi>Δ</mi><mi>c</mi>',"p_i'=p_i-\\bar{p},\\quad \\hat{c}=\\bar{p}+\\Delta c"),
+    key:"答题关键：不能直接拿 260 个前景点的平均值当最终三维框中心！"
+  },
+  {
+    title:"第 4 步：Amodal 3D 边界框估计（补全遮挡）",
+    dur:5200,draw:draw3,
+    pts:[
+      "将校正中心后的 m=260 个前景点送入回归 PointNet。",
+      "结合训练集中学到的行人尺寸先验（如 w≈0.5m, h≈1.7m），补全看不见的背面区域。",
+      "直接输出完整物体的 7 维定向三维框：(x, y, z, l, w, h, θ)。"
+    ],
+    eq:M('<mover><mi>B</mi><mo>^</mo></mover><mo>=</mo><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>l</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>θ</mi><mo>)</mo><mo>∈</mo><msup><mi>ℝ</mi><mn>7</mn></msup>',"\\hat{B}=(x,y,z,l,w,h,\\theta)\\in\\mathbb{R}^7"),
+    key:"Amodal 的含义：即使只有单侧表面点云，也要估计包含未观测部分在内的完整框。"
+  },
+  {
+    title:"第 5 步：置换不变性（为什么打乱点序结果不变）",
+    dur:5000,draw:draw4,
+    pts:[
+      "点云是无序集合，行序交换不改变行人的几何形状。",
+      "共享 MLP 对每个点做完全相同的映射，不依赖点的编号或位置次序。",
+      "对称函数 Max Pooling 按通道取最大值，对任意排列 σ 结果恒同。"
+    ],
+    eq:M('<mi>f</mi><mo>(</mo><mo>{</mo><msub><mi>p</mi><mrow><mi>σ</mi><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>p</mi><mrow><mi>σ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msub><mo>}</mo><mo>)</mo><mo>=</mo><mi>γ</mi><mo>(</mo><munder><mi>max</mi><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></mrow></munder><mi>h</mi><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo><mo>)</mo>',"f(\\{p_{\\sigma(1)},\\dots,p_{\\sigma(n)}\\})=\\gamma\\!\\left(\\max_{i=1,\\dots,n}h(p_i)\\right)"),
+    key:"数值例：[(1,4),(3,0),(2,5)] 无论怎样重排行序，按列取 max 恒等于 (3, 5)。"
+  },
+  {
+    title:"第 6 步：第七题完整答题骨架与自查",
+    dur:4800,draw:draw5,
+    pts:[
+      "2D 框投影立视锥缩小范围（2 分）→ PointNet 分割去墙点（2 分）。",
+      "中心化+残差校正（2 分）→ 回归含遮挡的 7 维 Amodal 框（2 分）。",
+      "用共享 MLP + 通道 Max Pooling 说明置换不变性（2 分）。"
+    ],
+    eq:M('<mtext>RGB+点云</mtext><mo>→</mo><mtext>视锥(n)</mtext><mo>→</mo><mtext>分割(m)</mtext><mo>→</mo><mtext>Amodal 3D框</mtext>',"\\text{RGB+PointCloud}\\to\\text{Frustum}(n)\\to\\text{Seg}(m)\\to\\text{Amodal 3D Box}"),
+    key:"注意局限性：若 2D 检测器因遮挡/暗光漏检，则无法生成视锥，后续 3D 全部失效。"
+  }
+];
+
+var cur=0,t0=0,raf=0,lastP=0,playing=false;
+var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function render(p){
+  while(G.firstChild)G.removeChild(G.firstChild);
+  steps[cur].draw(p);
+  lastP=p;
+  barEl.style.width=(p*100)+"%";
+}
+function tick(now){
+  if(!playing)return;
+  var p=Math.min(1,(now-t0)/steps[cur].dur);
+  render(p);
+  if(p<1){raf=requestAnimationFrame(tick);}
+  else{playing=false;btnPlay.textContent="播放";statEl.textContent=(cur+1)+" / "+steps.length+" · 已播完";}
+}
+function play(){
+  if(playing)return;
+  playing=true;
+  btnPlay.textContent="暂停";
+  statEl.textContent=(cur+1)+" / "+steps.length+" · 播放中";
+  t0=performance.now()-lastP*steps[cur].dur;
+  raf=requestAnimationFrame(tick);
+}
+function pause(){
+  playing=false;
+  if(raf)cancelAnimationFrame(raf);
+  btnPlay.textContent="播放";
+}
+function show(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  var st=steps[cur];
+  lastP=0;
+  titleEl.textContent=st.title;
+  ptsEl.innerHTML=st.pts.map(function(s,k){return '<li><span class="fp7-idx">'+(k+1)+'</span><span>'+s+'</span></li>';}).join("");
+  eqEl.innerHTML=st.eq;
+  keyEl.textContent=st.key;
+  tabs.forEach(function(b,k){b.classList.toggle("active",k===cur);});
+  btnPrev.disabled=(cur===0);
+  btnNext.disabled=(cur===steps.length-1);
+  btnShuffle.style.display=(cur===4)?"inline-block":"none";
+  barEl.style.width="0%";
+  if(rm){render(1);statEl.textContent=(cur+1)+" / "+steps.length+" · 已播完";btnPlay.textContent="重播";}
+  else{play();}
+}
+
+btnPlay.onclick=function(){if(playing)pause();else{if(lastP>=1)lastP=0;play();}};
+btnPrev.onclick=function(){show(cur-1);};
+btnNext.onclick=function(){show(cur+1);};
+btnReplay.onclick=function(){lastP=0;if(rm)render(1);else play();};
+btnShuffle.onclick=function(){
+  if(perm[0]===0&&perm[1]===1)perm=[2,0,1];
+  else if(perm[0]===2)perm=[1,2,0];
+  else perm=[0,1,2];
+  lastP=0;
+  if(rm)render(1);else play();
+};
+tabs.forEach(function(b){b.onclick=function(){show(Number(b.dataset.i));};});
+show(0);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
