@@ -132,3 +132,5 @@
 
 - 2026-12-17：用户发来 `E:\temp\2\课程\具身\AIR5058_Final_`（11 个文件，约 545 MB）：已将原始提交目录上传到 cuhksz `AIR5058 具身智能/Assignments/项目/AIR5058_Final_/`（`report/`、`video/`、`tmp/`）；`code/5058.zip`（543,319,249 字节，约 518 MB）超过 GitHub 单文件限制，放到 Release `air5058-final-large-files`（资产 `5058.zip`，sha256 `a5d647df39617100ba53b59cdea7631db19bf9071f3d7de0d505ea3b778ca9f1`），并已在该目录 README、`code/README.md` 与课程 README 备注原路径为 `AIR5058_Final_/code/5058.zip`；cuhksz 提交 `1e1574b` 已推送。
 - 2026-12-17：用户补充 AIR5023 考后评价——考完试了，期末开卷，很多都能抄到，推荐选这门课；已追加到根 README 选课攻略 AIR5023 条目末尾；cuhksz 提交 `51fceee` 已推送。
+
+- 2026-12-18：用户交来 `kernel2i_blur_combo_v2.html`，接入 `leetcode/assets/cv/kernel2i_blur_combo.html`，分类 `大模型 / 计算机视觉 / 图像增强和锐化`（新建叶子；内容就是 3×3 卷积核做平移/增强/模糊/锐化，放「图像增强和锐化」比放进 2D-3D 或目标检测更贴切）。按用户要求改：标题改为「图像增强、平移与锐化」；P2 改为先右移 1 格再 ×2，第 ④ 核改为先右移 1 格再减模糊（变清晰），顶部加总述「一共就两种图像变换形式（图像平移，清晰（模糊）），所有的变化都是这两种变化的叠加」；排版放大（容器 1000px、标题 23px、正文 15.5px、四个面板两行说明、SVG 文字加大、手机 SVG 横向滚动）。`leetcode/data.js` 新增条目（tag `图像增强和锐化`、id/method 留空，按站点偏好不额外加方法标签），`leetcode/index.html` 的 `data.js?v=` 从 `20261217-1` bump 到 `20261218-1`。本地 1280/390 列表与详情均无横向溢出，控制台无错误。
