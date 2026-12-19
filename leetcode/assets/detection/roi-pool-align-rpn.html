@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoI Pool、RoI Align 与 RPN：slides 77–87 + 91–96 的动图讲解</title>
+<style>
+  :root{
+    --bg:#f2eee5; --paper:#fffdf8; --ink:#1f2937; --muted:#64748b; --line:#e3dccb;
+    --green:#0a9b63; --green-deep:#0a6b4c; --green-soft:#e7f4ed;
+    --blue:#3f6fe5; --amber:#c58a19; --red:#b94a3f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1120px;margin:0 auto;padding:30px 20px 60px}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9a6a12;font-weight:700}
+  h1{font-size:clamp(26px,3.3vw,37px);line-height:1.24;margin:8px 0 10px;font-weight:700;letter-spacing:-.01em}
+  .lead{font-size:16.5px;color:#475569;max-width:920px;margin:0 0 10px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+  .badge{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.55);color:#475569}
+  .badge b{color:var(--green-deep);font-weight:600}
+
+  .stage{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 34px rgba(70,58,30,.07);overflow:hidden}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px 6px}
+  .now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+  .now .kick{font-size:11.5px;letter-spacing:.13em;color:#9a6a12;font-weight:700;text-transform:uppercase;white-space:nowrap}
+  .now .kick b{font-size:16px;letter-spacing:0}
+  .now .name{font-size:16px;color:#334155;font-weight:600;overflow-wrap:anywhere}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 20px 12px}
+  .btn{appearance:none;border:1px solid #d8d1c1;background:#fffdf9;color:#263244;font:inherit;font-size:14.5px;font-weight:600;
+       padding:8px 14px;border-radius:10px;cursor:pointer;line-height:1.25;transition:background .15s,border-color .15s,transform .05s}
+  .btn:hover{background:#f6f2e8;border-color:#c6bda9}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:#163b33;border-color:#163b33;color:#fff8e9;min-width:96px}
+  .btn.primary:hover{background:#0f2c26}
+  .btn:focus-visible,.chip:focus-visible,.speed:focus-visible{outline:2px solid #0a9b63;outline-offset:2px}
+  .speed{appearance:none;font:inherit;font-size:14px;border:1px solid #d8d1c1;background:#fffdf9;color:#334155;border-radius:10px;padding:8px 10px}
+  .kb{font-size:12px;color:#8a94a3;margin-left:auto;white-space:nowrap}
+  .progress{height:4px;margin:0 20px 0;background:#ece5d7;border-radius:999px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#0a9b63,#62bf9f);transition:width .08s linear}
+  .step-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px;padding:14px 20px 18px;border-top:1px dashed var(--line);margin-top:12px}
+  .chip{appearance:none;display:flex;gap:8px;align-items:baseline;border:1px solid #ddd5c4;background:#fbf8f1;color:#556275;
+        font:inherit;font-size:13.5px;line-height:1.35;text-align:left;padding:7px 10px;border-radius:10px;cursor:pointer}
+  .chip:hover{background:#f3efe4}
+  .chip .n{font-size:11.5px;font-weight:700;color:#9a6a12;flex:none;min-width:15px}
+  .chip .t{overflow-wrap:anywhere}
+  .chip.active{background:var(--green-soft);border-color:#8fc8b0;color:#0a5a40;font-weight:700}
+  .chip.active .n{color:#0a7a55}
+  .chip.rpn .n{color:#365fd0}
+  .chip.rpn.active{background:#eaf0fc;border-color:#9fb8ee;color:#1d3f9a}
+  .chip.rpn.active .n{color:#2b4fb8}
+  .chip-break{grid-column:1/-1;font-size:12px;letter-spacing:.1em;color:#9a6a12;font-weight:700;
+              padding-top:8px;margin-top:2px;border-top:1px dashed var(--line);text-transform:uppercase}
+
+  .svg-wrap{padding:2px 14px 8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .scroll-hint{display:none;text-align:center;font-size:12px;color:#8a94a3;padding:0 10px 8px}
+  svg#scene{display:block;width:100%;max-width:1060px;min-width:900px;height:auto;margin:0 auto}
+  svg#scene text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .lbl{font-size:13.5px;fill:#475569}
+  .lbl2{font-size:11.8px;fill:#7b8a9b}
+  .lbl-green{font-size:12.5px;fill:#0a8a58;font-weight:700}
+  .lbl-blue{font-size:13px;fill:#365fd0;font-weight:700}
+  .lbl-cyan{font-size:12px;fill:#15879a;font-weight:700}
+  .panelTitle{font-size:15.5px;font-weight:700;fill:#1f2937}
+  .panelLine{font-size:12.3px;fill:#6b7a8c}
+  .side-title{font-size:16px;font-weight:700;fill:#1f2937}
+  .side-line{font-size:14px;fill:#475569}
+  .warn{font-size:13px;font-weight:700;fill:#b45309}
+  .zlab{font-size:13.5px;font-weight:700}
+  .zval{font-size:11px}
+
+  .info-grid{display:grid;grid-template-columns:1.22fr .92fr;gap:14px;margin-top:16px;align-items:start}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px 20px 18px;box-shadow:0 8px 22px rgba(70,58,30,.05);min-width:0}
+  .card .kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a6a12;font-weight:700;margin-bottom:3px}
+  .card h2{font-size:20px;line-height:1.35;margin:0 0 8px;font-weight:700}
+  .card p{font-size:16px;color:#334155;margin:0 0 8px}
+  .card ul{margin:8px 0 0;padding-left:20px;font-size:15.3px;color:#334155}
+  .card li{margin:5px 0}
+  .card li::marker{color:#0a9b63}
+  .card code{font-family:"Cascadia Mono","Consolas",monospace;font-size:.9em;background:#f4efdf;border-radius:5px;padding:1px 5px}
+  .formula{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:19px;line-height:1.65;
+           background:#f8f5ee;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin:4px 0 10px;overflow-x:auto}
+  .formula-big{font-size:20px}
+  .formula-2{font-size:16px;background:#fbf9f3}
+  .formula sub{font-size:.72em}
+  .hint{font-size:13.5px;color:#7b8694;margin:8px 0 0}
+  .mini-grid{font-size:14px;color:#475569;background:#f8f5ee;border:1px solid var(--line);border-radius:10px;padding:9px 12px;line-height:1.75}
+
+  /* step 10 sliders + weight bars */
+  .sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:6px 0 10px}
+  .sliders label{font-size:13.5px;color:#475569;display:flex;align-items:center;gap:8px;min-width:0}
+  .sliders .mono{font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;color:#1f2937;min-width:42px;text-align:right}
+  input[type=range]{flex:1;min-width:0;accent-color:#0a9b63;height:22px}
+  .weights{display:flex;flex-direction:column;gap:5px;margin:8px 0 10px}
+  .wrow{display:grid;grid-template-columns:112px 1fr 48px;gap:8px;align-items:center;font-size:13px;color:#475569}
+  .wrow .wname{font-family:"Cambria Math","Times New Roman",serif;font-size:14.5px;white-space:nowrap}
+  .wbar{height:9px;border-radius:999px;background:#eae3d4;overflow:hidden}
+  .wbar i{display:block;height:100%;width:0%;background:#0a9b63;border-radius:999px;transition:width .08s linear}
+  .wval{font-family:"Cascadia Mono","Consolas",monospace;font-size:12px;text-align:right;color:#334155}
+  .formula-num{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;background:#f2f7f3;border:1px solid #cfe3d8;border-radius:9px;padding:8px 11px;line-height:1.7;overflow-x:auto}
+  .foot{font-size:12.5px;color:#8a94a3;margin-top:18px;line-height:1.7}
+  @media (max-width:820px){
+    .page{padding:20px 12px 44px}
+    .stage-head{padding:14px 14px 4px}
+    .controls{padding:0 14px 10px}
+    .progress{margin:0 14px}
+    .step-chips{padding:12px 14px 14px}
+    .svg-wrap{padding:2px 8px 5px}
+    .scroll-hint{display:block}
+    .info-grid{grid-template-columns:1fr}
+    .card{padding:15px 15px 16px}
+    .card h2{font-size:18.5px}
+    .card p{font-size:15.5px}
+    .card ul{font-size:14.8px}
+    .kb{display:none}
+    .wrow{grid-template-columns:104px 1fr 44px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .progress i,.wbar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">CIE6004 · Lecture 4 · Segmentation &amp; Detection</div>
+    <h1>RoI Pool、RoI Align 与 RPN：把任意大小的框，变成固定大小的特征</h1>
+    <p class="lead">从一张图、一张特征图开始：投影 → snap → 2×2 bins → max pool；再看 RoI Align 为什么“不 snap”，用规则采样和双线性插值把位置对齐。补上 Region Proposal Network 的 6 步：anchor → objectness → box 回归 → top-300 proposals。共 17 步，对应 slides 77–87 与 91–96。</p>
+    <div class="badges">
+      <span class="badge">Fast R-CNN <b>RoI Pool</b></span>
+      <span class="badge">Mask R-CNN <b>RoI Align</b></span>
+      <span class="badge">RPN <b>anchors → proposals</b></span>
+      <span class="badge">输出固定 <b>512 × 2 × 2</b></span>
+      <span class="badge">示意特征图 <b>12 × 7</b></span>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="RoI Pool 与 RoI Align 动画">
+    <div class="stage-head">
+      <div class="now">
+        <span class="kick">STEP <b id="stepNum">1</b> / 17</span>
+        <span class="name" id="stepName">特征图</span>
+      </div>
+      <div class="kb">← → 切换步骤 · 空格 播放/暂停 · 共 17 步</div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btnPrev" type="button">◀ 上一步</button>
+      <button class="btn primary" id="btnPlay" type="button">▶ 播放</button>
+      <button class="btn" id="btnNext" type="button">下一步 ▶</button>
+      <button class="btn" id="btnReplay" type="button">↺ 重播当前步</button>
+      <label class="kb" style="margin-left:0;display:flex;align-items:center;gap:6px;color:#64748b">
+        速度
+        <select class="speed" id="speed" aria-label="播放速度">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="pfill"></i></div>
+
+    <div class="svg-wrap">
+      <svg id="scene" viewBox="0 0 1040 470" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">RoI Pool、RoI Align 与 RPN 的动画讲解</title>
+        <desc id="svgDesc">从输入图像和 CNN 特征图出发，演示 RoI Pool 的 snap、2×2 max pooling 与误对齐，RoI Align 的不 snap、规则采样、双线性插值和 max pooling，以及 Region Proposal Network 的 anchor、objectness、box 回归、K anchors 与 top-300 proposals。</desc>
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfe4f4"/><stop offset="1" stop-color="#eef5e7"/>
+          </linearGradient>
+          <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fbe7c"/><stop offset="1" stop-color="#5d9a5c"/>
+          </linearGradient>
+          <linearGradient id="cnnGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#e9e4d9"/><stop offset="1" stop-color="#d9d2c2"/>
+          </linearGradient>
+          <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#7b8694"/>
+          </marker>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#1e9fb4"/>
+          </marker>
+          <clipPath id="photoClip"><rect x="24" y="96" width="200" height="150" rx="10"/></clipPath>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#6b5b3a" flood-opacity=".16"/>
+          </filter>
+        </defs>
+
+        <!-- ===== Left: input image + cat ===== -->
+        <g id="inputGroup">
+          <rect x="24" y="96" width="200" height="150" rx="10" fill="#fff" stroke="#d5cebe"/>
+          <g clip-path="url(#photoClip)">
+            <rect x="24" y="96" width="200" height="150" fill="url(#skyGrad)"/>
+            <circle cx="66" cy="121" r="15" fill="#fff" opacity=".45"/>
+            <path d="M24 178 C 58 152, 96 170, 128 162 C 164 153, 190 163, 224 156 L 224 246 L 24 246 Z" fill="#c0d8a8"/>
+            <path d="M24 196 C 66 180, 108 192, 148 184 C 182 177, 204 185, 224 182 L 224 246 L 24 246 Z" fill="#93c27f"/>
+            <rect x="24" y="208" width="200" height="38" fill="url(#grassGrad)"/>
+            <g stroke="#4f8a52" stroke-width="1" opacity=".5">
+              <path d="M32 240 l2 -7 M46 238 l-1 -6 M64 242 l2 -8 M88 236 l1 -6 M196 240 l2 -7 M210 238 l-2 -6 M212 230 l2 -5 M36 226 l2 -5"/>
+            </g>
+            <!-- cat -->
+            <path d="M164 214 C 190 204, 202 184, 190 168" stroke="#efe2c8" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <polygon points="122,152 119,121 140,139" fill="#f1e1c6" stroke="#d5c19d" stroke-width="1.2"/>
+            <polygon points="160,152 163,121 142,139" fill="#f1e1c6" stroke="#d5c19d" stroke-width="1.2"/>
+            <polygon points="125,146 123,128 136,140" fill="#e8b6b1"/>
+            <polygon points="157,146 159,128 146,140" fill="#e8b6b1"/>
+            <ellipse cx="141" cy="204" rx="31" ry="38" fill="#f4e7cf" stroke="#d5c19d" stroke-width="1.2"/>
+            <ellipse cx="141" cy="209" rx="17" ry="27" fill="#fffaf0"/>
+            <rect x="126" y="224" width="10" height="22" rx="5" fill="#f4e7cf" stroke="#d5c19d" stroke-width="1"/>
+            <rect x="148" y="224" width="10" height="22" rx="5" fill="#f4e7cf" stroke="#d5c19d" stroke-width="1"/>
+            <ellipse cx="131" cy="244" rx="7" ry="3.6" fill="#fbf3e3" stroke="#d5c19d" stroke-width="1"/>
+            <ellipse cx="153" cy="244" rx="7" ry="3.6" fill="#fbf3e3" stroke="#d5c19d" stroke-width="1"/>
+            <circle cx="141" cy="157" r="25" fill="#f7ecd6" stroke="#d5c19d" stroke-width="1.2"/>
+            <path d="M120 151 C 123 138, 131 132, 141 132 C 151 132, 159 138, 162 151 C 151 144, 131 144, 120 151 Z" fill="#cbc5b8" opacity=".55"/>
+            <ellipse cx="131" cy="155" rx="3.6" ry="4.3" fill="#2b2b2b"/>
+            <ellipse cx="151" cy="155" rx="3.6" ry="4.3" fill="#2b2b2b"/>
+            <circle cx="132.2" cy="153.6" r="1" fill="#fff"/><circle cx="152.2" cy="153.6" r="1" fill="#fff"/>
+            <path d="M137.5 163 L141 161 L144.5 163 L141 166.2 Z" fill="#d79595"/>
+            <path d="M137 167 C 139 170, 142 170, 144.5 167 M139 170 C 138 173, 134 173, 132 171 M142 170 C 143 173, 147 173, 149 171" stroke="#a9867a" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            <g stroke="#d9d1c1" stroke-width="1.1" stroke-linecap="round">
+              <path d="M119 161 L 101 157 M119 165 L 100 166 M121 169 L 104 174 M159 161 L 177 157 M159 165 L 178 166 M157 169 L 174 174"/>
+            </g>
+          </g>
+          <rect id="roiSrc" x="98" y="116" width="89" height="115" rx="2" fill="rgba(0,166,81,.08)" stroke="#00a651" stroke-width="2.6" opacity="0"/>
+          <text id="roiSrcLbl" x="142" y="110" text-anchor="middle" class="lbl-green">RoI</text>
+          <text x="124" y="271" text-anchor="middle" class="lbl">Input Image</text>
+          <text x="124" y="289" text-anchor="middle" class="lbl2">(e.g. 3 × 640 × 480)</text>
+        </g>
+
+        <!-- ===== CNN ===== -->
+        <g id="cnnGroup">
+          <polygon points="243,118 282,128 282,222 243,234" fill="url(#cnnGrad)" stroke="#cfc7b6" stroke-linejoin="round"/>
+          <text x="262" y="181" text-anchor="middle" font-size="14" font-weight="700" fill="#4b5563">CNN</text>
+        </g>
+
+        <!-- ===== Projection arrow ===== -->
+        <path id="projArrow" d="M 185 96 C 250 26, 448 22, 506 102" fill="none" stroke="#7b8694" stroke-width="2.2" marker-end="url(#arrowGray)" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0"/>
+        <text id="projLabel" x="346" y="46" text-anchor="middle" class="lbl" opacity="0">Project proposal onto features</text>
+
+        <!-- ===== Feature map ===== -->
+        <g id="featureGroup">
+          <polygon points="316,112 640,112 654,100 330,100" fill="#ebe5d8" stroke="#c9c1b1" stroke-width="1"/>
+          <polygon points="640,112 654,100 654,289 640,301" fill="#ddd6c7" stroke="#c9c1b1" stroke-width="1"/>
+          <rect x="316" y="112" width="324" height="189" fill="#f8f5ee" stroke="#c9c1b1" stroke-width="1.2"/>
+          <g id="featureCells"></g>
+          <rect x="316" y="112" width="324" height="189" fill="none" stroke="#bdb5a4" stroke-width="1.4"/>
+          <text x="484" y="322" text-anchor="middle" class="lbl">Image features: C × H × W</text>
+          <text x="484" y="339" text-anchor="middle" class="lbl2">(e.g. 512 × 20 × 15; 图示 12 × 7 网格)</text>
+        </g>
+
+        <!-- ===== RoI overlays on feature map ===== -->
+        <g id="roiLayer">
+          <rect id="roiFly" x="0" y="0" width="1" height="1" fill="rgba(0,166,81,.06)" stroke="#00a651" stroke-width="2.4" rx="2" opacity="0"/>
+          <rect id="roiRawDashed" x="403.75" y="171.4" width="121.5" height="98.55" fill="rgba(0,166,81,.05)" stroke="#0a9b63" stroke-width="2.2" stroke-dasharray="6 4" opacity="0"/>
+          <rect id="roiSnapped" x="397" y="166" width="135" height="108" fill="rgba(63,111,229,.07)" stroke="#3f6fe5" stroke-width="2.6" rx="2" opacity="0"/>
+          <g id="poolBins"></g>
+          <g id="alignBins"></g>
+          <g id="snapDiff"></g>
+          <g id="poolMaxHL"></g>
+          <g id="neighborHL"></g>
+          <rect id="roiAlign" x="403.75" y="171.4" width="121.5" height="98.55" fill="rgba(0,166,81,.05)" stroke="#0a9b63" stroke-width="2.8" rx="2" opacity="0"/>
+          <g id="alignMaxRings"></g>
+          <g id="sampleDots"></g>
+          <circle id="focusRing" cx="0" cy="0" r="9" fill="none" stroke="#0a9b63" stroke-width="2.2" opacity="0"/>
+          <text id="snapTag" x="405" y="158" class="lbl-blue" opacity="0">snap → 5×4 格</text>
+          <text id="noSnapTag" x="410" y="158" class="lbl-green" opacity="0">No snapping!</text>
+        </g>
+
+        <!-- ===== RPN overlays (slides 91-96) ===== -->
+        <g id="rpnLayer">
+          <rect id="rpnFrame" x="312" y="94" width="356" height="216" rx="10" fill="none" stroke="#3f6fe5" stroke-width="2.4" stroke-dasharray="7 5" opacity="0"/>
+          <text id="rpnCaption" x="478" y="44" text-anchor="middle" class="lbl-blue" opacity="0"></text>
+          <g id="anchorsMany"></g>
+          <g id="anchorNeg"></g>
+          <rect id="anchorPos" x="0" y="0" width="1" height="1" fill="rgba(0,166,81,.10)" stroke="#0a9b63" stroke-width="2.6" rx="2" opacity="0"/>
+          <text id="anchorPosLbl" x="0" y="0" class="lbl-green" opacity="0">object ✓</text>
+          <rect id="anchorGT" x="0" y="0" width="1" height="1" fill="rgba(34,167,187,.06)" stroke="#1e9fb4" stroke-width="2.6" rx="2" opacity="0"/>
+          <g id="boxCorr"></g>
+          <g id="anchorsK"></g>
+          <g id="proposalBoxes"></g>
+        </g>
+
+        <!-- ===== Right panel ===== -->
+        <rect x="700" y="84" width="320" height="272" rx="14" fill="#fffdf8" stroke="#e2dac8" filter="url(#softShadow)"/>
+
+        <g id="sideInfo" opacity="0">
+          <text id="siTitle" x="860" y="128" text-anchor="middle" class="side-title">固定输出尺寸</text>
+          <line x1="776" y1="146" x2="944" y2="146" stroke="#e6dfcf"/>
+          <text id="siL1" x="860" y="182" text-anchor="middle" class="side-line">任意 RoI</text>
+          <text id="siL2" x="860" y="210" text-anchor="middle" class="side-line">→ 512 × 2 × 2</text>
+          <text id="siL3" x="860" y="238" text-anchor="middle" class="side-line">例如 5×4 / 3×2</text>
+        </g>
+
+        <g id="outPanel" opacity="0">
+          <text id="outTitle" x="860" y="114" text-anchor="middle" class="panelTitle">RoI Pool 输出</text>
+          <polygon points="824,148 904,148 916,136 836,136" fill="#ebe5d8" stroke="#c9c1b1" stroke-width="1"/>
+          <polygon points="904,148 916,136 916,216 904,228" fill="#ddd6c7" stroke="#c9c1b1" stroke-width="1"/>
+          <rect x="824" y="148" width="80" height="80" fill="#f8f5ee" stroke="#bdb5a4" stroke-width="1.2"/>
+          <g id="outCells"></g>
+          <rect x="824" y="148" width="80" height="80" fill="none" stroke="#bdb5a4" stroke-width="1.2"/>
+          <text x="860" y="258" text-anchor="middle" class="panelTitle" font-size="14">512 × 2 × 2</text>
+          <text x="860" y="277" text-anchor="middle" class="panelLine">(in practice e.g. 512 × 7 × 7)</text>
+          <text id="outN1" x="860" y="305" text-anchor="middle" class="panelLine">Region features always the same</text>
+          <text id="outN2" x="860" y="321" text-anchor="middle" class="panelLine">size, even if input regions have</text>
+          <text id="outN3" x="860" y="337" text-anchor="middle" class="panelLine">different sizes!</text>
+          <text id="problemFlag" x="860" y="337" text-anchor="middle" class="warn" opacity="0">⚠ slight misalignment</text>
+        </g>
+
+        <g id="zoomPanel" opacity="0">
+          <text x="860" y="114" text-anchor="middle" class="panelTitle">双线性插值：周围 4 个格子</text>
+          <g id="zoomCells"></g>
+          <line x1="860" y1="128" x2="860" y2="248" stroke="#fffdf8" stroke-width="2"/>
+          <line x1="800" y1="188" x2="920" y2="188" stroke="#fffdf8" stroke-width="2"/>
+          <rect x="800" y="128" width="120" height="120" fill="none" stroke="#c9c1b1" stroke-width="1.3"/>
+          <text id="zDxy" x="860" y="278" text-anchor="middle" class="panelLine">dx = 0.94 · dy = 0.57</text>
+          <text id="zCoord" x="860" y="298" text-anchor="middle" class="panelLine">(x, y) = (4.94, 3.57)</text>
+          <text id="zoomNote" x="860" y="326" text-anchor="middle" class="panelLine">点落在 4 个格子之间</text>
+          <circle id="zPoint" cx="886.4" cy="192.2" r="7.2" fill="#0a9b63" stroke="#fffdf8" stroke-width="2"/>
+        </g>
+
+        <!-- ===== Legend ===== -->
+        <g transform="translate(32,438)">
+          <rect x="0" y="-9" width="18" height="11" fill="rgba(63,111,229,.08)" stroke="#3f6fe5" stroke-width="2"/>
+          <text x="25" y="0" class="lbl2">RoI Pool：snap 后的整数格</text>
+          <rect x="220" y="-9" width="18" height="11" fill="rgba(0,166,81,.06)" stroke="#0a9b63" stroke-width="2"/>
+          <text x="245" y="0" class="lbl2">RoI Align：连续坐标（不 snap）</text>
+          <rect x="468" y="-9" width="18" height="11" fill="rgba(217,154,30,.12)" stroke="#d99a1e" stroke-width="2.4"/>
+          <text x="493" y="0" class="lbl2">max 所在的格子 / 采样点</text>
+        </g>
+        <text x="1016" y="453" text-anchor="end" class="lbl2">CIE6004 Lec 4 · slides 77–87 + 91–96 · RoI Pool / RoI Align / RPN</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">← 左右滑动查看完整图 →</div>
+
+    <div class="step-chips" id="chips" aria-label="步骤导航"></div>
+  </section>
+
+  <section class="info-grid">
+    <article class="card" aria-live="polite">
+      <div class="kicker">这一步在讲什么</div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepDesc"></p>
+      <ul id="stepBullets"></ul>
+    </article>
+    <article class="card">
+      <div class="kicker">关键公式 / 要点</div>
+      <div id="insight"></div>
+    </article>
+  </section>
+
+  <p class="foot">说明：本页是对 CIE6004 Lecture 4 slides 77–87（Fast R-CNN 的 RoI Pool 与 Mask R-CNN 的 RoI Align）以及 slides 91–96（Region Proposal Network：anchor、objectness、box 回归、top-k proposals）的本地讲解动图；特征图用 12×7 网格和一组示意特征值代替真实的 512×20×15，方便看清取整、采样与插值的过程。尚未上传到 GitHub。</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- geometry & data ---------- */
+  var COLS = 12, ROWS = 7, CELL = 27, GX = 316, GY = 112;
+  var roiRaw = { x0: 3.25, y0: 2.20, x1: 7.75, y1: 5.85 };
+  var snap = { x0: 3, y0: 2, x1: 8, y1: 6 };
+  var focusDefault = { x: 4.94, y: 3.57 };
+  var dx = 0.94, dy = 0.57;
+  var binW = (roiRaw.x1 - roiRaw.x0) / 2;   // 2.25
+  var binH = (roiRaw.y1 - roiRaw.y0) / 2;   // 1.825
+
+  function clamp(x, a, b){ a = (a === undefined ? 0 : a); b = (b === undefined ? 1 : b); return Math.max(a, Math.min(b, x)); }
+  function ease(t){ t = clamp(t); return t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function cut(a, b, t, p){ return clamp((p - t) / (b - t)); }
+
+  /* synthetic feature map, rows 7 x cols 12, values in [0,1] */
+  function buildFeatureMap(){
+    var arr = [];
+    for (var r = 0; r < ROWS; r++){
+      var row = [];
+      for (var c = 0; c < COLS; c++){
+        var v = 0.20 + 0.05 * Math.sin(c * 0.7 + r * 0.42);
+        v += 0.55 * Math.exp(-(((c - 4.4)*(c - 4.4)) / 2.4 + ((r - 3.1)*(r - 3.1)) / 1.7));
+        v += 0.46 * Math.exp(-(((c - 7.3)*(c - 7.3)) / 1.3 + ((r - 4.2)*(r - 4.2)) / 1.2));
+        v += 0.22 * Math.exp(-(((c - 2.2)*(c - 2.2)) / 1.1 + ((r - 5.1)*(r - 5.1)) / 1.1));
+        row.push(clamp(v, 0.05, 0.96));
+      }
+      arr.push(row);
+    }
+    return arr;
+  }
+  var V = buildFeatureMap();
+
+  function colorFor(v){
+    var stops = [
+      [0.00, [242, 238, 226]],
+      [0.35, [211, 226, 214]],
+      [0.58, [140, 194, 174]],
+      [0.80, [58, 145, 122]],
+      [1.00, [15, 105, 88]]
+    ];
+    v = clamp(v);
+    for (var i = 0; i < stops.length - 1; i++){
+      if (v <= stops[i+1][0]){
+        var t = (v - stops[i][0]) / (stops[i+1][0] - stops[i][0] || 1);
+        var a = stops[i][1], b = stops[i+1][1];
+        return "rgb(" + Math.round(lerp(a[0], b[0], t)) + "," + Math.round(lerp(a[1], b[1], t)) + "," + Math.round(lerp(a[2], b[2], t)) + ")";
+      }
+    }
+    return "rgb(15,105,88)";
+  }
+  function textFor(v){ return v > 0.62 ? "#ffffff" : "#1f2937"; }
+  function bilinear(x, y){
+    var x0 = Math.floor(x), y0 = Math.floor(y);
+    var fx = x - x0, fy = y - y0;
+    var s = 0;
+    s += (1 - fx) * (1 - fy) * V[y0][x0];
+    s += fx * (1 - fy) * V[y0][x0 + 1];
+    s += (1 - fx) * fy * V[y0 + 1][x0];
+    s += fx * fy * V[y0 + 1][x0 + 1];
+    return s;
+  }
+
+  /* snapped RoI Pool bins: 5x4 cells -> 2+3 cols, 2+2 rows */
+  var poolBinsDef = [
+    { c0: 3, c1: 5, r0: 2, r1: 4 },
+    { c0: 5, c1: 8, r0: 2, r1: 4 },
+    { c0: 3, c1: 5, r0: 4, r1: 6 },
+    { c0: 5, c1: 8, r0: 4, r1: 6 }
+  ];
+  var poolVals = [], poolMaxCells = [];
+  poolBinsDef.forEach(function(b){
+    var best = -1, bc = b.c0, br = b.r0;
+    for (var r = b.r0; r < b.r1; r++) for (var c = b.c0; c < b.c1; c++){
+      if (V[r][c] > best){ best = V[r][c]; bc = c; br = r; }
+    }
+    poolVals.push(best); poolMaxCells.push({ c: bc, r: br });
+  });
+
+  /* RoI Align: continuous 2x2 bins, 2x2 samples per bin */
+  var abins = [], sampleDefs = [];
+  for (var by = 0; by < 2; by++){
+    for (var bx = 0; bx < 2; bx++){
+      var b = {
+        x0: roiRaw.x0 + bx * binW, x1: roiRaw.x0 + (bx + 1) * binW,
+        y0: roiRaw.y0 + by * binH, y1: roiRaw.y0 + (by + 1) * binH,
+        samples: []
+      };
+      for (var sj = 0; sj < 2; sj++){
+        for (var si = 0; si < 2; si++){
+          var sx = b.x0 + (si + 0.5) / 2 * binW;
+          var sy = b.y0 + (sj + 0.5) / 2 * binH;
+          b.samples.push({ x: sx, y: sy, bin: abins.length });
+        }
+      }
+      abins.push(b);
+    }
+  }
+  abins.forEach(function(b){ b.samples.forEach(function(s){ sampleDefs.push(s); }); });
+  /* the fourth point of the first bin is the focus sample; show it at 4.94, 3.57 */
+  var FOCUS_IDX = 3;
+  sampleDefs[FOCUS_IDX].x = focusDefault.x;
+  sampleDefs[FOCUS_IDX].y = focusDefault.y;
+
+  function bilinearAtFocusExact(fx, fy){
+    /* around cell (4,3): f11=(4,3), f21=(5,3), f12=(4,4), f22=(5,4) */
+    var ddx = fx - 4, ddy = fy - 3;
+    return (1 - ddx) * (1 - ddy) * V[3][4] + ddx * (1 - ddy) * V[3][5]
+         + (1 - ddx) * ddy * V[4][4] + ddx * ddy * V[4][5];
+  }
+  function sampleValueAt(s){
+    if (Math.abs(s.x - focusDefault.x) < 1e-9 && Math.abs(s.y - focusDefault.y) < 1e-9){
+      return bilinearAtFocusExact(s.x, s.y);
+    }
+    return bilinear(s.x, s.y);
+  }
+  var alignVals = [], alignMaxSamples = [];
+  abins.forEach(function(b, bi){
+    var best = -1, bestS = b.samples[0];
+    b.samples.forEach(function(s){
+      var v = sampleValueAt(s);
+      if (v > best){ best = v; bestS = s; }
+    });
+    alignVals.push(best); alignMaxSamples.push(bestS);
+  });
+
+  /* pixel helpers */
+  var rawPx = {
+    x: GX + roiRaw.x0 * CELL, y: GY + roiRaw.y0 * CELL,
+    w: (roiRaw.x1 - roiRaw.x0) * CELL, h: (roiRaw.y1 - roiRaw.y0) * CELL
+  };
+  var snapPx = {
+    x: GX + snap.x0 * CELL, y: GY + snap.y0 * CELL,
+    w: (snap.x1 - snap.x0) * CELL, h: (snap.y1 - snap.y0) * CELL
+  };
+  function rectFromUnits(b){
+    return { x: GX + b.x0 * CELL, y: GY + b.y0 * CELL, w: (b.x1 - b.x0) * CELL, h: (b.y1 - b.y0) * CELL };
+  }
+  function setRect(el, r){
+    el.setAttribute("x", r.x.toFixed(2));
+    el.setAttribute("y", r.y.toFixed(2));
+    el.setAttribute("width", r.w.toFixed(2));
+    el.setAttribute("height", r.h.toFixed(2));
+  }
+  function setOp(el, v){ if (el) el.setAttribute("opacity", clamp(v).toFixed(3)); }
+  function mk(tag, attrs){
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  /* ---------- build dynamic SVG ---------- */
+  var featureCells = [], poolBinEls = [], alignBinEls = [], poolMaxEls = [], neighborEls = [],
+      dotEls = [], ringEls = [], stripEls = [], outCells = [], zoomCells = [];
+
+  (function(){
+    var g = $("featureCells");
+    var k = 0;
+    for (var r = 0; r < ROWS; r++){
+      for (var c = 0; c < COLS; c++){
+        var rect = mk("rect", {
+          x: GX + c * CELL, y: GY + r * CELL, width: CELL, height: CELL,
+          fill: colorFor(V[r][c]), stroke: "rgba(70,60,40,.16)", "stroke-width": "0.7"
+        });
+        g.appendChild(rect);
+        featureCells.push(rect);
+        k++;
+      }
+    }
+  })();
+
+  (function(){
+    var g = $("poolBins");
+    poolBinsDef.forEach(function(b, i){
+      var r = mk("rect", {
+        x: GX + b.c0 * CELL, y: GY + b.r0 * CELL,
+        width: (b.c1 - b.c0) * CELL, height: (b.r1 - b.r0) * CELL,
+        fill: "rgba(63,111,229," + (i % 2 ? ".05" : ".095") + ")",
+        stroke: "#3f6fe5", "stroke-width": "1.7", rx: "2"
+      });
+      g.appendChild(r); poolBinEls.push(r);
+    });
+  })();
+
+  (function(){
+    var g = $("alignBins");
+    abins.forEach(function(b){
+      var rp = rectFromUnits(b);
+      var r = mk("rect", {
+        x: rp.x, y: rp.y, width: rp.w, height: rp.h,
+        fill: "rgba(0,166,81,.035)", stroke: "#0a9b63", "stroke-width": "1.5", rx: "1.5"
+      });
+      g.appendChild(r); alignBinEls.push(r);
+    });
+  })();
+
+  (function(){ /* red mismatch strips between snap and raw boxes */
+    var g = $("snapDiff");
+    var strips = [
+      { x: snapPx.x, y: snapPx.y, w: rawPx.x - snapPx.x, h: snapPx.h },
+      { x: rawPx.x + rawPx.w, y: snapPx.y, w: (snapPx.x + snapPx.w) - (rawPx.x + rawPx.w), h: snapPx.h },
+      { x: rawPx.x, y: snapPx.y, w: rawPx.w, h: rawPx.y - snapPx.y },
+      { x: rawPx.x, y: rawPx.y + rawPx.h, w: rawPx.w, h: (snapPx.y + snapPx.h) - (rawPx.y + rawPx.h) }
+    ];
+    strips.forEach(function(s){
+      var r = mk("rect", {
+        x: s.x, y: s.y, width: s.w, height: s.h,
+        fill: "rgba(201,78,58,.26)", stroke: "rgba(180,62,45,.7)", "stroke-width": "0.9", "stroke-dasharray": "3 2"
+      });
+      g.appendChild(r); stripEls.push(r);
+    });
+  })();
+
+  (function(){
+    var g = $("poolMaxHL");
+    poolMaxCells.forEach(function(mc){
+      var r = mk("rect", {
+        x: GX + mc.c * CELL, y: GY + mc.r * CELL, width: CELL, height: CELL,
+        fill: "rgba(217,154,30,.10)", stroke: "#d99a1e", "stroke-width": "3", rx: "2"
+      });
+      g.appendChild(r); poolMaxEls.push(r);
+    });
+  })();
+
+  (function(){
+    var g = $("neighborHL");
+    [3, 4].forEach(function(r){
+      [4, 5].forEach(function(c){
+        var rr = mk("rect", {
+          x: GX + c * CELL, y: GY + r * CELL, width: CELL, height: CELL,
+          fill: "rgba(217,154,30,.08)", stroke: "rgba(190,132,24,.95)", "stroke-width": "2.1", rx: "2"
+        });
+        g.appendChild(rr); neighborEls.push(rr);
+      });
+    });
+  })();
+
+  (function(){
+    var g = $("alignMaxRings");
+    alignMaxSamples.forEach(function(s){
+      var c = mk("circle", {
+        cx: (GX + s.x * CELL).toFixed(2), cy: (GY + s.y * CELL).toFixed(2), r: "8.2",
+        fill: "rgba(217,154,30,.12)", stroke: "#d99a1e", "stroke-width": "2.4"
+      });
+      g.appendChild(c); ringEls.push(c);
+    });
+  })();
+
+  (function(){
+    var g = $("sampleDots");
+    sampleDefs.forEach(function(s, i){
+      var c = mk("circle", {
+        cx: (GX + s.x * CELL).toFixed(2), cy: (GY + s.y * CELL).toFixed(2), r: "4.4",
+        fill: "#0a9b63", stroke: "#fffdf8", "stroke-width": "1.15"
+      });
+      g.appendChild(c); dotEls.push(c);
+    });
+  })();
+
+  (function(){
+    var g = $("outCells");
+    for (var i = 0; i < 4; i++){
+      var x = 824 + (i % 2) * 40, y = 148 + Math.floor(i / 2) * 40;
+      var gg = mk("g", {});
+      var rect = mk("rect", { x: x, y: y, width: 40, height: 40, fill: "#f5f1e6", stroke: "rgba(255,253,248,.75)", "stroke-width": "1.2" });
+      var txt = mk("text", { x: x + 20, y: y + 25, "text-anchor": "middle", "font-size": "11.5", "font-weight": "700" });
+      gg.appendChild(rect); gg.appendChild(txt); g.appendChild(gg);
+      outCells.push({ g: gg, rect: rect, txt: txt });
+    }
+  })();
+
+  (function(){
+    var g = $("zoomCells");
+    var defs = [
+      { label: "f11", c: 4, r: 3 }, { label: "f21", c: 5, r: 3 },
+      { label: "f12", c: 4, r: 4 }, { label: "f22", c: 5, r: 4 }
+    ];
+    defs.forEach(function(d, i){
+      var x = 800 + (i % 2) * 60, y = 128 + Math.floor(i / 2) * 60;
+      var v = V[d.r][d.c];
+      var rect = mk("rect", { x: x, y: y, width: 60, height: 60, fill: colorFor(v) });
+      var lab = mk("text", { x: x + 30, y: y + 25, "text-anchor": "middle", class: "zlab", fill: textFor(v) });
+      lab.textContent = d.label;
+      var val = mk("text", { x: x + 30, y: y + 42, "text-anchor": "middle", class: "zval", fill: textFor(v), opacity: ".9" });
+      val.textContent = "f = " + v.toFixed(2);
+      g.appendChild(rect); g.appendChild(lab); g.appendChild(val);
+      zoomCells.push(rect);
+    });
+  })();
+
+  /* ---------- RPN (slides 91-96) ---------- */
+  var rpnPos = { x: 3.3, y: 1.6, w: 5.0, h: 4.0 };
+  var rpnGT = { x: 4.0, y: 2.0, w: 4.4, h: 3.4 };
+  var rpnAnchors = [], rpnNegs = [], rpnKs = [], rpnProps = [];
+  (function(){
+    function boxAttrs(b){
+      return { x: (GX + b.x * CELL).toFixed(2), y: (GY + b.y * CELL).toFixed(2),
+               width: (b.w * CELL).toFixed(2), height: (b.h * CELL).toFixed(2) };
+    }
+    /* slide 92: one fixed-size anchor at several feature points */
+    var g = $("anchorsMany");
+    [ { x: 1.2, y: 1.2, w: 4.8, h: 3.8 }, { x: 3.2, y: 1.0, w: 4.8, h: 3.8 },
+      { x: 5.4, y: 1.8, w: 4.8, h: 3.8 }, { x: 2.3, y: 2.9, w: 4.8, h: 3.8 }
+    ].forEach(function(b){
+      var a = boxAttrs(b);
+      a.fill = "rgba(63,111,229,.035)"; a.stroke = "#3f6fe5"; a["stroke-width"] = "2.2"; a.rx = "2";
+      var r = mk("rect", a); g.appendChild(r); rpnAnchors.push(r);
+    });
+    /* slide 93: background (negative) anchors */
+    var ng = $("anchorNeg");
+    [ { x: 1.0, y: 4.2, w: 2.4, h: 2.0 }, { x: 8.4, y: 1.2, w: 2.2, h: 1.8 },
+      { x: 7.9, y: 4.7, w: 2.2, h: 1.8 } ].forEach(function(b){
+      var a = boxAttrs(b);
+      a.fill = "rgba(208,69,58,.08)"; a.stroke = "#d0453a"; a["stroke-width"] = "2"; a.rx = "2";
+      var r = mk("rect", a); ng.appendChild(r); rpnNegs.push(r);
+    });
+    /* positive anchor and ground-truth box */
+    var pos = $("anchorPos"); var pa = boxAttrs(rpnPos);
+    Object.keys(pa).forEach(function(k){ pos.setAttribute(k, pa[k]); });
+    var gt = $("anchorGT"); var ga = boxAttrs(rpnGT);
+    Object.keys(ga).forEach(function(k){ gt.setAttribute(k, ga[k]); });
+    var plbl = $("anchorPosLbl");
+    plbl.setAttribute("x", (GX + rpnPos.x * CELL).toFixed(1));
+    plbl.setAttribute("y", (GY + rpnPos.y * CELL - 7).toFixed(1));
+    /* slide 94: correction arrow from anchor to ground truth */
+    var bc = $("boxCorr");
+    var ax = GX + rpnPos.x * CELL, ay = GY + rpnPos.y * CELL;
+    var gx = GX + rpnGT.x * CELL, gy = GY + rpnGT.y * CELL;
+    bc.innerHTML =
+      '<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="#1e9fb4" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrowCyan)"/>' +
+      '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="3.2" fill="#1e9fb4"/>' +
+      '<text x="' + (ax - 6).toFixed(1) + '" y="' + (ay - 6).toFixed(1) + '" text-anchor="end" class="lbl-blue">anchor</text>' +
+      '<text x="' + (gx + 4).toFixed(1) + '" y="' + (ay - 8).toFixed(1) + '" class="lbl-cyan">ground truth</text>' +
+      '<text x="' + (gx + 2).toFixed(1) + '" y="' + (gy + rpnGT.h * CELL + 16).toFixed(1) + '" class="lbl-cyan">Δx, Δy, Δw, Δh</text>';
+    /* slide 95: K anchors of different sizes at one point */
+    var kg = $("anchorsK");
+    var cx = GX + 6.2 * CELL, cy = GY + 3.7 * CELL;
+    [ { w: 2.6, h: 2.0, tag: "K1" }, { w: 4.4, h: 3.2, tag: "K2" }, { w: 6.2, h: 4.6, tag: "K3" } ].forEach(function(k){
+      var gg = mk("g", {});
+      var r = mk("rect", { x: (cx - k.w * CELL / 2).toFixed(1), y: (cy - k.h * CELL / 2).toFixed(1),
+        width: (k.w * CELL).toFixed(1), height: (k.h * CELL).toFixed(1),
+        fill: "rgba(63,111,229,.03)", stroke: "#3f6fe5", "stroke-width": "2.2", rx: "2" });
+      var t = mk("text", { x: (cx - k.w * CELL / 2 + 5).toFixed(1), y: (cy - k.h * CELL / 2 + 15).toFixed(1),
+        "font-size": "11", "font-weight": "700", fill: "#365fd0" });
+      t.textContent = k.tag;
+      gg.appendChild(r); gg.appendChild(t); kg.appendChild(gg); rpnKs.push(gg);
+    });
+    /* slide 96: proposals ranked by objectness (top 3 highlighted) */
+    var pg = $("proposalBoxes");
+    [ { x: 3.4, y: 1.7, w: 4.9, h: 3.9, rank: 1 }, { x: 3.0, y: 1.9, w: 5.6, h: 4.2, rank: 2 },
+      { x: 4.0, y: 1.4, w: 4.0, h: 3.6, rank: 3 }, { x: 1.2, y: 3.9, w: 2.6, h: 2.2, rank: 4 },
+      { x: 8.3, y: 1.6, w: 2.5, h: 2.1, rank: 5 } ].forEach(function(b){
+      var gg = mk("g", {});
+      var top = b.rank <= 3;
+      var r = mk("rect", { x: (GX + b.x * CELL).toFixed(1), y: (GY + b.y * CELL).toFixed(1),
+        width: (b.w * CELL).toFixed(1), height: (b.h * CELL).toFixed(1),
+        fill: top ? "rgba(0,166,81,.045)" : "rgba(63,111,229,.02)",
+        stroke: top ? "#0a9b63" : "#7b93e0", "stroke-width": top ? "2.6" : "1.8", rx: "2" });
+      var bx = GX + b.x * CELL + 11, by = GY + b.y * CELL + 11;
+      var c = mk("circle", { cx: bx.toFixed(1), cy: by.toFixed(1), r: "8.5", fill: top ? "#d99a1e" : "#9aa7b8" });
+      var t = mk("text", { x: bx.toFixed(1), y: (by + 4).toFixed(1), "text-anchor": "middle",
+        "font-size": "10.5", "font-weight": "800", fill: "#fff" });
+      t.textContent = String(b.rank);
+      gg.appendChild(r); gg.appendChild(c); gg.appendChild(t); pg.appendChild(gg); rpnProps.push(gg);
+    });
+  })();
+
+  /* ---------- element refs ---------- */
+  var el = {
+    projArrow: $("projArrow"), projLabel: $("projLabel"), roiFly: $("roiFly"),
+    roiRawDashed: $("roiRawDashed"), roiSnapped: $("roiSnapped"), roiAlign: $("roiAlign"),
+    snapTag: $("snapTag"), noSnapTag: $("noSnapTag"), snapDiff: $("snapDiff"),
+    poolBins: $("poolBins"), alignBins: $("alignBins"), poolMaxHL: $("poolMaxHL"),
+    neighborHL: $("neighborHL"), alignMaxRings: $("alignMaxRings"), sampleDots: $("sampleDots"),
+    focusRing: $("focusRing"), outPanel: $("outPanel"), zoomPanel: $("zoomPanel"),
+    sideInfo: $("sideInfo"), roiSrc: $("roiSrc"), roiSrcLbl: $("roiSrcLbl"),
+    outTitle: $("outTitle"), outN1: $("outN1"), outN2: $("outN2"), outN3: $("outN3"),
+    problemFlag: $("problemFlag"), zPoint: $("zPoint"), zDxy: $("zDxy"), zCoord: $("zCoord"),
+    zoomNote: $("zoomNote"), siTitle: $("siTitle"), siL1: $("siL1"), siL2: $("siL2"), siL3: $("siL3"),
+    pfill: $("pfill"),
+    rpnFrame: $("rpnFrame"), rpnCaption: $("rpnCaption"), anchorsMany: $("anchorsMany"), anchorNeg: $("anchorNeg"),
+    anchorPos: $("anchorPos"), anchorPosLbl: $("anchorPosLbl"), anchorGT: $("anchorGT"), boxCorr: $("boxCorr"),
+    anchorsK: $("anchorsK"), proposalBoxes: $("proposalBoxes")
+  };
+  var groupToReset = [el.projArrow, el.projLabel, el.roiFly, el.roiRawDashed, el.roiSnapped, el.roiAlign,
+    el.snapTag, el.noSnapTag, el.snapDiff, el.poolBins, el.alignBins, el.poolMaxHL, el.neighborHL,
+    el.alignMaxRings, el.sampleDots, el.focusRing, el.outPanel, el.zoomPanel, el.sideInfo, el.problemFlag,
+    el.rpnFrame, el.rpnCaption, el.anchorsMany, el.anchorNeg, el.anchorPos, el.anchorPosLbl, el.anchorGT,
+    el.boxCorr, el.anchorsK, el.proposalBoxes];
+
+  /* ---------- step content ---------- */
+  var STEPS = [
+    {
+      name: "特征图",
+      title: "一张图进来，CNN 把它变成特征图",
+      desc: "检测网络先把整张图送进 CNN，得到 C×H×W 的特征图。后面的 RoI Pool 与 RoI Align，都是在这张网格上切出区域特征。",
+      bullets: [
+        "输入图像：例如 3×640×480；",
+        "CNN 之后：例如 512×20×15；本页用 12×7 网格示意；",
+        "原图上的绿色框叫 RoI（Region of Interest），此时还在图像坐标系里。"
+      ],
+      insight: '<div class="formula">3 × 640 × 480 &nbsp;→ CNN →&nbsp; 512 × 20 × 15</div><p>目标：从 <b>C × H × W</b> 特征图上，把任意大小的 RoI 变成固定大小的区域特征，例如 <b>512 × 2 × 2</b>（实践中常用 7×7）。</p>'
+    },
+    {
+      name: "投影到特征图",
+      title: "把 RoI 投影到特征图上",
+      desc: "把原图上的 RoI 按 stride 映射到特征图坐标。投影后的边界可以是小数——这是 RoI Pool 与 RoI Align 分歧的起点。",
+      bullets: [
+        "本页投影后的连续 RoI：(3.25, 2.20) → (7.75, 5.85)（网格单位）；",
+        "宽 4.5 格、高 3.65 格，没有落在网格线上；",
+        "RoI Pool 会把它取整，RoI Align 不会。"
+      ],
+      insight: '<div class="formula">x<sub>f</sub> = x<sub>img</sub> / stride &nbsp;,&nbsp; y<sub>f</sub> = y<sub>img</sub> / stride</div><p>不同层的 stride 不同（如 4 / 8 / 16）；所有后续操作都在特征图坐标系里进行。</p>'
+    },
+    {
+      name: "RoI Pool：snap",
+      title: "RoI Pool：先把边框 snap 到网格线",
+      desc: "RoI Pool 把小数边界四舍五入到最近的网格线，再取整格。这里的 4.5×3.65 区域被吸附成 5×4 个特征格。",
+      bullets: [
+        "3.25 → 3，2.20 → 2；7.75 → 8，5.85 → 6；",
+        "吸附之后，框的位置与原图上的 RoI 不再严格对应；",
+        "slide 79–80：接着要解决的问题是「5×4 怎么变成 512×2×2」。"
+      ],
+      insight: '<div class="formula">(3.25, 2.20, 7.75, 5.85) → (3, 3, 8, 6)</div><p>宽 <b>5</b> 格、高 <b>4</b> 格。snap 的移位最大约为 <b>0.5 个特征格</b>。</p>'
+    },
+    {
+      name: "2×2 bins",
+      title: "把 5×4 区域切成 2×2 个子区域",
+      desc: "把整数区域切成 2×2 个 bin（roughly equal）。5 列无法均分，只能 2 + 3 列；4 行正好 2 + 2。",
+      bullets: [
+        "横向 bins：3–5（2 列）和 5–8（3 列）；",
+        "纵向 bins：2–4、4–6（各 2 行）；",
+        "每个 bin 最终只贡献输出 2×2 中的一个数。"
+      ],
+      insight: '<div class="formula">5 cols → 2 + 3 &nbsp;,&nbsp; 4 rows → 2 + 2</div><p>bin 的个数是超参数（例如 7×7）：不管 RoI 多大，输出尺寸固定为 <b>C × bins × bins</b>。</p>'
+    },
+    {
+      name: "Max Pool",
+      title: "每个 bin 做 Max Pool",
+      desc: "在每个 bin 内取最大的特征值，四个 bin 拼成 512×2×2 区域特征。无论输入 RoI 是 5×4 还是 3×2，输出一样大。",
+      bullets: [
+        "这里只对整数网格里的特征值取 max；",
+        "本页 5×4 → 2×2；实践中常用 7×7；",
+        "固定输出尺寸是 RoI 系列方法的共同目标。"
+      ],
+      insight: '<div class="formula">out = 512 × 2 × 2</div><p>示意网格的 Pool 输出：<span id="poolValsText"></span></p>'
+    },
+    {
+      name: "错位问题",
+      title: "问题：snap 导致轻微错位",
+      desc: "snap 的舍入和 bin 边界取整会让采样区域发生偏移：红条标出的就是 RoI Pool 多收 / 少收的边缘。",
+      bullets: [
+        "误差来源：① snap 到网格线；② 5×4 切成 2×2 时的边界取整；",
+        "对小目标和精细分割尤其敏感；",
+        "Mask R-CNN 因此提出 RoI Align（slide 83 起）。"
+      ],
+      insight: '<div class="formula">misalignment ≈ snapping / rounding error</div><p>这一页的结论：<b>Region features slightly misaligned</b>。特征图上的位置与原图像素位置不再对齐。</p>'
+    },
+    {
+      name: "RoI Align：不 snap",
+      title: "RoI Align：不 snap！",
+      desc: "RoI Align 保留浮点边界，不取整、不吸附网格线，直接在连续坐标上划分 bin、继续后面的采样。",
+      bullets: [
+        "连续 RoI 保持不变：(3.25, 2.20) → (7.75, 5.85)；",
+        "bin 的边界也保持小数；",
+        "slide 83：No “snapping”!"
+      ],
+      insight: '<div class="formula">RoI<sub>Align</sub> = (3.25, 2.20) → (7.75, 5.85)</div><p>不把坐标映射到网格上，而是让特征去“读”任意连续位置。</p>'
+    },
+    {
+      name: "规则采样 2×2",
+      title: "每个 bin 规则采样 2×2 个点",
+      desc: "在每个连续 bin 内再均分成 2×2 块，在每块的中心采样（bin 内的 25% / 75% 位置）。4 个 bin × 4 个点 = 16 个采样点。",
+      bullets: [
+        "采样位置由连续 RoI 边界决定；",
+        "采样点可以不落在网格中心，甚至落在格子之间；",
+        "本页 2×2 采样只是演示，数量是可以设置的超参数。"
+      ],
+      insight: '<div class="formula">4 bins × (2 × 2 samples) = 16 points</div><p>每个采样点最后都要用双线性插值从周围 4 个格子取特征。</p>'
+    },
+    {
+      name: "双线性插值",
+      title: "一个采样点：用周围 4 个格子做双线性插值",
+      desc: "采样点 (x, y) 通常不在网格中心。RoI Align 用它最近的 2×2 个格子的特征插值，得到该点的特征 f_xy。",
+      bullets: [
+        "4 个邻居：f11 / f21 / f12 / f22；",
+        "point 的横向、纵向距离 dx、dy 决定四个权重；",
+        "slide 85–86：f_xy 是周围 4 个格子特征的线性组合。"
+      ],
+      insight: '<div class="formula">f<sub>xy</sub> = Σ<sub>i,j=1..2</sub> f<sub>ij</sub> · max(0, 1 − |x − x<sub>i</sub>|) · max(0, 1 − |y − y<sub>j</sub>|)</div><p>下一步展开成 dx、dy 的四个权重。</p>'
+    },
+    {
+      name: "双线性公式",
+      title: "双线性公式：四个权重都来自 dx、dy",
+      desc: "四个权重 = 横向因子 × 纵向因子。离 (x, y) 越近的格子权重越大；四个权重之和恒为 1。",
+      bullets: [
+        "w11=(1−dx)(1−dy)，w21=dx(1−dy)；",
+        "w12=(1−dx)dy，w22=dx·dy；",
+        "双线性 = 先在 x 方向做两次线性插值，再在 y 方向做一次（或反之）。"
+      ],
+      insight: null
+    },
+    {
+      name: "Align 输出",
+      title: "对采样点做 max pool → 512×2×2",
+      desc: "在每个 bin 内，对 4 个插值得到的采样点取最大值，四个 bin 组成最终的 Region features。输出尺寸与 RoI 大小无关。",
+      bullets: [
+        "RoI Align 输出 512×2×2（实践中如 512×7×7）；",
+        "没有 snap 和 bin 边界取整，采样位置连续；",
+        "代价是多了一次双线性插值计算，但特征与图像位置对齐得更好（Mask R-CNN 的关键改动）。"
+      ],
+      insight: '<div class="formula">Region features = 512 × 2 × 2</div><p>示意 Pool 输出：<span id="alignPoolValsText"></span></p><p>示意 Align 输出：<span id="alignValsText"></span></p><p>数值差异来自采样位置：Pool 在 snap 后的整数格上取 max，Align 在连续采样点上取 max。</p>'
+    },
+    {
+      name: "RPN 输入",
+      title: "Region Proposal Network：先看它的输入",
+      desc: "RPN 与后面的分类 / 回归共享同一张 CNN 特征图。slide 91 先把输入摆出来：Image → CNN → 特征图。",
+      bullets: [
+        "RPN 直接在这张 C×H×W 特征图上滑动；",
+        "它不分类具体物体，只负责「这里有没有物体」；",
+        "输出的候选框 proposals 会交给 RoI Pool / RoI Align。"
+      ],
+      insight: '<div class="formula">Image → CNN → features (C × H × W)</div><p>本页把 RPN 放在 RoI 之后学：先理解 proposals 怎么来，再回看 RoI 怎么把 proposals 变成固定大小特征。</p>'
+    },
+    {
+      name: "Anchor box",
+      title: "在特征图的每个点上，放一个固定大小的 anchor",
+      desc: "slide 92：想象特征图的每个位置都放一个固定大小的 anchor box。它像滑窗检测里的模板框，先覆盖住「可能含物体」的区域。",
+      bullets: [
+        "每个特征点对应一个 anchor box；",
+        "slide 92 先用一个固定尺寸说明 anchor 的概念；",
+        "anchor 在原图尺度上覆盖物体，feature map 上只保留相对位置。"
+      ],
+      insight: '<div class="formula">anchor at every feature-map point</div><p>蓝色框 = 固定大小的 anchor；后续会判断每个 anchor 里有没有物体，以及物体框相对它偏移了多少。</p>'
+    },
+    {
+      name: "objectness",
+      title: "二分类：这个 anchor 里有没有物体？",
+      desc: "slide 93：每个 anchor 做 binary classification（object / background）。1 个 anchor / 点时，输出 1 个通道的 objectness map，即 1 × 20 × 15。",
+      bullets: [
+        "绿色 anchor = 正样本（覆盖物体）；红色 = 负样本（背景）；",
+        "1 个 anchor / 点时，objectness 输出 1 × 20 × 15；",
+        "这一步只回答「是不是物体」，不回答类别。"
+      ],
+      insight: '<div class="formula">objectness: 1 × 20 × 15</div><p>每个点先判断 anchor 是否覆盖物体（binary classification），这是 RPN 的「有没有」分支。</p>'
+    },
+    {
+      name: "box 回归",
+      title: "正样本 anchor：再回归 4 个偏移量",
+      desc: "slide 94：对正样本 anchor，还要预测它到 ground-truth box 的修正量。每个 anchor 回归 4 个数（如 Δx, Δy, Δw, Δh），输出 4 × 20 × 15。",
+      bullets: [
+        "只有正样本需要 box corrections；",
+        "4 个数是相对 anchor 的修正量；",
+        "slide 94：Box corrections 输出 4 × 20 × 15。"
+      ],
+      insight: '<div class="formula">Box corrections: 4 × 20 × 15</div><p>anchor 是模板，回归值负责把模板微调成紧贴物体的框。</p>'
+    },
+    {
+      name: "K anchors",
+      title: "实践中：每个点用 K 个不同尺度 / 比例的 anchors",
+      desc: "slide 95：真实 RPN 在每个特征点放 K 个不同大小（不同 scale，常再加不同 aspect ratio）的 anchor。objectness 变为 K × 20 × 15，box transforms 变为 4K × 20 × 15。",
+      bullets: [
+        "每个点 K 个 anchor；",
+        "输出 objectness：K × 20 × 15，box transforms：4K × 20 × 15；",
+        "slide 95 画出 3 个不同大小的 anchor；常见 K = 9（3 scales × 3 ratios）。"
+      ],
+      insight: '<div class="formula">K anchors / point → K × 20 × 15 &amp; 4K × 20 × 15</div><p>不同尺度的 anchor 让 RPN 能覆盖大小不一的物体；本页用 K = 3 做示意。</p>'
+    },
+    {
+      name: "top-300",
+      title: "按 objectness 排序：取 top ~300 作为 proposals",
+      desc: "slide 96：把 K×20×15 个 anchor 框按 objectness 分数排序，取 top ~300 个作为 proposals。这些 proposals 就是 RoI Pool / RoI Align 的输入。",
+      bullets: [
+        "所有 K·H·W 个 anchor 按 objectness 排序；",
+        "slide 96：取 top ~300 作为 proposals；",
+        "接回第 1–11 步：proposals → RoI Pool / RoI Align → 固定大小特征。"
+      ],
+      insight: '<div class="formula">sort K·20·15 boxes → top ~300 proposals</div><p>RPN 输出 proposals（框 + objectness）；后续 RoI Pool / RoI Align 再把这些框变成固定大小的区域特征。</p>'
+    }
+  ];
+
+  var SIDE = {
+    1: { t: "固定输出尺寸", l: ["任意 RoI", "→ 512 × 2 × 2", "例如 5×4 / 3×2"] },
+    2: { t: "投影坐标", l: ["x_f = x_img / stride", "RoI: (3.25, 2.20)", "→ (7.75, 5.85)"] },
+    3: { t: "Snap to grid", l: ["3.25 → 3，2.20 → 2", "7.75 → 8，5.85 → 6", "得到 5 × 4 个整格"] },
+    4: { t: "切成 2×2 bins", l: ["列: 3 → 5 → 8（2+3）", "行: 2 → 4 → 6（2+2）", "roughly equal ✓"] },
+    7: { t: "No snapping!", l: ["边界保持小数", "bins 也保持小数", "直接连续划分"] },
+    8: { t: "16 个采样点", l: ["4 bins × 2×2", "bin 内 25% / 75%", "位置不必落在网格上"] },
+    12: { t: "RPN 的输入", l: ["Image → CNN → features", "RPN shares the backbone", "在 C×H×W 上滑动"] },
+    13: { t: "Anchor box", l: ["每个特征点：1 个 anchor", "固定大小（slide 92）", "覆盖可能含物体的区域"] },
+    14: { t: "Anchor is an object?", l: ["binary classification", "输出 1 × 20 × 15", "正样本 = 覆盖物体"] },
+    15: { t: "Box corrections", l: ["positive anchors only", "输出 4 × 20 × 15", "每个 anchor 回归 4 个数"] },
+    16: { t: "K anchors per point", l: ["K × 20 × 15 objectness", "4K × 20 × 15 box transforms", "K 如 9（3 scales × 3 ratios）"] },
+    17: { t: "Top ~300 proposals", l: ["按 objectness 排序", "取 top ≈ 300", "→ 输入 RoI Pool / Align"] }
+  };
+
+  var RPN_CAP = {
+    12: "RPN 直接在这张特征图上工作：Image → CNN → features",
+    13: "在每个特征点放一个固定大小的 anchor box",
+    14: "每个 anchor：有没有物体？→ 1 × 20 × 15 的 objectness",
+    15: "正样本 anchor 再回归 4 个修正量 → 4 × 20 × 15",
+    16: "每个点 K 个不同尺度 / 比例的 anchors → K 倍输出",
+    17: "按 objectness 排序，取 top ≈ 300 作为 proposals"
+  };
+
+  var DUR = [4200, 4600, 4200, 3800, 4400, 4400, 4000, 4400, 4400, 4600, 4400, 3600, 3600, 4200, 4000, 4200, 4400];
+  var state = { step: 1, t: 0, playing: false, speed: 1 };
+
+  /* ---------- info / controls ---------- */
+  var stepTitle = $("stepTitle"), stepDesc = $("stepDesc"), stepBullets = $("stepBullets"),
+      insight = $("insight"), chips = $("chips"), stepNum = $("stepNum"), stepName = $("stepName"),
+      btnPlay = $("btnPlay"), btnPrev = $("btnPrev"), btnNext = $("btnNext"), btnReplay = $("btnReplay"),
+      speedSel = $("speed");
+
+  chips.innerHTML = STEPS.map(function(st, i){
+    var n = i + 1;
+    var sep = n === 12 ? '<div class="chip-break">补充：Region Proposal Network · slides 91–96</div>' : "";
+    return sep + '<button class="chip' + (n >= 12 ? ' rpn' : '') + '" type="button" data-step="' + n + '"><span class="n">' + n + '</span><span class="t">' + st.name + '</span></button>';
+  }).join("");
+
+  function chooseSide(step){
+    var sd = SIDE[step];
+    if (sd){
+      el.siTitle.textContent = sd.t;
+      el.siL1.textContent = sd.l[0];
+      el.siL2.textContent = sd.l[1];
+      el.siL3.textContent = sd.l[2];
+    }
+    el.zoomNote.textContent = step === 10 ? "拖动右侧滑块，观察权重变化" : "f(x,y) 由周围 4 个格子插值得到";
+    if (el.rpnCaption) el.rpnCaption.textContent = RPN_CAP[step] || "";
+  }
+
+  function weightHTML(){
+    return [
+      '<div class="sliders">',
+      '  <label>dx <input type="range" id="dxRange" min="0" max="1" step="0.01" value="' + dx.toFixed(2) + '"><span class="mono" id="dxOut">' + dx.toFixed(2) + '</span></label>',
+      '  <label>dy <input type="range" id="dyRange" min="0" max="1" step="0.01" value="' + dy.toFixed(2) + '"><span class="mono" id="dyOut">' + dy.toFixed(2) + '</span></label>',
+      '</div>',
+      '<div class="formula formula-2">(1−dx)(1−dy)·f<sub>11</sub> + dx(1−dy)·f<sub>21</sub> + (1−dx)dy·f<sub>12</sub> + dx·dy·f<sub>22</sub></div>',
+      '<div class="weights">',
+      '  <div class="wrow"><span class="wname">w<sub>11</sub>=(1−dx)(1−dy)</span><div class="wbar"><i id="wb11"></i></div><span class="wval" id="wv11"></span></div>',
+      '  <div class="wrow"><span class="wname">w<sub>21</sub>=dx(1−dy)</span><div class="wbar"><i id="wb21"></i></div><span class="wval" id="wv21"></span></div>',
+      '  <div class="wrow"><span class="wname">w<sub>12</sub>=(1−dx)dy</span><div class="wbar"><i id="wb12"></i></div><span class="wval" id="wv12"></span></div>',
+      '  <div class="wrow"><span class="wname">w<sub>22</sub>=dx·dy</span><div class="wbar"><i id="wb22"></i></div><span class="wval" id="wv22"></span></div>',
+      '</div>',
+      '<div class="formula-num" id="formulaNum"></div>',
+      '<p class="hint">拖动滑块：采样点在这 4 个格子之间移动，观察四个权重怎样变化（权重和恒为 1）。</p>'
+    ].join("");
+  }
+
+  function updateWeightUI(){
+    if (state.step !== 10) return;
+    var w11 = (1 - dx) * (1 - dy), w21 = dx * (1 - dy), w12 = (1 - dx) * dy, w22 = dx * dy;
+    var vals = [w11, w21, w12, w22], keys = ["11", "21", "12", "22"];
+    keys.forEach(function(k, i){
+      var bar = $("wb" + k), val = $("wv" + k);
+      if (bar) bar.style.width = (vals[i] * 100).toFixed(1) + "%";
+      if (val) val.textContent = vals[i].toFixed(3);
+    });
+    var fx = 4 + dx, fy = 3 + dy;
+    var f11 = V[3][4], f21 = V[3][5], f12 = V[4][4], f22 = V[4][5];
+    var f = w11 * f11 + w21 * f21 + w12 * f12 + w22 * f22;
+    var fn = $("formulaNum");
+    if (fn) fn.innerHTML = "f(" + fx.toFixed(2) + ", " + fy.toFixed(2) + ") ≈ " + w11.toFixed(3) + "·" + f11.toFixed(2) + " + " + w21.toFixed(3) + "·" + f21.toFixed(2) + " + " + w12.toFixed(3) + "·" + f12.toFixed(2) + " + " + w22.toFixed(3) + "·" + f22.toFixed(2) + " = <b>" + f.toFixed(3) + "</b>";
+    var d1 = $("dxOut"), d2 = $("dyOut");
+    if (d1) d1.textContent = dx.toFixed(2);
+    if (d2) d2.textContent = dy.toFixed(2);
+  }
+
+  function bindSliders(){
+    var rx = $("dxRange"), ry = $("dyRange");
+    if (rx) rx.addEventListener("input", function(){ dx = parseFloat(rx.value); onAxisInput(); });
+    if (ry) ry.addEventListener("input", function(){ dy = parseFloat(ry.value); onAxisInput(); });
+  }
+  function onAxisInput(){
+    state.playing = false; state.t = DUR[9];
+    updatePlayUI(); updateWeightUI(); paint();
+  }
+
+  function renderInfo(n){
+    var st = STEPS[n - 1];
+    stepTitle.textContent = st.title;
+    stepDesc.textContent = st.desc;
+    stepBullets.innerHTML = st.bullets.map(function(b){ return "<li>" + b + "</li>"; }).join("");
+    if (n === 10){
+      insight.innerHTML = weightHTML();
+      bindSliders();
+      updateWeightUI();
+    } else {
+      insight.innerHTML = st.insight || "";
+      if (n === 5){
+        var pv = $("poolValsText"); if (pv) pv.textContent = poolVals.map(function(v){ return v.toFixed(2); }).join(" / ");
+      }
+      if (n === 11){
+        var pv2 = $("alignPoolValsText"); if (pv2) pv2.textContent = poolVals.map(function(v){ return v.toFixed(2); }).join(" / ");
+        var av = $("alignValsText"); if (av) av.textContent = alignVals.map(function(v){ return v.toFixed(2); }).join(" / ");
+      }
+    }
+    chooseSide(n);
+  }
+
+  function updateStepUI(){
+    stepNum.textContent = String(state.step);
+    stepName.textContent = STEPS[state.step - 1].name;
+    Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function(c){
+      var on = Number(c.dataset.step) === state.step;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-current", on ? "step" : "false");
+    });
+  }
+  function updatePlayUI(){
+    btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放";
+  }
+
+  function syncSideInfo(){
+    chooseSide(state.step);
+  }
+
+  /* ---------- painting ---------- */
+  function setDotPos(circle, x, y){
+    circle.setAttribute("cx", (GX + x * CELL).toFixed(2));
+    circle.setAttribute("cy", (GY + y * CELL).toFixed(2));
+  }
+
+  function fillOut(kind){
+    var vals = kind === "align" ? alignVals : poolVals;
+    outCells.forEach(function(c, i){
+      var v = vals[i];
+      c.rect.setAttribute("fill", colorFor(v));
+      c.txt.setAttribute("fill", textFor(v));
+      c.txt.textContent = v.toFixed(2);
+    });
+  }
+
+  function paint(){
+    var s = state.step;
+    var p = clamp(state.t / DUR[s - 1], 0, 1);
+
+    /* reset overlays */
+    groupToReset.forEach(function(g){ if (g) g.setAttribute("opacity", "0"); });
+    setOp(el.roiSrc, 0);
+    setOp(el.roiSrcLbl, 0);
+
+    /* feature cells reveal only in step 1 */
+    var n = featureCells.length;
+    for (var i = 0; i < n; i++){
+      var op = 1;
+      if (s === 1) op = clamp((p * 1.9 - (i / n) * 0.9) / 0.35);
+      featureCells[i].setAttribute("opacity", op.toFixed(3));
+    }
+
+    /* always-visible source ROI from step 2 to 11 (RPN part has no green RoI on the image) */
+    if (s >= 2 && s <= 11){
+      setOp(el.roiSrc, 1); setOp(el.roiSrcLbl, 1);
+    }
+
+    /* projection arrow */
+    if (s === 2 || s === 7){
+      var q = ease(s === 2 ? cut(0.04, 0.44, 0, p) : cut(0.06, 0.46, 0, p));
+      setOp(el.projArrow, 1);
+      el.projArrow.setAttribute("stroke-dashoffset", (1 - q).toFixed(3));
+      setOp(el.projLabel, clamp((p - 0.08) / 0.2));
+    } else {
+      el.projArrow.setAttribute("stroke-dashoffset", "1");
+    }
+
+    /* ---- per-step overlays ---- */
+    if (s === 1){
+      setOp(el.roiSrc, clamp((p - 0.06) / 0.18));
+      setOp(el.roiSrcLbl, clamp((p - 0.10) / 0.18));
+    }
+
+    if (s === 2){
+      var k = ease(cut(0.18, 0.62, 0, p));
+      if (k > 0.002 && k < 0.992){
+        var src = { x: 98, y: 116, w: 89, h: 115 };
+        var r = {
+          x: lerp(src.x, rawPx.x, k),
+          y: lerp(src.y, rawPx.y, k) - 30 * Math.sin(Math.PI * k),
+          w: lerp(src.w, rawPx.w, k),
+          h: lerp(src.h, rawPx.h, k)
+        };
+        setRect(el.roiFly, r);
+        setOp(el.roiFly, 0.92);
+      }
+      setOp(el.roiRawDashed, cut(0.62, 0.80, 0, p));
+    }
+
+    if (s === 3){
+      setOp(el.roiRawDashed, 1);
+      var ks = ease(cut(0.10, 0.46, 0, p));
+      var rs = {
+        x: lerp(rawPx.x, snapPx.x, ks), y: lerp(rawPx.y, snapPx.y, ks),
+        w: lerp(rawPx.w, snapPx.w, ks), h: lerp(rawPx.h, snapPx.h, ks)
+      };
+      setRect(el.roiSnapped, rs);
+      setOp(el.roiSnapped, clamp((p - 0.07) / 0.05));
+      setOp(el.snapTag, ease(cut(0.46, 0.60, 0, p)));
+    }
+
+    if (s === 4){
+      setOp(el.roiSnapped, 1); setOp(el.snapTag, 1);
+      setOp(el.poolBins, 1);
+      poolBinEls.forEach(function(b, i){
+        b.setAttribute("opacity", clamp((p - 0.05 - i * 0.055) / 0.15).toFixed(3));
+      });
+    }
+
+    if (s === 5 || s === 6){
+      setOp(el.roiSnapped, 1);
+      setOp(el.snapTag, 1);
+      setOp(el.poolBins, 1);
+      poolBinEls.forEach(function(b){ b.setAttribute("opacity", "1"); });
+      setOp(el.outPanel, 1);
+      el.outTitle.textContent = s === 6 ? "RoI Pool 输出（有错位）" : "RoI Pool 输出";
+      el.outTitle.setAttribute("fill", s === 6 ? "#b45309" : "#1f2937");
+      fillOut("pool");
+      if (s === 5){
+        setOp(el.poolMaxHL, 1);
+        poolMaxEls.forEach(function(mc, i){
+          mc.setAttribute("opacity", clamp((p - 0.12 - 0.16 * i) / 0.05).toFixed(3));
+        });
+        outCells.forEach(function(c, i){
+          c.g.setAttribute("opacity", clamp((p - 0.12 - 0.16 * i) / 0.05).toFixed(3));
+        });
+        setOp(el.outN1, 1); setOp(el.outN2, 1); setOp(el.outN3, 1); setOp(el.problemFlag, 0);
+      } else {
+        setOp(el.roiRawDashed, 1);
+        setOp(el.snapDiff, 1);
+        var pulse = 0.62 + 0.30 * Math.abs(Math.sin(p * Math.PI * 2.4));
+        stripEls.forEach(function(st){ st.setAttribute("opacity", pulse.toFixed(3)); });
+        setOp(el.outN1, 1); setOp(el.outN2, 1); setOp(el.outN3, 0);
+        setOp(el.problemFlag, clamp((p - 0.18) / 0.25));
+        outCells.forEach(function(c){ c.g.setAttribute("opacity", "1"); });
+      }
+    }
+
+    if (s === 7){
+      setOp(el.roiAlign, ease((p - 0.05) / 0.25));
+      setOp(el.noSnapTag, ease(cut(0.34, 0.50, 0, p)));
+    }
+
+    if (s === 8){
+      setOp(el.roiAlign, 1);
+      setOp(el.noSnapTag, 1);
+      setOp(el.alignBins, 1);
+      alignBinEls.forEach(function(b){ b.setAttribute("opacity", clamp((p - 0.03) / 0.15).toFixed(3)); });
+      setOp(el.sampleDots, 1);
+      dotEls.forEach(function(d, i){
+        var baseY = GY + sampleDefs[i].y * CELL, baseX = GX + sampleDefs[i].x * CELL;
+        d.setAttribute("cx", baseX.toFixed(2)); d.setAttribute("cy", baseY.toFixed(2));
+        d.setAttribute("opacity", clamp((p - 0.12 - (i / 16) * 0.64) / 0.07).toFixed(3));
+      });
+    }
+
+    if (s === 9 || s === 10){
+      var fx = s === 10 ? 4 + dx : focusDefault.x;
+      var fy = s === 10 ? 3 + dy : focusDefault.y;
+      setOp(el.roiAlign, 1);
+      setOp(el.alignBins, 1);
+      alignBinEls.forEach(function(b){ b.setAttribute("opacity", "1"); });
+      setOp(el.sampleDots, 1);
+      dotEls.forEach(function(d, i){
+        var baseY = GY + sampleDefs[i].y * CELL, baseX = GX + sampleDefs[i].x * CELL;
+        d.setAttribute("cx", baseX.toFixed(2)); d.setAttribute("cy", baseY.toFixed(2));
+        d.setAttribute("opacity", i === FOCUS_IDX ? "1" : (s === 9 ? "0.32" : "0.28"));
+      });
+      if (s === 10){
+        setDotPos(dotEls[FOCUS_IDX], fx, fy);
+      }
+      setOp(el.focusRing, 1);
+      el.focusRing.setAttribute("cx", (GX + fx * CELL).toFixed(2));
+      el.focusRing.setAttribute("cy", (GY + fy * CELL).toFixed(2));
+      el.focusRing.setAttribute("r", (8.5 + 1.2 * Math.sin((s === 9 ? p : 0) * 6)).toFixed(2));
+      setOp(el.neighborHL, 1);
+      setOp(el.zoomPanel, s === 9 ? ease(cut(0.05, 0.28, 0, p)) : 1);
+      el.zPoint.setAttribute("cx", (830 + dx * 60).toFixed(2));
+      el.zPoint.setAttribute("cy", (158 + dy * 60).toFixed(2));
+      el.zDxy.textContent = "dx = " + dx.toFixed(2) + " · dy = " + dy.toFixed(2);
+      el.zCoord.textContent = "(x, y) = (" + fx.toFixed(2) + ", " + fy.toFixed(2) + ")";
+    }
+
+    if (s === 11){
+      setOp(el.roiAlign, 1);
+      setOp(el.alignBins, 1);
+      alignBinEls.forEach(function(b){ b.setAttribute("opacity", "1"); });
+      setOp(el.sampleDots, 1);
+      dotEls.forEach(function(d, i){
+        d.setAttribute("cx", (GX + sampleDefs[i].x * CELL).toFixed(2));
+        d.setAttribute("cy", (GY + sampleDefs[i].y * CELL).toFixed(2));
+        d.setAttribute("opacity", "0.88");
+      });
+      setOp(el.alignMaxRings, 1);
+      ringEls.forEach(function(r, i){ r.setAttribute("opacity", clamp((p - 0.24 - 0.06 * i) / 0.06).toFixed(3)); });
+      setOp(el.outPanel, 1);
+      el.outTitle.textContent = "RoI Align 输出";
+      el.outTitle.setAttribute("fill", "#0a6b4c");
+      fillOut("align");
+      setOp(el.outN1, 1); setOp(el.outN2, 1); setOp(el.outN3, 1); setOp(el.problemFlag, 0);
+      outCells.forEach(function(c, i){
+        c.g.setAttribute("opacity", clamp((p - 0.12 - 0.13 * i) / 0.05).toFixed(3));
+      });
+    }
+
+    /* RPN overlays (slides 91-96) */
+    if (s >= 12){
+      setOp(el.rpnCaption, 1);
+      if (s === 12){
+        setOp(el.rpnFrame, 0.55 + 0.35 * Math.sin(p * Math.PI * 2 * 1.5));
+      } else if (s === 13){
+        setOp(el.anchorsMany, 1);
+        rpnAnchors.forEach(function(r, i){
+          r.setAttribute("opacity", clamp((p - 0.05 - i * 0.12) / 0.16).toFixed(3));
+        });
+      } else if (s === 14){
+        setOp(el.anchorNeg, 1);
+        rpnNegs.forEach(function(r, i){
+          r.setAttribute("opacity", clamp((p - 0.10 - i * 0.14) / 0.14).toFixed(3));
+        });
+        setOp(el.anchorPos, clamp((p - 0.48) / 0.14));
+        setOp(el.anchorPosLbl, clamp((p - 0.56) / 0.14));
+        el.anchorPos.setAttribute("stroke-width", (2.6 + 0.7 * Math.sin(p * Math.PI * 2 * 2)).toFixed(2));
+      } else if (s === 15){
+        setOp(el.anchorPos, clamp((p - 0.04) / 0.22));
+        setOp(el.anchorPosLbl, 0);
+        setOp(el.anchorGT, clamp((p - 0.18) / 0.22));
+        setOp(el.boxCorr, clamp((p - 0.34) / 0.22));
+      } else if (s === 16){
+        setOp(el.anchorsK, 1);
+        rpnKs.forEach(function(g, i){
+          g.setAttribute("opacity", clamp((p - 0.05 - i * 0.16) / 0.18).toFixed(3));
+        });
+      } else if (s === 17){
+        setOp(el.proposalBoxes, 1);
+        rpnProps.forEach(function(g, i){
+          var o = clamp((p - 0.04 - i * 0.10) / 0.14);
+          g.setAttribute("opacity", (i < 3 ? o : 0.55 * o).toFixed(3));
+        });
+      }
+    }
+
+    /* side info visibility */
+    if (SIDE[s]) setOp(el.sideInfo, 1);
+
+    /* progress */
+    el.pfill.style.width = (p * 100).toFixed(1) + "%";
+  }
+
+  /* ---------- navigation / playback ---------- */
+  function goToStep(n, opts){
+    opts = opts || {};
+    var prev = state.step;
+    n = Math.max(1, Math.min(17, n));
+    state.step = n;
+    if (opts.autoplay){ state.t = 0; state.playing = true; }
+    else { state.t = DUR[n - 1]; state.playing = false; }
+    if (n === 10 && prev !== 10 && !opts.autoplay){ dx = 0.94; dy = 0.57; }
+    renderInfo(n);
+    updateStepUI(); updatePlayUI(); paint();
+    lastTs = performance.now();
+  }
+  function playPause(){
+    if (state.playing){ state.playing = false; }
+    else {
+      if (state.t >= DUR[state.step - 1] - 1) state.t = 0;
+      state.playing = true;
+      lastTs = performance.now();
+    }
+    updatePlayUI(); paint();
+  }
+  function replay(){ state.t = 0; state.playing = true; lastTs = performance.now(); updatePlayUI(); paint(); }
+
+  var lastTs = performance.now();
+  function frame(ts){
+    var dt = Math.min(80, ts - lastTs);
+    lastTs = ts;
+    if (state.playing){
+      state.t += dt * state.speed;
+      if (state.t >= DUR[state.step - 1]){
+        if (state.step < 17){
+          state.step++;
+          state.t = 0;
+          renderInfo(state.step);
+          updateStepUI();
+        } else {
+          state.t = DUR[16];
+          state.playing = false;
+          updatePlayUI();
+        }
+      }
+      paint();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  btnPrev.addEventListener("click", function(){ goToStep(state.step - 1); });
+  btnNext.addEventListener("click", function(){ goToStep(state.step + 1); });
+  btnPlay.addEventListener("click", playPause);
+  btnReplay.addEventListener("click", replay);
+  speedSel.addEventListener("change", function(){ state.speed = parseFloat(speedSel.value) || 1; });
+  chips.addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".chip") : null;
+    if (!b) return;
+    goToStep(Number(b.dataset.step));
+  });
+  document.addEventListener("keydown", function(ev){
+    var tag = (ev.target && ev.target.tagName) || "";
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if (ev.key === "ArrowRight"){ ev.preventDefault(); goToStep(state.step + 1); }
+    else if (ev.key === "ArrowLeft"){ ev.preventDefault(); goToStep(state.step - 1); }
+    else if (ev.key === " " || ev.key === "Spacebar"){
+      ev.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+      playPause();
+    } else if (ev.key.toLowerCase() === "r"){ ev.preventDefault(); replay(); }
+  });
+
+  /* initial paint: full step 1, then autoplay unless reduced motion */
+  renderInfo(1); updateStepUI(); updatePlayUI(); paint();
+  requestAnimationFrame(frame);
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce){
+    setTimeout(function(){
+      if (state.step === 1 && state.t >= DUR[0] - 1 && !state.playing){
+        state.t = 0; state.playing = true; lastTs = performance.now();
+        updatePlayUI(); paint();
+      }
+    }, 650);
+  }
+})();
+</script>
+</body>
+</html>

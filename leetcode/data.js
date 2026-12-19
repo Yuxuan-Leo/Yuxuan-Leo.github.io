@@ -94,17 +94,18 @@ window.LEETCODE = [
     tag: "R-CNN",
     path: ["大模型", "计算机视觉", "目标检测和分割"],
     method: "",
-    demo: "assets/detection/rcnn-family.html?v=20261212-1",
-    brief: "两两并排：R-CNN 的选择性搜索与逐区域 CNN、Fast R-CNN 的 RoI pooling、Faster R-CNN 的 RPN 12 步，以及 RPN 输出详解。",
+    demo: "assets/detection/rcnn-family.html?v=20261218-1",
+    brief: "上方「理论讲解」用 2×2 卡片墙并排 R-CNN、Fast R-CNN、Faster R-CNN 与 RPN 输出详解；下方「RPN 的过程」用 17 步动画串起 RoI Pool → RoI Align → RPN。",
     steps: [
       "R-CNN：选择性搜索出约 2000 个候选框，逐个裁剪送 CNN",
       "Fast R-CNN：整图一次卷积，RoI pooling 把每个候选对齐到同一尺寸",
       "Faster R-CNN：RPN 直接在共享特征图上出候选框，再走 RoI 头",
-      "右下是 RPN 输出的完整拆解：7×7×512 → 分类 2k + 回归 4k"
+      "右下是 RPN 输出详解：7×7×512 → 分类 2k + 回归 4k",
+      "下方 RPN 的过程（17 步）：RoI Pool 的投影/snap/2×2 bins/max pool 与错位问题 → RoI Align 的规则采样/双线性插值 → RPN 的 anchors/objectness/box 回归/K anchors/top-300 proposals"
     ],
-    note: "四份原件并排成一个 2×2 卡片墙，逐份保留各自的分步动画与旁注。",
+    note: "上方四份原件并排成 2×2 卡片墙，各保留分步动画；下方 RPN 的过程动画位于 assets/detection/roi-pool-align-rpn.html。",
     created: "2026-12-12 15:30",
-    updated: "2026-12-12 15:30"
+    updated: "2026-12-18 20:35"
   },
   {
     id: "",
