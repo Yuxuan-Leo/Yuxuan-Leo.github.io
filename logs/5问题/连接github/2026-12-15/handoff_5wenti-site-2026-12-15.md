@@ -147,3 +147,6 @@
 
 
 - 2026-12-20（skill）：新增技能 `ppt-to-interactive-deck`（英文 PPT/PDF 课件 → 单文件中文交互 HTML 课件）。本机技能目录 `C:\Users\Administrator\.dsh\skills\ppt-to-interactive-deck\` 已创建并被 DSH 技能目录识别；同时把同一套文件（含 `SKILL.md`、`README.md`、`scripts/extract_slides.py`、`assets/template.html`、`assets/example-output.png`）同步到站点仓库 `skills/ppt-to-interactive-deck/`，方便在线查看/下载。已验证：提取脚本对 PDF（8 页）与 PPTX（117 页）正常；模板的 Tab/翻页/键盘/开关/rAF 动图在桌面与 390px 移动端无溢出、无控制台报错。GitHub 目录：`https://github.com/Yuxuan-Leo/Yuxuan-Leo.github.io/tree/main/skills/ppt-to-interactive-deck`。
+
+
+- 2026-12-20（skill 位置更正）：用户指出 `ppt-to-interactive-deck` 应放课程资料仓库的 `0.资料/Skill/`，不是站点仓库。已从本站点仓库移除 `skills/ppt-to-interactive-deck/`；现位于 `cuhksz` 仓库的 `0.资料/Skill/ppt-to-interactive-deck/`（cuhksz 提交 `84c8461`，已推送），并在 `0.资料/Skill/README.md`、`0.资料/README.md`、根 `README.md` 补齐索引。新 GitHub 目录：`https://github.com/Yuxuan-Leo/cuhksz/tree/main/0.资料/Skill/ppt-to-interactive-deck`；本机技能目录仍为 `C:\Users\Administrator\.dsh\skills\ppt-to-interactive-deck\`。
