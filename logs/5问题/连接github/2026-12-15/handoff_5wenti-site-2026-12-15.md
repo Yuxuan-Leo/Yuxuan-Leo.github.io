@@ -144,3 +144,6 @@
 
 
 - 2026-12-20（最短路）：用户发来 `bellman_ford_titled.html` 与 `floyd_warshall_titled.html`，要求放到 `leetcode/图/最短路`，两页放一起，并说明「BF 对每一个顶点做一次就变成全员最短路径」。已新建 `leetcode/assets/graph/shortest-path/`：`bellman-ford.html`、`floyd-warshall.html`（放大字号、max-width 1000、透明底）与 wrapper `index.html`（01 Bellman-Ford → 关键连接金色块 → 02 Floyd-Warshall；关键块写明 BF 每点跑一次 = 全源 O(|V|²|E|)，对比 Floyd 一次 DP O(|V|³)）；`data.js` 在「最大流与最小割」后新增「最短路：Bellman-Ford 与 Floyd-Warshall」条目（path LeetCode/图/最短路，tag 图，method 空，demo `assets/graph/shortest-path/index.html?v=20261220-1`），`index.html` 的 data.js 版本改为 `data.js?v=20261220-1`。站点提交 `7812016` 已推送；Pages 验证：data.js 含新条目（200 / 18752 B），三个页面均 200；线上 Puppeteer 验证桌面/移动筛到「最短路」1 条、详情 iframe 内两页轻量主题、无横向溢出、控制台无错误。
+
+
+- 2026-12-20（skill）：新增技能 `ppt-to-interactive-deck`（英文 PPT/PDF 课件 → 单文件中文交互 HTML 课件）。本机技能目录 `C:\Users\Administrator\.dsh\skills\ppt-to-interactive-deck\` 已创建并被 DSH 技能目录识别；同时把同一套文件（含 `SKILL.md`、`README.md`、`scripts/extract_slides.py`、`assets/template.html`、`assets/example-output.png`）同步到站点仓库 `skills/ppt-to-interactive-deck/`，方便在线查看/下载。已验证：提取脚本对 PDF（8 页）与 PPTX（117 页）正常；模板的 Tab/翻页/键盘/开关/rAF 动图在桌面与 390px 移动端无溢出、无控制台报错。GitHub 目录：`https://github.com/Yuxuan-Leo/Yuxuan-Leo.github.io/tree/main/skills/ppt-to-interactive-deck`。
