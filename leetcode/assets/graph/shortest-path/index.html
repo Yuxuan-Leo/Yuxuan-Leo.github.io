@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最短路：Bellman-Ford 与 Floyd-Warshall</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  body{padding:2px 0 18px;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#2f3430}
+  .note{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;margin:0 0 18px;border:1px solid #e3dac4;background:#fdf9ec;border-radius:12px}
+  .note b{color:#8a6a2f}
+  .note p{margin:0;font-size:17px;line-height:1.75}
+  .note .k,.allpairs .k{flex:none;font:600 12px/1.6 "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6a2f;border:1px solid #d9c79a;border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+  .block{margin:0 0 22px}
+  .cap{font-size:27px;letter-spacing:.04em;color:#8a6a2f;margin:0 0 10px 6px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cap small{font-size:15px;letter-spacing:0;color:#8a7a5c;font-weight:400}
+  .cap .pin{font-size:13px;letter-spacing:.04em;color:#7a5f1f;background:#f6e6bb;border-radius:999px;padding:3px 10px;font-weight:600}
+  iframe{display:block;width:100%;border:0;background:transparent}
+  .hint{margin:8px 6px 0;font-size:15px;line-height:1.7;color:#8a7a5c}
+  .hint b{color:#6f5a2f}
+  .allpairs{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;margin:2px 0 22px;border:1px solid #d9c79a;border-left:5px solid #c69c4a;background:#fbf4de;border-radius:12px}
+  .allpairs p{margin:0;font-size:17px;line-height:1.75}
+  .allpairs b{color:#8a6a2f}
+  .allpairs code{font-family:ui-monospace,Consolas,monospace;font-size:15.5px;background:#fff;border:1px solid #e3d7b9;border-radius:6px;padding:1px 6px}
+  @media(max-width:640px){
+    body{padding:0 0 14px}
+    .note,.allpairs{padding:12px 13px;gap:9px;flex-direction:column}
+    .note p,.allpairs p{font-size:15.5px;line-height:1.7}
+    .cap{font-size:22px;margin-left:2px}
+    .cap small{font-size:13.5px}
+    .hint{font-size:14px;margin-left:2px}
+  }
+</style></head>
+<body>
+  <div class="note"><span class="k">两页一起看</span><p><b>上面 Bellman-Ford 求单源最短路</b>（逐轮放宽“最多允许几条边”，最后多算一轮判负环）；<b>下面 Floyd-Warshall 直接求全源最短路</b>（依次允许 a、b、c、d、e 作为中转点）。两页的图与数据各自独立，讲义第 5 页 / 第 12 页的例子不要混用。</p></div>
+
+  <div class="block">
+    <p class="cap">01 · Bellman-Ford <span class="pin">单源最短路径</span><small>i=0 → 5 逐轮松弛，i=6 判负环</small></p>
+    <iframe id="f1" src="bellman-ford.html?v=20261220-1" scrolling="no" title="Bellman-Ford 单源最短路动图"></iframe>
+    <p class="hint">每轮只允许用上一行 <b>D(i−1, ·)</b> 来更新当前行；<b>i=n−1</b> 后得到最短路。再多算第 <b>n</b> 轮，如果还有顶点继续变小，就说明存在负权环（本例：a → b → c → a）。</p>
+  </div>
+
+  <div class="allpairs"><span class="k">关键连接</span><p><b>Bellman-Ford 对每一个顶点各做一次，就变成全源最短路径（全员 / all-pairs）。</b><br>对每个顶点 v 都把它当作源点，各跑一遍 Bellman-Ford：单次是 <code>O(|V|·|E|)</code>，共 |V| 次，合计 <code>O(|V|²·|E|)</code>；这样得到的是任意两点之间的距离，而不是只从某一个源点出发的距离。<br>下面 Floyd-Warshall 则是另一种直接求全源最短路的方法：不重复跑单源算法，而是让中转点 k 从 1 到 |V| 依次“解锁”（<b>k 必须在最外层循环</b>），用一次 <code>O(|V|³)</code> 的 DP 同时算出所有点对，最后检查主对角线判断负权环。</p></div>
+
+  <div class="block">
+    <p class="cap">02 · Floyd-Warshall <span class="pin">全源最短路径</span><small>k=0 初始矩阵，k=1…5 依次经 a、b、c、d、e</small></p>
+    <iframe id="f2" src="floyd-warshall.html?v=20261220-1" scrolling="no" title="Floyd-Warshall 全源最短路动图"></iframe>
+    <p class="hint">状态 <b>D<sup>k</sup>(s,t)</b> 允许经过中转点集合 {a…第 k 个}；比较“不经过新中转点”和“经过新中转点”两种走法取较小值。<b>k=5</b> 时主对角线出现负值，说明图中存在负权环。</p>
+  </div>
+
+<script>
+  var frames = [document.getElementById('f1'), document.getElementById('f2')];
+  function fit(f) {
+    try {
+      var d = f.contentDocument;
+      if (!d) return;
+      d.documentElement.setAttribute('data-theme', 'light');
+      var root = d.getElementById('widget-root') || d.body;
+      var h = Math.ceil(root.getBoundingClientRect().height + 6);
+      if (h > 60) f.style.height = h + 'px';
+    } catch (e) {}
+  }
+  function report() { frames.forEach(fit); }
+  frames.forEach(function (f) { f.addEventListener('load', function () { setTimeout(report, 150); }); });
+  window.addEventListener('resize', report);
+  setTimeout(report, 400); setTimeout(report, 900); setTimeout(report, 1600);
+  setInterval(report, 900);
+</script>
+</body></html>

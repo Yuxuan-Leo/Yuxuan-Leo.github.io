@@ -469,6 +469,27 @@ window.LEETCODE = [
   },
   {
     id: "",
+    title: "最短路：Bellman-Ford 与 Floyd-Warshall",
+    path: ["LeetCode", "图", "最短路"],
+    tag: "图",
+    method: "",
+    demo: "assets/graph/shortest-path/index.html?v=20261220-1",
+    brief: "两页放在一起：上面 Bellman-Ford 以 s 为源点，i=0…5 逐轮放宽「最多允许 i 条边」，i=6 多算一轮发现 a→b→c→a 负权环；下面 Floyd-Warshall 依次允许 a、b、c、d、e 作为中转点（k 在最外层），k=5 时主对角线变负，检出负权环。中间重点标出：Bellman-Ford 对每个顶点各跑一次，就是全源最短路径。",
+    steps: [
+      "Bellman-Ford 状态 D(i,v)：从源点 s 到 v、最多用 i 条边的最短路；初始 D(0,s)=0，其余为 ∞",
+      "用上一行松弛：s→a=5，a→b=8，b→c=2 / b→d=12，c→a 降到 4、c→e=7，最后 b 降到 7",
+      "多算第 n 轮（i=6）：c、d 继续变小 → 存在从 s 可达的负权环 a→b→c→a",
+      "全源：对每个顶点各跑一次 Bellman-Ford 就得到所有点对最短路；重复 |V| 次，代价 O(|V|·|E|) → O(|V|²·|E|)",
+      "Floyd-Warshall 状态 D^k(s,t)：只允许经过 a…第 k 个中转点；k=0 初始为邻接矩阵，k 必须在最外层",
+      "k=1…5 依次经 a、b、c、d、e 更新；k=5 时主对角线出现负值（D^5(v,v)<0）→ 负权环"
+    ],
+    note: "两页的图与边权各自独立（Bellman-Ford 用 s,a,b,c,d,e 的 6 点图，Floyd-Warshall 用 a,b,c,d,e 的 5 点图），是讲义第 5 页与第 12 页的两个例子，不要混用。单次 Bellman-Ford 是 O(|V|·|E|)，Floyd-Warshall 是 O(|V|³)。",
+    created: "2026-12-20 08:40",
+    updated: "2026-12-20 08:40",
+    links: []
+  },
+  {
+    id: "",
     title: "图像增强、平移与锐化：四个 3×3 核",
     path: ["大模型", "计算机视觉", "图像增强和锐化"],
     tag: "图像增强和锐化",

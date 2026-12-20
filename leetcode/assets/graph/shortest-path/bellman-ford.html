@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bellman_ford_titled</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:transparent}html{overflow-y:auto}#widget-root{max-width:1000px;margin:0 auto;padding:8px 4px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+
+<style>
+  html,body{background:transparent}
+  #widget-root{max-width:1000px;padding:8px 4px}
+  .bf-title{font-size:18px}
+  .bf-step{font-size:13.5px;padding:7px 2px}
+  .bf-tbl,.bf-mat{font-size:13px}
+  .bf-card{font-size:14px;line-height:1.65}
+  .bf-card-title{font-size:14px}
+  .bf-math,.bf-calc{font-size:13px}
+  .bf-ctrl button{font-size:14px;padding:8px 14px}
+  @media(max-width:620px){.bf-title{font-size:16px}.bf-step{font-size:12px}.bf-tbl,.bf-mat{font-size:12px}.bf-card{font-size:13px}}
+</style>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Bellman-Ford 算法动图，包含标题、状态图、DP 表格、核心公式与步骤解析。</h2>
+<style>
+  .bf-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .bf-title{font-size:15px;font-weight:500;color:var(--text-primary)}
+  .bf-steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:8px}
+  .bf-step{padding:6px 2px;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary)}
+  .bf-step.on{border-color:var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text)}
+  .bf-step.neg.on{border-color:var(--c-red-stroke);background:var(--c-red-fill);color:var(--c-red-text)}
+  .bf-track{height:3px;background:var(--surface-2);margin-bottom:8px;overflow:hidden}
+  .bf-prog{height:100%;background:var(--c-purple);transform:scaleX(0);transform-origin:left center}
+  .bf-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:10px;align-items:stretch}
+  .bf-box{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:8px;overflow:hidden}
+  .bf-box svg{display:block;width:100%;height:auto}
+  .bf-tbl{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-mono);text-align:center}
+  .bf-tbl th,.bf-tbl td{padding:4px 3px;border-bottom:1px solid var(--border)}
+  .bf-tbl th{font-weight:500;color:var(--text-secondary)}
+  .bf-tbl tr.cur td{background:var(--surface-2);font-weight:500}
+  .bf-tbl td.upd{background:var(--c-teal-fill);color:var(--c-teal-text);font-weight:500}
+  .bf-tbl td.neg{background:var(--c-red-fill);color:var(--c-red-text);font-weight:500}
+  .bf-panel{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bf-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:9px 10px;font-size:12px;line-height:1.55;color:var(--text-primary)}
+  .bf-card-title{font-weight:500;color:var(--c-purple-text);margin-bottom:4px;font-size:12px}
+  .bf-math{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);padding:4px 6px;border-radius:5px;margin:4px 0;color:var(--text-primary);word-break:break-word}
+  .bf-calc{font-family:var(--font-mono);font-size:11.5px;margin-top:4px}
+  .bf-calc div{margin:2px 0}
+  .bf-ctrl{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .bf-ctrl button{font-size:12px;padding:6px 12px}
+  @media(max-width:620px){.bf-grid,.bf-panel{grid-template-columns:1fr}.bf-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<div>
+  <div class="bf-head">
+    <span class="bf-title">Bellman-Ford 算法（单源最短路径 · PDF 第 5 页）</span>
+    <span class="chip c-purple">O(|V|·|E|)</span>
+  </div>
+  <div class="bf-steps" aria-label="Bellman-Ford 轮次">
+    <button class="bf-step on" data-i="0">i = 0</button>
+    <button class="bf-step" data-i="1">i = 1</button>
+    <button class="bf-step" data-i="2">i = 2</button>
+    <button class="bf-step" data-i="3">i = 3</button>
+    <button class="bf-step" data-i="4">i = 4</button>
+    <button class="bf-step" data-i="5">i = 5</button>
+    <button class="bf-step neg" data-i="6">i = 6 (判环)</button>
+  </div>
+  <div class="bf-track"><div class="bf-prog" id="bfProg"></div></div>
+  <div class="bf-grid">
+    <div class="bf-box">
+      <svg viewBox="0 0 360 220" role="img" aria-labelledby="bfTitle bfDesc">
+        <title id="bfTitle">Bellman-Ford 算法图例</title>
+        <desc id="bfDesc">从源点 s 到其余各点，按边数上限 i 逐轮松弛及检测负权环。</desc>
+        <defs>
+          <marker id="bfArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2 L9 5 L1 8 z" fill="var(--border-strong)"/>
+          </marker>
+          <marker id="bfArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2 L9 5 L1 8 z" fill="var(--c-teal)"/>
+          </marker>
+          <marker id="bfArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2 L9 5 L1 8 z" fill="var(--c-red)"/>
+          </marker>
+        </defs>
+        <text x="180" y="18" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">Bellman-Ford（源点 s → 各顶点）</text>
+        <g id="bfEdges">
+          <line id="bfe-sa" x1="56" y1="156" x2="108" y2="156" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+          <line id="bfe-ab" x1="145" y1="140" x2="195" y2="76" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+          <line id="bfe-bc" x1="212" y1="82" x2="212" y2="134" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+          <line id="bfe-ca" x1="194" y1="156" x2="150" y2="156" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+          <line id="bfe-bd" x1="232" y1="60" x2="294" y2="60" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+          <line id="bfe-ce" x1="232" y1="156" x2="294" y2="156" stroke="var(--border-strong)" stroke-width="2" marker-end="url(#bfArr)"/>
+        </g>
+        <g font-size="12" font-family="var(--font-mono)" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="82" y="146">5</text>
+          <text x="162" y="100">3</text>
+          <text x="227" y="112" fill="var(--c-purple-text)">-6</text>
+          <text x="172" y="174">2</text>
+          <text x="263" y="50">4</text>
+          <text x="263" y="146">5</text>
+        </g>
+        <g font-family="var(--font-sans)">
+          <g transform="translate(36 156)">
+            <circle id="bfn-s" r="19" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="2"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">s</text>
+            <text id="bfv-s" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--c-purple-text)">0</text>
+          </g>
+          <g transform="translate(130 156)">
+            <circle id="bfn-a" r="19" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">a</text>
+            <text id="bfv-a" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-secondary)">∞</text>
+          </g>
+          <g transform="translate(212 60)">
+            <circle id="bfn-b" r="19" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">b</text>
+            <text id="bfv-b" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-secondary)">∞</text>
+          </g>
+          <g transform="translate(212 156)">
+            <circle id="bfn-c" r="19" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">c</text>
+            <text id="bfv-c" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-secondary)">∞</text>
+          </g>
+          <g transform="translate(316 60)">
+            <circle id="bfn-d" r="19" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">d</text>
+            <text id="bfv-d" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-secondary)">∞</text>
+          </g>
+          <g transform="translate(316 156)">
+            <circle id="bfn-e" r="19" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.8"/>
+            <text y="-2" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">e</text>
+            <text id="bfv-e" y="12" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-secondary)">∞</text>
+          </g>
+        </g>
+        <text x="180" y="208" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">青色 = 本轮松弛更新 | 红色 = 负权环下降</text>
+      </svg>
+    </div>
+    <div class="bf-box">
+      <table class="bf-tbl" aria-label="Bellman-Ford DP 表格">
+        <thead>
+          <tr><th>i</th><th>s</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th></tr>
+        </thead>
+        <tbody id="bfTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bf-panel">
+    <div class="bf-card">
+      <div class="bf-card-title">Bellman-Ford 核心原理</div>
+      <div><b>1. 状态定义：</b>D(i, v) = 从 s 到 v 且<b>最多用 i 条边</b>的最短路（0 ≤ i ≤ n−1）。</div>
+      <div><b>2. 初始状态：</b>D(0, s) = 0；其余 v ≠ s 为 ∞。</div>
+      <div><b>3. 递推公式：</b>第 i 行只能用第 i−1 行松弛：</div>
+      <div class="bf-math">D(i, v) = min{ min<sub>u→v</sub>( D(i−1, u) + w(u, v) ), D(i−1, v) }</div>
+      <div><b>4. 判负环：</b>多算第 n 轮，若 ∃v 使 D(n, v) &lt; D(n−1, v)，则存在<b>从 s 可达</b>的负权环。</div>
+    </div>
+    <div class="bf-card">
+      <div class="bf-card-title" id="bfStepTitle">当前步骤：i = 0（初始状态）</div>
+      <div id="bfStepDesc">不用任何边（0 条边）时，只有起点 s 自身距离为 0，其余顶点均为 ∞。</div>
+      <div class="bf-calc" id="bfStepCalc"></div>
+    </div>
+  </div>
+
+  <div class="bf-ctrl">
+    <button id="bfPrev">上一步</button>
+    <button id="bfPlay" class="primary">暂停</button>
+    <button id="bfNext">下一步</button>
+  </div>
+</div>
+<script>
+(function(){
+  var nodes=['s','a','b','c','d','e'];
+  var rows=[
+    [0,null,null,null,null,null],
+    [0,5,null,null,null,null],
+    [0,5,8,null,null,null],
+    [0,5,8,2,12,null],
+    [0,4,8,2,12,7],
+    [0,4,7,2,12,7],
+    [0,4,7,1,11,7]
+  ];
+  var meta=[
+    {
+      edges:[],upd:[],
+      title:'当前步骤：i = 0（初始状态）',
+      desc:'不用任何边（0 条边）时，只有起点 s 自身距离为 0，其余顶点均为 ∞。',
+      calcs:['D(0, s) = 0','D(0, a..e) = ∞']
+    },
+    {
+      edges:['sa'],upd:[1],
+      title:'当前步骤：i = 1（最多 1 条边）',
+      desc:'用第 0 行松弛所有边，只有 s→a 的起点不是 ∞，成功更新 a。',
+      calcs:['D(1, a) = min{ D(0, s) + 5, D(0, a) } = min{ 0 + 5, ∞ } = 5']
+    },
+    {
+      edges:['ab'],upd:[2],
+      title:'当前步骤：i = 2（最多 2 条边）',
+      desc:'用第 1 行松弛，沿 a→b 更新到达 b 的最短距离。',
+      calcs:['D(2, b) = min{ D(1, a) + 3, D(1, b) } = min{ 5 + 3, ∞ } = 8']
+    },
+    {
+      edges:['bc','bd'],upd:[3,4],
+      title:'当前步骤：i = 3（最多 3 条边）',
+      desc:'用第 2 行松弛，从 b 出发同时到达 c（经过负权边 -6）和 d。',
+      calcs:[
+        'D(3, c) = min{ D(2, b) + (-6), ∞ } = 8 - 6 = 2',
+        'D(3, d) = min{ D(2, b) + 4, ∞ } = 8 + 4 = 12'
+      ]
+    },
+    {
+      edges:['ca','ce'],upd:[1,5],
+      title:'当前步骤：i = 4（最多 4 条边）',
+      desc:'用第 3 行松弛，从 c 出发绕回 a 使 a 变得更短（5→4），并到达 e。',
+      calcs:[
+        'D(4, a) = min{ D(3, c) + 2, D(3, a) } = min{ 2 + 2, 5 } = 4',
+        'D(4, e) = min{ D(3, c) + 5, ∞ } = 2 + 5 = 7'
+      ]
+    },
+    {
+      edges:['ab'],upd:[2],
+      title:'当前步骤：i = 5 = n−1（常规轮次结束）',
+      desc:'由于上一轮 a 降为 4，本轮再次松弛 a→b 使 b 降为 7。至此完成 n−1 轮。',
+      calcs:['D(5, b) = min{ D(4, a) + 3, D(4, b) } = min{ 4 + 3, 8 } = 7']
+    },
+    {
+      edges:['bc','bd'],upd:[3,4],neg:true,
+      title:'当前步骤：i = 6 = n（检测负权环）',
+      desc:'多算第 n 轮对比第 n−1 轮：发现 c 和 d 继续变小，证明存在负权环 a→b→c→a！',
+      calcs:[
+        'D(6, c) = 7 - 6 = 1 < D(5, c) = 2  [检测到负权环]',
+        'D(6, d) = 7 + 4 = 11 < D(5, d) = 12 [检测到负权环]'
+      ]
+    }
+  ];
+  var allEdges=['sa','ab','bc','ca','bd','ce'];
+  var tbody=document.getElementById('bfTbody'),prog=document.getElementById('bfProg'),playBtn=document.getElementById('bfPlay');
+  var stepBtns=Array.prototype.slice.call(document.querySelectorAll('.bf-step'));
+  var cur=0,dur=2400,t0=performance.now(),raf=0;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing=!reduced;
+
+  function renderTable(active){
+    var html='';
+    for(var r=0;r<=active;r++){
+      var cls=r===active?'cur':'';
+      html+='<tr class="'+cls+'"><td>'+r+'</td>';
+      for(var c=0;c<6;c++){
+        var val=rows[r][c]===null?'∞':rows[r][c];
+        var tdCls='';
+        if(r===active && meta[r].upd.indexOf(c)>=0){
+          tdCls=meta[r].neg?'neg':'upd';
+        }
+        html+='<td class="'+tdCls+'">'+val+'</td>';
+      }
+      html+='</tr>';
+    }
+    for(var r2=active+1;r2<rows.length;r2++){
+      html+='<tr style="opacity:0.3"><td>'+r2+'</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>';
+    }
+    tbody.innerHTML=html;
+  }
+
+  function applyStep(i){
+    cur=(i+rows.length)%rows.length;
+    var m=meta[cur];
+    stepBtns.forEach(function(b,idx){b.classList.toggle('on',idx===cur);});
+    allEdges.forEach(function(eid){
+      var el=document.getElementById('bfe-'+eid);
+      var on=m.edges.indexOf(eid)>=0;
+      if(on){
+        el.setAttribute('stroke',m.neg?'var(--c-red)':'var(--c-teal)');
+        el.setAttribute('stroke-width','3');
+        el.setAttribute('marker-end',m.neg?'url(#bfArrRed)':'url(#bfArrTeal)');
+      }else{
+        el.setAttribute('stroke','var(--border-strong)');
+        el.setAttribute('stroke-width','2');
+        el.setAttribute('marker-end','url(#bfArr)');
+      }
+    });
+    nodes.forEach(function(n,idx){
+      var val=rows[cur][idx];
+      var tv=document.getElementById('bfv-'+n);
+      var nc=document.getElementById('bfn-'+n);
+      tv.textContent=val===null?'∞':String(val);
+      var isUpd=m.upd.indexOf(idx)>=0;
+      if(n==='s'){
+        nc.setAttribute('fill','var(--c-purple-fill)');
+        nc.setAttribute('stroke','var(--c-purple)');
+      }else if(isUpd){
+        nc.setAttribute('fill',m.neg?'var(--c-red-fill)':'var(--c-teal-fill)');
+        nc.setAttribute('stroke',m.neg?'var(--c-red)':'var(--c-teal)');
+        tv.setAttribute('fill',m.neg?'var(--c-red-text)':'var(--c-teal-text)');
+      }else{
+        nc.setAttribute('fill','var(--surface-2)');
+        nc.setAttribute('stroke','var(--border-strong)');
+        tv.setAttribute('fill','var(--text-secondary)');
+      }
+    });
+    var titleEl=document.getElementById('bfStepTitle');
+    titleEl.textContent=m.title;
+    titleEl.style.color=m.neg?'var(--c-red-text)':'var(--c-purple-text)';
+    document.getElementById('bfStepDesc').textContent=m.desc;
+    document.getElementById('bfStepCalc').innerHTML=m.calcs.map(function(s){
+      return '<div style="color:'+(m.neg?'var(--c-red-text)':'var(--c-teal-text)')+'">'+s+'</div>';
+    }).join('');
+    renderTable(cur);
+  }
+
+  function loop(now){
+    if(!playing)return;
+    var el=now-t0;
+    if(el>=dur){
+      var n=Math.floor(el/dur);
+      applyStep(cur+n);
+      t0+=n*dur;
+      el=now-t0;
+    }
+    prog.style.transform='scaleX('+Math.min(1,el/dur)+')';
+    raf=requestAnimationFrame(loop);
+  }
+  function jump(i){
+    applyStep(i);
+    t0=performance.now();
+    prog.style.transform='scaleX(0)';
+    if(playing){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+  }
+  playBtn.onclick=function(){
+    playing=!playing;
+    playBtn.textContent=playing?'暂停':'播放';
+    if(playing){t0=performance.now();raf=requestAnimationFrame(loop);}
+    else{cancelAnimationFrame(raf);prog.style.transform='scaleX(1)';}
+  };
+  document.getElementById('bfPrev').onclick=function(){jump(cur-1);};
+  document.getElementById('bfNext').onclick=function(){jump(cur+1);};
+  stepBtns.forEach(function(b){b.onclick=function(){jump(Number(b.getAttribute('data-i')));};});
+
+  applyStep(0);
+  playBtn.textContent=playing?'暂停':'播放';
+  if(playing)raf=requestAnimationFrame(loop);else prog.style.transform='scaleX(1)';
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>

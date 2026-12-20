@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>floyd_warshall_titled</title><style>:root{
+--surface-0:hsl(40 10% 93%);--surface-1:hsl(40 9% 96%);--surface-2:#fff;
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 45%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:transparent}html{overflow-y:auto}#widget-root{max-width:1000px;margin:0 auto;padding:8px 4px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+
+<style>
+  html,body{background:transparent}
+  #widget-root{max-width:1000px;padding:8px 4px}
+  .fw-title{font-size:18px}
+  .fw-step{font-size:13.5px;padding:7px 2px}
+  .fw-tbl,.fw-mat{font-size:13px}
+  .fw-card{font-size:14px;line-height:1.65}
+  .fw-card-title{font-size:14px}
+  .fw-math,.fw-calc{font-size:13px}
+  .fw-ctrl button{font-size:14px;padding:8px 14px}
+  @media(max-width:620px){.fw-title{font-size:16px}.fw-step{font-size:12px}.fw-tbl,.fw-mat{font-size:12px}.fw-card{font-size:13px}}
+</style>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">Floyd-Warshall 算法动图，包含标题、状态图、距离矩阵、核心公式与步骤解析。</h2>
+<style>
+  .fw-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .fw-title{font-size:15px;font-weight:500;color:var(--text-primary)}
+  .fw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:8px}
+  .fw-step{padding:6px 2px;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary)}
+  .fw-step.on{border-color:var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text)}
+  .fw-track{height:3px;background:var(--surface-2);margin-bottom:8px;overflow:hidden}
+  .fw-prog{height:100%;background:var(--c-purple);transform:scaleX(0);transform-origin:left center}
+  .fw-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:10px;align-items:stretch}
+  .fw-box{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:8px;overflow:hidden}
+  .fw-box svg{display:block;width:100%;height:auto}
+  .fw-mat{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-mono);text-align:center}
+  .fw-mat th,.fw-mat td{padding:5px 4px;border:1px solid var(--border)}
+  .fw-mat th{font-weight:500;color:var(--text-secondary);background:var(--surface-2)}
+  .fw-mat th.piv{background:var(--c-purple-fill);color:var(--c-purple-text)}
+  .fw-mat td.pivrc{background:var(--c-purple-fill);color:var(--c-purple-text)}
+  .fw-mat td.upd{background:var(--c-teal-fill);color:var(--c-teal-text);font-weight:500}
+  .fw-mat td.neg{background:var(--c-red-fill);color:var(--c-red-text);font-weight:500}
+  .fw-panel{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fw-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:9px 10px;font-size:12px;line-height:1.55;color:var(--text-primary)}
+  .fw-card-title{font-weight:500;color:var(--c-purple-text);margin-bottom:4px;font-size:12px}
+  .fw-math{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);padding:4px 6px;border-radius:5px;margin:4px 0;color:var(--text-primary);word-break:break-word}
+  .fw-calc{font-family:var(--font-mono);font-size:11.5px;margin-top:4px}
+  .fw-calc div{margin:2px 0}
+  .fw-ctrl{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .fw-ctrl button{font-size:12px;padding:6px 12px}
+  @media(max-width:620px){.fw-grid,.fw-panel{grid-template-columns:1fr}.fw-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div>
+  <div class="fw-head">
+    <span class="fw-title">Floyd-Warshall 算法（全源最短路径 · PDF 第 12 页）</span>
+    <span class="chip c-teal">O(|V|<sup>3</sup>)</span>
+  </div>
+  <div class="fw-steps" aria-label="Floyd-Warshall 中转点阶段">
+    <button class="fw-step on" data-k="0">k = 0 (初始)</button>
+    <button class="fw-step" data-k="1">k = 1 (经 a)</button>
+    <button class="fw-step" data-k="2">k = 2 (经 b)</button>
+    <button class="fw-step" data-k="3">k = 3 (经 c)</button>
+    <button class="fw-step" data-k="4">k = 4 (经 d)</button>
+    <button class="fw-step" data-k="5">k = 5 (经 e)</button>
+  </div>
+  <div class="fw-track"><div class="fw-prog" id="fwProg"></div></div>
+  <div class="fw-grid">
+    <div class="fw-box">
+      <svg viewBox="0 0 330 226" role="img" aria-labelledby="fwTitle fwDesc">
+        <title id="fwTitle">Floyd-Warshall 算法图例</title>
+        <desc id="fwDesc">依次允许 a、b、c、d、e 作为中间点，更新任意两点间最短距离并检查对角线负权环。</desc>
+        <defs>
+          <marker id="fwArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2 L9 5 L1 8 z" fill="var(--border-strong)"/>
+          </marker>
+          <marker id="fwArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2 L9 5 L1 8 z" fill="var(--c-red)"/>
+          </marker>
+        </defs>
+        <text x="165" y="18" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">Floyd-Warshall（任意两点对 s → t）</text>
+        <g stroke="var(--border-strong)" stroke-width="2" fill="none">
+          <line id="fwe-ad" x1="86" y1="146" x2="54" y2="78" marker-end="url(#fwArr)"/>
+          <line id="fwe-db" x1="65" y1="57" x2="178" y2="57" marker-end="url(#fwArr)"/>
+          <line id="fwe-ab" x1="111" y1="151" x2="185" y2="73" marker-end="url(#fwArr)"/>
+          <line id="fwe-bc" x1="198" y1="77" x2="198" y2="165" marker-end="url(#fwArr)"/>
+          <line id="fwe-ca" x1="179" y1="181" x2="116" y2="167" marker-end="url(#fwArr)"/>
+          <line id="fwe-ce" x1="217" y1="177" x2="274" y2="135" marker-end="url(#fwArr)"/>
+          <line id="fwe-eb" x1="274" y1="111" x2="215" y2="70" marker-end="url(#fwArr)"/>
+        </g>
+        <g font-size="12" font-family="var(--font-mono)" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="58" y="119">-1</text>
+          <text x="122" y="47">3</text>
+          <text x="138" y="106">5</text>
+          <text x="213" y="125" fill="var(--c-purple-text)">-7</text>
+          <text x="143" y="188">1</text>
+          <text x="255" y="167">4</text>
+          <text x="255" y="83">6</text>
+        </g>
+        <g font-family="var(--font-sans)" font-size="13" font-weight="500">
+          <g transform="translate(96 163)">
+            <circle id="fwn-0" r="18" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+            <text y="4" text-anchor="middle" fill="var(--text-primary)">a</text>
+          </g>
+          <g transform="translate(198 57)">
+            <circle id="fwn-1" r="18" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+            <text y="4" text-anchor="middle" fill="var(--text-primary)">b</text>
+          </g>
+          <g transform="translate(198 185)">
+            <circle id="fwn-2" r="18" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+            <text y="4" text-anchor="middle" fill="var(--text-primary)">c</text>
+          </g>
+          <g transform="translate(46 57)">
+            <circle id="fwn-3" r="18" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+            <text y="4" text-anchor="middle" fill="var(--text-primary)">d</text>
+          </g>
+          <g transform="translate(290 123)">
+            <circle id="fwn-4" r="18" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+            <text y="4" text-anchor="middle" fill="var(--text-primary)">e</text>
+          </g>
+        </g>
+        <text x="165" y="217" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">紫色 = 当前中转点 | 青色 = 已解锁点集</text>
+      </svg>
+    </div>
+    <div class="fw-box">
+      <table class="fw-mat" id="fwMat" aria-label="Floyd-Warshall 距离矩阵"></table>
+    </div>
+  </div>
+
+  <div class="fw-panel">
+    <div class="fw-card">
+      <div class="fw-card-title">Floyd-Warshall 核心原理</div>
+      <div><b>1. 状态定义：</b>D<sup>k</sup>(s, t) = 仅允许用 {v<sub>1</sub>…v<sub>k</sub>} 子集作中间点的最短路。</div>
+      <div><b>2. 初始状态：</b>k=0 时有边为 w(s,t)，无边为 ∞（自身为 0）。</div>
+      <div><b>3. 递推公式：</b>讨论是否经过新点 v<sub>k</sub>（k 必须在最外层循环）：</div>
+      <div class="fw-math">D<sup>k</sup>(s, t) = min{ D<sup>k-1</sup>(s, t), D<sup>k-1</sup>(s, k) + D<sup>k-1</sup>(k, t) }</div>
+      <div><b>4. 判负环：</b>结束检查主对角线，若 ∃v 使 D<sup>n</sup>(v, v) &lt; 0 则有负权环。</div>
+    </div>
+    <div class="fw-card">
+      <div class="fw-card-title" id="fwStepTitle">当前步骤：k = 0（初始距离矩阵）</div>
+      <div id="fwStepDesc">不允许经过任何中间点，矩阵只记录直接相连的边权。</div>
+      <div class="fw-calc" id="fwStepCalc"></div>
+    </div>
+  </div>
+
+  <div class="fw-ctrl">
+    <button id="fwPrev">上一步</button>
+    <button id="fwPlay" class="primary">暂停</button>
+    <button id="fwNext">下一步</button>
+  </div>
+</div>
+<script>
+(function(){
+  var names=['a','b','c','d','e'];
+  var INF=1e9;
+  var d0=[
+    [0,  5, INF, -1, INF],
+    [INF,0,  -7, INF,INF],
+    [1, INF,  0, INF,  4],
+    [INF,3, INF,  0, INF],
+    [INF,6, INF, INF,  0]
+  ];
+  var mats=[d0];
+  var changed=[[]];
+  var calcs=[['D^0(s, t) 直接填邻接权重，无边置 ∞，自身置 0']];
+  for(var k=1;k<=5;k++){
+    var prev=mats[k-1];
+    var nxt=[];
+    var ch=[];
+    var list=[];
+    var piv=k-1;
+    for(var s=0;s<5;s++){
+      nxt[s]=[];
+      for(var t=0;t<5;t++){
+        var cand=(prev[s][piv]<INF/2 && prev[piv][t]<INF/2)?(prev[s][piv]+prev[piv][t]):INF;
+        if(cand<prev[s][t]){
+          nxt[s][t]=cand;
+          ch.push(s+'_'+t);
+          var oldStr=prev[s][t]>=INF/2?'∞':prev[s][t];
+          list.push(names[s]+'→'+names[t]+': min('+oldStr+', '+prev[s][piv]+'+'+prev[piv][t]+') = '+cand);
+        }else{
+          nxt[s][t]=prev[s][t];
+        }
+      }
+    }
+    mats.push(nxt);
+    changed.push(ch);
+    calcs.push(list);
+  }
+
+  var matEl=document.getElementById('fwMat'),prog=document.getElementById('fwProg'),playBtn=document.getElementById('fwPlay');
+  var stepBtns=Array.prototype.slice.call(document.querySelectorAll('.fw-step'));
+  var cur=0,dur=2400,t0=performance.now(),raf=0;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing=!reduced;
+
+  function render(kIdx){
+    cur=(kIdx+6)%6;
+    stepBtns.forEach(function(b,i){b.classList.toggle('on',i===cur);});
+    var piv=cur-1;
+    for(var i=0;i<5;i++){
+      var c=document.getElementById('fwn-'+i);
+      if(i===piv){
+        c.setAttribute('fill','var(--c-purple-fill)');
+        c.setAttribute('stroke','var(--c-purple)');
+      }else if(cur>0 && i<cur){
+        c.setAttribute('fill','var(--c-teal-fill)');
+        c.setAttribute('stroke','var(--c-teal)');
+      }else{
+        c.setAttribute('fill','var(--surface-2)');
+        c.setAttribute('stroke','var(--border-strong)');
+      }
+    }
+    var m=mats[cur],ch=changed[cur];
+    var html='<thead><tr><th>D<sup>'+cur+'</sup></th>';
+    for(var t=0;t<5;t++){
+      html+='<th class="'+(t===piv?'piv':'')+'">'+names[t]+'</th>';
+    }
+    html+='</tr></thead><tbody>';
+    for(var s=0;s<5;s++){
+      html+='<tr><th class="'+(s===piv?'piv':'')+'">'+names[s]+'</th>';
+      for(var t2=0;t2<5;t2++){
+        var v=m[s][t2]>=INF/2?'∞':m[s][t2];
+        var cls='';
+        if(s===t2 && m[s][t2]<0){
+          cls='neg';
+        }else if(ch.indexOf(s+'_'+t2)>=0){
+          cls='upd';
+        }else if(s===piv || t2===piv){
+          cls='pivrc';
+        }
+        html+='<td class="'+cls+'">'+v+'</td>';
+      }
+      html+='</tr>';
+    }
+    html+='</tbody>';
+    matEl.innerHTML=html;
+
+    var negEdges=['ab','bc','ca','ad','db'];
+    negEdges.forEach(function(id){
+      var el=document.getElementById('fwe-'+id);
+      if(cur===5){
+        el.setAttribute('stroke','var(--c-red)');
+        el.setAttribute('marker-end','url(#fwArrRed)');
+      }else{
+        el.setAttribute('stroke','var(--border-strong)');
+        el.setAttribute('marker-end','url(#fwArr)');
+      }
+    });
+
+    var titleEl=document.getElementById('fwStepTitle');
+    var descEl=document.getElementById('fwStepDesc');
+    var calcEl=document.getElementById('fwStepCalc');
+    if(cur===0){
+      titleEl.textContent='当前步骤：k = 0（初始距离矩阵）';
+      titleEl.style.color='var(--c-purple-text)';
+      descEl.textContent='不允许经过任何中间点，矩阵只记录直接边权（自身为 0）。';
+    }else if(cur<5){
+      titleEl.textContent='当前步骤：k = '+cur+'（以 '+names[piv]+' 为中转点）';
+      titleEl.style.color='var(--c-purple-text)';
+      descEl.textContent='固定紫色高亮的 '+names[piv]+' 行与 '+names[piv]+' 列，检查 D(s,'+names[piv]+') + D('+names[piv]+',t) 是否更短（本轮更新 '+ch.length+' 格）：';
+    }else{
+      titleEl.textContent='当前步骤：k = 5（以 e 为中转 & 检出负权环）';
+      titleEl.style.color='var(--c-red-text)';
+      descEl.textContent='以 e 为中转后，主对角线出现 D^5(v,v) = -4 < 0（红色），证明存在负权环！';
+    }
+    var showItems=calcs[cur].slice(0,4);
+    var extra=calcs[cur].length>4?'<div style="color:var(--text-secondary)">…共更新 '+calcs[cur].length+' 格（其余同理）</div>':'';
+    calcEl.innerHTML=showItems.map(function(txt){
+      var col=(cur===5)?'var(--c-red-text)':'var(--c-teal-text)';
+      return '<div style="color:'+col+'">'+txt+'</div>';
+    }).join('')+extra;
+  }
+
+  function loop(now){
+    if(!playing)return;
+    var el=now-t0;
+    if(el>=dur){
+      var n=Math.floor(el/dur);
+      render(cur+n);
+      t0+=n*dur;
+      el=now-t0;
+    }
+    prog.style.transform='scaleX('+Math.min(1,el/dur)+')';
+    raf=requestAnimationFrame(loop);
+  }
+  function jump(i){
+    render(i);
+    t0=performance.now();
+    prog.style.transform='scaleX(0)';
+    if(playing){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+  }
+  playBtn.onclick=function(){
+    playing=!playing;
+    playBtn.textContent=playing?'暂停':'播放';
+    if(playing){t0=performance.now();raf=requestAnimationFrame(loop);}
+    else{cancelAnimationFrame(raf);prog.style.transform='scaleX(1)';}
+  };
+  document.getElementById('fwPrev').onclick=function(){jump(cur-1);};
+  document.getElementById('fwNext').onclick=function(){jump(cur+1);};
+  stepBtns.forEach(function(b){b.onclick=function(){jump(Number(b.getAttribute('data-k')));};});
+
+  render(0);
+  playBtn.textContent=playing?'暂停':'播放';
+  if(playing)raf=requestAnimationFrame(loop);else prog.style.transform='scaleX(1)';
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
