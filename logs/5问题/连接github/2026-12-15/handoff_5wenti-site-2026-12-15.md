@@ -159,3 +159,6 @@
 
 
 - 2026-12-20：按用户要求删除 cuhksz 的 `CIE6004 计算机视觉/Assessment Scheme/`（含 Group_Project_Requirements.docx），并移除 CIE6004 README 中对应条目；cuhksz 提交 `43b3fc7` 已推送，远端目录已确认无 Assessment Scheme。
+
+
+- 2026-12-20：用户截图指出根 README 的目录树漏了 `ppt-to-interactive-deck`；已在 `其他资料/Skill/` 树补上该行；cuhksz 提交 `89cea4e` 已推送，远端 README 已包含。
