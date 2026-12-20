@@ -150,3 +150,6 @@
 
 
 - 2026-12-20（skill 位置更正）：用户指出 `ppt-to-interactive-deck` 应放课程资料仓库的 `0.资料/Skill/`，不是站点仓库。已从本站点仓库移除 `skills/ppt-to-interactive-deck/`；现位于 `cuhksz` 仓库的 `0.资料/Skill/ppt-to-interactive-deck/`（cuhksz 提交 `84c8461`，已推送），并在 `0.资料/Skill/README.md`、`0.资料/README.md`、根 `README.md` 补齐索引。新 GitHub 目录：`https://github.com/Yuxuan-Leo/cuhksz/tree/main/0.资料/Skill/ppt-to-interactive-deck`；本机技能目录仍为 `C:\Users\Administrator\.dsh\skills\ppt-to-interactive-deck\`。
+
+
+- 2026-12-20（改名）：`cuhksz` 仓库把 `0.资料/` 改名为 `其他资料/`（提交 `4e2f59c`）；同步替换了根 README、其他资料 README、Skill README、bb-download README、mail-triage SKILL 中的 6 处路径引用，旧 `0.资料` 无残留。skill 新地址：`https://github.com/Yuxuan-Leo/cuhksz/tree/main/其他资料/Skill/ppt-to-interactive-deck`。
