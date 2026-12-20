@@ -163,3 +163,4 @@
 
 - 2026-12-20：用户截图指出根 README 的目录树漏了 `ppt-to-interactive-deck`；已在 `其他资料/Skill/` 树补上该行；cuhksz 提交 `89cea4e` 已推送，远端 README 已包含。
 - 2026-12-20：用户发来 `DDA5001回忆部分整理.pdf`（111,947 B）与 `原始稿.pdf`（1,503,420 B），要求上传到 DDA5001 机器学习。已按「两个班都放」处理：`DDA5001-DAI 机器学习（代忠祥）/考试回忆/` 与 `DDA5001-LiXiao 机器学习（李肖）/考试回忆/` 各放这两份 PDF；两班 README 的目录树与说明各补一条。cuhksz 提交 `ecc5a74` 已推送，远端 API 已确认 DDA5001-DAI 的 `考试回忆/` 内含两文件（111,947 / 1,503,420 B）。
+- 2026-12-20：用户要求把 `DDA5001-LiXiao 机器学习（李肖）` 下的 `Information/` 与 `Tutorial Recordings/` 移入 `Content/`；已用 git mv 完成，README 目录树和 Release 备注改为 `Content/Tutorial Recordings/`；cuhksz 提交 `36bb99c` 已推送，远端 API 确认 `Content/` 下包含 Information 和 Tutorial Recordings。
