@@ -153,3 +153,6 @@
 
 
 - 2026-12-20（改名）：`cuhksz` 仓库把 `0.资料/` 改名为 `其他资料/`（提交 `4e2f59c`）；同步替换了根 README、其他资料 README、Skill README、bb-download README、mail-triage SKILL 中的 6 处路径引用，旧 `0.资料` 无残留。skill 新地址：`https://github.com/Yuxuan-Leo/cuhksz/tree/main/其他资料/Skill/ppt-to-interactive-deck`。
+
+
+- 2026-12-20（skill 示例）：把 `csc5001_np_all_4_lectures_deck.html`（CSC5001 第 18–21 讲 NP 完全性，4 讲/107 页，83,327 字节）作为完整成品参考加入 skill 的 `assets/example-csc5001-np-4-lectures.html`，并在 `SKILL.md` 与 `README.md` 中注明。本机技能目录与 cuhksz 仓库已同步；cuhksz 提交 `9ba5a24` 已推送，raw 文件 200。示例地址：`https://github.com/Yuxuan-Leo/cuhksz/blob/main/其他资料/Skill/ppt-to-interactive-deck/assets/example-csc5001-np-4-lectures.html`。
