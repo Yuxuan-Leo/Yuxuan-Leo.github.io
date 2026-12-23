@@ -222,3 +222,4 @@
 - 2026-12-23：VLA-Harness 页新增「2. 引言（精简版）」（用户提供的 5 段精简引言，基元→原语，vla_act 用 code 样式），开源代码顺延为 3；摘要里 RoboCasa365 提升由误写的 25.4 改为论文与引言一致的 27.1；重绘中文图 1 柱状图：RoboCasa365 改为 π0.5 16.9 / RLDX-1 30.0 / 本文 57.2、+27.1 个百分点，LIBERO-Pro 标注改 +38.6%。nano-coding 提交 `752de25` 已推送，线上校验通过。
 - 2026-12-23：VLA-Harness 页「1. 摘要」替换为用户提供的「摘要（精简版）」3 段；按论文/前文统一为「基元→原语」、RoboCasa365 数字 25.4→27.1。nano-coding 提交 `943717f` 已推送；轮询 Pages 后线上确认新摘要已生效、旧段落消失。
 - 2026-12-23：nano-coding 根目录 `docs/` 合并进 `assets/docs/`：`docs/figure-zh-preferences.md` 移至 `assets/docs/figure-zh-preferences.md`，根目录不再有独立 `docs/`；nano-coding README 与 site `NEXT_CHAT_PROMPT.md` 链接同步更新。nano-coding 提交 `0610e49` 已推送；raw 校验新路径 200、旧路径 404。
+- 2026-12-23：VLA-Harness 页去掉目录与标题里的「（精简版）」（现为「2. 引言」）；引言末尾新增金色左边框「术语说明：原语（primitive，也译作「基元」）」块（`.term-note` 样式，另加 `.paper code` 代码胶囊样式），说明原语是最小操作单元、分解析原语（MOVE_TO/ROTATE/SET_GRIPPER 等）与 VLA 原语（VLA_ACT）。README 目录行同步为「摘要 / 引言 / 开源代码」。nano-coding 提交 `82eb518` 已推送；线上校验新术语说明在页面、无「精简版」。
