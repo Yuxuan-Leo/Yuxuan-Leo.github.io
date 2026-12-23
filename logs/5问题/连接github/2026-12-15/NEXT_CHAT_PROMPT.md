@@ -17,5 +17,6 @@
 6. 每次改动在 `logs/5问题/连接github/<日期>/` 补 handoff；版权课程资料只进 cuhksz 仓库，不放公开站点。
 7. 我的偏好：页面保持深色底 + 米白卡片、金色章节标题，字号要够大；能压缩就压，但不要为了压而丢结论。
 8. 论文图英译中（只翻文字、照片/图形不动，代码标识符不译，长句精简，中文图注）的偏好见 https://github.com/Yuxuan-Leo/nano-coding/blob/main/assets/docs/figure-zh-preferences.md 。
+9. 我说「言简意赅 / 抓重点」时的回答偏好（结论前置、3～5 条要点、只留类型/Shape/核心作用/坑点、默认不展开）见 https://github.com/Yuxuan-Leo/nano-coding/blob/main/assets/docs/answer-conciseness-preferences.md 。
 
 请先确认 HEAD 与线上一致、读 handoff，然后告诉我准备就绪，等我给新文件。
