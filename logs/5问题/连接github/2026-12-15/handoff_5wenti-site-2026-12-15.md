@@ -221,3 +221,4 @@
 - 2026-12-23：VLA-Harness 术语修正：「操作基元/解析基元/基元库」统一改为「操作原语/解析原语/原语库」；中文版图 1 的「机器人状态」三项补中文注解（eef_pos 末端执行器位置、eef_quat 末端执行器姿态（四元数）、gripper_qpos 夹爪开合度（两指关节位置）），重新渲染输出 `vla-harness-figure-zh.jpg`（1684×1171，230,913 B）。nano-coding 提交 `ecbd6de` 已推送，线上验证含「原语」、无「基元」、图 200。
 - 2026-12-23：VLA-Harness 页新增「2. 引言（精简版）」（用户提供的 5 段精简引言，基元→原语，vla_act 用 code 样式），开源代码顺延为 3；摘要里 RoboCasa365 提升由误写的 25.4 改为论文与引言一致的 27.1；重绘中文图 1 柱状图：RoboCasa365 改为 π0.5 16.9 / RLDX-1 30.0 / 本文 57.2、+27.1 个百分点，LIBERO-Pro 标注改 +38.6%。nano-coding 提交 `752de25` 已推送，线上校验通过。
 - 2026-12-23：VLA-Harness 页「1. 摘要」替换为用户提供的「摘要（精简版）」3 段；按论文/前文统一为「基元→原语」、RoboCasa365 数字 25.4→27.1。nano-coding 提交 `943717f` 已推送；轮询 Pages 后线上确认新摘要已生效、旧段落消失。
+- 2026-12-23：nano-coding 根目录 `docs/` 合并进 `assets/docs/`：`docs/figure-zh-preferences.md` 移至 `assets/docs/figure-zh-preferences.md`，根目录不再有独立 `docs/`；nano-coding README 与 site `NEXT_CHAT_PROMPT.md` 链接同步更新。nano-coding 提交 `0610e49` 已推送；raw 校验新路径 200、旧路径 404。
