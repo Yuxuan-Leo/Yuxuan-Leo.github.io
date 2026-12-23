@@ -210,3 +210,4 @@
 - 2026-12-23：PPO 页左侧时间线改为只有「输入形式」一个标题（章节大纲），下面 8 个步骤变成可折叠的子标题列表（details/summary，默认展开，点标题折叠；子项可点击跳转并高亮当前步骤），不再把 8 步作为一级标题。nano-coding 提交 `2583f06` + `ea19aa9`（chevron 间距），已推送。
 - 2026-12-23：Capstone 两页（index.html、groundagent.html）背景改为华为项目图 `assets/img/capstone-hero.webp`（原 orbit-hero.webp 不再作为页面底图）；新增右上角白天/黑夜切换按钮（☀/☾，themeToggle，localStorage key `capstone-theme`，默认黑夜）。白天主题：`html[data-theme="day"]` 覆盖变量（--bg #f4eede、--ink #2b2519、--gold #a07c2c 等），page-bg 遮罩改为浅色，侧栏/卡片改米白玻璃，.ref-title 颜色改跟随 --ink。nano-coding 提交 `4c551ea` 已推送，Pages 后验证 CSS 含 capstone-hero、HTML 含 themeToggle、JS 含 theme、两页 200。本 shell 的 curl.exe 返回异常（空/短包），改用 python urllib 验证。
 - 2026-12-23：白天主题侧栏改为半透明（`rgba(252,248,239,.34)`→`.46`），使华为背景图在侧栏也透出（此前 .80/.88 近乎盖住背景，用户反馈「白天的侧边没有背景」）。nano-coding 提交 `84d11f3` 已推送，线上 CSS 验证含新值。
+- 2026-12-23：按用户偏好把页面背景从华为图改回地球图 `orbit-hero.webp`（保留白天/黑夜切换与白天侧栏半透明）；hero 横幅仍用 `capstone-hero.webp`。nano-coding 提交 `d9e4955`；本地与线上已确认 CSS 引用 orbit-hero.webp。
