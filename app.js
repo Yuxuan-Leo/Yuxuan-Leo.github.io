@@ -30,13 +30,25 @@
     syncNav();
   }
 
-  /* ---------------- publication filter (placeholder data) ---------------- */
+  /* ---------------- publication filter ---------------- */
   const filter = $("#tagFilter");
   const pubList = $("#pubList");
   const pubEmpty = $("#pubEmpty");
 
   if (filter && pubList && pubEmpty) {
     const labels = { all: "论文：暂无条目，项目见上方。", embodied: "该方向下暂无条目。", vla: "该方向下暂无条目。", llm: "该方向下暂无条目。", infra: "该方向下暂无条目。" };
+    const projs = $$(".proj");
+    const cardTags = (el) => (el.dataset.tags || "").split(/\s+/).filter(Boolean);
+    const matches = (el, tag) => tag === "all" || cardTags(el).includes(tag);
+    $$(".tag-btn", filter).forEach((b) => {
+      const tag = b.dataset.tag;
+      const count = b.querySelector(".count");
+      if (!count) return;
+      let n = 0;
+      $$("li", pubList).forEach((li) => { if (matches(li, tag)) n += 1; });
+      projs.forEach((p) => { if (matches(p, tag)) n += 1; });
+      count.textContent = n;
+    });
     filter.addEventListener("click", (e) => {
       const btn = e.target.closest(".tag-btn");
       if (!btn) return;
@@ -44,16 +56,17 @@
       $$(".tag-btn", filter).forEach((b) => b.classList.toggle("active", b === btn));
       let shown = 0;
       $$("li", pubList).forEach((li) => {
-        const tags = (li.dataset.tags || "").split(/\s+/);
-        const match = tag === "all" || tags.includes(tag);
+        const match = matches(li, tag);
         li.hidden = !match;
         if (match) shown += 1;
       });
-      const proj = document.querySelector(".proj");
-      const isHtml = tag === "html";
-      if (proj) proj.hidden = !(tag === "all" || isHtml);
+      projs.forEach((p) => {
+        const match = matches(p, tag);
+        p.hidden = !match;
+        if (match) shown += 1;
+      });
       pubEmpty.textContent = labels[tag] || labels.all;
-      pubEmpty.hidden = isHtml || shown > 0;
+      pubEmpty.hidden = shown > 0;
     });
     pubEmpty.textContent = labels.all;
   }
