@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pi06_two_views_switch</title><style>:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{background:var(--surface-0)}html{overflow-y:auto}#widget-root{max-width:720px;margin:0 auto;padding:24px 16px}</style><script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+  function apply() {
+    root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener("change", apply);
+  root.setAttribute("data-theme", dark && dark.matches ? "dark" : "light");
+  window.sendPrompt = function () {};
+  window.isExpanded = function () { return false; };
+  window.openLink = function (url) { window.open(String(url), "_blank", "noopener,noreferrer"); };
+  window.cssVar = function (name) {
+    return getComputedStyle(root).getPropertyValue(String(name)).trim();
+  };
+})();</script>
+</head>
+<body><div id="widget-root">
+<h2 class="sr-only">π0.6 交叉熵双视图切换图解：通过左上角按钮在图 1 201 档概率分布与梯度更新、图 2 损失曲线与对 z 求导原理之间切换，两图共享同一份实时数据。</h2>
+<style>
+.tv-wrap{max-width:760px;display:grid;gap:10px}
+.tv-bar{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.tv-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tv-row button{cursor:pointer;font-size:12px;padding:6px 11px}
+.tv-row input{flex:1;min-width:110px;cursor:pointer}
+.tv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+.tv-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 12px;display:grid;gap:9px}
+.tv-hd{font-size:14px;font-weight:500}
+.tv-note{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.tv-eq{text-align:center;margin:3px 0}
+.tv-eq math{font-size:14px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.tv-vec{font-weight:500;font-style:normal}
+.tv-mono{font-family:var(--font-mono);font-size:11.5px}
+.tv-formula-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12.5px}
+.tv-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tv-tbl th,.tv-tbl td{padding:6px 5px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.tv-tbl th{font-weight:500;color:var(--text-secondary);font-size:11.5px}
+.tv-tbl td:first-child{text-align:left;white-space:nowrap}
+.tv-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px}
+.tv-tag.up{background:var(--c-teal-fill);color:var(--c-teal-text)}
+.tv-tag.dn{background:var(--c-coral-fill);color:var(--c-coral-text)}
+.tv-tag.zr{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+.tv-tips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tv-tip{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.tv-tip.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--text-primary)}
+.tv-tip.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--text-primary)}
+.tv-two{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;align-items:start}
+.tv-sub{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:9px 10px;display:grid;gap:5px}
+.tv-sub.is-purple{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+.tv-sub.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+.tv-sub.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.tv-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+.tv-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.tv-tips,.tv-two{grid-template-columns:1fr}}
+</style>
+<div class="tv-wrap">
+  <div class="tv-bar">
+    <div class="tv-row">
+      <div class="tv-tabs">
+        <button id="tvTab1" class="primary" type="button">图 1：201 档分布与梯度更新</button>
+        <button id="tvTab2" type="button">图 2：损失 <math><mi>H</mi></math> 曲线与对 <math><mi>z</mi></math> 求导</button>
+      </div>
+      <button id="tvStep1" type="button">+1 轮</button>
+      <button id="tvPlay" type="button">播放</button>
+      <button id="tvReset0" type="button">回到第 0 轮</button>
+      <button id="tvSnap" type="button">例图 (<math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn>20</mn></math>)</button>
+    </div>
+    <div class="tv-row">
+      <span style="font-size:12.5px">标准答案 <math><msup><mi>b</mi><mo>∗</mo></msup></math>：</span>
+      <input id="tvTarRange" type="range" min="0" max="200" value="20" aria-label="标准答案档位">
+      <span style="min-width:96px;text-align:right;font-size:12.5px"><math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="tvTarVal">20</mn></math> (<math><mn id="tvTarScore">−0.90</mn></math>)</span>
+      <span style="font-size:12.5px;margin-left:8px">训练轮次：</span>
+      <input id="tvStepRange" type="range" min="0" max="25" value="10" aria-label="梯度更新轮次">
+      <span id="tvStepVal" class="tv-mono" style="min-width:56px;text-align:right">10 / 25</span>
+    </div>
+  </div>
+  <section id="tvView1" class="tv-card">
+    <div class="tv-row" style="justify-content:space-between">
+      <strong class="tv-hd">图 1｜<math><mn>201</mn></math> 个离散档位的概率分布与梯度调整</strong>
+      <span style="font-size:12.5px"><math><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.6em"></mspace><mi>H</mi><mo>=</mo><mn id="tvH1">0.33</mn></math></span>
+    </div>
+    <div class="tv-note">横轴把连续进度 <math><mo>[</mo><mo>−</mo><mn>1.0</mn><mo>,</mo><mn>0.0</mn><mo>]</mo></math> 切成 <math><mn>201</mn></math> 档：本例标准答案 <math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="tvSetB">20</mn></math>（<math><msub><mi>y</mi><mn id="tvSetYB">20</mn></msub><mo>=</mo><mn>1</mn></math>，其余 <math><mn>200</mn></math> 档全为 <math><mn>0</mn></math>）。</div>
+    <svg width="100%" viewBox="0 0 680 236" role="img">
+      <title>201 档预测概率分布与三档梯度现场标注</title><desc>展示 201 档预测分布柱状图，并标出答案档拉高、错峰压低和无关档几乎不动的位置与实时概率。</desc>
+      <g id="tvGrid1"></g><line x1="44" y1="196" x2="644" y2="196" stroke="var(--border-strong)"/><line x1="44" y1="30" x2="44" y2="196" stroke="var(--border-strong)"/><g id="tvBars"></g>
+      <line id="tvTarLine" x1="104" y1="26" x2="104" y2="196" stroke="var(--c-amber)" stroke-width="2.4"/><rect id="tvTarPill" x="44" y="3" width="158" height="22" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="tvTarTxt" class="tv-svg-t" x="123" y="18" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500"><tspan style="fill:var(--c-amber-text)">答案 </tspan><tspan class="tv-svg-m" style="fill:var(--c-amber-text)">p</tspan><tspan id="tvTarSub" font-size="9" dy="2.5" style="fill:var(--c-amber-text)">20</tspan><tspan id="tvTarNum" dy="-2.5" style="fill:var(--c-amber-text)">=0.721 ↑拉高</tspan></text>
+      <line id="tvUpArrow" x1="115" y1="100" x2="115" y2="54" stroke="var(--c-teal)" stroke-width="2.4" marker-end="url(#arrow)"/>
+      <g id="tvWrongTag"><line id="tvWrongPin" x1="260" y1="138" x2="260" y2="176" stroke="var(--c-coral)" stroke-width="2.2" marker-end="url(#arrow)"/><rect id="tvWrongPill" x="186" y="114" width="148" height="22" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text id="tvWrongTxt" class="tv-svg-t" x="260" y="129" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500"><tspan style="fill:var(--c-coral-text)">错峰 </tspan><tspan class="tv-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan id="tvWrongSub" font-size="9" dy="2.5" style="fill:var(--c-coral-text)">72</tspan><tspan id="tvWrongNum" dy="-2.5" style="fill:var(--c-coral-text)">=0.036 ↓压低</tspan></text></g>
+      <g id="tvIrrelTag"><circle id="tvIrrelDot" cx="554" cy="194" r="3.5" fill="var(--text-secondary)"/><line id="tvIrrelPin" x1="554" y1="168" x2="554" y2="190" stroke="var(--border-strong)" stroke-dasharray="3 2"/><rect id="tvIrrelPill" x="482" y="144" width="144" height="22" rx="5" fill="var(--surface-2)" stroke="var(--border)"/><text id="tvIrrelTxt" class="tv-svg-t" x="554" y="159" text-anchor="middle"><tspan>无关 </tspan><tspan class="tv-svg-m">p</tspan><tspan id="tvIrrelSub" font-size="9" dy="2.5">170</tspan><tspan id="tvIrrelNum" dy="-2.5">≈0.000 不动</tspan></text></g>
+      <text class="tv-svg-t" x="44" y="216">0 (−1.00)</text><text class="tv-svg-t" x="194" y="216" text-anchor="middle">50 (−0.75)</text><text class="tv-svg-t" x="344" y="216" text-anchor="middle">100 (−0.50)</text><text class="tv-svg-t" x="494" y="216" text-anchor="middle">150 (−0.25)</text><text class="tv-svg-t" x="644" y="216" text-anchor="end">200 (0.00)</text>
+    </svg>
+    <div class="tv-formula-bar"><span>梯度公式：<math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math></span><span>更新规则：<math><msub><mi>z</mi><mi>b</mi></msub><mo>←</mo><msub><mi>z</mi><mi>b</mi></msub><mo>−</mo><mi>η</mi><mo>(</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub><mo>)</mo></math>（<math><mi>η</mi><mo>=</mo><mn>0.55</mn></math>）</span></div>
+    <table class="tv-tbl"><thead><tr><th>档位类型</th><th>标签 <math><msub><mi>y</mi><mi>b</mi></msub></math></th><th>当前分数 <math><msub><mi>z</mi><mi>b</mi></msub></math></th><th>当前概率 <math><msub><mi>p</mi><mi>b</mi></msub></math></th><th>梯度算式 <math><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math></th><th>下一步方向与幅度</th></tr></thead><tbody id="tvTbody"></tbody></table>
+    <div class="tv-tips">
+      <div class="tv-tip is-amber"><strong>1. 答案档（<math><mi>b</mi><mo>=</mo><msup><mi>b</mi><mo>∗</mo></msup></math>）</strong>：只要没到 <math><mn>100</mn><mo>%</mo></math>，梯度 <math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>−</mo><mn>1</mn></math> 为负，减去负数就把 <math><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 往上拉。</div>
+      <div class="tv-tip is-coral"><strong>2. 错峰（<math><mi>y</mi><mo>=</mo><mn>0</mn></math>）</strong>：只要还占着概率 <math><msub><mi>p</mi><mi>b</mi></msub><mo>&gt;</mo><mn>0</mn></math>，梯度就是正的，每次更新都被往下压。</div>
+      <div class="tv-tip"><strong>3. 无关档（<math><mi>p</mi><mo>≈</mo><mn>0</mn></math>）</strong>：分到的概率极小，梯度接近 <math><mn>0</mn></math>，几乎不动。</div>
+      <div class="tv-tip"><strong>4. 所有非答案档都被压</strong>：哪怕离答案很远，只要分摊了分母就有正梯度；唯独答案档被拉高。</div>
+    </div>
+  </section>
+  <section id="tvView2" class="tv-card" style="display:none">
+    <div class="tv-row" style="justify-content:space-between"><strong class="tv-hd">图 2｜损失曲线 <math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 与为何对 <math><msub><mi>z</mi><mi>b</mi></msub></math> 求导</strong><span style="font-size:12.5px;color:var(--c-coral-text)"><math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>=</mo><mn id="tvP2">0.721</mn><mo>⟹</mo><mi>H</mi><mo>=</mo><mn id="tvH2">0.33</mn></math></span></div>
+    <div class="tv-two">
+      <div class="tv-sub">
+        <div class="tv-hd" style="font-size:13px">实时同步：<math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 上升带动 <math><mi>H</mi></math> 沿曲线下滑</div>
+        <svg width="100%" viewBox="0 0 340 206" role="img">
+          <title>损失 H 随答案档概率同步下滑曲线</title><desc>随着图 1 中答案档概率提升，橙色圆点沿负对数曲线向左下方滑向零损失。</desc>
+          <rect x="40" y="18" width="54" height="148" fill="var(--c-coral-fill)" opacity="0.5"/><rect x="256" y="18" width="60" height="148" fill="var(--c-teal-fill)" opacity="0.45"/>
+          <text class="tv-svg-t" x="67" y="32" text-anchor="middle" style="fill:var(--c-coral-text)">高罚悬崖</text><text class="tv-svg-t" x="286" y="156" text-anchor="middle" style="fill:var(--c-teal-text)">收敛区</text>
+          <line x1="40" y1="166" x2="316" y2="166" stroke="var(--border-strong)"/><line x1="40" y1="18" x2="40" y2="166" stroke="var(--border-strong)"/>
+          <line x1="40" y1="107" x2="316" y2="107" stroke="var(--border)" stroke-dasharray="3 3"/><line x1="40" y1="67" x2="316" y2="67" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <text class="tv-svg-t" x="34" y="170" text-anchor="end">0</text><text class="tv-svg-t" x="34" y="111" text-anchor="end">3</text><text class="tv-svg-t" x="34" y="71" text-anchor="end">5</text>
+          <path id="tvCurve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.5"/>
+          <line id="tvDotV" x1="239" y1="159" x2="239" y2="166" stroke="var(--c-amber)" stroke-dasharray="3 2"/><line id="tvDotH" x1="40" y1="159" x2="239" y2="159" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+          <circle id="tvDot" cx="239" cy="159" r="5.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+          <rect id="tvDotPill" x="166" y="124" width="136" height="22" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+          <text id="tvDotTxt" class="tv-svg-t" x="234" y="139" text-anchor="middle" style="fill:var(--c-coral-text)"><tspan class="tv-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan id="tvDotP" style="fill:var(--c-coral-text)">=0.721</tspan><tspan style="fill:var(--c-coral-text)"> → </tspan><tspan class="tv-svg-m" style="fill:var(--c-coral-text)">H</tspan><tspan id="tvDotHNum" style="fill:var(--c-coral-text)">=0.33</tspan></text>
+          <text class="tv-svg-t" x="40" y="185">0</text><text class="tv-svg-t" x="178" y="185" text-anchor="middle">0.5</text><text class="tv-svg-t" x="316" y="185" text-anchor="end">1.0 (<tspan class="tv-svg-m">p</tspan><tspan class="tv-svg-m" font-size="9" dy="2">b</tspan><tspan font-size="9" dy="-4">∗</tspan>)</text>
+        </svg>
+        <div class="tv-eq"><math><mi>H</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mo>−</mo><mi>ln</mi><mo>(</mo><mn id="tvEqP">0.7209</mn><mo>)</mo><mo>=</mo><mn id="tvEqH">0.33</mn></math></div>
+      </div>
+      <div style="display:grid;gap:8px">
+        <div class="tv-sub is-purple">
+          <div class="tv-hd" style="font-size:13px">1. <math><msub><mi>z</mi><mi>b</mi></msub></math> 是啥？为何必须先对它求导？</div>
+          <svg width="100%" viewBox="0 0 300 94" role="img">
+            <title>前向与反向传播链式法则图</title><desc>参数 phi 生成原始分数 z，再经 Softmax 得到概率 p 和损失 H；反向传播先对 z 求偏导再传回参数 phi。</desc>
+            <rect x="4" y="8" width="46" height="28" rx="5" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/><text class="tv-svg-t" x="27" y="26" text-anchor="middle" style="fill:var(--c-blue-text);font-weight:500"><tspan class="tv-svg-m" style="fill:var(--c-blue-text)">φ</tspan></text>
+            <line x1="51" y1="22" x2="73" y2="22" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <rect x="76" y="8" width="56" height="28" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text class="tv-svg-t" x="104" y="26" text-anchor="middle" style="fill:var(--c-purple-text);font-weight:500"><tspan class="tv-svg-m" style="fill:var(--c-purple-text)">z</tspan><tspan class="tv-svg-m" font-size="8.5" dy="2" style="fill:var(--c-purple-text)">b</tspan><tspan dy="-2" style="fill:var(--c-purple-text)"> ∈ ℝ</tspan></text>
+            <line x1="133" y1="22" x2="155" y2="22" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <rect x="158" y="8" width="58" height="28" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text class="tv-svg-t" x="187" y="26" text-anchor="middle" style="fill:var(--c-teal-text);font-weight:500"><tspan class="tv-svg-m" style="fill:var(--c-teal-text)">p</tspan><tspan class="tv-svg-m" font-size="8.5" dy="2" style="fill:var(--c-teal-text)">b</tspan><tspan dy="-2" style="fill:var(--c-teal-text)"> ∈ Δ</tspan></text>
+            <line x1="217" y1="22" x2="239" y2="22" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <rect x="242" y="8" width="52" height="28" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text class="tv-svg-t" x="268" y="26" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500"><tspan class="tv-svg-m" style="fill:var(--c-coral-text)">H</tspan></text>
+            <path d="M268 38 L268 62 L109 62 L109 40" fill="none" stroke="var(--c-coral)" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <rect x="124" y="51" width="128" height="20" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text class="tv-svg-t" x="188" y="65" text-anchor="middle" style="fill:var(--c-coral-text)">① ∂<tspan class="tv-svg-m" style="fill:var(--c-coral-text)">H</tspan>/∂<tspan class="tv-svg-m" style="fill:var(--c-coral-text)">z</tspan> = <tspan class="tv-svg-m" style="fill:var(--c-coral-text)">p</tspan> − <tspan class="tv-svg-m" style="fill:var(--c-coral-text)">y</tspan></text>
+            <path d="M98 38 L98 62 L27 62 L27 40" fill="none" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <rect x="8" y="74" width="108" height="18" rx="4" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/><text class="tv-svg-t" x="62" y="87" text-anchor="middle" style="fill:var(--c-blue-text)">② 回传更新 <tspan class="tv-svg-m" style="fill:var(--c-blue-text)">φ</tspan></text>
+          </svg>
+          <div class="tv-note"><math><msub><mi>z</mi><mi>b</mi></msub><mo>=</mo><msubsup><mi class="tv-vec">w</mi><mi>b</mi><mo>⊤</mo></msubsup><msub><mi class="tv-vec">h</mi><mi>φ</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub></math> 是分类头打出的原始分数。<math><msub><mi>p</mi><mi>b</mi></msub></math> 受总和为 <math><mn>1</mn></math> 限制不能直接调；参数 <math><mi>φ</mi></math> 直接产出 <math><msub><mi>z</mi><mi>b</mi></msub></math>，所以梯度必先过 <math><msub><mi>z</mi><mi>b</mi></msub></math>。</div>
+        </div>
+        <div class="tv-sub is-teal">
+          <div class="tv-hd" style="font-size:13px">2. 导数 <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math> 怎么算出来的？</div>
+          <div class="tv-eq"><math display="block"><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><mfrac><msup><mi>e</mi><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></msup><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></msubsup><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac><mo>=</mo><mo>−</mo><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>+</mo><mi>ln</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></math></div>
+          <div class="tv-note">对任意 <math><msub><mi>z</mi><mi>b</mi></msub></math> 求偏导：第二项求导恒得 <math><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>b</mi></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z_j</mi></msub></msup></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub></math>；第一项仅在 <math><mi>b</mi><mo>=</mo><msup><mi>b</mi><mo>∗</mo></msup></math> 时多出 <math><mo>−</mo><mn>1</mn></math>，合并即得 <math><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math>。</div>
+        </div>
+        <div class="tv-sub is-coral">
+          <div class="tv-hd" style="font-size:13px">3. 本步只更新裁判 <math><mi>φ</mi></math>，策略 <math><mi>π</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math> 冻结</div>
+          <div class="tv-note">梯度顺着 <math><msub><mi>z</mi><mi>b</mi></msub></math> 仅回传更新分类头 <math><msub><mi class="tv-vec">w</mi><mi>b</mi></msub></math> 与 Gemma 3 参数 <math><mi>φ</mi></math>，策略网络权重 <math><mi>θ</mi></math> 不变。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",STEPS=25,LR=0.55;
+  var activeTab=1,tarB=20,step=10,playing=false,acc=0,last=0,raf=0,bars=[],traj=[];
+  function id(x){return document.getElementById(x);}function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+  for(var i=0;i<201;i++){var r=el("rect",{x:44+i*(600/201),y:196,width:2.35,height:0,fill:"var(--c-blue)"});id("tvBars").appendChild(r);bars.push(r);}
+  var pts=[];for(var k=1;k<=120;k++){var pv=k/120,hv=Math.min(7.5,-Math.log(pv));pts.push((k===1?"M":"L")+(40+pv*276).toFixed(1)+" "+(166-(hv/7.5)*148).toFixed(1));}
+  id("tvCurve").setAttribute("d",pts.join(" "));
+  function getInitB(){return tarB>=72?tarB-52:tarB+52;}
+  function getIrrelB(){var ib=getInitB();if(tarB<100)return 170;return ib>65?20:180;}
+  function rebuild(){
+    var initB=getInitB(),z=new Array(201),out=[];
+    for(var b=0;b<=200;b++){var d=b-initB;z[b]=5.0*Math.exp(-(d*d)/18)-3.11;}
+    z[tarB]=-0.45;
+    for(var s=0;s<=STEPS;s++){
+      var maxZ=-999,sum=0,w=new Array(201);for(var b=0;b<=200;b++)if(z[b]>maxZ)maxZ=z[b];
+      for(var b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}
+      var p=new Array(201),maxP=0;for(var b=0;b<=200;b++){p[b]=w[b]/sum;if(p[b]>maxP)maxP=p[b];}
+      out.push({z:z.slice(),p:p,maxP:maxP});
+      for(var b=0;b<=200;b++)z[b]-=LR*(p[b]-(b===tarB?1:0));
+    }
+    traj=out;render();
+  }
+  function findSnapStep(){var best=0,diff=99;for(var s=0;s<=STEPS;s++){var d=Math.abs(traj[s].p[tarB]-0.72);if(d<diff){diff=d;best=s;}}return best;}
+  function fmtS(v,d){return (v>=0?"+":"−")+Math.abs(v).toFixed(d);}
+  function switchTab(t){activeTab=t;id("tvTab1").classList.toggle("primary",t===1);id("tvTab2").classList.toggle("primary",t===2);id("tvView1").style.display=(t===1)?"grid":"none";id("tvView2").style.display=(t===2)?"grid":"none";}
+  function render(){
+    step=clamp(step,0,STEPS);var initB=getInitB(),irrelB=getIrrelB(),snap=traj[step],p=snap.p,z=snap.z;
+    var pTar=p[tarB],pInit=p[initB],pIrrel=p[irrelB],loss=-Math.log(Math.max(1e-9,pTar)),vTar=tarB/200-1,vStr=vTar<0?"−"+Math.abs(vTar).toFixed(2):vTar.toFixed(2);
+    id("tvTarRange").value=tarB;id("tvTarVal").textContent=tarB;id("tvTarScore").textContent=vStr;id("tvStepRange").value=step;id("tvStepVal").textContent=step+" / "+STEPS;
+    id("tvSetB").textContent=tarB;id("tvSetYB").textContent=tarB;id("tvH1").textContent=loss.toFixed(2);id("tvP2").textContent=pTar.toFixed(3);id("tvH2").textContent=loss.toFixed(2);id("tvEqP").textContent=pTar.toFixed(4);id("tvEqH").textContent=loss.toFixed(2);
+    var yMax=Math.max(0.10,snap.maxP*1.16),cg=id("tvGrid1");cg.textContent="";
+    [0.5,1].forEach(function(f){var y=196-140*f;cg.appendChild(el("line",{x1:44,y1:y,x2:644,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));var t=el("text",{x:38,y:y+4,"text-anchor":"end",class:"tv-svg-t"});t.textContent=(yMax*f).toFixed(2);cg.appendChild(t);});
+    for(var b=0;b<=200;b++){var h=clamp((p[b]/yMax)*140,0.6,142);bars[b].setAttribute("y",(196-h).toFixed(1));bars[b].setAttribute("height",h.toFixed(1));bars[b].setAttribute("fill",b===tarB?"var(--c-amber)":(b===initB?"var(--c-coral)":"var(--c-blue)"));}
+    var tarX=44+(tarB/200)*600,tpX=clamp(tarX-65,44,486);id("tvTarLine").setAttribute("x1",tarX.toFixed(1));id("tvTarLine").setAttribute("x2",tarX.toFixed(1));id("tvTarPill").setAttribute("x",tpX.toFixed(1));id("tvTarTxt").setAttribute("x",(tpX+79).toFixed(1));id("tvTarSub").textContent=tarB;id("tvTarNum").textContent="="+pTar.toFixed(3)+(pTar<0.97?" ↑拉高":" ✓");
+    var upX=(tarX<600)?tarX+11:tarX-11;
+    if(pTar<0.97){id("tvUpArrow").setAttribute("opacity","1");var tarBarTop=196-clamp((pTar/yMax)*140,2,140),y2=Math.max(34,tarBarTop-30),y1=Math.min(188,y2+42);id("tvUpArrow").setAttribute("x1",upX.toFixed(1));id("tvUpArrow").setAttribute("x2",upX.toFixed(1));id("tvUpArrow").setAttribute("y1",y1.toFixed(1));id("tvUpArrow").setAttribute("y2",y2.toFixed(1));}else id("tvUpArrow").setAttribute("opacity","0");
+    var initX=44+(initB/200)*600;
+    if(pInit>0.003){id("tvWrongTag").setAttribute("opacity","1");var wTop=196-clamp((pInit/yMax)*140,4,140),wpX=clamp(initX-74,44,496),wPillY=clamp(wTop-62,30,136);id("tvWrongPill").setAttribute("x",wpX.toFixed(1));id("tvWrongPill").setAttribute("y",wPillY.toFixed(1));id("tvWrongTxt").setAttribute("x",(wpX+74).toFixed(1));id("tvWrongTxt").setAttribute("y",(wPillY+15).toFixed(1));id("tvWrongSub").textContent=initB;id("tvWrongNum").textContent="="+pInit.toFixed(3)+" ↓压低";id("tvWrongPin").setAttribute("x1",initX.toFixed(1));id("tvWrongPin").setAttribute("x2",initX.toFixed(1));id("tvWrongPin").setAttribute("y1",(wPillY+23).toFixed(1));id("tvWrongPin").setAttribute("y2",Math.max(wPillY+38,wTop-3).toFixed(1));}else id("tvWrongTag").setAttribute("opacity","0");
+    var irX=44+(irrelB/200)*600,ipX=clamp(irX-72,44,500);id("tvIrrelDot").setAttribute("cx",irX.toFixed(1));id("tvIrrelPin").setAttribute("x1",irX.toFixed(1));id("tvIrrelPin").setAttribute("x2",irX.toFixed(1));id("tvIrrelPill").setAttribute("x",ipX.toFixed(1));id("tvIrrelTxt").setAttribute("x",(ipX+72).toFixed(1));id("tvIrrelSub").textContent=irrelB;id("tvIrrelNum").textContent=pIrrel<0.001?"≈0.000 不动":("="+pIrrel.toFixed(3));
+    var rows=[{b:initB,name:"错峰 "+initB,y:0},{b:irrelB,name:"无关 "+irrelB,y:0},{b:tarB,name:"答案 "+tarB,y:1}],tbody=id("tvTbody");tbody.textContent="";
+    rows.forEach(function(it){
+      var zb=z[it.b],pb=p[it.b],grad=pb-it.y,dz=-LR*grad,tr=document.createElement("tr");
+      var td1=document.createElement("td");td1.textContent=it.name;if(it.y===1)td1.style.fontWeight="500";tr.appendChild(td1);
+      var td2=document.createElement("td");td2.className="tv-mono";td2.textContent=it.y;tr.appendChild(td2);
+      var td3=document.createElement("td");td3.className="tv-mono";td3.textContent=fmtS(zb,2);tr.appendChild(td3);
+      var td4=document.createElement("td");td4.className="tv-mono";td4.textContent=pb.toFixed(4);tr.appendChild(td4);
+      var td5=document.createElement("td");td5.className="tv-mono";td5.textContent=pb.toFixed(4)+" − "+it.y+" = "+(Math.abs(grad)<0.0006?"≈0":fmtS(grad,3));tr.appendChild(td5);
+      var td6=document.createElement("td"),sp=document.createElement("span");
+      if(grad>0.006){sp.className="tv-tag dn";sp.textContent="z 降 "+Math.abs(dz).toFixed(2)+" (压低错峰)";}
+      else if(grad<-0.01){sp.className="tv-tag up";sp.textContent="z 升 "+Math.abs(dz).toFixed(2)+" (拉高答案)";}
+      else{sp.className="tv-tag zr";sp.textContent="几乎不动";}
+      td6.appendChild(sp);tr.appendChild(td6);tbody.appendChild(tr);
+    });
+    var dx=40+pTar*276,dy=166-(clamp(loss,0,7.5)/7.5)*148;
+    id("tvDot").setAttribute("cx",dx.toFixed(1));id("tvDot").setAttribute("cy",dy.toFixed(1));id("tvDotV").setAttribute("x1",dx.toFixed(1));id("tvDotV").setAttribute("x2",dx.toFixed(1));id("tvDotV").setAttribute("y1",dy.toFixed(1));id("tvDotH").setAttribute("x2",dx.toFixed(1));id("tvDotH").setAttribute("y1",dy.toFixed(1));id("tvDotH").setAttribute("y2",dy.toFixed(1));
+    var bx=clamp(dx-68,46,174),by=clamp(dy-30,16,136);id("tvDotPill").setAttribute("x",bx.toFixed(1));id("tvDotPill").setAttribute("y",by.toFixed(1));id("tvDotTxt").setAttribute("x",(bx+68).toFixed(1));id("tvDotTxt").setAttribute("y",(by+15).toFixed(1));
+    id("tvDotP").textContent="="+pTar.toFixed(3);id("tvDotHNum").textContent="="+loss.toFixed(2);
+  }
+  function setPlay(v){playing=v;id("tvPlay").textContent=playing?"暂停":"播放";id("tvPlay").classList.toggle("primary",playing);}
+  function loop(now){if(!last)last=now;var dt=Math.min(80,now-last);last=now;if(playing){acc+=dt;if(acc>=240){acc-=240;step++;if(step>STEPS+5)step=0;if(step<=STEPS)render();}}raf=requestAnimationFrame(loop);}
+  id("tvTab1").onclick=function(){switchTab(1);};id("tvTab2").onclick=function(){switchTab(2);};
+  id("tvStep1").onclick=function(){setPlay(false);step=(step<STEPS)?step+1:0;render();};
+  id("tvPlay").onclick=function(){if(!playing&&step>=STEPS)step=0;setPlay(!playing);};
+  id("tvReset0").onclick=function(){setPlay(false);step=0;render();};
+  id("tvSnap").onclick=function(){tarB=20;setPlay(false);rebuild();step=findSnapStep();render();};
+  id("tvTarRange").addEventListener("input",function(){tarB=parseInt(id("tvTarRange").value,10);step=0;setPlay(false);rebuild();});
+  id("tvStepRange").addEventListener("input",function(){step=parseInt(id("tvStepRange").value,10);setPlay(false);render();});
+  rebuild();step=findSnapStep();switchTab(1);render();raf=requestAnimationFrame(loop);
+})();
+</script>
+</div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker><marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 1L2 5L8 9"/></marker></defs></svg></body></html>
