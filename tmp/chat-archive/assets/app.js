@@ -55,8 +55,37 @@
     pending: 0,         // figures that are loading or have not reported their height yet
     figFiles: {},       // widget file -> true (first plate wins)
     cache: new Map(),   // key -> { idx, hist }
-    marks: [], markAt: -1
+    marks: [], markAt: -1,
+    showHidden: false   // sidebar: show locally deleted conversations
   };
+
+  /* ---------- deleted conversations (hidden per browser) ---------- */
+  var HIDDEN_KEY = 'chat-archive-hidden';
+  function hiddenList() {
+    try {
+      var v = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function isHiddenId(u, c) { return hiddenList().indexOf(u.id + '/' + c.id) >= 0; }
+  function setHiddenId(u, c, on) {
+    var key = u.id + '/' + c.id;
+    var list = hiddenList().filter(function (k) { return k !== key; });
+    if (on) list.push(key);
+    try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+    return list;
+  }
+  function firstVisibleConv() {
+    var hidden = hiddenList();
+    var users = (state.archive && state.archive.users) || [];
+    for (var i = 0; i < users.length; i++) {
+      var cs = users[i].conversations || [];
+      for (var j = 0; j < cs.length; j++) {
+        if (hidden.indexOf(users[i].id + '/' + cs[j].id) < 0) return { user: users[i], conv: cs[j] };
+      }
+    }
+    return null;
+  }
 
   /* ---------- markdown ---------- */
 
@@ -851,10 +880,14 @@
 
   function renderNav() {
     var q = (els.filter.value || '').trim().toLowerCase();
+    var hidden = hiddenList();
+    var showHidden = !!state.showHidden;
     els.nav.textContent = '';
     var total = 0, shown = 0;
     (state.archive.users || []).forEach(function (u) {
       var convs = (u.conversations || []).filter(function (c) {
+        var hid = isHiddenId(u, c);
+        if (hid && !showHidden) return false;
         if (!q) return true;
         return [c.title, c.summary, u.name].some(function (s) { return (s || '').toLowerCase().indexOf(q) >= 0; });
       });
@@ -868,7 +901,8 @@
       g.appendChild(name);
       var ul = h('ul', 'nav-list');
       convs.forEach(function (c) {
-        var li = h('li');
+        var hid = isHiddenId(u, c);
+        var li = h('li', 'nav-item' + (hid ? ' is-hidden' : ''));
         var a = h('a', 'nav-link');
         a.href = '#/u/' + enc(u.id) + '/c/' + enc(c.id);
         if (state.user && state.conv && state.user.id === u.id && state.conv.id === c.id) a.setAttribute('aria-current', 'page');
@@ -876,13 +910,26 @@
         var m = (c.date ? c.date + ' · ' : '') + (c.rounds || 0) + ' 轮' + (c.figures ? ' · ' + c.figures + ' 图' : '');
         a.appendChild(h('span', 'm', m));
         li.appendChild(a);
+        var act = h('button', 'nav-del', hid ? '恢复' : '删除');
+        act.type = 'button';
+        act.dataset.user = u.id; act.dataset.conv = c.id; act.dataset.on = hid ? '1' : '0';
+        act.title = hid ? '恢复这条会话' : '删除这条会话（可在侧栏底部恢复）';
+        act.setAttribute('aria-label', (hid ? '恢复' : '删除') + '会话：' + c.title);
+        li.appendChild(act);
         ul.appendChild(li);
       });
       g.appendChild(ul);
       els.nav.appendChild(g);
     });
     if (!shown) els.nav.appendChild(h('p', 'nav-empty', q ? '没有匹配的会话' : '还没有会话'));
-    els.foot.textContent = (state.archive.users || []).length + ' 位用户 · ' + total + ' 条会话';
+    els.foot.textContent = '';
+    els.foot.appendChild(document.createTextNode((state.archive.users || []).length + ' 位用户 · ' + total + ' 条会话'));
+    if (hidden.length) {
+      var toggle = h('button', 'foot-btn', showHidden ? '收起已删除（' + hidden.length + '）' : '已删除 ' + hidden.length + ' 条 · 管理');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-pressed', showHidden ? 'true' : 'false');
+      els.foot.appendChild(toggle);
+    }
   }
 
   function updateCrumb() {
@@ -999,11 +1046,10 @@
   function route() {
     var r = parseHash();
     if (!r) {
-      var u0 = (state.archive.users || [])[0];
-      var c0 = u0 && (u0.conversations || [])[0];
-      if (!c0) { renderError('存档里还没有会话。', false); return; }
-      history.replaceState(null, '', '#/u/' + enc(u0.id) + '/c/' + enc(c0.id));
-      r = { user: u0.id, conv: c0.id, round: null };
+      var v0 = firstVisibleConv();
+      if (!v0) { renderError('存档里还没有会话。', false); return; }
+      history.replaceState(null, '', '#/u/' + enc(v0.user.id) + '/c/' + enc(v0.conv.id));
+      r = { user: v0.user.id, conv: v0.conv.id, round: null };
     }
     var user = findUser(r.user);
     var conv = user && findConv(user, r.conv);
@@ -1103,7 +1149,36 @@
   }
   els.menuBtn.addEventListener('click', function () { setDrawer(!els.sidebar.classList.contains('open')); });
   els.scrim.addEventListener('click', function () { setDrawer(false); });
-  els.nav.addEventListener('click', function (e) { if (e.target.closest('a')) setDrawer(false); });
+  els.nav.addEventListener('click', function (e) {
+    var act = e.target.closest('.nav-del');
+    if (act) {
+      e.preventDefault();
+      var user = findUser(act.dataset.user);
+      var conv = user && findConv(user, act.dataset.conv);
+      if (!user || !conv) return;
+      var restore = act.dataset.on === '1';
+      if (!restore) {
+        var ok = window.confirm('删除会话「' + conv.title + '」？\n\n只在这台设备的列表里隐藏，随时可以在侧栏底部恢复。');
+        if (!ok) return;
+      }
+      setHiddenId(user, conv, !restore);
+      showToast(restore ? '已恢复会话' : '已删除会话（可在侧栏底部恢复）');
+      renderNav();
+      if (!restore && state.user && state.conv && state.user.id === user.id && state.conv.id === conv.id) {
+        var next = firstVisibleConv();
+        if (next) location.hash = '#/u/' + enc(next.user.id) + '/c/' + enc(next.conv.id);
+        else renderError('所有会话都已删除，可在侧栏底部恢复。', false);
+      }
+      return;
+    }
+    if (e.target.closest('a')) setDrawer(false);
+  });
+  els.foot.addEventListener('click', function (e) {
+    if (e.target.closest('.foot-btn')) {
+      state.showHidden = !state.showHidden;
+      renderNav();
+    }
+  });
   els.filter.addEventListener('input', renderNav);
 
   document.addEventListener('click', function () { closePlateMenus(null); });
