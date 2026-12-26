@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi05_inference_stepper</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<style>
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar button:disabled{opacity:.35;cursor:not-allowed}
+  .pgs{display:flex;gap:5px;margin-left:auto}.pg{width:25px;height:5px;border-radius:3px;background:var(--surface-2)}.pg.done{background:var(--c-teal)}.pg.now{background:var(--accent)}
+  .st{opacity:.2;transition:opacity .3s}.st.done{opacity:.65}.st.now{opacity:1}.st.now .box{filter:url(#infShadow)}
+  .st.now .fl{stroke-dasharray:7 5;animation:infmove .9s linear infinite}
+  .box{fill:var(--surface-1);stroke-width:1.5}.fl{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nm{font-family:var(--font-sans);font-size:13.5px;font-weight:600;fill:var(--text-primary)}
+  .sb{font-family:var(--font-sans);font-size:11px;fill:var(--text-secondary)}.mn{font-family:var(--font-mono);font-size:10.5px;fill:var(--text-secondary)}
+  .ex{margin-top:10px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface-1);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.65;color:var(--text-secondary);min-height:56px}
+  .iter{display:flex;gap:4px;margin-top:5px}.it{flex:1;height:19px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);font-family:var(--font-mono);font-size:9px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}
+  @keyframes infmove{to{stroke-dashoffset:-24}}
+</style>
+<div class="card">
+  <div class="bar"><button id="iprev">← 上一步</button><button id="inext" class="primary">下一步 →</button><button id="ireset">重置</button><div class="pgs" id="ipgs"></div></div>
+  <svg viewBox="0 0 900 610" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>pi0.5 sample_actions 推理流程</title>
+    <desc>从噪声初始化动作，编码并缓存图像语言前缀，再进行十次速度预测和欧拉更新，最终返回五十步动作。</desc>
+    <defs>
+      <filter id="infShadow" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity=".12"/></filter>
+      <marker id="it" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-teal)"/></marker>
+      <marker id="ia" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-amber)"/></marker>
+      <marker id="ib" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--accent)"/></marker>
+    </defs>
+
+    <g class="st" data-step="0">
+      <rect class="box" x="30" y="28" width="390" height="76" rx="12" stroke="var(--c-teal)"/>
+      <text class="nm" x="50" y="55">observation</text><text class="sb" x="50" y="77">图像 ×3 · 语言指令（含 state）</text><text class="mn" x="50" y="94">train=False，不做数据增强</text>
+      <rect class="box" x="470" y="28" width="400" height="76" rx="12" stroke="var(--c-amber)"/>
+      <text class="nm" x="490" y="55">x_t = noise ~ N(0, I)</text><text class="mn" x="490" y="79">[B, 50, 32] · num_steps=10</text><text class="sb" x="490" y="96">没有真实 actions，也没有 MSE</text>
+    </g>
+
+    <g class="st" data-step="1">
+      <path class="fl" d="M225,104 L225,132" stroke="var(--c-teal)" marker-end="url(#it)"/>
+      <rect class="box" x="30" y="138" width="390" height="72" rx="12" stroke="var(--c-teal)"/>
+      <text class="nm" x="50" y="165">embed_prefix</text><text class="mn" x="50" y="188">prefix_embs [B, Np, 2048]，Np=768+L</text>
+    </g>
+
+    <g class="st" data-step="2">
+      <path class="fl" d="M225,210 L225,236" stroke="var(--c-teal)" marker-end="url(#it)"/>
+      <rect class="box" x="30" y="242" width="390" height="82" rx="12" stroke="var(--c-teal)"/>
+      <text class="nm" x="50" y="269">PaliGemma Prefill · 只执行一次</text><text class="mn" x="50" y="291">inputs_embeds=[prefix_embs, None]</text><text class="mn" x="50" y="310">use_cache=True</text>
+      <path class="fl" d="M420,283 L460,283" stroke="var(--accent)" marker-end="url(#ib)"/>
+      <rect class="box" x="466" y="242" width="404" height="82" rx="12" stroke="var(--accent)"/>
+      <text class="nm" x="486" y="269">past_key_values：保存每层 K/V</text><text class="sb" x="486" y="291">后续 10 步去噪共享，不重算图像和语言</text><text class="mn" x="486" y="310">前缀网络输出本身被丢弃</text>
+    </g>
+
+    <rect x="180" y="350" width="690" height="176" rx="15" fill="var(--surface-0)" stroke="var(--border)" stroke-dasharray="6 5"/>
+    <text class="sb" x="200" y="373">denoise_step × 10</text>
+
+    <g class="st" data-step="3">
+      <path class="fl" d="M670,104 L670,326 L270,326 L270,390" stroke="var(--c-amber)" marker-end="url(#ia)"/>
+      <rect class="box" x="198" y="396" width="180" height="54" rx="10" stroke="var(--c-amber)"/>
+      <text class="nm" x="288" y="419" text-anchor="middle">embed_suffix</text><text class="mn" x="288" y="439" text-anchor="middle">x_t,t → [B,50,1024]</text>
+      <path class="fl" d="M378,423 L410,423" stroke="var(--c-amber)" marker-end="url(#ia)"/>
+      <rect class="box" x="416" y="388" width="220" height="70" rx="10" stroke="var(--accent)"/>
+      <text class="nm" x="526" y="414" text-anchor="middle">Gemma Expert</text><text class="sb" x="526" y="435" text-anchor="middle">读取缓存 K/V · AdaRMS(t)</text>
+      <path class="fl" d="M650,324 L650,378 L526,378 L526,382" stroke="var(--accent)" marker-end="url(#ib)"/>
+      <path class="fl" d="M636,423 L662,423" stroke="var(--c-amber)" marker-end="url(#ia)"/>
+      <rect class="box" x="668" y="396" width="180" height="54" rx="10" stroke="var(--c-amber)"/>
+      <text class="nm" x="758" y="419" text-anchor="middle">预测 v_t</text><text class="mn" x="758" y="439" text-anchor="middle">[B, 50, 32]</text>
+      <text class="sb" x="198" y="485">当前 t：1.0 → 0.9 → … → 0.1；同一 batch 本轮共享同一个 t</text>
+    </g>
+
+    <g class="st" data-step="4">
+      <rect class="box" x="30" y="388" width="140" height="70" rx="11" fill="var(--bg-accent)" stroke="var(--accent)"/>
+      <text class="nm" x="100" y="413" text-anchor="middle">Euler 更新</text><text class="mn" x="100" y="434" text-anchor="middle">x_t += −0.1·v_t</text><text class="mn" x="100" y="451" text-anchor="middle">t += −0.1</text>
+      <path class="fl" d="M668,466 L700,490 L100,490 L100,464" stroke="var(--accent)" marker-end="url(#ib)"/>
+      <text class="sb" x="378" y="512" text-anchor="middle">循环 10 次；prefix K/V 始终复用</text>
+    </g>
+
+    <g class="st" data-step="5">
+      <rect class="box" x="300" y="544" width="370" height="52" rx="12" fill="var(--bg-success)" stroke="var(--c-green)" stroke-width="1.8"/>
+      <text class="nm" x="485" y="566" text-anchor="middle">return x_t：最终动作序列</text><text class="mn" x="485" y="586" text-anchor="middle">[B, 50, 32] · 无梯度 · 无损失</text>
+    </g>
+  </svg>
+  <div class="ex" id="iex"></div>
+</div>
+<script>
+(function(){
+  var texts=[
+    "第 1 步｜推理输入只有 observation；动作从标准高斯噪声 [B,50,32] 开始。全程 @torch.no_grad()，不需要真实 actions，也不计算 MSE。",
+    "第 2 步｜预处理使用 train=False。图像和语言经过 embed_prefix，得到 prefix_embs，以及对应的 pad mask、attention mask 和 position_ids。",
+    "第 3 步｜PaliGemma 只对 prefix 做一次 prefill。动作侧输入为 None，use_cache=True；丢弃 prefix 输出，只保留每层 K/V 缓存。",
+    "第 4 步｜denoise_step：当前 x_t 和 t 编成 50 个动作 token；Gemma Expert 通过缓存读取 prefix，并用 adarms_cond 注入时间，最后输出速度 v_t [B,50,32]。",
+    "第 5 步｜Euler 更新：dt=−1/10=−0.1，所以 x_t ← x_t − 0.1·v_t，t ← t−0.1。重复 10 次，图像语言缓存不变。",
+    "第 6 步｜去噪结束后直接返回 x_t，形状 [B,50,32]。这就是未来 50 步、每步 32 维的动作预测。"
+  ];
+  var step=0,pgs=document.getElementById("ipgs");
+  for(var i=0;i<6;i++){var p=document.createElement("span");p.className="pg";pgs.appendChild(p);}
+  function render(){
+    var gs=document.querySelectorAll(".st");
+    for(var i=0;i<gs.length;i++){var n=Number(gs[i].getAttribute("data-step"));gs[i].classList.toggle("now",n===step);gs[i].classList.toggle("done",n<step);}
+    for(var j=0;j<6;j++)pgs.children[j].className="pg"+(j<step?" done":j===step?" now":"");
+    document.getElementById("iex").textContent=texts[step];
+    document.getElementById("iprev").disabled=step===0;document.getElementById("inext").disabled=step===5;
+  }
+  document.getElementById("inext").onclick=function(){if(step<5){step++;render();}};
+  document.getElementById("iprev").onclick=function(){if(step>0){step--;render();}};
+  document.getElementById("ireset").onclick=function(){step=0;render();};render();
+})();
+</script>
+</body>
+</html>

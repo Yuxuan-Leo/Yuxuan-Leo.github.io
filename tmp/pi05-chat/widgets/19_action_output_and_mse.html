@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>action_output_and_mse</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg viewBox="0 0 820 350" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>suffix_out 截取动作 token、投影为速度并计算逐元素 MSE</title>
+<desc>suffix_out 先取最后50个动作位置，保持批次和动作步数不变，再转float32，经action_out_proj从1024维映射到32维得到v_t，最后与noise减actions得到的u_t逐元素计算平方误差。</desc>
+<defs>
+  <marker id="ao" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--border-strong)"/></marker>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-red)"/></marker>
+</defs>
+<style>
+  .b{fill:var(--surface-1);stroke-width:1.6}.t{font-family:var(--font-sans);font-size:13px;font-weight:500;fill:var(--text-primary)}
+  .s{font-family:var(--font-sans);font-size:11px;fill:var(--text-secondary)}.m{font-family:var(--font-mono);font-size:11px;fill:var(--text-secondary)}
+  .a{fill:none;stroke:var(--border-strong);stroke-width:1.5;marker-end:url(#ao)}.num{font-family:var(--font-mono);font-size:12px;fill:var(--surface-0)}
+</style>
+<rect class="b" x="22" y="42" width="160" height="88" rx="10" stroke="var(--c-purple)"/>
+<text class="t" x="102" y="68" text-anchor="middle">① suffix_out</text>
+<text class="m" x="102" y="90" text-anchor="middle">[B, T, 1024]</text>
+<text class="s" x="102" y="111" text-anchor="middle">骨干输出的动作特征</text>
+
+<path class="a" d="M182,86 L205,86"/>
+<rect class="b" x="210" y="42" width="166" height="88" rx="10" stroke="var(--c-teal)"/>
+<text class="t" x="293" y="66" text-anchor="middle">② 取最后 50 步</text>
+<text class="m" x="293" y="87" text-anchor="middle">[:, -50:]</text>
+<text class="m" x="293" y="104" text-anchor="middle">[B, 50, 1024]</text>
+<text class="s" x="293" y="121" text-anchor="middle">pi0 去掉 state；0.5 不变</text>
+
+<path class="a" d="M376,86 L399,86"/>
+<rect class="b" x="404" y="42" width="178" height="88" rx="10" stroke="var(--c-amber)"/>
+<text class="t" x="493" y="65" text-anchor="middle">③ action_out_proj</text>
+<text class="m" x="493" y="86" text-anchor="middle">Linear 1024 → 32</text>
+<text class="s" x="493" y="104" text-anchor="middle">先转 float32，再投影</text>
+<text class="s" x="493" y="121" text-anchor="middle">每个动作 token 独立处理</text>
+
+<path class="a" d="M582,86 L605,86"/>
+<rect class="b" x="610" y="42" width="180" height="88" rx="10" stroke="var(--c-amber)"/>
+<text class="t" x="700" y="67" text-anchor="middle">预测 v_t</text>
+<text class="m" x="700" y="91" text-anchor="middle">[B, 50, 32]</text>
+<text class="s" x="700" y="112" text-anchor="middle">50 步 × 每步 32 维速度</text>
+
+<rect class="b" x="410" y="190" width="172" height="64" rx="10" stroke="var(--c-purple)"/>
+<text class="t" x="496" y="215" text-anchor="middle">目标 u_t</text>
+<text class="m" x="496" y="237" text-anchor="middle">noise − actions</text>
+<text class="s" x="496" y="267" text-anchor="middle" text-anchor="middle">[B, 50, 32]</text>
+
+<path class="a" d="M700,130 L700,220 L660,220"/>
+<path d="M582,222 L660,222" fill="none" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="665" y="190" width="145" height="64" rx="10" fill="var(--bg-danger)" stroke="var(--c-red)" stroke-width="1.6"/>
+<text class="t" x="737" y="215" text-anchor="middle">④ 逐元素 MSE</text>
+<text class="m" x="737" y="238" text-anchor="middle">(v_t − u_t)²</text>
+
+<rect class="b" x="22" y="190" width="320" height="108" rx="10" stroke="var(--border)"/>
+<text class="t" x="42" y="215">输出形状不变</text>
+<text class="m" x="42" y="240">loss.shape = [B, 50, 32]</text>
+<text class="s" x="42" y="263">reduction="none"：不求均值、不求和</text>
+<text class="s" x="42" y="283">示例：v=0.5，u=0.8 → loss=0.09</text>
+
+<text class="s" x="610" y="292">后续由训练代码加权汇总</text>
+</svg>
+</body>
+</html>

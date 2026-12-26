@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paligemma_expert_v3</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<style>
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .bar button:disabled{opacity:.35;cursor:not-allowed}
+  .cnt{margin-left:auto;font-size:12px;color:var(--text-secondary)}
+  .code{font-family:var(--font-mono);font-size:11.5px;line-height:1.6;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto;color:var(--text-primary);margin-top:10px}
+  .note{font-size:12.5px;line-height:1.7;color:var(--text-secondary);margin-top:8px}
+  .note b{color:var(--text-primary)}
+</style>
+<div class="card">
+  <div class="bar">
+    <button id="bp">← 上一站</button>
+    <button id="bn" class="primary">下一站 →</button>
+    <span class="cnt" id="cnt"></span>
+  </div>
+
+  <svg id="scene" viewBox="0 0 900 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="aT" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-teal)"/></marker>
+      <marker id="aA" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-amber)"/></marker>
+      <marker id="aG" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--border-strong)"/></marker>
+    </defs>
+    <style>
+      .bx{fill:var(--surface-1);stroke-width:1.5}
+      .h{font-family:var(--font-sans);font-size:13px;font-weight:600;fill:var(--text-primary)}
+      .s{font-family:var(--font-sans);font-size:11px;fill:var(--text-secondary)}
+      .m{font-family:var(--font-mono);font-size:10px;fill:var(--text-secondary)}
+      .big{font-family:var(--font-sans);font-size:15px;font-weight:700;fill:var(--text-primary)}
+      .fl{fill:none;stroke-width:1.8;stroke-linecap:round}
+      g.station{display:none}
+      g.station.on{display:block}
+    </style>
+
+    <!-- 站1 构造 -->
+    <g class="station on" id="st0">
+      <text class="big" x="24" y="26">① 构造：拿 HF 模型当零件</text>
+      <rect class="bx" x="24" y="46" width="410" height="112" rx="12" stroke="var(--c-teal)"/>
+      <text class="h" x="44" y="74">PaliGemma · 2B · width 2048</text>
+      <text class="s" x="44" y="98">吃图像 + 语言（条件侧）</text>
+      <text class="m" x="44" y="120">18 层 · 8 头 · head_dim 256</text>
+      <text class="m" x="44" y="140">embed_tokens 保留（要查词表）</text>
+
+      <rect class="bx" x="466" y="46" width="410" height="112" rx="12" stroke="var(--c-amber)"/>
+      <text class="h" x="486" y="74">Gemma Expert · 300M · width 1024</text>
+      <text class="s" x="486" y="98">吃动作（被生成的答案）</text>
+      <text class="m" x="486" y="120">18 层 · 8 头 · head_dim 256</text>
+      <text class="m" x="486" y="140">embed_tokens = None ← 省 2.6 亿参数</text>
+
+      <text class="s" x="24" y="184">随后整体转 bf16；norm 与视觉 embedding 转回 fp32 保数值稳定</text>
+      <text class="s" x="24" y="206">⚠ head_dim / 头数 / 层数必须一致才能共享 attention（PyTorch 版没有 assert）</text>
+    </g>
+
+    <!-- 站2 三分支 -->
+    <g class="station" id="st1">
+      <text class="big" x="24" y="26">② forward 入口：看哪一路是 None</text>
+      <rect class="bx" x="24" y="46" width="264" height="140" rx="12" stroke="var(--c-teal)"/>
+      <text class="h" x="44" y="74">A · [prefix, None]</text>
+      <text class="s" x="44" y="98">只用 PaliGemma</text>
+      <text class="m" x="44" y="120">use_cache=True</text>
+      <text class="s" x="44" y="146">推理 prefill：条件算一次</text>
+      <text class="s" x="44" y="168">返回 KV 缓存，输出丢弃</text>
+
+      <rect class="bx" x="318" y="46" width="264" height="140" rx="12" stroke="var(--c-amber)"/>
+      <text class="h" x="338" y="74">B · [None, suffix]</text>
+      <text class="s" x="338" y="98">只用 Gemma Expert</text>
+      <text class="m" x="338" y="120">past_key_values 传入</text>
+      <text class="s" x="338" y="146">去噪每步：动作读缓存</text>
+      <text class="s" x="338" y="168">+ AdaRMS(t) 调制</text>
+
+      <rect class="bx" x="612" y="46" width="264" height="140" rx="12" stroke="var(--c-purple)"/>
+      <text class="h" x="632" y="74">C · [prefix, suffix]</text>
+      <text class="s" x="632" y="98">两路都传 → 训练</text>
+      <text class="m" x="632" y="120">手写 18 层循环</text>
+      <text class="s" x="632" y="146">QKV 拼接共享 attention</text>
+      <text class="s" x="632" y="168">HF forward 表达不了</text>
+
+      <text class="s" x="24" y="216">同一类、同一套权重；训练分支硬编码 eager，推理侧要手动 _attn_implementation="eager" 对齐数值</text>
+    </g>
+
+    <!-- 站3 层内 -->
+    <g class="station" id="st2">
+      <text class="big" x="24" y="26">③ 分支C 的第 ℓ 层：分 → 合 → 分</text>
+      <rect class="bx" x="24" y="52" width="220" height="100" rx="12" stroke="var(--c-teal)"/>
+      <text class="h" x="134" y="80" text-anchor="middle">各自 Norm+QKV</text>
+      <text class="m" x="134" y="106" text-anchor="middle">input_layernorm(cond)</text>
+      <text class="m" x="134" y="124" text-anchor="middle">q/k/v_proj → [B,8,S,256]</text>
+      <text class="s" x="134" y="142" text-anchor="middle">AdaRMS 只注入右路</text>
+
+      <path class="fl" d="M244,102 L280,102" stroke="var(--c-teal)" marker-end="url(#aT)"/>
+      <path class="fl" d="M672,102 L708,102" stroke="var(--c-amber)" marker-end="url(#aA)"/>
+
+      <rect x="286" y="52" width="380" height="100" rx="12" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="2"/>
+      <text class="h" x="476" y="80" text-anchor="middle">一次共享 Self-Attention</text>
+      <text class="m" x="476" y="106" text-anchor="middle">cat(seq)：816+50=866 · RoPE 共用</text>
+      <text class="s" x="476" y="126" text-anchor="middle">eager_attention_forward（硬编码）</text>
+      <text class="s" x="476" y="144" text-anchor="middle">mask：动作可看条件，反向不可</text>
+
+      <rect class="bx" x="714" y="52" width="162" height="100" rx="12" stroke="var(--c-amber)"/>
+      <text class="h" x="795" y="80" text-anchor="middle">切回两路</text>
+      <text class="m" x="795" y="106" text-anchor="middle">o_proj(切片)</text>
+      <text class="m" x="795" y="124" text-anchor="middle">mlp + 残差</text>
+      <text class="s" x="795" y="142" text-anchor="middle">gate 乘在残差</text>
+
+      <text class="s" x="24" y="182">← prefix 流（2048 宽）　　action 流（1024 宽）→</text>
+      <text class="s" x="24" y="206">只有中间 attention 那一格共享；其余全走各自权重。该循环重复 18 次。</text>
+    </g>
+
+    <!-- 站4 收尾 -->
+    <g class="station" id="st3">
+      <text class="big" x="24" y="26">④ 收尾：final norm + 两份输出</text>
+      <rect class="bx" x="24" y="46" width="392" height="120" rx="12" stroke="var(--border-strong)" stroke-dasharray="5 4"/>
+      <text class="h" x="220" y="76" text-anchor="middle">prefix_out [B, 816, 2048]</text>
+      <text class="s" x="220" y="102" text-anchor="middle">各自 final norm（无 cond）</text>
+      <text class="s" x="220" y="128" text-anchor="middle">训练：丢弃（_）</text>
+      <text class="s" x="220" y="152">推理 prefill：换成了 KV 缓存</text>
+
+      <rect class="bx" x="448" y="46" width="428" height="120" rx="12" stroke="var(--c-amber)"/>
+      <text class="h" x="662" y="76" text-anchor="middle">suffix_out [B, 50, 1024]</text>
+      <text class="s" x="662" y="102" text-anchor="middle">final norm（AdaRMS cond 可选）</text>
+      <text class="m" x="662" y="128" text-anchor="middle">→ action_out_proj → v_t [B,50,32]</text>
+      <text class="m" x="662" y="152" text-anchor="middle">→ MSE(noise − actions) 训练损失</text>
+
+      <text class="s" x="24" y="196">统一签名：return [prefix_out, suffix_out], past_key_values —— 谁不需要谁拿 None / 丢弃</text>
+      <text class="s" x="24" y="220">杂项：_debug_gc_printed 从未赋值（死代码）；"1 * 8 * head_dim" 里的 1 是历史残留</text>
+    </g>
+  </svg>
+
+  <div class="code" id="cd"></div>
+  <div class="note" id="nt"></div>
+</div>
+<script>
+(function(){
+  var steps=[
+    {code:'# 两骨干用 HF 零件按 pi0 尺寸拼装\nself.paligemma  = PaliGemmaForConditionalGeneration(config=vlm_config_hf)\nself.gemma_expert = GemmaForCausalLM(config=action_expert_config_hf)\nself.gemma_expert.model.embed_tokens = None   # 动作专家不查词表\nself.to_bfloat16_for_selected_params(precision) # bf16 + 精选 fp32',
+     note:'<b>构造站。</b>两个骨干不是从零写的，是拿 HF 的 PaliGemma / Gemma 按 openpi 的尺寸（width/depth/头数）重新实例化。动作专家永远只吃 inputs_embeds（来自 action_in_proj），词表毫无用处，置 None 省下 257152×1024 ≈ 2.6 亿参数——比动作专家本体还大。精度：先整体 bf16，再把 input_layernorm / post_attention_layernorm / model.norm / 视觉 patch 与 position embedding 转回 fp32（子串匹配，两骨干的 norm 都命中）。'},
+    {code:'if   inputs_embeds[1] is None:      # A: 推理 prefill\n    out = self.paligemma.language_model.forward(..., use_cache=True)\nelif inputs_embeds[0] is None:      # B: 去噪每步\n    out = self.gemma_expert.model.forward(..., past_key_values=past_key_values)\nelse:                               # C: 训练全量\n    ...  # 手写 18 层循环',
+     note:'<b>分派站。</b>一个 forward 三种姿态：A 只喂条件、use_cache=True、丢弃输出只留 KV；B 只喂动作、带缓存读条件、AdaRMS(t) 调制；C 两路都传，进手写循环。权重完全相同，变的只是参数组合。注意训练分支硬编码 eager_attention_forward，推理分支却走 HF forward（后端由 config 决定），所以 sample_actions / denoise_step 里要手动 _attn_implementation="eager" 对齐数值行为。'},
+    {code:'# compute_layer_complete(layer_idx, ...) 每层\nfor i, hidden in enumerate(inputs_embeds):        # 0=prefix 1=suffix\n    hidden, gate = layer.input_layernorm(hidden, cond=adarms_cond[i])\n    q = layer.self_attn.q_proj(hidden)...          # [B, 8, S, 256]\n\nq = torch.cat(query_states, dim=2)                 # seq 维拼接 → 866\ncos, sin = rotary_emb(dummy_tensor, position_ids)  # dummy 只提供 dtype/device\natt, _ = eager_attention_forward(..., attention_mask, scaling)\natt = att.reshape(B, -1, 1 * 8 * head_dim)         # "1" 是历史残留',
+     note:'<b>层内站。</b>先"分"：两路各自用自己的权重做 Norm 和 QKV——正因为 head_dim(256) 与头数(8) 一致才能拼到一起；AdaRMS 的 cond 只给右路（左路是 None）。再"合"：Q/K/V 沿 seq 拼成 866，RoPE 无参数可直接共用 PaliGemma 的模块，position_ids 来自同一条 cumsum(pad_masks)，两路在同一位置坐标系。attention 永远 eager，att_2d_masks 在此生效。'},
+    {code:'for layer_idx in range(num_layers):    # 只取 PaliGemma 的 18\n    inputs_embeds = checkpoint(compute_layer_complete, ...)  # 可选\n\nstart = 0\nfor i, hidden in enumerate(inputs_embeds):\n    end = start + hidden.shape[1]\n    out = layer.self_attn.o_proj(att[:, start:end])   # 切片\n    out = _gated_residual(hidden, out, gates[i])      # gate 在残差生效\n    after = out.clone()                               # checkpoint 快照\n    out, gate = layer.post_attention_layernorm(out, cond=adarms_cond[i])\n    out = _gated_residual(after, layer.mlp(out), gate)\n    start = end\n\noutputs = compute_final_norms(inputs_embeds, adarms_cond)\nreturn [outputs[0], outputs[1]], prefix_past_key_values',
+     note:'<b>收尾站。</b>attention 输出按 816|50 切回两路，O_proj/MLP/norm 全用各自权重——"合"只有 attention 一格。gate 流向易看漏：AdaRMS dense 输出 scale/shift/gate，前两份在 norm 内用，gate 留到残差 x + y·gate；dense 零初始化使训练初期整层近似恒等。clone() 给 gradient checkpointing 重算提供精确快照。最后各自 final norm，统一返回两份输出——训练取 suffix 算 loss，prefix 用 _ 丢弃。死代码：_debug_gc_printed 从未赋值，那段 debug 打印永不执行。'}
+  ];
+  var step=0;
+  var cd=document.getElementById("cd"),nt=document.getElementById("nt"),cnt=document.getElementById("cnt");
+  function render(){
+    var gs=document.querySelectorAll(".station");
+    for(var i=0;i<gs.length;i++){
+      gs[i].setAttribute("class", i===step ? "station on" : "station");
+    }
+    cd.textContent=steps[step].code;
+    nt.innerHTML=steps[step].note;
+    cnt.textContent=(step+1)+" / 4";
+    document.getElementById("bp").disabled=(step===0);
+    document.getElementById("bn").disabled=(step===steps.length-1);
+  }
+  document.getElementById("bn").onclick=function(){if(step<steps.length-1){step++;render();}};
+  document.getElementById("bp").onclick=function(){if(step>0){step--;render();}};
+  render();
+})();
+</script>
+</body>
+</html>

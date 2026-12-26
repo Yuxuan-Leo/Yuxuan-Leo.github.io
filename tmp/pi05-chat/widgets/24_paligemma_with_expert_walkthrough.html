@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paligemma_with_expert_walkthrough</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PaliGemmaWithExpertModel 整体流程与逐代码讲解</h2>
+<style>
+  .stepbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .stepbar button:disabled{opacity:.35;cursor:not-allowed}
+  .dots{display:flex;gap:5px;margin-left:auto}
+  .dt{width:10px;height:10px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border)}
+  .dt.on{background:var(--c-teal);border-color:var(--c-teal)}
+  .sn{transition:opacity .3s;opacity:.25}
+  .sn.on{opacity:1}
+  .sn.on .fl{stroke-dasharray:7 5;animation:wm .85s linear infinite}
+  .fl{fill:none;stroke-width:1.8;stroke-linecap:round}
+  .box{fill:var(--surface-1);stroke-width:1.5}
+  .nm{font-family:var(--font-sans);font-size:12.5px;font-weight:600;fill:var(--text-primary)}
+  .sb{font-family:var(--font-sans);font-size:10.5px;fill:var(--text-secondary)}
+  .mn{font-family:var(--font-mono);font-size:10px;fill:var(--text-secondary)}
+  .lh{font-family:var(--font-mono);font-size:11px}
+  .codebox{font-family:var(--font-mono);font-size:11.5px;line-height:1.55;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto;color:var(--text-primary)}
+  .cm{color:var(--text-muted)}.kw{color:var(--c-purple)}.fn{color:var(--c-teal)}.str{color:var(--c-amber)}
+  .ex{margin-top:10px;font-size:12.5px;line-height:1.7;color:var(--text-secondary)}
+  .ex b{color:var(--text-primary)}
+  @keyframes wm{to{stroke-dashoffset:-24}}
+</style>
+<div class="card">
+  <div class="stepbar">
+    <button id="wp" type="button">← 上一步</button>
+    <button id="wn" type="button" class="primary">下一步 →</button>
+    <div class="dots" id="wd"></div>
+  </div>
+
+  <svg viewBox="0 0 900 360" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>PaliGemmaWithExpertModel 全流程</title>
+    <desc>初始化阶段配置两个骨干并做精度处理，前向阶段按输入组合走三分支。</desc>
+    <defs>
+      <marker id="wt" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-teal)"/></marker>
+      <marker id="wa" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-amber)"/></marker>
+      <marker id="wg" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--border-strong)"/></marker>
+    </defs>
+
+    <!-- 初始化总览 -->
+    <g class="sn" id="s0">
+      <rect class="box" x="24" y="30" width="410" height="120" rx="12" stroke="var(--c-teal)"/>
+      <text class="nm" x="44" y="56">__init__：构建双骨干</text>
+      <text class="mn" x="44" y="80">self.paligemma = PaliGemmaForConditionalGeneration</text>
+      <text class="mn" x="44" y="98">self.gemma_expert = GemmaForCausalLM (300M)</text>
+      <text class="mn" x="44" y="116">gemma_expert.model.embed_tokens = None</text>
+      <text class="sb" x="44" y="138">砍掉动作专家的 2.6 亿参数词表</text>
+
+      <rect class="box" x="466" y="30" width="410" height="120" rx="12" stroke="var(--c-amber)"/>
+      <text class="nm" x="486" y="56">to_bfloat16_for_selected_params</text>
+      <text class="mn" x="486" y="80">self.to(bfloat16)  → 整体降精度</text>
+      <text class="mn" x="486" y="98">norms + 视觉 embedding 转回 fp32</text>
+      <text class="sb" x="486" y="120">数值敏感层保精度，其余省显存</text>
+
+      <path class="fl" d="M434,90 L466,90" stroke="var(--border-strong)" marker-end="url(#wg)"/>
+    </g>
+
+    <!-- forward 分支总览 -->
+    <g class="sn" id="s1">
+      <rect class="box" x="24" y="30" width="852" height="52" rx="10" stroke="var(--border-strong)"/>
+      <text class="nm" x="44" y="54">forward(inputs_embeds, ...) ：按哪一路是 None 分派</text>
+      <text class="mn" x="700" y="54">inputs_embeds = [prefix, suffix]</text>
+
+      <rect class="box" x="24" y="100" width="264" height="120" rx="12" stroke="var(--c-teal)"/>
+      <text class="nm" x="44" y="126">分支 A：[prefix, None]</text>
+      <text class="sb" x="44" y="148">只用 PaliGemma</text>
+      <text class="mn" x="44" y="170">use_cache=True</text>
+      <text class="sb" x="44" y="192">推理 prefill，返回 KV 缓存</text>
+
+      <rect class="box" x="318" y="100" width="264" height="120" rx="12" stroke="var(--c-amber)"/>
+      <text class="nm" x="338" y="126">分支 B：[None, suffix]</text>
+      <text class="sb" x="338" y="148">只用 Gemma Expert</text>
+      <text class="mn" x="338" y="170">past_key_values 传入</text>
+      <text class="sb" x="338" y="192">去噪每步调用，读缓存</text>
+
+      <rect class="box" x="612" y="100" width="264" height="120" rx="12" stroke="var(--c-purple)"/>
+      <text class="nm" x="632" y="126">分支 C：[prefix, suffix]</text>
+      <text class="sb" x="632" y="148">两路都传 → 手写 18 层循环</text>
+      <text class="mn" x="632" y="170">QKV 拼接 → 共享 attention</text>
+      <text class="sb" x="632" y="192">训练专用，切回各自 FFN</text>
+
+      <path class="fl" d="M256,56 L256,96" stroke="var(--c-teal)" marker-end="url(#wt)"/>
+      <path class="fl" d="M450,56 L450,96" stroke="var(--c-amber)" marker-end="url(#wa)"/>
+      <path class="fl" d="M744,56 L744,96" stroke="var(--c-purple)" marker-end="url(#wg)"/>
+    </g>
+
+    <!-- 分支C 细节 -->
+    <g class="sn" id="s2">
+      <text class="nm" x="24" y="48">分支 C：compute_layer_complete（每层）</text>
+
+      <rect class="box" x="24" y="62" width="270" height="86" rx="10" stroke="var(--c-teal)"/>
+      <text class="sb" x="40" y="84">① 各自 Norm + QKV 投影</text>
+      <text class="mn" x="40" y="104">input_layernorm(hidden, cond)</text>
+      <text class="mn" x="40" y="122">q/k/v_proj → [B,8,S,256]</text>
+      <text class="sb" x="40" y="140">adarms_cond 注入右侧</text>
+
+      <rect class="box" x="315" y="62" width="270" height="86" rx="10" stroke="var(--accent)"/>
+      <text class="sb" x="331" y="84">② RoPE + 拼接 + 共享 attention</text>
+      <text class="mn" x="331" y="104">rotary_emb(dummy, position_ids)</text>
+      <text class="mn" x="331" y="122">cat(seq) → eager_attention</text>
+      <text class="sb" x="331" y="140">mask 控制可见性</text>
+
+      <rect class="box" x="606" y="62" width="270" height="86" rx="10" stroke="var(--c-amber)"/>
+      <text class="sb" x="622" y="84">③ 切回两路，各自 FFN</text>
+      <text class="mn" x="622" y="104">o_proj(切片) + _gated_residual</text>
+      <text class="mn" x="622" y="122">post_norm + mlp</text>
+      <text class="sb" x="622" y="140">gate 用于残差，非 norm 内</text>
+
+      <path class="fl" d="M294,105 L315,105" stroke="var(--c-teal)" marker-end="url(#wt)"/>
+      <path class="fl" d="M585,105 L606,105" stroke="var(--c-amber)" marker-end="url(#wa)"/>
+
+      <rect class="box" x="24" y="164" width="852" height="64" rx="10" stroke="var(--border-strong)"/>
+      <text class="sb" x="44" y="188">循环 18 层后：compute_final_norms → 各自 final norm（AdaRMS 可选）</text>
+      <text class="mn" x="44" y="212">return [prefix_output, suffix_output], prefix_past_key_values=None（分支C 不出缓存）</text>
+    </g>
+  </svg>
+
+  <div class="codebox" id="codeBox"></div>
+  <div class="ex" id="exBox"></div>
+</div>
+<script>
+(function(){
+  var steps=[
+    {
+      code:'<span class="cm"># 1) 构建两个 HF 骨干，只传配置不加载权重</span>\n<span class="kw">self</span>.paligemma  = <span class="fn">PaliGemmaForConditionalGeneration</span>(config=vlm_config_hf)   <span class="cm"># 2B, width=2048</span>\n<span class="kw">self</span>.gemma_expert = <span class="fn">GemmaForCausalLM</span>(config=action_expert_config_hf)             <span class="cm"># 300M, width=1024</span>\n<span class="kw">self</span>.gemma_expert.model.embed_tokens = <span class="kw">None</span>   <span class="cm"># 砍掉 257152×1024 ≈ 2.6 亿参数</span>\n\n<span class="cm"># 2) 精度处理：先整体 bf16，再把数值敏感层转回 fp32</span>\n<span class="kw">self</span>.<span class="fn">to_bfloat16_for_selected_params</span>(precision)',
+      ex:'<b>__init__ 两件事。</b>① 用 HF 的 PaliGemma / Gemma 零件按 pi0 的尺寸（层数、宽度、头数）实例化两个骨干；动作专家永远只吃 inputs_embeds，embed_tokens 被置 None 省下 2.6 亿参数。② 先 to(bfloat16) 省显存，再把 input_layernorm / post_attention_layernorm / model.norm / 视觉 patch & position embedding 转回 fp32 —— Norm 的 (1+w) 缩放和视觉嵌入对精度敏感，这是稳定性的保底。注意匹配是子串匹配，两个骨干的 norm 都会命中。'
+    },
+    {
+      code:'<span class="cm"># forward 的分派逻辑：看 inputs_embeds 哪一路是 None</span>\n<span class="kw">if</span>   inputs_embeds[<span class="str">1</span>] <span class="kw">is None</span>:  <span class="cm"># A: [prefix, None]  → 只算 PaliGemma，use_cache=True</span>\n<span class="kw">elif</span> inputs_embeds[<span class="str">0</span>] <span class="kw">is None</span>:  <span class="cm"># B: [None, suffix]  → 只算 Gemma Expert，读 KV</span>\n<span class="kw">else</span>:                            <span class="cm"># C: 两路都传        → 训练专用，手写 18 层</span>',
+      ex:'<b>同一个 forward，三种用法。</b>分支 A 是推理 prefill（prefix 只算一次、存 KV）；分支 B 是去噪每步（动作 token 读缓存 + AdaRMS(t)）；分支 C 是训练全量前向。三分支权重完全相同，只是调用姿态不同 —— 这就是之前说的"原班人马，三种调用方式"。'
+    },
+    {
+      code:'<span class="cm"># 分支C 第 ℓ 层：compute_layer_complete</span>\n<span class="kw">for</span> i, hidden <span class="kw">in</span> <span class="fn">enumerate</span>(inputs_embeds):          <span class="cm"># 0=prefix, 1=suffix</span>\n    layer = models[i].layers[layer_idx]\n    hidden, gate = layer.input_layernorm(hidden, cond=adarms_cond[i])  <span class="cm"># AdaRMS 在这注入</span>\n    q = layer.self_attn.q_proj(hidden)...  <span class="cm"># 各自投影 → [B,8,S,256]</span>\n\nq_states = torch.cat(query_states, dim=<span class="str">2</span>)            <span class="cm"># QKV 沿 seq 拼接</span>\ncos, sin = rotary_emb(dummy_tensor, position_ids)      <span class="cm"># 共享 RoPE（同一位置坐标系）</span>\natt = <span class="fn">eager_attention_forward</span>(..., attention_mask, scaling)',
+      ex:'<b>每层三步。</b>① 两路各自用自己的 RMSNorm/QKV 权重投影到相同的 [B, 8头, seq, 256]（head_dim 一致才能拼）；norm 的 cond 参数就是 adarms_cond，时间只调制动作侧。② dummy_tensor 只是占位给 dtype/device，RoPE 无参数可直接共用；拼接后跑一次 eager attention（硬编码，与 config 无关），att_2d_masks 在这里生效：动作能看 prefix，prefix 看不到动作。'
+    },
+    {
+      code:'<span class="cm"># attention 输出切回两路，各自 O_proj + FFN</span>\nstart = <span class="str">0</span>\n<span class="kw">for</span> i, hidden <span class="kw">in</span> <span class="fn">enumerate</span>(inputs_embeds):\n    end = start + hidden.shape[<span class="str">1</span>]\n    out = layer.self_attn.o_proj(att[:, start:end])    <span class="cm"># 只取自己的切片</span>\n    out = <span class="fn">_gated_residual</span>(hidden, out, gates[i])       <span class="cm"># gate 用于残差，不是 norm 里</span>\n    after_first = out.<span class="fn">clone</span>()                          <span class="cm"># 给 checkpoint 重算留精确快照</span>\n    out, gate = layer.post_attention_layernorm(out, cond=adarms_cond[i])\n    out = layer.mlp(out)\n    out = <span class="fn">_gated_residual</span>(after_first, out, gate)\n    start = end',
+      ex:'<b>切回各自的"小房间"。</b>共享 attention 后按 816|50 切开，O_proj / MLP / 两个 norm 全部用各自骨干的权重。注意 gate 的流向：AdaRMS 的 dense 输出三份 scale/shift/gate，前两份在 norm 内生效，gate 留到残差相加时用（x + y·gate）。dense 零初始化 → 训练初期 gate=0，整层近似恒等，训练稳定。clone() 是给 gradient checkpointing 的精确快照。'
+    },
+    {
+      code:'<span class="cm"># 18 层循环 + gradient checkpointing</span>\n<span class="kw">for</span> layer_idx <span class="kw">in</span> <span class="fn">range</span>(num_layers):                <span class="cm"># num_layers 只取 PaliGemma 的 18</span>\n    inputs_embeds = torch.utils.checkpoint.<span class="fn">checkpoint</span>(\n        compute_layer_complete, layer_idx, inputs_embeds,\n        attention_mask, position_ids, adarms_cond,\n        use_reentrant=<span class="kw">False</span>, preserve_rng_state=<span class="kw">False</span>)\n\n<span class="cm"># 最后：各自的 final norm</span>\noutputs = <span class="fn">compute_final_norms</span>(inputs_embeds, adarms_cond)\n<span class="kw">return</span> [outputs[<span class="str">0</span>], outputs[<span class="str">1</span>]], prefix_past_key_values   <span class="cm"># 分支C 缓存为 None</span>',
+      ex:'<b>外层循环与收尾。</b>开启 checkpoint 时整层重算换显存；preserve_rng_state=False 省开销（这一段没有 dropout 类的随机性依赖）。num_layers 取自 PaliGemma —— 隐含假设两骨干同为 18 层，PyTorch 版没有 JAX 版的 assert，改配置时无人提醒。结束后两路各自过 final norm（AdaRMS 可选），返回两份输出；训练里 prefix 那份被丢弃，只取 suffix_out 算去噪 loss。'
+    }
+  ];
+  var step=0,dots=document.getElementById("wd");
+  steps.forEach(function(_,i){var d=document.createElement("span");d.className="dt";dots.appendChild(d);});
+  function render(){
+    var groups=document.querySelectorAll(".sn");
+    for(var i=0;i<groups.length;i++)groups[i].classList.toggle("on",i===step);
+    for(var j=0;j<steps.length;j++)dots.children[j].className="dt"+(j===step?" on":"");
+    document.getElementById("codeBox").innerHTML=steps[step].code;
+    document.getElementById("exBox").innerHTML=steps[step].ex;
+    document.getElementById("wp").disabled=step===0;
+    document.getElementById("wn").disabled=step===steps.length-1;
+  }
+  document.getElementById("wn").onclick=function(){if(step<steps.length-1){step++;render();}};
+  document.getElementById("wp").onclick=function(){if(step>0){step--;render();}};
+  render();
+})();
+</script>
+</body>
+</html>

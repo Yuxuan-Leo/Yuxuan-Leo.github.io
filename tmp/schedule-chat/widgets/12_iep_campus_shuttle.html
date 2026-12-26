@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iep_campus_shuttle</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">校内穿梭巴独立探索期时刻表:1 号线、2 号线走向与发车规律,附下一班查询</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bus{max-width:760px;font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.valid{font-size:12px;color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.line{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;background:var(--surface-1)}
+.badge{font-size:13px;font-weight:500;color:#fff;border-radius:6px;padding:2px 10px}
+.badge.ghost{color:var(--text-primary);background:var(--surface-2);border:1px solid var(--border-strong)}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin-top:11px}
+.stop{border:1px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--surface-2);font-size:12px;white-space:nowrap}
+.arrow{color:var(--text-muted);padding:0 4px;font-size:12px}
+.mk{font-size:11px;color:var(--accent);margin-left:5px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px}
+.f{font-size:12.5px}
+.f .k{display:block;font-size:11px;color:var(--text-muted);margin-bottom:1px}
+.sub{margin-top:12px;border:1px dashed var(--border-strong);border-radius:var(--radius);padding:10px 12px;font-size:12px}
+.times{font-variant-numeric:tabular-nums;color:var(--text-secondary);margin-top:6px;line-height:1.9}
+.trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.tl{font-size:12px;color:var(--text-secondary);min-width:150px}
+.tc{font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:6px;padding:1px 8px;background:var(--surface-2);font-size:12.5px}
+.tn{font-size:11.5px;color:var(--text-muted)}
+.mut{color:var(--text-muted);font-size:12px}
+</style>
+<div class="bus">
+  <div class="head">
+    <div style="font-size:20px;font-weight:500">校内穿梭巴 · 独立探索期(IEP)</div>
+    <span class="valid">2026.12.28 – 2027.01.10</span>
+  </div>
+
+  <div class="line">
+    <span class="badge" style="background:var(--c-teal)">1 号线</span>
+    <div class="route">
+      <span class="stop">教师宿舍<span class="mk">始发</span></span><span class="arrow">→</span>
+      <span class="stop">书院</span><span class="arrow">→</span>
+      <span class="stop">音乐学院</span><span class="arrow">→</span>
+      <span class="stop">科研楼 · 体育馆</span><span class="arrow">→</span>
+      <span class="stop">道远楼东侧</span><span class="arrow">→</span>
+      <span class="stop">张灵彬楼(教学D)</span><span class="arrow">→</span>
+      <span class="stop">教学楼</span><span class="arrow">→</span>
+      <span class="stop">综合教学楼</span><span class="arrow">→</span>
+      <span class="stop">会议楼<span class="mk">返程站</span></span>
+    </div>
+    <div class="facts">
+      <div class="f"><span class="k">班距</span>5 分钟 / 班</div>
+      <div class="f"><span class="k">运作时段</span>07:00 – 22:00</div>
+      <div class="f"><span class="k">发车规律</span>逢 00 · 05 · 10 · 15 …</div>
+      <div class="f"><span class="k">首班 / 末班</span>07:00 / 22:00</div>
+    </div>
+    <div class="sub">
+      <span class="badge ghost" style="font-size:12px">22:15 – 24:00 夜间单向 · 每 15 分钟</span>
+      <div class="route" style="margin-top:9px">
+        <span class="stop">会议楼</span><span class="arrow">→</span><span class="stop">综合教学楼</span><span class="arrow">→</span><span class="stop">张灵彬楼(教学D)</span><span class="arrow">→</span><span class="stop">道远楼东侧</span><span class="arrow">→</span><span class="stop">科研楼 · 体育馆</span><span class="arrow">→</span><span class="stop">音乐学院</span><span class="arrow">→</span><span class="stop">书院</span><span class="arrow">→</span><span class="stop">教师宿舍<span class="mk">终点</span></span>
+      </div>
+      <div class="times">22:15 · 22:30 · 22:45 · 23:00 · 23:15 · 23:30 · 23:45 · 24:00</div>
+    </div>
+  </div>
+
+  <div class="line">
+    <span class="badge" style="background:var(--c-purple)">2 号线</span>
+    <div class="route">
+      <span class="stop">教师宿舍<span class="mk">始发</span></span><span class="arrow">→</span>
+      <span class="stop">书院</span><span class="arrow">→</span>
+      <span class="stop">音乐学院</span><span class="arrow">→</span>
+      <span class="stop">科研楼 · 体育馆</span><span class="arrow">→</span>
+      <span class="stop">学生中心 / 逸夫书院<span class="mk">仅返程停</span></span><span class="arrow">→</span>
+      <span class="stop">大学图书馆<span class="mk">返程站</span></span>
+    </div>
+    <div class="facts">
+      <div class="f"><span class="k">班距</span>5 分钟 / 班</div>
+      <div class="f"><span class="k">运作时段</span>07:03 – 23:58</div>
+      <div class="f"><span class="k">发车规律</span>逢 03 · 08 · 13 · 18 …</div>
+      <div class="f"><span class="k">首班 / 末班</span>07:03 / 23:58</div>
+    </div>
+  </div>
+
+  <div class="line">
+    <span class="badge ghost">下一班查询</span>
+    <p class="mut" style="margin:8px 0 10px">选一个时刻,查看各线始发站(教师宿舍)在该时刻之后(含)的首 3 班,按 IEP 每日固定班次计算。</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="time" id="tin" value="12:00" step="300">
+      <button id="tgo" class="primary">查询</button>
+    </div>
+    <p id="terr" style="color:var(--danger);font-size:13px;margin:6px 0 0"></p>
+    <div id="tout"></div>
+  </div>
+
+  <p class="mut" style="font-size:11.5px;margin-top:10px">站点括注(始发 / 返程站 / 仅返程停 / 终点)均按原时刻表标注;两条线路全天双向对开。</p>
+</div>
+<script>
+var NL=[1335,1350,1365,1380,1395,1410,1425,1440];
+function fmt(m){if(m===1440)return"24:00";var h=Math.floor(m/60),mm=m%60;return(h<10?"0":"")+h+":"+(mm<10?"0":"")+mm;}
+function parse(v){var p=v.split(":");if(p.length!==2)return null;var h=+p[0],m=+p[1];if(!(h>=0&&h<=23&&m>=0&&m<=59))return null;return h*60+m;}
+function nexts(v,a,b,mod,n){var r=[],t;for(t=Math.max(v,a);t<=b;t++){if(t%5===mod){r.push(t);if(r.length>=n)break;}}return r;}
+var inp=document.getElementById("tin"),err=document.getElementById("terr"),out=document.getElementById("tout");
+function chip(t){return'<span class="tc">'+fmt(t)+"</span>";}
+function row(label,times,note){return'<div class="trow"><span class="tl">'+label+"</span>"+times.map(chip).join("")+(note?'<span class="tn">'+note+"</span>":"")+"</div>";}
+function render(){
+  var v=parse(inp.value);
+  if(v===null){err.textContent="请输入 00:00–23:59 之间的时间";out.innerHTML="";return;}
+  err.textContent="";
+  var h="";
+  var s1=nexts(v,420,1320,0,3);
+  h+=row("1 号线 · 日班",s1,s1.length?(v<420?"早于首班,以下为首班":""):"日班已结束");
+  var nl=NL.filter(function(t){return t>=v;}).slice(0,3);
+  if(!s1.length){h+=row("1 号线 · 夜班(会议楼发车)",nl,nl.length?"单向,往教师宿舍":"24:00 后无班次");}
+  var s2=nexts(v,423,1438,3,3);
+  h+=row("2 号线",s2,s2.length?(v<423?"早于首班,以下为首班":""):"末班 23:58 已过");
+  out.innerHTML=h;
+}
+document.getElementById("tgo").onclick=render;
+inp.addEventListener("change",render);
+(function(){var d=new Date();inp.value=(d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes();render();})();
+</script>
+</body>
+</html>

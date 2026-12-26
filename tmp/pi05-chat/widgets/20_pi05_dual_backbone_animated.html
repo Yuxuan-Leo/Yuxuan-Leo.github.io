@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi05_dual_backbone_animated</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<style>
+  .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .hero .title{font-size:17px;font-weight:600;letter-spacing:.2px}.hero .phase{font-size:12px;color:var(--text-secondary);margin-top:4px}
+  .flow{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  [data-stage]{opacity:.38;transition:opacity .45s ease}
+  [data-stage].active{opacity:1}
+  [data-stage].active .flow{stroke-dasharray:7 5;animation:dash .85s linear infinite}
+  [data-stage].active .box{filter:url(#lift)}
+  .box{fill:var(--surface-1);stroke-width:1.5}
+  .name{font-family:var(--font-sans);font-size:14px;font-weight:600;fill:var(--text-primary)}
+  .sub{font-family:var(--font-sans);font-size:11px;fill:var(--text-secondary)}
+  .mono{font-family:var(--font-mono);font-size:10.5px;fill:var(--text-secondary)}
+  .tiny{font-family:var(--font-sans);font-size:10px;fill:var(--text-muted)}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  @media(prefers-reduced-motion:reduce){.flow{animation:none!important}}
+</style>
+<div class="card">
+  <div class="hero">
+    <div><div class="title">π0.5 · 双骨干前向</div><div class="phase" id="phaseText">读取观测与动作</div></div>
+    <button id="animBtn" class="primary">暂停动画</button>
+  </div>
+  <svg viewBox="0 0 960 670" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>pi0.5 双骨干共享注意力动画</title>
+    <desc>左侧视觉语言条件流和右侧动作流分别经过十八层独立骨干，每层通过共享自注意力交换信息，时间条件通过 AdaRMS 注入动作侧，最终仅动作侧输出并计算损失。</desc>
+    <defs>
+      <filter id="lift" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity=".12"/></filter>
+      <marker id="mt" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-teal)"/></marker>
+      <marker id="ma" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-amber)"/></marker>
+      <marker id="mp" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--c-purple)"/></marker>
+      <marker id="mg" markerWidth="8" markerHeight="8" refX="6.5" refY="3" orient="auto"><path d="M0,0 L6.5,3 L0,6 z" fill="var(--border-strong)"/></marker>
+    </defs>
+
+    <rect x="30" y="24" width="330" height="28" rx="14" fill="var(--c-teal)" opacity=".12"/>
+    <text class="sub" x="195" y="43" text-anchor="middle" fill="var(--c-teal)">条件流 · 图像与语言</text>
+    <rect x="385" y="24" width="325" height="28" rx="14" fill="var(--c-amber)" opacity=".13"/>
+    <text class="sub" x="547" y="43" text-anchor="middle" fill="var(--c-amber)">动作流 · 去噪预测</text>
+    <rect x="735" y="24" width="195" height="28" rx="14" fill="var(--c-purple)" opacity=".11"/>
+    <text class="sub" x="832" y="43" text-anchor="middle" fill="var(--c-purple)">时间条件</text>
+
+    <g data-stage="0">
+      <rect class="box" x="30" y="66" width="330" height="94" rx="13" stroke="var(--c-teal)"/>
+      <circle cx="54" cy="91" r="6" fill="var(--c-teal)"/>
+      <text class="name" x="70" y="96">图像 ×3 + 语言指令</text>
+      <text class="sub" x="50" y="119">State 已离散化写入 prompt</text>
+      <text class="mono" x="50" y="143">prefix_embs  [B, 768+L, 2048]</text>
+
+      <rect class="box" x="385" y="66" width="325" height="94" rx="13" stroke="var(--c-amber)"/>
+      <circle cx="409" cy="91" r="6" fill="var(--c-amber)"/>
+      <text class="name" x="425" y="96">加噪动作 xₜ</text>
+      <text class="sub" x="405" y="119">xₜ = t·noise + (1−t)·actions</text>
+      <text class="mono" x="405" y="143">suffix_embs  [B, 50, 1024]</text>
+    </g>
+
+    <g data-stage="1">
+      <rect class="box" x="735" y="66" width="195" height="94" rx="13" stroke="var(--c-purple)"/>
+      <circle cx="759" cy="91" r="6" fill="var(--c-purple)"/>
+      <text class="name" x="775" y="96">扩散时间 t</text>
+      <text class="sub" x="755" y="119">sin / cos + 两层 MLP</text>
+      <text class="mono" x="755" y="143">[B] → [B, 1024]</text>
+    </g>
+
+    <rect x="30" y="190" width="680" height="316" rx="17" fill="var(--surface-0)" stroke="var(--border)" stroke-dasharray="6 5"/>
+    <rect x="48" y="177" width="132" height="27" rx="13" fill="var(--surface-2)"/>
+    <text class="sub" x="114" y="195" text-anchor="middle">× 18 层同步推进</text>
+
+    <g data-stage="1">
+      <path class="flow" d="M195,160 L195,232" stroke="var(--c-teal)" marker-end="url(#mt)"/>
+      <path class="flow" d="M547,160 L547,232" stroke="var(--c-amber)" marker-end="url(#ma)"/>
+
+      <rect class="box" x="55" y="238" width="300" height="66" rx="11" stroke="var(--c-teal)"/>
+      <text class="name" x="75" y="264">PaliGemma</text>
+      <text class="sub" x="75" y="285">RMSNorm → Q / K / V 投影</text>
+      <text class="mono" x="321" y="264" text-anchor="end">2048</text>
+
+      <rect class="box" x="385" y="238" width="300" height="66" rx="11" stroke="var(--c-amber)"/>
+      <text class="name" x="405" y="264">Gemma Expert</text>
+      <text class="sub" x="405" y="285">AdaRMS(t) → Q / K / V 投影</text>
+      <text class="mono" x="651" y="264" text-anchor="end">1024</text>
+
+      <rect class="box" x="735" y="206" width="195" height="70" rx="11" stroke="var(--c-purple)"/>
+      <text class="name" x="832" y="233" text-anchor="middle">adarms_cond</text>
+      <text class="sub" x="832" y="255" text-anchor="middle">γ · β · gate</text>
+      <path class="flow" d="M832,160 L832,200" stroke="var(--c-purple)" marker-end="url(#mp)"/>
+      <path class="flow" d="M735,250 L691,250 L691,271 L691,271" stroke="var(--c-purple)" marker-end="url(#mp)"/>
+    </g>
+
+    <g data-stage="2">
+      <path class="flow" d="M205,304 L205,326 L270,348" stroke="var(--c-teal)" marker-end="url(#mt)"/>
+      <path class="flow" d="M535,304 L535,326 L470,348" stroke="var(--c-amber)" marker-end="url(#ma)"/>
+
+      <rect class="box" x="170" y="346" width="400" height="76" rx="14" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="2"/>
+      <text class="name" x="370" y="373" text-anchor="middle">共享 Self-Attention</text>
+      <text class="mono" x="370" y="393" text-anchor="middle">Q/K/V 按序列拼接：(768+L) + 50</text>
+      <text class="sub" x="370" y="412" text-anchor="middle">动作读取条件 · 条件不可读取动作</text>
+
+      <path class="flow" d="M280,422 L205,450" stroke="var(--c-teal)" marker-end="url(#mt)"/>
+      <path class="flow" d="M460,422 L535,450" stroke="var(--c-amber)" marker-end="url(#ma)"/>
+
+      <rect class="box" x="55" y="452" width="300" height="40" rx="9" stroke="var(--c-teal)"/>
+      <text class="sub" x="205" y="477" text-anchor="middle">O_proj + 独立 MLP + 残差</text>
+      <rect class="box" x="385" y="452" width="300" height="40" rx="9" stroke="var(--c-amber)"/>
+      <text class="sub" x="535" y="477" text-anchor="middle">O_proj + AdaRMS + MLP + gate</text>
+      <path class="flow" d="M832,276 L832,472 L691,472" stroke="var(--c-purple)" marker-end="url(#mp)"/>
+    </g>
+
+    <g data-stage="3">
+      <path class="flow" d="M205,506 L205,535" stroke="var(--border-strong)" marker-end="url(#mg)"/>
+      <path class="flow" d="M535,506 L535,535" stroke="var(--c-amber)" marker-end="url(#ma)"/>
+
+      <rect x="55" y="541" width="300" height="52" rx="10" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-dasharray="5 4"/>
+      <text class="name" x="205" y="564" text-anchor="middle" fill="var(--text-secondary)">prefix_out</text>
+      <text class="sub" x="205" y="583" text-anchor="middle">训练不参与损失</text>
+
+      <rect class="box" x="385" y="541" width="300" height="52" rx="10" stroke="var(--c-amber)"/>
+      <text class="name" x="535" y="564" text-anchor="middle">action_out_proj</text>
+      <text class="mono" x="535" y="583" text-anchor="middle">[B,50,1024] → vₜ [B,50,32]</text>
+    </g>
+
+    <g data-stage="4">
+      <path class="flow" d="M535,593 L535,610" stroke="var(--c-amber)" marker-end="url(#ma)"/>
+      <rect class="box" x="385" y="614" width="300" height="42" rx="11" fill="var(--bg-danger)" stroke="var(--c-red)" stroke-width="1.8"/>
+      <text class="name" x="535" y="640" text-anchor="middle" fill="var(--c-red)">MSE(vₜ, noise − actions)  [B,50,32]</text>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var labels=["读取观测与动作","分别投影，并注入时间条件","共享注意力：动作读取图像与语言","动作特征映射回 32 维","逐元素计算 MSE 损失"];
+  var phase=0, timer=null;
+  var btn=document.getElementById("animBtn");
+  function render(){
+    var nodes=document.querySelectorAll("[data-stage]");
+    for(var i=0;i<nodes.length;i++) nodes[i].classList.toggle("active",Number(nodes[i].getAttribute("data-stage"))===phase);
+    document.getElementById("phaseText").textContent=labels[phase];
+  }
+  function start(){
+    timer=setInterval(function(){phase=(phase+1)%5;render();},1900);
+    btn.textContent="暂停动画";
+  }
+  btn.onclick=function(){
+    if(timer){clearInterval(timer);timer=null;btn.textContent="继续动画";}
+    else start();
+  };
+  render();start();
+})();
+</script>
+</body>
+</html>
