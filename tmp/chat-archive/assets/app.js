@@ -1,0 +1,800 @@
+/* 会话存档 · viewer
+   Reads data/index.json (users → conversations), then each conversation's index.json + history.json,
+   and renders the transcript with inline figures. No build step, no external requests. */
+(function () {
+  'use strict';
+
+  var BASE = new URL('.', location.href);
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function fmtTime(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtClock(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function enc(s) { return encodeURIComponent(s); }
+  function fetchJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + url.pathname);
+      return r.json();
+    });
+  }
+
+  var els = {
+    nav: $('#nav'), filter: $('#filter'), foot: $('#sidebarFoot'),
+    sidebar: $('#sidebar'), scrim: $('#scrim'), menuBtn: $('#menuBtn'),
+    transcript: $('#transcript'), outline: $('#outline'), crumb: $('#crumb'),
+    search: $('#search'), searchCount: $('#searchCount'),
+    themeBtn: $('#themeBtn'), lightbox: $('#lightbox'), lightboxImg: $('#lightboxImg')
+  };
+
+  var state = {
+    archive: null,
+    key: null,          // "userId/convId" of the conversation on screen
+    user: null, conv: null, idx: null, hist: null, dir: null,
+    rounds: [],         // [{ n, id, q, figs: [n] }]
+    figs: [],           // [{ n, url, title, model, root, frame, mounted }]
+    pending: 0,         // figures that are loading or have not reported their height yet
+    figFiles: {},       // widget file -> true (first plate wins)
+    cache: new Map(),   // key -> { idx, hist }
+    marks: [], markAt: -1
+  };
+
+  /* ---------- markdown ---------- */
+
+  // Some answers carry figure source as text (<show_widget>…<widget_code>). Pull it out so the
+  // viewer can render it as a figure instead of dumping source into the transcript.
+  function extractWidgets(md) {
+    var widgets = [];
+    var text = String(md == null ? '' : md).replace(/<show_widget>[\s\S]*?<\/show_widget>/g, function (block) {
+      var code = block.match(/<widget_code>([\s\S]*?)<\/widget_code>/);
+      var title = block.match(/<title>([\s\S]*?)<\/title>/);
+      if (code && code[1].trim()) {
+        widgets.push({ title: title ? title[1].trim() : '未命名图表', code: code[1] });
+      }
+      return '';
+    });
+    return { text: text, widgets: widgets };
+  }
+
+  // Math is pulled out before Markdown parsing and put back afterwards: otherwise underscores in
+  // formulas (A_t, \mathbf{o}_t) are read as emphasis and the formula is torn apart.
+  var M_OPEN = '\uE000', M_CLOSE = '\uE001', C_OPEN = '\uE002', C_CLOSE = '\uE003', D_OPEN = '\uE004', D_CLOSE = '\uE005';
+  var D_RE = new RegExp(D_OPEN + '(\\d+)' + D_CLOSE, 'g');
+
+  function protectMath(md) {
+    var math = [], code = [], dollars = [];
+    function put(tex, display) {
+      math.push({ tex: tex, display: display });
+      return M_OPEN + (math.length - 1) + M_CLOSE;
+    }
+    var text = String(md == null ? '' : md);
+    // code spans first, so nothing inside them is touched
+    text = text.replace(/(`+)([\s\S]*?)\1/g, function (m) {
+      code.push(m);
+      return C_OPEN + (code.length - 1) + C_CLOSE;
+    });
+    // escaped dollars become tokens: they must never open or close a formula
+    text = text.replace(/\\\$/g, function () {
+      dollars.push('$');
+      return D_OPEN + (dollars.length - 1) + D_CLOSE;
+    });
+    text = text.replace(/\$\$([\s\S]+?)\$\$/g, function (m, t) { return put(t, true); });
+    text = text.replace(/\\\[([\s\S]+?)\\\]/g, function (m, t) { return put(t, true); });
+    text = text.replace(/\\\(([\s\S]+?)\\\)/g, function (m, t) { return put(t, false); });
+    text = text.replace(/(^|[^\w$])\$(?!\s)((?:\\.|[^$\\])*?)\$/g, function (m, pre, t) {
+      if (!t || /\s$/.test(t) || /\\$/.test(t)) return m;   // "$5 and $10" is not a formula
+      return pre + put(t, false);
+    });
+    text = text.replace(new RegExp(C_OPEN + '(\\d+)' + C_CLOSE, 'g'), function (m, i) { return code[+i]; });
+    return { text: text, math: math, dollars: dollars.length };
+  }
+
+  function restoreMath(box, p) {
+    if (!p.math.length && !p.dollars) return;
+    var re = new RegExp(M_OPEN + '(\\d+)' + M_CLOSE + '|' + D_OPEN + '(\\d+)' + D_CLOSE, 'g');
+    var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      if (node.nodeValue.indexOf(M_OPEN) < 0 && node.nodeValue.indexOf(D_OPEN) < 0) return;
+      var parts = node.nodeValue.split(re);
+      if (parts.length < 2) return;
+      var frag = document.createDocumentFragment();
+      parts.forEach(function (part, i) {
+        if (i % 3 === 0) { if (part) frag.appendChild(document.createTextNode(part)); return; }
+        if (part === undefined) return;                 // the unused slot of the other alternative
+        if (i % 3 === 2) { frag.appendChild(document.createTextNode('$')); return; }
+        var item = p.math[+part];
+        if (!item) return;
+        var span = h('span');
+        try {
+          span.innerHTML = window.katex.renderToString(item.tex.replace(D_RE, '\\$'), { displayMode: item.display, throwOnError: false });
+        } catch (e) {
+          span.textContent = item.tex.replace(D_RE, '$');
+        }
+        frag.appendChild(span);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function renderMd(md, into) {
+    var box = h('div', 'md');
+    var p = protectMath(md);
+    var html = marked.parse(p.text, { gfm: true, breaks: false });
+    box.innerHTML = DOMPurify.sanitize(html, {
+      ADD_ATTR: ['target'],
+      USE_PROFILES: { html: true, svg: true, mathMl: true }
+    });
+    restoreMath(box, p);
+    // Keep the page outline at h1 = user, h2 = conversation, h3 = round: answer headings start at h4.
+    $$('h1,h2,h3,h4,h5,h6', box).forEach(function (el) {
+      var lvl = Math.min(6, +el.tagName.charAt(1) + 3);
+      if (+el.tagName.charAt(1) === lvl) return;
+      var nh = document.createElement('h' + lvl);
+      nh.innerHTML = el.innerHTML;
+      if (el.id) nh.id = el.id;
+      if (el.className) nh.className = el.className;
+      el.parentNode.replaceChild(nh, el);
+    });
+    $$('a[href]', box).forEach(function (a) {
+      if (/^https?:/i.test(a.getAttribute('href') || '')) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+    });
+    if (into) into.appendChild(box);
+    return box;
+  }
+
+  /* ---------- figures ---------- */
+
+  var HEIGHT_SCRIPT = '<script>(function(){var last=0;function s(){var d=document.documentElement,b=document.body;var v=Math.max(d?d.scrollHeight:0,b?b.scrollHeight:0);if(v&&v!==last){last=v;parent.postMessage({type:"fig-height",h:v},"*");}}window.addEventListener("load",s);window.addEventListener("resize",s);if(window.ResizeObserver){try{new ResizeObserver(s).observe(document.documentElement);}catch(e){}}setTimeout(s,200);setTimeout(s,1000);})();<\/script>';
+
+  var figObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && en.target.__fig) {
+        mountFigure(en.target.__fig);
+        figObserver.unobserve(en.target);
+      }
+    });
+  }, { rootMargin: '900px 0px' }) : null;
+
+  // A figure counts as pending from the moment it starts loading until it reports its height;
+  // round jumps wait for pending figures so the target does not drift afterwards.
+  function settleFigure(fig) {
+    if (!fig.pending) return;
+    fig.pending = false;
+    state.pending--;
+  }
+
+  function mountFigure(fig) {
+    if (fig.mounted) return;
+    fig.mounted = true;
+    fig.pending = true;
+    state.pending++;
+    setTimeout(function () { settleFigure(fig); }, 4000);
+    fig.load().then(function (html) {
+      fig.frame.srcdoc = html.replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
+    }).catch(function (err) {
+      settleFigure(fig);
+      fig.frame.remove();
+      fig.root.querySelector('.plate-frame').appendChild(h('p', 'answer-note', '交互图载入失败：' + err.message));
+    });
+  }
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'fig-height' || !e.source) return;
+    for (var i = 0; i < state.figs.length; i++) {
+      var fig = state.figs[i];
+      if (fig.frame && fig.frame.contentWindow === e.source) {
+        var hgt = Math.max(60, Math.min(12000, Math.round(+d.h || 0)));
+        fig.frame.style.height = hgt + 'px';
+        settleFigure(fig);
+        return;
+      }
+    }
+  });
+
+  function widgetInfo(it) {
+    var map = (state.idx && state.idx.widgets) || {};
+    var w = map[it.call_id];
+    if (!w && it.arg_str) {
+      try {
+        var title = JSON.parse(it.arg_str).title;
+        Object.keys(map).forEach(function (k) {
+          var v = map[k];
+          if (!w && (typeof v === 'string' ? v.indexOf(title) >= 0 : v.title === title)) w = v;
+        });
+      } catch (e) { /* not JSON */ }
+    }
+    if (!w) return null;
+    if (typeof w === 'string') {
+      return { file: w, title: w.split('/').pop().replace(/^\d+_/, '').replace(/\.html$/, '') };
+    }
+    return { file: w.file, title: w.title || w.file };
+  }
+
+  var themePromise = null;
+  function getTheme() {
+    if (!themePromise) {
+      themePromise = fetch(new URL('assets/widget-theme.css', BASE)).then(function (r) {
+        return r.ok ? r.text() : '';
+      }).catch(function () { return ''; });
+    }
+    return themePromise;
+  }
+
+  // url may be null for figures built from inline source (no standalone page to open)
+  function buildPlate(title, url, ap, load) {
+    var n = state.figs.length + 1;
+    var root = h('figure', 'plate');
+    root.id = 'fig' + n;
+    var box = h('div', 'plate-frame');
+    var frame = h('iframe');
+    frame.title = '图 ' + n + '：' + title;
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.style.height = '420px';
+    box.appendChild(frame);
+    root.appendChild(box);
+
+    var cap = h('figcaption');
+    cap.appendChild(h('span', 'fig-no', '图 ' + n));
+    cap.appendChild(h('span', 'fig-title', title));
+    if (url) {
+      var open = h('a', 'fig-open', '单独打开 ↗');
+      open.href = url; open.target = '_blank'; open.rel = 'noopener';
+      cap.appendChild(open);
+    }
+    root.appendChild(cap);
+
+    var rec = { n: n, url: url, title: title, model: ap.approach_id, root: root, frame: frame, mounted: false, load: load };
+    root.__fig = rec;
+    state.figs.push(rec);
+    return root;
+  }
+
+  // figure produced by a show_widget tool call → its standalone HTML file
+  function renderFigure(it, ap) {
+    var w = widgetInfo(it);
+    if (!w) return null;
+    if (state.figFiles[w.file]) return h('p', 'plate-dup', '↻ 同一交互图被再次调用（' + w.title + '），已省略。');
+    state.figFiles[w.file] = true;
+    var url = new URL(w.file, state.dir).href;
+    return buildPlate(w.title, url, ap, function () {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+    });
+  }
+
+  // figure whose source was written into the answer text → wrapped with the platform theme
+  function renderCodeFigure(w, ap) {
+    var key = 'text:' + w.title;
+    if (state.figFiles[key]) return null;
+    state.figFiles[key] = true;
+    return buildPlate(w.title, null, ap, function () {
+      return getTheme().then(function (theme) {
+        return '<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>' + theme +
+          '</style><style>html,body{margin:0;background:#fff}body{padding:8px}</style></head><body>' +
+          w.code + '</body></html>';
+      });
+    });
+  }
+
+  /* ---------- transcript ---------- */
+
+  function resolveImage(m, id, k) {
+    var map = (state.idx && state.idx.images) || {};
+    var p = map[id] || ('attachments/msg' + pad(m.self_idx) + '_' + (k + 1) + '_' + id.slice(0, 8) + '.png');
+    return new URL(p, state.dir).href;
+  }
+  function resolveFile(f) {
+    var map = (state.idx && state.idx.files) || {};
+    return new URL(map[f.id] || ('attachments/' + f.filename), state.dir).href;
+  }
+
+  // The view shows questions and answers only: thinking and tool calls stay in history.json.
+  function hasVisible(ap) {
+    return (ap.items || []).some(function (it) {
+      return (it.type === 'text' && (it.content || '').trim()) || (it.type === 'tool' && it.tool_name === 'show_widget');
+    });
+  }
+
+  function renderAnswer(ap, roundRec) {
+    var box = h('div', 'answer');
+    var hd = h('header', 'answer-head');
+    hd.appendChild(h('span', 'model', ap.approach_id || '未知模型'));
+    hd.appendChild(h('time', null, fmtClock(ap.created_at) + (ap.finished_at ? ' → ' + fmtClock(ap.finished_at) : '')));
+    if (ap.status === 'error') hd.appendChild(h('span', 'status', '出错'));
+    else if (ap.status === 'aborted') hd.appendChild(h('span', 'status aborted', '已中止'));
+    box.appendChild(hd);
+
+    var shown = 0;
+    (ap.items || []).forEach(function (it) {
+      if (it.type === 'text') {
+        var ex = extractWidgets(it.content);
+        if (ex.text.trim()) { renderMd(ex.text, box); shown++; }
+        ex.widgets.forEach(function (w) {
+          var node = renderCodeFigure(w, ap);
+          if (node) {
+            box.appendChild(node);
+            roundRec.figs.push(node.__fig.n);
+            shown++;
+          }
+        });
+      } else if (it.type === 'tool' && it.tool_name === 'show_widget') {
+        var node = renderFigure(it, ap);
+        if (node) {
+          box.appendChild(node);
+          if (node.__fig) roundRec.figs.push(node.__fig.n);
+          shown++;
+        }
+      } else if (it.type === 'error') {
+        box.appendChild(h('p', 'answer-note', '本次回答出错：' + (it.error && it.error.message ? it.error.message : it.error || '未知错误')));
+        shown++;
+      }
+    });
+    if (!shown) {
+      box.appendChild(h('p', 'answer-note',
+        ap.status === 'error' ? '本次回答出错，没有内容。' :
+        ap.status === 'aborted' ? '本次回答已中止，没有内容。' : '（无内容）'));
+    }
+    return box;
+  }
+
+  function btn(label, onClick) {
+    var b = h('button', 'btn', label);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function link(label, href) {
+    var a = h('a', 'btn', label);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+
+  function renderTranscript() {
+    var t = els.transcript;
+    t.textContent = '';
+    state.rounds = []; state.figs = []; state.figFiles = {}; state.pending = 0;
+    stopSettle();
+    if (figObserver) figObserver.disconnect();
+
+    var user = state.user, conv = state.conv, idx = state.idx, hist = state.hist;
+    var msgs = (hist.messages || []).slice().sort(function (a, b) { return a.self_idx - b.self_idx; });
+    var children = {};
+    msgs.forEach(function (m) {
+      if (m.role === 'approach') (children[m.parent_idx] = children[m.parent_idx] || []).push(m);
+    });
+    var users = msgs.filter(function (m) { return m.role === 'user'; });
+    var approaches = msgs.filter(function (m) { return m.role === 'approach'; });
+    var times = msgs.map(function (m) { return m.created_at; }).filter(Boolean);
+
+    var head = h('header', 'conv-head');
+    head.appendChild(h('h1', 'conv-user', user.name));
+    head.appendChild(h('h2', 'conv-title', idx.title || conv.title));
+    var meta = h('ul', 'conv-meta');
+    var nAnswers = approaches.filter(hasVisible).length;
+    [
+      ['时间', fmtDate(Math.min.apply(null, times)) + ' → ' + fmtDate(Math.max.apply(null, times))],
+      ['提问', users.length + ' 轮'],
+      ['回答', nAnswers + ' 次'],
+      ['模型', (idx.stats && idx.stats.models || []).join('、') || '—']
+    ].forEach(function (pair) {
+      var li = h('li');
+      li.appendChild(document.createTextNode(pair[0] + ' '));
+      li.appendChild(h('b', null, pair[1]));
+      meta.appendChild(li);
+    });
+    head.appendChild(meta);
+
+    var actions = h('div', 'conv-actions');
+    var repo = state.archive.repo, branch = state.archive.branch || 'main';
+    if (repo && conv.path) {
+      var base = 'https://github.com/' + repo + '/blob/' + branch + '/' + conv.path + '/';
+      actions.appendChild(link('Markdown 原文', base + 'conversation.md'));
+      actions.appendChild(link('原始数据', base + 'history.json'));
+    }
+    if (idx.source_url) actions.appendChild(link('平台原对话', idx.source_url));
+    head.appendChild(actions);
+    t.appendChild(head);
+
+    users.forEach(function (m, i) {
+      var n = i + 1;
+      var sec = h('section', 'round');
+      sec.id = 'r' + n;
+      sec.dataset.round = n;
+
+      var hd = h('header', 'round-head');
+      var h3 = h('h3', 'round-title');
+      h3.appendChild(document.createTextNode('第 '));
+      h3.appendChild(h('span', 'no', String(n)));
+      h3.appendChild(document.createTextNode(' 轮'));
+      hd.appendChild(h3);
+      hd.appendChild(h('time', 'round-time', fmtTime(m.created_at)));
+      sec.appendChild(hd);
+
+      var text = (m.content || '').trim();
+      var images = m.image_ids || [];
+      var files = m.file_ids || [];
+      var ask = h('div', 'ask');
+      ask.appendChild(h('div', 'ask-label', '提问'));
+      if (text) renderMd(text, ask);
+      else if (!images.length && !files.length) ask.appendChild(h('p', 'answer-note', '（无文字内容）'));
+      var media = h('div', 'ask-media');
+      images.forEach(function (id, k) {
+        var src = resolveImage(m, id, k);
+        var img = h('img');
+        img.src = src;
+        img.alt = '第 ' + n + ' 轮提问附图 ' + (k + 1);
+        img.loading = 'lazy';
+        img.addEventListener('click', function () { openLightbox(src, img.alt); });
+        media.appendChild(img);
+      });
+      files.forEach(function (f) {
+        var a = h('a', 'file-chip', f.filename);
+        a.href = resolveFile(f); a.target = '_blank'; a.rel = 'noopener';
+        media.appendChild(a);
+      });
+      ask.appendChild(media);
+      sec.appendChild(ask);
+
+      var rec = { n: n, id: sec.id, q: text.replace(/\s+/g, ' ').slice(0, 70) || '（无文字内容）', figs: [] };
+      (children[m.self_idx] || []).forEach(function (ap) { sec.appendChild(renderAnswer(ap, rec)); });
+      state.rounds.push(rec);
+      t.appendChild(sec);
+    });
+
+    state.figs.forEach(function (fig) {
+      if (figObserver) figObserver.observe(fig.root); else mountFigure(fig);
+    });
+  }
+
+  function renderOutline() {
+    var o = els.outline;
+    o.textContent = '';
+    o.appendChild(h('p', 'outline-title', '轮次'));
+    var ol = h('ol', 'outline-list');
+    state.rounds.forEach(function (r) {
+      var li = h('li');
+      var a = h('a', 'outline-link');
+      a.href = '#/u/' + enc(state.user.id) + '/c/' + enc(state.conv.id) + '/r/' + r.n;
+      a.dataset.round = r.n;
+      a.appendChild(h('span', 'n', pad(r.n)));
+      a.appendChild(h('span', 'q', r.q));
+      var figs = h('span', 'figs');
+      r.figs.forEach(function (n) { figs.appendChild(h('span', null, '图 ' + n)); });
+      a.appendChild(figs);
+      li.appendChild(a);
+      ol.appendChild(li);
+    });
+    o.appendChild(ol);
+  }
+
+  var ticking = false;
+  function updateSpy() {
+    var cur = state.rounds.length ? state.rounds[0].n : 0;
+    state.rounds.forEach(function (r) {
+      var e = document.getElementById(r.id);
+      if (e && e.getBoundingClientRect().top <= 200) cur = r.n;
+    });
+    $$('.outline-link', els.outline).forEach(function (a) {
+      if (+a.dataset.round === cur) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; updateSpy(); });
+  }, { passive: true });
+
+  /* ---------- navigation ---------- */
+
+  function renderNav() {
+    var q = (els.filter.value || '').trim().toLowerCase();
+    els.nav.textContent = '';
+    var total = 0, shown = 0;
+    (state.archive.users || []).forEach(function (u) {
+      var convs = (u.conversations || []).filter(function (c) {
+        if (!q) return true;
+        return [c.title, c.summary, u.name].some(function (s) { return (s || '').toLowerCase().indexOf(q) >= 0; });
+      });
+      total += (u.conversations || []).length;
+      if (!convs.length) return;
+      shown += convs.length;
+      var g = h('div', 'nav-user');
+      var name = h('div', 'nav-user-name');
+      name.appendChild(h('span', null, u.name));
+      name.appendChild(h('span', 'count', String((u.conversations || []).length)));
+      g.appendChild(name);
+      var ul = h('ul', 'nav-list');
+      convs.forEach(function (c) {
+        var li = h('li');
+        var a = h('a', 'nav-link');
+        a.href = '#/u/' + enc(u.id) + '/c/' + enc(c.id);
+        if (state.user && state.conv && state.user.id === u.id && state.conv.id === c.id) a.setAttribute('aria-current', 'page');
+        a.appendChild(h('span', 't', c.title));
+        var m = (c.date ? c.date + ' · ' : '') + (c.rounds || 0) + ' 轮' + (c.figures ? ' · ' + c.figures + ' 图' : '');
+        a.appendChild(h('span', 'm', m));
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      g.appendChild(ul);
+      els.nav.appendChild(g);
+    });
+    if (!shown) els.nav.appendChild(h('p', 'nav-empty', q ? '没有匹配的会话' : '还没有会话'));
+    els.foot.textContent = (state.archive.users || []).length + ' 位用户 · ' + total + ' 条会话';
+  }
+
+  function updateCrumb() {
+    var title = state.idx.title || state.conv.title;
+    els.crumb.textContent = '';
+    els.crumb.appendChild(h('b', null, state.user.name));
+    els.crumb.appendChild(document.createTextNode(' / ' + title));
+    document.title = title + ' · ' + state.user.name + ' · ' + (state.archive.title || '会话存档');
+  }
+
+  function renderError(msg, retry) {
+    els.transcript.textContent = '';
+    var p = h('p', 'state error', msg);
+    if (retry) {
+      p.appendChild(document.createElement('br'));
+      p.appendChild(btn('重试', function () { location.reload(); }));
+    }
+    els.transcript.appendChild(p);
+    els.transcript.setAttribute('aria-busy', 'false');
+    els.outline.textContent = '';
+  }
+
+  function parseHash() {
+    var m = location.hash.match(/^#\/u\/([^/]+)\/c\/([^/]+)(?:\/r\/(\d+))?/);
+    return m ? { user: decodeURIComponent(m[1]), conv: decodeURIComponent(m[2]), round: m[3] ? +m[3] : null } : null;
+  }
+  function findUser(id) {
+    return (state.archive.users || []).filter(function (u) { return u.id === id; })[0];
+  }
+  function findConv(user, id) {
+    return (user.conversations || []).filter(function (c) { return c.id === id; })[0];
+  }
+  function dirUrl(dir) { return new URL(String(dir).replace(/\/?$/, '/'), BASE); }
+  // Figures mount lazily and change height, which moves whatever is below them. A jump to a round
+  // therefore keeps re-aligning until the target is steady and no figure is still loading, unless
+  // the reader starts scrolling.
+  var settle = null;
+  function stopSettle() {
+    if (!settle) return;
+    clearInterval(settle.timer);
+    settle.stop();
+    settle = null;
+  }
+  function scrollToRound(n) {
+    var e = document.getElementById('r' + n);
+    if (!e) return;
+    stopSettle();
+    var moved = false, tries = 0, steady = 0;
+    function moved_() { moved = true; }
+    var events = ['wheel', 'touchmove', 'keydown', 'mousedown'];
+    function stop() { events.forEach(function (ev) { window.removeEventListener(ev, moved_); }); }
+    events.forEach(function (ev) { window.addEventListener(ev, moved_, { passive: true }); });
+    function align() {
+      if (moved) return false;
+      if (Math.abs(e.getBoundingClientRect().top - 72) > 4) {
+        var root = document.documentElement, prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        e.scrollIntoView({ block: 'start' });
+        root.style.scrollBehavior = prev;
+        return true;
+      }
+      return false;
+    }
+    align();
+    settle = {
+      timer: setInterval(function () {
+        if (moved) return stopSettle();
+        if (align() || state.pending > 0) { steady = 0; }
+        else steady++;
+        if (steady >= 4 || ++tries >= 60) stopSettle();
+      }, 150),
+      stop: stop
+    };
+  }
+
+  function loadConversation(user, conv) {
+    var key = user.id + '/' + conv.id;
+    els.transcript.setAttribute('aria-busy', 'true');
+    els.transcript.textContent = '';
+    els.transcript.appendChild(h('p', 'state', '正在载入会话…'));
+    els.outline.textContent = '';
+    els.search.disabled = true;
+    els.search.value = '';
+    els.searchCount.textContent = '';
+    state.marks = []; state.markAt = -1;
+
+    var cached = state.cache.get(key);
+    var p = cached ? Promise.resolve(cached) : Promise.all([
+      fetchJSON(new URL('index.json', dirUrl(conv.dir))),
+      fetchJSON(new URL('history.json', dirUrl(conv.dir)))
+    ]).then(function (r) {
+      var v = { idx: r[0], hist: r[1] };
+      state.cache.set(key, v);
+      return v;
+    });
+
+    return p.then(function (data) {
+      var r = parseHash();
+      if (r && (r.user + '/' + r.conv) !== key) return;   // superseded by a newer route
+      state.user = user; state.conv = conv; state.key = key;
+      state.idx = data.idx; state.hist = data.hist; state.dir = dirUrl(conv.dir);
+      renderTranscript();
+      renderOutline();
+      renderNav();
+      updateCrumb();
+      els.transcript.setAttribute('aria-busy', 'false');
+      els.search.disabled = false;
+      updateSpy();
+    }).catch(function (err) {
+      renderError('会话载入失败：' + err.message, true);
+    });
+  }
+
+  function route() {
+    var r = parseHash();
+    if (!r) {
+      var u0 = (state.archive.users || [])[0];
+      var c0 = u0 && (u0.conversations || [])[0];
+      if (!c0) { renderError('存档里还没有会话。', false); return; }
+      history.replaceState(null, '', '#/u/' + enc(u0.id) + '/c/' + enc(c0.id));
+      r = { user: u0.id, conv: c0.id, round: null };
+    }
+    var user = findUser(r.user);
+    var conv = user && findConv(user, r.conv);
+    if (!conv) { renderError('找不到这个会话，可能链接已失效。', false); return; }
+    if (state.key === user.id + '/' + conv.id && state.hist) {
+      if (r.round) scrollToRound(r.round);
+      return;
+    }
+    loadConversation(user, conv).then(function () { if (r.round) scrollToRound(r.round); else window.scrollTo(0, 0); });
+  }
+
+  /* ---------- search ---------- */
+
+  function clearMarks() {
+    $$('mark', els.transcript).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    els.transcript.normalize();
+    state.marks = []; state.markAt = -1;
+  }
+
+  function focusMark() {
+    state.marks.forEach(function (m, i) { m.classList.toggle('current', i === state.markAt); });
+    var m = state.marks[state.markAt];
+    if (!m) return;
+    m.scrollIntoView({ block: 'center' });
+    els.searchCount.textContent = (state.markAt + 1) + '/' + state.marks.length;
+  }
+
+  function highlight(q) {
+    clearMarks();
+    if (!q) { els.searchCount.textContent = ''; return; }
+    var lower = q.toLowerCase();
+    var walker = document.createTreeWalker(els.transcript, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var tag = node.parentNode ? node.parentNode.nodeName : '';
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var marks = [];
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, l = text.toLowerCase(), i = l.indexOf(lower);
+      if (i < 0) return;
+      var frag = document.createDocumentFragment(), pos = 0;
+      while (i >= 0) {
+        if (i > pos) frag.appendChild(document.createTextNode(text.slice(pos, i)));
+        var m = h('mark', null, text.slice(i, i + q.length));
+        frag.appendChild(m);
+        marks.push(m);
+        pos = i + q.length;
+        i = l.indexOf(lower, pos);
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    state.marks = marks;
+    if (!marks.length) { els.searchCount.textContent = '无匹配'; return; }
+    state.markAt = 0;
+    focusMark();
+  }
+
+  var searchTimer = null;
+  els.search.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { highlight(els.search.value.trim()); }, 160);
+  });
+  els.search.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && state.marks.length) {
+      e.preventDefault();
+      var d = e.shiftKey ? -1 : 1;
+      state.markAt = (state.markAt + d + state.marks.length) % state.marks.length;
+      focusMark();
+    } else if (e.key === 'Escape') {
+      els.search.value = '';
+      highlight('');
+      els.search.blur();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.nodeName)) {
+      e.preventDefault();
+      if (!els.search.disabled) els.search.focus();
+    } else if (e.key === 'Escape') {
+      setDrawer(false);
+    }
+  });
+
+  /* ---------- chrome ---------- */
+
+  function setDrawer(open) {
+    els.sidebar.classList.toggle('open', open);
+    els.scrim.hidden = !open;
+    els.menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  els.menuBtn.addEventListener('click', function () { setDrawer(!els.sidebar.classList.contains('open')); });
+  els.scrim.addEventListener('click', function () { setDrawer(false); });
+  els.nav.addEventListener('click', function (e) { if (e.target.closest('a')) setDrawer(false); });
+  els.filter.addEventListener('input', renderNav);
+
+  els.themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('chat-archive-theme', next); } catch (e) { /* private mode */ }
+  });
+
+  function openLightbox(src, alt) {
+    els.lightboxImg.src = src;
+    els.lightboxImg.alt = alt || '';
+    if (els.lightbox.showModal) els.lightbox.showModal();
+    else window.open(src, '_blank');
+  }
+  els.lightbox.addEventListener('click', function (e) {
+    if (e.target === els.lightbox || e.target.closest('.lightbox-close')) els.lightbox.close();
+  });
+
+  /* ---------- boot ---------- */
+
+  window.addEventListener('hashchange', route);
+  fetchJSON(new URL('data/index.json', BASE)).then(function (data) {
+    state.archive = data;
+    renderNav();
+    route();
+  }).catch(function (err) {
+    renderError('存档索引载入失败：' + err.message, true);
+  });
+})();
