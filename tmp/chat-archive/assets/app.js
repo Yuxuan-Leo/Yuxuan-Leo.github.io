@@ -448,9 +448,16 @@
       images.forEach(function (id, k) {
         var src = resolveImage(m, id, k);
         var img = h('img');
-        img.src = src;
         img.alt = '第 ' + n + ' 轮提问附图 ' + (k + 1);
-        img.loading = 'lazy';
+        // Attachments load eagerly and count as pending: an image that arrives late would push
+        // the rounds below it down and break a jump to a round.
+        var settled = false;
+        function done() { if (!settled) { settled = true; state.pending--; } }
+        state.pending++;
+        img.addEventListener('load', done);
+        img.addEventListener('error', done);
+        setTimeout(done, 4000);
+        img.src = src;
         img.addEventListener('click', function () { openLightbox(src, img.alt); });
         media.appendChild(img);
       });
