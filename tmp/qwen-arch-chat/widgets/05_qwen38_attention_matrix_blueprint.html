@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_attention_matrix_blueprint</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 2070" role="img">
+  <title>Gated Attention 矩阵级施工蓝图</title>
+  <desc>画出输入矩阵经 QKV 投影、QK 归一化、部分旋转位置编码、GQA 头复制、因果矩阵注意力、输出门和输出投影的完整矩阵计算过程。</desc>
+  <style>
+    .code{font-family:var(--font-mono);font-size:11px}
+    .codebox{fill:var(--surface-1);stroke:var(--border)}
+    .panel{fill:var(--surface-1);stroke:var(--border-strong)}
+    .op{fill:var(--surface-2);stroke:var(--border-strong)}
+    .grid{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+    .gridline{stroke:var(--border);stroke-width:.8}
+    .rot{fill:var(--c-coral-fill);stroke:var(--c-coral-stroke)}
+    .pass{fill:var(--surface-2);stroke:var(--border-strong)}
+    .math{font-size:14px}
+  </style>
+  <text class="th" x="40" y="30">Gated Attention · 矩阵级施工蓝图</text>
+  <text class="ts" x="40" y="51">以下省略 batch 维；每个 head 都是一组矩阵，H=Query 头数，Hₖᵥ=KV 头数，d=d_head</text>
+
+  <g class="c-gray">
+    <rect x="250" y="72" width="180" height="92" rx="8"/>
+    <text class="th" x="340" y="94" text-anchor="middle">X · T×D</text>
+    <rect class="grid" x="292" y="106" width="96" height="44"/>
+    <path class="gridline" d="M308 106 V150 M324 106 V150 M340 106 V150 M356 106 V150 M372 106 V150 M292 117 H388 M292 128 H388 M292 139 H388"/>
+  </g>
+
+  <g class="c-purple">
+    <rect x="40" y="210" width="170" height="60" rx="8"/>
+    <text class="t" x="125" y="233" text-anchor="middle">Wq · (2Hd)×D</text>
+    <text class="ts" x="125" y="254" text-anchor="middle">每头输出 [Qhead | Ghead]</text>
+    <rect x="245" y="210" width="170" height="60" rx="8"/>
+    <text class="t" x="330" y="233" text-anchor="middle">Wk · (Hₖᵥd)×D</text>
+    <text class="ts" x="330" y="254" text-anchor="middle">K = XWkᵀ</text>
+    <rect x="450" y="210" width="170" height="60" rx="8"/>
+    <text class="t" x="535" y="233" text-anchor="middle">Wv · (Hₖᵥd)×D</text>
+    <text class="ts" x="535" y="254" text-anchor="middle">V = XWvᵀ</text>
+  </g>
+  <path class="arr" d="M340 164 L340 188 L125 188 L125 206" marker-end="url(#arrow)"/>
+  <path class="arr" d="M340 164 L340 188 L330 188 L330 206" marker-end="url(#arrow)"/>
+  <path class="arr" d="M340 164 L340 188 L535 188 L535 206" marker-end="url(#arrow)"/>
+
+  <g class="c-purple">
+    <rect x="40" y="320" width="170" height="112" rx="8"/>
+    <text class="th" x="125" y="342" text-anchor="middle">Q · H 个 [T×d]</text>
+    <rect class="grid" x="69" y="360" width="112" height="52"/>
+    <path class="gridline" d="M85 360 V412 M101 360 V412 M117 360 V412 M133 360 V412 M149 360 V412 M165 360 V412 M69 373 H181 M69 386 H181 M69 399 H181"/>
+    <rect x="245" y="320" width="170" height="112" rx="8"/>
+    <text class="th" x="330" y="342" text-anchor="middle">K · Hₖᵥ 个 [T×d]</text>
+    <rect class="grid" x="274" y="360" width="112" height="52"/>
+    <path class="gridline" d="M290 360 V412 M306 360 V412 M322 360 V412 M338 360 V412 M354 360 V412 M370 360 V412 M274 373 H386 M274 386 H386 M274 399 H386"/>
+    <rect x="450" y="320" width="170" height="112" rx="8"/>
+    <text class="th" x="535" y="342" text-anchor="middle">V · Hₖᵥ 个 [T×d]</text>
+    <rect class="grid" x="479" y="360" width="112" height="52"/>
+    <path class="gridline" d="M495 360 V412 M511 360 V412 M527 360 V412 M543 360 V412 M559 360 V412 M575 360 V412 M479 373 H591 M479 386 H591 M479 399 H591"/>
+  </g>
+  <line class="arr" x1="125" y1="270" x2="125" y2="316" marker-end="url(#arrow)"/>
+  <line class="arr" x1="330" y1="270" x2="330" y2="316" marker-end="url(#arrow)"/>
+  <line class="arr" x1="535" y1="270" x2="535" y2="316" marker-end="url(#arrow)"/>
+
+  <g class="c-coral">
+    <rect x="40" y="466" width="170" height="58" rx="8"/>
+    <text class="t" x="125" y="488" text-anchor="middle">Gate G · H 个 [T×d]</text>
+    <text class="ts" x="125" y="509" text-anchor="middle">与 Q 同形；暂不参与注意力</text>
+  </g>
+  <path class="arr" d="M125 270 L220 270 L220 495 L214 495" marker-end="url(#arrow)"/>
+
+  <g class="c-teal">
+    <rect x="40" y="562" width="170" height="48" rx="8"/>
+    <text class="t" x="125" y="584" text-anchor="middle">QK-Norm(Q)</text>
+    <text class="ts" x="125" y="602" text-anchor="middle">沿 d 做 ZC-RMSNorm</text>
+    <rect x="245" y="562" width="170" height="48" rx="8"/>
+    <text class="t" x="330" y="584" text-anchor="middle">QK-Norm(K)</text>
+    <text class="ts" x="330" y="602" text-anchor="middle">沿 d 做 ZC-RMSNorm</text>
+  </g>
+  <line class="arr" x1="125" y1="432" x2="125" y2="558" marker-end="url(#arrow)"/>
+  <line class="arr" x1="330" y1="432" x2="330" y2="558" marker-end="url(#arrow)"/>
+
+  <g class="c-coral">
+    <rect x="40" y="656" width="170" height="92" rx="8"/>
+    <text class="t" x="125" y="678" text-anchor="middle">Q · Partial RoPE</text>
+    <rect class="rot" x="62" y="697" width="31" height="24"/>
+    <rect class="pass" x="93" y="697" width="95" height="24"/>
+    <text class="ts" x="77" y="738" text-anchor="middle">r=25%</text>
+    <text class="ts" x="140" y="738" text-anchor="middle">pass=75%</text>
+    <rect x="245" y="656" width="170" height="92" rx="8"/>
+    <text class="t" x="330" y="678" text-anchor="middle">K · Partial RoPE</text>
+    <rect class="rot" x="267" y="697" width="31" height="24"/>
+    <rect class="pass" x="298" y="697" width="95" height="24"/>
+    <text class="ts" x="282" y="738" text-anchor="middle">cos,sin:T×r</text>
+    <text class="ts" x="345" y="738" text-anchor="middle">θ=10⁷</text>
+  </g>
+  <line class="arr" x1="125" y1="610" x2="125" y2="652" marker-end="url(#arrow)"/>
+  <line class="arr" x1="330" y1="610" x2="330" y2="652" marker-end="url(#arrow)"/>
+  <text class="ts math" x="535" y="684" text-anchor="middle">RoPE 仅作用于 Q,K</text>
+  <text class="ts math" x="535" y="710" text-anchor="middle">x′rot=xrot⊙cos+rotateHalf(xrot)⊙sin</text>
+  <text class="ts" x="535" y="735" text-anchor="middle">rotateHalf([x₁,x₂])=[−x₂,x₁]</text>
+
+  <g class="c-purple">
+    <rect x="245" y="794" width="170" height="58" rx="8"/>
+    <text class="t" x="330" y="816" text-anchor="middle">repeat_interleave(K)</text>
+    <text class="ts" x="330" y="837" text-anchor="middle">Hₖᵥ→H · n_rep=H/Hₖᵥ</text>
+    <rect x="450" y="794" width="170" height="58" rx="8"/>
+    <text class="t" x="535" y="816" text-anchor="middle">repeat_interleave(V)</text>
+    <text class="ts" x="535" y="837" text-anchor="middle">顺序 aabbcc，不是 abcabc</text>
+  </g>
+  <line class="arr" x1="330" y1="748" x2="330" y2="790" marker-end="url(#arrow)"/>
+  <line class="arr" x1="535" y1="432" x2="535" y2="790" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="40" y="900" width="600" height="480" rx="18"/>
+  <text class="th" x="62" y="928">单个 Query head 内部 · Q,K,V 均已取到该头</text>
+
+  <text class="t math" x="96" y="972" text-anchor="middle">Q · T×d</text>
+  <rect class="grid" x="60" y="990" width="72" height="84"/>
+  <path class="gridline" d="M78 990 V1074 M96 990 V1074 M114 990 V1074 M60 1004 H132 M60 1018 H132 M60 1032 H132 M60 1046 H132 M60 1060 H132"/>
+  <circle class="op" cx="190" cy="1032" r="18"/>
+  <text class="th" x="190" y="1032" text-anchor="middle" dominant-baseline="central">×</text>
+  <line class="arr" x1="132" y1="1032" x2="168" y2="1032" marker-end="url(#arrow)"/>
+
+  <text class="t math" x="284" y="972" text-anchor="middle">Kᵀ · d×T</text>
+  <rect class="grid" x="230" y="1004" width="108" height="56"/>
+  <path class="gridline" d="M248 1004 V1060 M266 1004 V1060 M284 1004 V1060 M302 1004 V1060 M320 1004 V1060 M230 1018 H338 M230 1032 H338 M230 1046 H338"/>
+  <line class="arr" x1="208" y1="1032" x2="226" y2="1032" marker-end="url(#arrow)"/>
+  <text class="th" x="386" y="1032" text-anchor="middle">=</text>
+  <line class="arr" x1="338" y1="1032" x2="366" y2="1032"/>
+
+  <text class="t math" x="498" y="960" text-anchor="middle">S=QKᵀ/√d · T×T</text>
+  <rect class="grid" x="450" y="978" width="96" height="96"/>
+  <path d="M450 978 L450 1074 L546 1074 Z" fill="var(--c-purple-fill)" stroke="none"/>
+  <path class="gridline" d="M466 978 V1074 M482 978 V1074 M498 978 V1074 M514 978 V1074 M530 978 V1074 M450 994 H546 M450 1010 H546 M450 1026 H546 M450 1042 H546 M450 1058 H546"/>
+  <text class="ts" x="522" y="1000" text-anchor="middle">−∞</text>
+  <text class="ts" x="476" y="1058" text-anchor="middle">j≤i</text>
+
+  <g class="c-coral">
+    <rect x="428" y="1120" width="140" height="48" rx="8"/>
+    <text class="t" x="498" y="1140" text-anchor="middle">Causal Mask + Softmax</text>
+    <text class="ts" x="498" y="1158" text-anchor="middle">P=softmax(S+M)</text>
+  </g>
+  <line class="arr" x1="498" y1="1074" x2="498" y2="1116" marker-end="url(#arrow)"/>
+
+  <text class="t math" x="102" y="1204" text-anchor="middle">P · T×T</text>
+  <rect class="grid" x="54" y="1222" width="96" height="96"/>
+  <path d="M54 1222 L54 1318 L150 1318 Z" fill="var(--c-teal-fill)" stroke="none"/>
+  <path class="gridline" d="M70 1222 V1318 M86 1222 V1318 M102 1222 V1318 M118 1222 V1318 M134 1222 V1318 M54 1238 H150 M54 1254 H150 M54 1270 H150 M54 1286 H150 M54 1302 H150"/>
+  <path class="arr" d="M428 1144 L102 1144 L102 1218" marker-end="url(#arrow)"/>
+
+  <circle class="op" cx="202" cy="1270" r="18"/>
+  <text class="th" x="202" y="1270" text-anchor="middle" dominant-baseline="central">×</text>
+  <line class="arr" x1="150" y1="1270" x2="180" y2="1270" marker-end="url(#arrow)"/>
+  <text class="t math" x="278" y="1204" text-anchor="middle">V · T×d</text>
+  <rect class="grid" x="242" y="1228" width="72" height="84"/>
+  <path class="gridline" d="M260 1228 V1312 M278 1228 V1312 M296 1228 V1312 M242 1242 H314 M242 1256 H314 M242 1270 H314 M242 1284 H314 M242 1298 H314"/>
+  <line class="arr" x1="220" y1="1270" x2="238" y2="1270" marker-end="url(#arrow)"/>
+  <text class="th" x="382" y="1270" text-anchor="middle">=</text>
+  <line class="arr" x1="314" y1="1270" x2="360" y2="1270"/>
+
+  <text class="t math" x="488" y="1204" text-anchor="middle">A=PV · T×d</text>
+  <rect class="grid" x="452" y="1228" width="72" height="84"/>
+  <path class="gridline" d="M470 1228 V1312 M488 1228 V1312 M506 1228 V1312 M452 1242 H524 M452 1256 H524 M452 1270 H524 M452 1284 H524 M452 1298 H524"/>
+  <line class="arr" x1="404" y1="1270" x2="448" y2="1270" marker-end="url(#arrow)"/>
+  <text class="ts math" x="340" y="1350" text-anchor="middle">对所有 H 头并行计算；A:(B,H,T,d) → transpose(1,2) → (B,T,Hd)</text>
+
+  <path class="arr" d="M125 748 L125 872 L96 872 L96 986" marker-end="url(#arrow)"/>
+  <path class="arr" d="M330 852 L330 878 L284 878 L284 1000" marker-end="url(#arrow)"/>
+  <path class="arr" d="M535 852 L610 852 L610 1180 L278 1180 L278 1224" marker-end="url(#arrow)"/>
+
+  <g class="c-purple">
+    <rect x="60" y="1430" width="180" height="58" rx="8"/>
+    <text class="t" x="150" y="1452" text-anchor="middle">Concat Heads · A</text>
+    <text class="ts" x="150" y="1473" text-anchor="middle">形状 (B,T,Hd)</text>
+  </g>
+  <g class="c-coral">
+    <rect x="400" y="1430" width="180" height="58" rx="8"/>
+    <text class="t" x="490" y="1452" text-anchor="middle">Elementwise Gate</text>
+    <text class="ts" x="490" y="1473" text-anchor="middle">σ(G) · 形状 (B,T,Hd)</text>
+  </g>
+  <path class="arr" d="M488 1312 L488 1398 L150 1398 L150 1426" marker-end="url(#arrow)"/>
+  <path class="leader" d="M210 495 L228 495 L228 292 L630 292 L630 1459 L584 1459" marker-end="url(#arrow)"/>
+
+  <circle class="op" cx="340" cy="1550" r="20"/>
+  <text class="th" x="340" y="1550" text-anchor="middle" dominant-baseline="central">⊙</text>
+  <path class="arr" d="M150 1488 L150 1520 L318 1544" marker-end="url(#arrow)"/>
+  <path class="arr" d="M490 1488 L490 1520 L362 1544" marker-end="url(#arrow)"/>
+
+  <g class="c-purple">
+    <rect x="250" y="1610" width="180" height="58" rx="8"/>
+    <text class="t" x="340" y="1632" text-anchor="middle">Wo · D×(Hd)</text>
+    <text class="ts" x="340" y="1653" text-anchor="middle">Y=[A⊙σ(G)]Woᵀ</text>
+  </g>
+  <line class="arr" x1="340" y1="1570" x2="340" y2="1606" marker-end="url(#arrow)"/>
+  <g class="c-gray">
+    <rect x="250" y="1710" width="180" height="48" rx="8"/>
+    <text class="t" x="340" y="1734" text-anchor="middle">输出 Y · (B,T,D)</text>
+  </g>
+  <line class="arr" x1="340" y1="1668" x2="340" y2="1706" marker-end="url(#arrow)"/>
+
+  <rect class="codebox" x="40" y="1800" width="600" height="246" rx="12"/>
+  <text class="th" x="62" y="1828">图内代码 · 与上方矩阵一一对应</text>
+  <text class="ts code" x="62" y="1856">q, gate = self.q_proj(x).view(B,T,self.n_head,2*self.head_dim).split(</text>
+  <text class="ts code" x="62" y="1877">    self.head_dim, dim=-1)</text>
+  <text class="ts code" x="62" y="1898">q = self.q_norm(q).transpose(1,2)</text>
+  <text class="ts code" x="62" y="1919">k = self.k_norm(self.k_proj(x).view(B,T,self.n_kv_head,self.head_dim)).transpose(1,2)</text>
+  <text class="ts code" x="62" y="1940">v = self.v_proj(x).view(B,T,self.n_kv_head,self.head_dim).transpose(1,2)</text>
+  <text class="ts code" x="62" y="1961">q, k = PartialRoPE.apply(q,cos,sin), PartialRoPE.apply(k,cos,sin)</text>
+  <text class="ts code" x="62" y="1982">k, v = repeat_kv(k,self.n_rep,dim=1), repeat_kv(v,self.n_rep,dim=1)</text>
+  <text class="ts code" x="62" y="2003">a = scaled_dot_product_attention(q,k,v,mask).transpose(1,2).reshape(B,T,-1)</text>
+  <text class="ts code" x="62" y="2024">return self.o_proj(a * torch.sigmoid(gate.reshape(B,T,-1)))</text>
+</svg>
+</body>
+</html>

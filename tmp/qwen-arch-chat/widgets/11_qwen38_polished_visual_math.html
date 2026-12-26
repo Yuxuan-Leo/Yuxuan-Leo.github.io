@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_polished_visual_math</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">美化并校正后的 Qwen3.8 全架构图</h2>
+<style>
+.qwrap{display:grid;gap:14px}.qcard{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:14px;min-width:0}.qhead{display:flex;align-items:center;gap:9px;margin-bottom:10px}.qnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;border-radius:12px;background:var(--bg-accent);color:var(--accent);font-size:12px}.qhead h3{font-size:16px;font-weight:500;margin:0}.qhead small{margin-left:auto;color:var(--text-muted)}.qcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qzone{border:1px solid var(--border);border-radius:var(--radius);padding:10px;background:var(--surface-2);min-width:0}.qzone h4{font-size:13px;font-weight:500;margin:0 0 8px}.qcard svg{display:block;width:100%;height:auto}.qe{fill:none;stroke:var(--border-strong);stroke-width:1.5}.qd{fill:none;stroke:var(--border-strong);stroke-width:1.3;stroke-dasharray:5 4}.qn rect{fill:var(--c-purple-fill);stroke:var(--c-purple-stroke)}.qn text{fill:var(--c-purple-text)}.qn.t rect{fill:var(--c-teal-fill);stroke:var(--c-teal-stroke)}.qn.t text{fill:var(--c-teal-text)}.qn.c rect{fill:var(--c-coral-fill);stroke:var(--c-coral-stroke)}.qn.c text{fill:var(--c-coral-text)}.qn.g rect{fill:var(--surface-1);stroke:var(--border-strong)}.qn.g text{fill:var(--text-primary)}.qt{font:12px var(--font-sans);text-anchor:middle}.qs{font:11px var(--font-sans);fill:var(--text-secondary);text-anchor:middle}.qmx{fill:var(--surface-1);stroke:var(--border-strong)}.qgl{stroke:var(--border);stroke-width:.75}.qeq{padding:8px 2px;color:var(--text-primary);font-size:15px;line-height:1.8}.qeq math{max-width:100%}.qcode{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 var(--font-mono);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin:8px 0 0}.qtags{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.qnote{font-size:12px;color:var(--text-secondary);margin:7px 0 0}.qloss{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:8px}.qlossitem{display:grid;gap:8px}.qlossitem .chip{text-align:center;padding:8px}.qsum{text-align:center;font-size:24px;color:var(--accent)}@media(max-width:620px){.qcols{grid-template-columns:1fr}.qhead small{display:none}.qloss{grid-template-columns:1fr}.qsum{transform:rotate(90deg)}}
+</style>
+<div class="qwrap">
+<section class="qcard"><div class="qhead"><span class="qnum">01</span><h3>输入与主干顺序</h3><small>文本 → IDs → 四层循环 → 两个输出分支</small></div>
+<svg viewBox="0 0 620 300" role="img"><title>输入与主干</title><desc>文本、BPE、嵌入、混合层组和输出分支。</desc><defs><marker id="pa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn g"><rect x="25" y="35" width="85" height="44" rx="8"/><text class="qt" x="67" y="57">原始文本</text></g><g class="qn"><rect x="150" y="35" width="85" height="44" rx="8"/><text class="qt" x="192" y="57">byte BPE</text></g><g class="qn g"><rect x="275" y="35" width="85" height="44" rx="8"/><text class="qt" x="317" y="57">Token IDs</text></g><g class="qn"><rect x="400" y="35" width="85" height="44" rx="8"/><text class="qt" x="442" y="57">Embedding</text></g><path class="qe" d="M110 57H146" marker-end="url(#pa1)"/><path class="qe" d="M235 57H271" marker-end="url(#pa1)"/><path class="qe" d="M360 57H396" marker-end="url(#pa1)"/>
+<g class="qn"><rect x="45" y="145" width="75" height="54" rx="7"/><rect x="135" y="145" width="75" height="54" rx="7"/><rect x="225" y="145" width="75" height="54" rx="7"/></g><g class="qn c"><rect x="315" y="145" width="75" height="54" rx="7"/></g><text class="qt" x="82" y="172">GDN</text><text class="qt" x="172" y="172">GDN</text><text class="qt" x="262" y="172">GDN</text><text class="qt" x="352" y="172">Attention</text><text class="qs" x="217" y="220">重复至 L 层</text>
+<path class="qe" d="M442 79V112H82V141" marker-end="url(#pa1)"/><path class="qe" d="M120 172H131" marker-end="url(#pa1)"/><path class="qe" d="M210 172H221" marker-end="url(#pa1)"/><path class="qe" d="M300 172H311" marker-end="url(#pa1)"/>
+<g class="qn t"><rect x="445" y="145" width="130" height="54" rx="7"/><text class="qt" x="510" y="167">Final ZC-Norm</text><text class="qs" x="510" y="185">得到主干 h</text></g><path class="qe" d="M390 172H441" marker-end="url(#pa1)"/>
+<g class="qn g"><rect x="110" y="255" width="130" height="34" rx="7"/><text class="qs" x="175" y="276">主 LM Head</text></g><g class="qn c"><rect x="385" y="255" width="130" height="34" rx="7"/><text class="qs" x="450" y="276">MTP · 训练分支</text></g><path class="qe" d="M510 199V232H175V251" marker-end="url(#pa1)"/><path class="qe" d="M510 232H450V251" marker-end="url(#pa1)"/>
+</svg>
+<div class="qeq"><math display="block"><msub><mi>type</mi><mi>i</mi></msub><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd><mi>FullAttention</mi></mtd><mtd><mtext>若 </mtext><mo>(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>mod</mi><mn>4</mn><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd><mi>GatedDeltaNet</mi></mtd><mtd><mtext>其他层</mtext></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">\mathrm{type}_i=\begin{cases}\mathrm{FullAttention},&(i+1)\bmod4=0\\\mathrm{GatedDeltaNet},&\text{otherwise}\end{cases}</annotation></math></div>
+<pre class="qcode">h = embedding(token_ids)
+for layer in layers: h = layer(h)       # GDN, GDN, GDN, Attention
+h = final_zero_centered_rmsnorm(h)</pre></section>
+
+<section class="qcard"><div class="qhead"><span class="qnum">02</span><h3>Gated DeltaNet</h3><small>每 4 层中的前 3 层</small></div><div class="qcols"><div class="qzone"><h4>A · 输入投影与控制门</h4>
+<svg viewBox="0 0 280 260" role="img"><title>GDN 投影</title><desc>QKV 卷积以及 z beta g 分支。</desc><defs><marker id="pa2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn g"><rect x="90" y="10" width="100" height="36" rx="7"/><text class="qt" x="140" y="32">输入 x</text></g><g class="qn"><rect x="90" y="70" width="100" height="36" rx="7"/><text class="qt" x="140" y="92">Wqkv</text></g><g class="qn"><rect x="90" y="125" width="100" height="44" rx="7"/><text class="qs" x="140" y="144">Causal DWConv</text><text class="qs" x="140" y="160">K=4 → SiLU</text></g>
+<path class="qe" d="M140 46V66" marker-end="url(#pa2)"/><path class="qe" d="M140 106V121" marker-end="url(#pa2)"/>
+<g class="qn"><rect x="15" y="200" width="60" height="36" rx="6"/><rect x="110" y="200" width="60" height="36" rx="6"/><rect x="205" y="200" width="60" height="36" rx="6"/></g><text class="qt" x="45" y="222">q</text><text class="qt" x="140" y="222">k</text><text class="qt" x="235" y="222">v</text><path class="qe" d="M140 169V185H45V196" marker-end="url(#pa2)"/><path class="qe" d="M140 185V196" marker-end="url(#pa2)"/><path class="qe" d="M140 185H235V196" marker-end="url(#pa2)"/>
+<g class="qn t"><rect x="5" y="70" width="65" height="30" rx="6"/><rect x="210" y="70" width="65" height="30" rx="6"/><rect x="210" y="125" width="65" height="30" rx="6"/></g><text class="qs" x="37" y="89">z</text><text class="qs" x="242" y="89">β</text><text class="qs" x="242" y="144">g</text><path class="qd" d="M90 32H37V66" marker-end="url(#pa2)"/><path class="qd" d="M190 32H242V66" marker-end="url(#pa2)"/><path class="qd" d="M242 32V121" marker-end="url(#pa2)"/>
+</svg></div><div class="qzone"><h4>B · 状态矩阵更新</h4>
+<svg viewBox="0 0 280 260" role="img"><title>GDN 状态更新</title><desc>遗忘、旧值读取、误差外积和输出。</desc><defs><marker id="pa3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<rect class="qmx" x="15" y="35" width="62" height="62"/><path class="qgl" d="M35 35V97M56 35V97M15 56H77M15 76H77"/><text class="qs" x="46" y="116">Sₜ₋₁</text><g class="qn t"><rect x="105" y="48" width="62" height="36" rx="6"/><text class="qt" x="136" y="70">×α</text></g><rect class="qmx" x="200" y="35" width="62" height="62"/><path class="qgl" d="M220 35V97M241 35V97M200 56H262M200 76H262"/><text class="qs" x="231" y="116">S̃</text>
+<path class="qe" d="M77 66H101" marker-end="url(#pa3)"/><path class="qe" d="M167 66H196" marker-end="url(#pa3)"/>
+<g class="qn c"><rect x="65" y="145" width="150" height="40" rx="7"/><text class="qs" x="140" y="165">βk(v−S̃ᵀk)ᵀ</text></g><circle class="qmx" cx="140" cy="220" r="18"/><text class="qt" x="140" y="220" dominant-baseline="central">+</text><path class="qe" d="M231 97V125H140V181" marker-end="url(#pa3)"/><path class="qe" d="M140 185V198" marker-end="url(#pa3)"/><path class="qd" d="M158 220H250V66H266" marker-end="url(#pa3)"/>
+</svg></div></div>
+<div class="qeq"><math display="block"><mover><mi>S</mi><mo>~</mo></mover><msub><mo>=</mo><mi>t</mi></msub><msub><mi>α</mi><mi>t</mi></msub><msub><mi>S</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi>S</mi><mi>t</mi></msub><mo>=</mo><msub><mover><mi>S</mi><mo>~</mo></mover><mi>t</mi></msub><mo>+</mo><msub><mi>β</mi><mi>t</mi></msub><msub><mi>k</mi><mi>t</mi></msub><msup><mrow><mo>(</mo><msub><mi>v</mi><mi>t</mi></msub><mo>−</mo><msup><msub><mover><mi>S</mi><mo>~</mo></mover><mi>t</mi></msub><mi>T</mi></msup><msub><mi>k</mi><mi>t</mi></msub><mo>)</mo></mrow><mi>T</mi></msup><annotation encoding="application/x-tex">\widetilde S_t=\alpha_tS_{t-1},\qquad S_t=\widetilde S_t+\beta_tk_t(v_t-\widetilde S_t^Tk_t)^T</annotation></math></div>
+<div class="qeq"><math display="block"><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><mi>U</mi><mo>−</mo><mi>W</mi><mi>S</mi><mo>,</mo><mspace width="1em"/><msub><mi>O</mi><mi>n</mi></msub><mo>=</mo><msub><mi>Q</mi><mi>d</mi></msub><mi>S</mi><mo>+</mo><mi>P</mi><msub><mi>V</mi><mi>n</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mi>Γ</mi><mi>S</mi><mo>+</mo><msup><msub><mi>K</mi><mi>d</mi></msub><mi>T</mi></msup><msub><mi>V</mi><mi>n</mi></msub><annotation encoding="application/x-tex">V_n=U-WS,\quad O_n=Q_dS+PV_n,\quad S_n=\Gamma S+K_d^TV_n</annotation></math></div>
+<pre class="qcode">A = (((beta*K) @ K.T) * D).tril(-1)
+U = inv(I+A) @ (beta*V)
+output = GatedRMSNorm(o, z)  # RMSNorm(o) * w * SiLU(z)
+output = out_proj(output)</pre></section>
+
+<section class="qcard"><div class="qhead"><span class="qnum">03</span><h3>Gated Attention</h3><small>每 4 层中的最后 1 层</small></div>
+<svg viewBox="0 0 620 350" role="img"><title>Gated Attention 数据流</title><desc>QKV 和 Gate 投影、位置处理、因果注意力与输出门。</desc><defs><marker id="pa4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn g"><rect x="25" y="70" width="65" height="42" rx="7"/><text class="qt" x="57" y="92">X</text></g><g class="qn"><rect x="135" y="25" width="90" height="40" rx="7"/><rect x="135" y="85" width="90" height="40" rx="7"/><rect x="135" y="145" width="90" height="40" rx="7"/></g><text class="qt" x="180" y="48">Q + Gate</text><text class="qt" x="180" y="108">K</text><text class="qt" x="180" y="168">V</text><path class="qe" d="M90 91H110V45H131" marker-end="url(#pa4)"/><path class="qe" d="M110 91V105H131" marker-end="url(#pa4)"/><path class="qe" d="M110 91V165H131" marker-end="url(#pa4)"/>
+<g class="qn t"><rect x="275" y="25" width="115" height="40" rx="7"/><rect x="275" y="85" width="115" height="40" rx="7"/></g><text class="qs" x="332" y="45">Q：Norm + RoPE</text><text class="qs" x="332" y="105">K：Norm + RoPE</text><g class="qn"><rect x="275" y="145" width="115" height="40" rx="7"/><text class="qs" x="332" y="165">V：GQA repeat</text></g><g class="qn c"><rect x="450" y="25" width="110" height="40" rx="7"/><text class="qs" x="505" y="45">sigmoid(Gate)</text></g>
+<path class="qe" d="M225 45H271" marker-end="url(#pa4)"/><path class="qe" d="M225 105H271" marker-end="url(#pa4)"/><path class="qe" d="M225 165H271" marker-end="url(#pa4)"/><path class="qe" d="M225 45H505V21" marker-end="url(#pa4)"/>
+<rect class="qmx" x="70" y="245" width="70" height="70"/><path d="M70 245L70 315L140 315Z" fill="var(--c-purple-fill)"/><path class="qgl" d="M93 245V315M117 245V315M70 268H140M70 292H140"/><text class="qs" x="105" y="334">P：因果概率</text><rect class="qmx" x="205" y="250" width="50" height="60"/><path class="qgl" d="M230 250V310M205 280H255"/><text class="qs" x="230" y="334">V</text><g class="qn"><rect x="330" y="255" width="70" height="44" rx="7"/><text class="qt" x="365" y="277">A=PV</text></g><g class="qn c"><rect x="450" y="255" width="110" height="44" rx="7"/><text class="qt" x="505" y="277">A⊙σ(G)→Wo</text></g>
+<path class="qe" d="M140 280H201" marker-end="url(#pa4)"/><path class="qe" d="M255 280H326" marker-end="url(#pa4)"/><path class="qe" d="M400 277H446" marker-end="url(#pa4)"/><path class="qd" d="M505 65V225H480V251" marker-end="url(#pa4)"/>
+</svg>
+<div class="qeq"><math display="block"><mi>P</mi><mo>=</mo><mi>softmax</mi><mrow><mo>(</mo><mfrac><msup><mi>QK</mi><mi>T</mi></msup><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/><mi>Y</mi><mo>=</mo><msub><mi>W</mi><mi>o</mi></msub><mrow><mo>[</mo><mi>merge</mi><mo>(</mo><mi>P</mi><mi>V</mi><mo>)</mo><mo>⊙</mo><mi>σ</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>]</mo></mrow><annotation encoding="application/x-tex">P=\operatorname{softmax}(\frac{QK^T}{\sqrt{d_h}}+M),\qquad Y=W_o[\operatorname{merge}(PV)\odot\sigma(G)]</annotation></math></div>
+<div class="qeq"><math display="block"><msub><mi>x</mi><mrow><mi>r</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>←</mo><msub><mi>x</mi><mrow><mi>r</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>⊙</mo><mi>cos</mi><mo>+</mo><mi>rotateHalf</mi><mo>(</mo><msub><mi>x</mi><mrow><mi>r</mi><mi>o</mi><mi>t</mi></mrow></msub><mo>)</mo><mo>⊙</mo><mi>sin</mi><annotation encoding="application/x-tex">x_{rot}\leftarrow x_{rot}\odot\cos+\operatorname{rotateHalf}(x_{rot})\odot\sin</annotation></math></div>
+<pre class="qcode">q, gate = q_proj(x).view(B,T,H,2*d).split(d, dim=-1)
+q, k = rope(q_norm(q)), rope(k_norm(k))   # only first 25% dims
+k, v = repeat_kv(k), repeat_kv(v)
+y = o_proj(merge(attention(q,k,v)) * sigmoid(gate))</pre></section>
+
+<section class="qcard"><div class="qhead"><span class="qnum">04</span><h3>FFN：Dense 与 Sparse MoE 二选一</h3><small>不是串联关系</small></div><div class="qcols"><div class="qzone"><h4>分支 A · Dense SwiGLU</h4>
+<svg viewBox="0 0 280 210" role="img"><title>Dense SwiGLU</title><desc>两个投影分支门控相乘后投影。</desc><defs><marker id="pa5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn"><rect x="15" y="25" width="75" height="38" rx="7"/><rect x="15" y="95" width="75" height="38" rx="7"/></g><text class="qt" x="52" y="48">W₁x</text><text class="qt" x="52" y="118">W₃x</text><g class="qn t"><rect x="110" y="25" width="60" height="38" rx="7"/><text class="qs" x="140" y="48">SiLU</text></g><circle class="qmx" cx="140" cy="114" r="17"/><text class="qt" x="140" y="114" dominant-baseline="central">⊙</text><g class="qn"><rect x="195" y="65" width="65" height="40" rx="7"/><text class="qt" x="227" y="88">W₂</text></g>
+<path class="qe" d="M90 44H106" marker-end="url(#pa5)"/><path class="qe" d="M90 114H119" marker-end="url(#pa5)"/><path class="qe" d="M140 63V93" marker-end="url(#pa5)"/><path class="qe" d="M157 114H180V85H191" marker-end="url(#pa5)"/>
+</svg><div class="qeq"><math display="block"><mi>FFN</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>SiLU</mi><mo>(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>)</mo><mo>⊙</mo><msub><mi>W</mi><mn>3</mn></msub><mi>x</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">\operatorname{FFN}(x)=W_2(\operatorname{SiLU}(W_1x)\odot W_3x)</annotation></math></div></div>
+<div class="qzone"><h4>分支 B · Sparse MoE + Shared Expert</h4>
+<svg viewBox="0 0 280 210" role="img"><title>Sparse MoE</title><desc>路由专家加权和与共享专家门控相加。</desc><defs><marker id="pa6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn"><rect x="10" y="25" width="75" height="40" rx="7"/><text class="qs" x="47" y="47">Router</text></g><g class="qn c"><rect x="10" y="85" width="75" height="40" rx="7"/><text class="qs" x="47" y="107">Top-k</text></g><g class="qn"><rect x="115" y="15" width="70" height="32" rx="6"/><rect x="115" y="57" width="70" height="32" rx="6"/></g><text class="qs" x="150" y="35">Expert 1</text><text class="qs" x="150" y="77">Expert 2</text><g class="qn t"><rect x="105" y="125" width="90" height="38" rx="7"/><text class="qs" x="150" y="147">Shared</text></g><circle class="qmx" cx="235" cy="95" r="18"/><text class="qt" x="235" y="95" dominant-baseline="central">+</text>
+<path class="qe" d="M47 65V81" marker-end="url(#pa6)"/><path class="qe" d="M85 105L111 35" marker-end="url(#pa6)"/><path class="qe" d="M85 105L111 73" marker-end="url(#pa6)"/><path class="qd" d="M85 105L101 144" marker-end="url(#pa6)"/><path class="qe" d="M185 31L219 85" marker-end="url(#pa6)"/><path class="qe" d="M185 73L215 89" marker-end="url(#pa6)"/><path class="qe" d="M195 144L225 109" marker-end="url(#pa6)"/>
+</svg><div class="qeq"><math display="block"><mi>y</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>e</mi><mo>∈</mo><mi>TopK</mi></mrow></munder><msub><mover><mi>w</mi><mo>~</mo></mover><mi>e</mi></msub><msub><mi>E</mi><mi>e</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mrow><mi>s</mi><mi>g</mi></mrow></msub><mi>x</mi><mo>)</mo><mo>⊙</mo><msub><mi>E</mi><mrow><mi>s</mi><mi>h</mi><mi>a</mi><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><annotation encoding="application/x-tex">y=\sum_{e\in\mathrm{TopK}}\widetilde w_eE_e(x)+\sigma(W_{sg}x)\odot E_{shared}(x)</annotation></math></div></div></div>
+<div class="qeq"><math display="block"><msub><mi>L</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub><mo>=</mo><mi>E</mi><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>f</mi><mi>e</mi></msub><msub><mi>P</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\mathcal L_{aux}=E\sum_e f_eP_e</annotation></math></div>
+<pre class="qcode">p = softmax(router(x))                  # over all E experts
+w, idx = topk(p, k); w = w / sum(w)      # renormalize selected experts
+y = weighted_expert_sum + sigmoid(shared_gate(x)) * shared_expert(x)
+# MoE example in the article: E=256, top-k=8, plus 1 shared expert</pre></section>
+
+<section class="qcard"><div class="qhead"><span class="qnum">05</span><h3>主输出与 MTP：从同一个 h 分出两条并行路径</h3><small>MTP 不在主 LM Head 之后串联</small></div>
+<svg viewBox="0 0 620 360" role="img"><title>主输出与 MTP 并行分支</title><desc>主干状态分别进入主语言模型头和 MTP 模块。</desc><defs><marker id="pa7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--border-strong)"/></marker></defs>
+<g class="qn t"><rect x="30" y="135" width="110" height="50" rx="8"/><text class="qt" x="85" y="157">主干 h</text><text class="qs" x="85" y="175">已 Final Norm</text></g><circle class="qmx" cx="185" cy="160" r="6"/>
+<g class="qn"><rect x="245" y="45" width="105" height="44" rx="7"/><text class="qt" x="297" y="67">LM Head</text></g><g class="qn g"><rect x="420" y="45" width="150" height="44" rx="7"/><text class="qt" x="495" y="67">Main logits → xₜ₊₁</text></g><path class="qe" d="M140 160H185V67H241" marker-end="url(#pa7)"/><path class="qe" d="M350 67H416" marker-end="url(#pa7)"/>
+<g class="qn t"><rect x="225" y="225" width="95" height="40" rx="7"/><rect x="225" y="290" width="95" height="40" rx="7"/></g><text class="qs" x="272" y="245">Norm(hₜ)</text><text class="qs" x="272" y="310">Norm(E(xₜ₊₁))</text><g class="qn"><rect x="365" y="245" width="90" height="44" rx="7"/><text class="qs" x="410" y="267">Concat + FC</text></g><g class="qn c"><rect x="490" y="245" width="100" height="44" rx="7"/><text class="qs" x="540" y="267">Full Decoder</text></g>
+<path class="qe" d="M185 160V245H221" marker-end="url(#pa7)"/><path class="qd" d="M85 185V310H221" marker-end="url(#pa7)"/><path class="qe" d="M320 245H340V267H361" marker-end="url(#pa7)"/><path class="qe" d="M320 310H340V267H361" marker-end="url(#pa7)"/><path class="qe" d="M455 267H486" marker-end="url(#pa7)"/>
+<path class="qd" d="M540 245V205H297V93" marker-end="url(#pa7)"/><text class="qs" x="455" y="198">共享 LM Head → xₜ₊₂</text>
+</svg>
+<div class="qeq"><math display="block"><msub><mi>u</mi><mi>t</mi></msub><mo>=</mo><mi>FC</mi><mrow><mo>[</mo><msub><mi>N</mi><mi>e</mi></msub><mo>(</mo><mi>E</mi><mo>(</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>)</mo><mo>∥</mo><msub><mi>N</mi><mi>h</mi></msub><mo>(</mo><msub><mi>h</mi><mi>t</mi></msub><mo>)</mo><mo>]</mo></mrow><annotation encoding="application/x-tex">u_t=\operatorname{FC}[N_e(E(x_{t+1}))\,\|\,N_h(h_t)]</annotation></math></div>
+<pre class="qcode">main_logits = lm_head(h)                       # predicts x[t+1]
+u = fc(cat(norm_e(E(x[t+1])), norm_h(h[t])))  # embedding first, hidden second
+mtp_hidden = final_norm(full_decoder(u))
+mtp_logits = lm_head(mtp_hidden)               # predicts x[t+2]</pre></section>
+
+<section class="qcard"><div class="qhead"><span class="qnum">06</span><h3>总损失与训练步骤</h3><small>三路独立计算后再求和</small></div><div class="qcols"><div class="qzone"><h4>损失合流</h4><div class="qloss"><div class="qlossitem"><span class="chip">Main CE · next token</span><span class="chip">MTP CE · mean × 0.3</span><span class="chip">MoE Aux × 0.001</span></div><div class="qsum">→</div><div class="qlossitem"><span class="chip">Total Loss</span><span class="chip">Backward</span><span class="chip">Clip + AdamW</span></div></div></div><div class="qzone"><h4>参数与验收</h4><div class="qtags"><span class="chip">init σ=0.02</span><span class="chip">β=(0.9,0.95)</span><span class="chip">clip=1.0</span><span class="chip">Embedding ↮ LM Head</span></div><p class="qnote">Weight decay：ZC-Norm；排除 A_log、dt_bias、GatedRMSNorm.weight。</p><p class="qnote">对拍顺序：Recurrent → Chunk 边界 → MoE/MTP → Backward → HF/Resume。</p></div></div>
+<div class="qeq"><math display="block"><mi>L</mi><mo>=</mo><msub><mi>L</mi><mrow><mi>m</mi><mi>a</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><mn>0.3</mn><mo>·</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>L</mi><mrow><mi>M</mi><mi>T</mi><mi>P</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><msub><mn>1</mn><mrow><mi>M</mi><mi>o</mi><mi>E</mi></mrow></msub><mo>·</mo><mn>0.001</mn><mo>·</mo><msub><mi>L</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal L=\mathcal L_{main}+0.3\frac1M\sum_{k=1}^{M}\mathcal L_{MTP,k}+\mathbf1_{MoE}\cdot0.001\mathcal L_{aux}</annotation></math></div>
+<pre class="qcode">loss = main_ce + 0.3 * mean(mtp_ce)
+if use_moe: loss += 0.001 * router_aux
+loss.backward()
+clip_grad_norm_(parameters, 1.0)
+optimizer.step()</pre><p class="qnote">复现边界：纯文本；未实现视觉、多模态 mRoPE、推理 cache、MTP 投机解码、融合 kernel、高效 MoE 与后训练。</p></section>
+</div>
+</body>
+</html>

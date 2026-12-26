@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>generate_microbatch_line_by_line</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">逐行动画演示微批切分、分词、模型生成、序列补齐以及注意力和动作掩码构造</h2>
+<style>
+.gm-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.9fr);gap:12px;align-items:start}
+.gm-top{display:flex;justify-content:space-between;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+.gm-code{margin:0;font:11px/1.65 var(--font-mono);white-space:pre-wrap;word-break:break-word}
+.gm-line{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;padding:2px 4px;border-radius:4px;color:var(--text-secondary)}
+.gm-active{background:var(--bg-accent);color:var(--text-primary)}
+.gm-box{padding:10px;border:1px solid var(--border);border-radius:8px;margin:8px 0}
+.gm-flow{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.gm-pill{padding:7px 9px;border:1px solid var(--c-purple-stroke);border-radius:6px;background:var(--c-purple-fill);color:var(--c-purple-text);font:12px var(--font-mono)}
+.gm-tensor{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.gm-arrow{color:var(--text-muted)}
+.gm-bar{display:flex;gap:3px;margin:8px 0}
+.gm-seg{padding:8px 4px;border:1px solid var(--border);border-radius:5px;text-align:center;font:11px var(--font-mono);flex:1;min-width:0}
+.gm-var{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:5px 2px;border-bottom:1px solid var(--border);font-size:12px}
+.gm-pop{animation:gm-in .25s ease-out}
+@keyframes gm-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.gm-wrap{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.gm-pop{animation:none}}
+</style>
+<div class="gm-wrap">
+  <div class="card">
+    <div class="gm-top">
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><button id="gm-else" class="primary">提前 EOS：else</button><button id="gm-if">达到上限：if</button></div>
+      <span id="gm-status" class="muted" style="font-size:12px">逐行执行</span>
+    </div>
+    <p id="gm-title" style="font-weight:500;margin:0 0 4px"></p>
+    <p id="gm-desc" class="muted" style="margin:0;font-size:13px"></p>
+    <div id="gm-view" class="gm-pop"></div>
+    <div id="gm-vars" style="margin-top:8px"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:11px"><button id="gm-prev">上一行</button><button id="gm-play" class="primary">暂停</button><button id="gm-next">下一行</button><button id="gm-restart">重新开始</button></div>
+  </div>
+  <div class="card">
+    <div class="gm-top"><span class="chip">当前源码</span><span class="chip">256 + 50 = 306</span></div>
+    <pre id="gm-code" class="gm-code"></pre>
+  </div>
+</div>
+<script>
+var codeLines=[
+"for i in range(0, len(all_prompts), micro_rollout_batch_size):",
+"    prompts = all_prompts[i:i + micro_rollout_batch_size]",
+"    inputs = actor_tokenizer(prompts, padding='max_length', max_length=256, truncation=True, return_tensors='pt')",
+"    input_ids = inputs['input_ids']",
+"    seqs = model.generate(**inputs.to(device), max_new_tokens=50, eos_token_id=eos_token_id, pad_token_id=pad_token_id)",
+"    if seqs.size(1) >= max_new_tokens + max_length:",
+"        seqs = seqs[:, :max_new_tokens + max_length]",
+"    else:",
+"        seqs = torch.cat([seqs, torch.full(..., fill_value=pad_token_id, ...)], dim=1)",
+"    attention_mask = seqs.ne(pad_token_id).to(dtype=torch.long)",
+"    ans = seqs[:, input_ids.size(1):]",
+"    action_mask = ans.ne(pad_token_id).to(dtype=torch.long)"
+];
+var scenario='else',current=0,playing=false,last=0,raf=0;
+var view=document.getElementById('gm-view'),varsEl=document.getElementById('gm-vars'),playBtn=document.getElementById('gm-play');
+function pill(t,tensor){return '<span class="gm-pill '+(tensor?'gm-tensor':'')+'">'+t+'</span>'}
+function arrow(){return '<span class="gm-arrow">→</span>'}
+function box(title,body){return '<div class="gm-box"><div class="muted" style="font-size:12px">'+title+'</div><div style="margin-top:6px">'+body+'</div></div>'}
+function bar(items){return '<div class="gm-bar">'+items.map(function(x){return '<span class="gm-seg '+(x[2]?'gm-pill gm-tensor':'')+'" style="flex:'+x[1]+'">'+x[0]+'</span>'}).join('')+'</div>'}
+function variable(k,v){return '<div class="gm-var"><code>'+k+'</code><span>'+v+'</span></div>'}
+function baseVars(){return variable('len(all_prompts)','16')+variable('micro_rollout_batch_size','2')+variable('max_length','256')+variable('max_new_tokens','50')}
+function makeSteps(){
+ var early=scenario==='else',width=early?280:306;
+ return [
+ {t:'第 1 行：确定微批起点',d:'range(0, 16, 2) 依次产生 0、2、4……14。',l:[0],v:box('本轮取 i = 0','<div class="gm-flow">'+[0,2,4,6,8,10,12,14].map(function(x){return pill('i='+x,x===0)}).join('')+'</div>'),s:baseVars()+variable('i','0')},
+ {t:'第 2 行：切出两个 Prompt',d:'all_prompts[0:2] 不包含下标 2，所以得到 [P0, P0]。',l:[1],v:box('prompts = all_prompts[0:2]','<div class="gm-flow">'+pill('P0')+pill('P0')+arrow()+pill('batch = 2',true)+'</div>'),s:baseVars()+variable('prompts.length','2')},
+ {t:'第 3 行：编码并左填充到 256',d:'return_tensors=pt 返回 PyTorch 张量，同时得到 input_ids 和 attention_mask。',l:[2],v:box('两条字符串 → inputs','<div class="gm-flow">'+pill('[P0, P0]')+arrow()+pill('input_ids [2,256]',true)+pill('mask [2,256]',true)+'</div>'+bar([['左侧 PAD',1],['真实 Prompt',2,true]])),s:baseVars()+variable('input_ids.shape','[2,256]')+variable('attention_mask.shape','[2,256]')},
+ {t:'第 4 行：单独引用 input_ids',d:'这里主要为了后面读取 input_ids.size(1)，也就是 256。',l:[3],v:box('input_ids = inputs[input_ids]','<div class="gm-flow">'+pill('shape = [2,256]',true)+pill('size(1) = 256',true)+'</div>'),s:baseVars()+variable('input_ids.size(1)','256')},
+ {t:'第 5 行：模型生成回答',d:early?'示例中两条序列都提前结束：新增 24 个位置，所以返回宽度为 280。':'示例中达到生成上限：新增 50 个位置，所以返回宽度为 306。',l:[4],v:box('model.generate 返回 seqs',bar([['Prompt 256',256],['新增 '+(early?24:50),early?24:50,true]])+'<div class="gm-flow">'+pill('seqs.shape = [2,'+width+']',true)+'</div>'),s:baseVars()+variable('seqs.shape','[2,'+width+']')+variable('设备','seqs.device')},
+ {t:'第 6 行：判断是否已经达到 306',d:early?'280 >= 306 为 False，因此进入 else。':'306 >= 306 为 True，因此执行 if 分支。',l:[5],v:box('条件判断','<div class="gm-flow">'+pill(width+' >= 306')+arrow()+pill(early?'False → else':'True → if',true)+'</div>'),s:baseVars()+variable('seqs.size(1)',width)+variable('目标宽度','306')},
+ early?{t:'else：计算需要补多少 PAD',d:'目标宽度 306，当前宽度 280，因此需要在右侧补 26 列。',l:[7,8],v:box('torch.full 的形状','<div class="gm-flow">'+pill('batch = 2')+pill('306 - 280 = 26')+arrow()+pill('PAD [2,26]',true)+'</div>'),s:baseVars()+variable('seqs.shape','[2,280]')+variable('pad.shape','[2,26]')}: 
+ {t:'if 分支：截断到 306',d:'当前恰好就是 306，所以切片后形状不变。',l:[6],v:box('seqs[:, :306]','<div class="gm-flow">'+pill('[2,306]',true)+arrow()+pill('[2,306]',true)+'</div>'),s:baseVars()+variable('seqs.shape','[2,306]')},
+ early?{t:'else：沿列维拼接 PAD',d:'dim=1 表示按列拼接，最终每条序列都是 306 个位置。',l:[8],v:box('torch.cat(..., dim=1)','<div class="gm-flow">'+pill('[2,280]',true)+pill('+')+pill('[2,26]',true)+arrow()+pill('[2,306]',true)+'</div>'+bar([['Prompt 256',256],['新增 24',24,true],['右补 PAD 26',26]])),s:baseVars()+variable('seqs.shape','[2,306]')}: 
+ {t:'else 分支被跳过',d:'因为 if 条件为 True，不会执行右侧补 PAD。',l:[7,8],v:box('当前分支结果','<div class="gm-flow">'+pill('不执行 else')+arrow()+pill('seqs 仍为 [2,306]',true)+'</div>'),s:baseVars()+variable('seqs.shape','[2,306]')},
+ {t:'构造 attention_mask',d:'seqs 中不等于 PAD 的位置为 1，左侧和右侧的 PAD 都为 0。',l:[9],v:box('attention_mask = seqs.ne(pad_token_id)',bar([['左 PAD：0',1],['真实内容：1',3,true],(early?['右 PAD：0',1]:['新生成：1',1,true])])+'<div class="gm-flow">'+pill('shape = [2,306]',true)+pill('dtype = long',true)+'</div>'),s:baseVars()+variable('attention_mask.shape','[2,306]')},
+ {t:'切出回答区域 ans',d:'input_ids.size(1)=256，所以只保留第 256 列之后的 50 列。',l:[10],v:box('ans = seqs[:, 256:]',bar([['丢弃 Prompt 256',256],['保留回答 50',50,true]])+'<div class="gm-flow">'+pill('[2,306]',true)+arrow()+pill('ans [2,50]',true)+'</div>'),s:baseVars()+variable('ans.shape','[2,50]')},
+ {t:'构造 action_mask',d:early?'回答区域前 24 个位置为有效动作，后 26 个补齐位置为 0。':'本例达到生成上限，50 个生成位置都保留为有效动作。',l:[11],v:box('action_mask = ans.ne(pad_token_id)',bar(early?[['有效动作 24：1',24,true],['PAD 26：0',26]]:[['有效动作 50：1',50,true]])+'<div class="gm-flow">'+pill('shape = [2,50]',true)+pill('dtype = long',true)+'</div>'),s:baseVars()+variable('action_mask.shape','[2,50]')},
+ {t:'本微批处理完成',d:'随后进入 Samples 封装；再取 i=2，直到 i=14 的微批全部完成。',l:[0],v:box('本段最终得到','<div class="gm-flow">'+pill('seqs [2,306]',true)+pill('attention_mask [2,306]',true)+pill('action_mask [2,50]',true)+'</div>'),s:baseVars()+variable('下一轮 i','2')+variable('微批总数','8')}
+ ];
+}
+var steps=makeSteps();
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function renderCode(active){var h='';for(var i=0;i<codeLines.length;i++)h+='<div class="gm-line '+(active.indexOf(i)>=0?'gm-active':'')+'"><span>'+(i+1)+'</span><span>'+esc(codeLines[i])+'</span></div>';document.getElementById('gm-code').innerHTML=h}
+function show(){var s=steps[current];document.getElementById('gm-title').textContent=(current+1)+' / '+steps.length+' · '+s.t;document.getElementById('gm-desc').textContent=s.d;view.innerHTML=s.v;view.classList.remove('gm-pop');void view.offsetWidth;view.classList.add('gm-pop');varsEl.innerHTML=s.s;renderCode(s.l);playBtn.textContent=playing?'暂停':'播放';document.getElementById('gm-status').textContent=playing?'正在逐行播放':'可单步查看';document.getElementById('gm-else').classList.toggle('primary',scenario==='else');document.getElementById('gm-if').classList.toggle('primary',scenario==='if')}
+function stop(){playing=false;last=0;if(raf)cancelAnimationFrame(raf);raf=0;show()}
+function frame(ts){if(!playing)return;if(!last)last=ts;if(ts-last>=1200){last=ts;if(current<steps.length-1){current++;show()}else{stop();return}}raf=requestAnimationFrame(frame)}
+function setScenario(x){stop();scenario=x;steps=makeSteps();current=0;show()}
+playBtn.onclick=function(){if(playing){stop();return}if(current===steps.length-1)current=0;playing=true;last=0;show();raf=requestAnimationFrame(frame)};
+document.getElementById('gm-prev').onclick=function(){stop();current=(current+steps.length-1)%steps.length;show()};
+document.getElementById('gm-next').onclick=function(){stop();current=(current+1)%steps.length;show()};
+document.getElementById('gm-restart').onclick=function(){stop();current=0;show()};
+document.getElementById('gm-else').onclick=function(){setScenario('else')};document.getElementById('gm-if').onclick=function(){setScenario('if')};
+show();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){playing=true;show();raf=requestAnimationFrame(frame)}
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gae_plain_intermediate_process</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">通俗例子动画：展示 GAE 如何从最后一步倒推回第一步，逐步算出每步的惊喜值与复盘真值</h2>
+<style>
+.gpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gpi-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 24px minmax(0,.8fr);gap:4px;align-items:center;margin:14px 0}
+.gpi-box{padding:10px 6px;border:1px solid var(--border);border-radius:10px;text-align:center;background:var(--surface-1);transition:transform .25s ease,opacity .25s ease}
+.gpi-active{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);transform:translateY(-4px)}
+.gpi-pad{background:var(--surface-2);opacity:.75}
+.gpi-link{text-align:center;font:11px var(--font-mono);color:var(--text-muted)}
+.gpi-link-on{color:var(--c-teal-text);font-weight:500}
+.gpi-word{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+.gpi-in{display:block;font:11px var(--font-mono);color:var(--text-muted);line-height:1.5}
+.gpi-out{display:block;font:500 12px var(--font-mono);color:var(--c-teal-text);margin-top:6px;line-height:1.5}
+.gpi-panel{display:none;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.gpi-panel-on{display:block}
+.gpi-step{font:13px/1.75 var(--font-sans);margin:3px 0}
+.gpi-num{font:500 13px var(--font-mono);color:var(--c-teal-text)}
+@media (prefers-reduced-motion:no-preference){.gpi-panel-on{animation:gpi-in .25s ease-out}}
+@keyframes gpi-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
+@media (max-width:620px){.gpi-row{grid-template-columns:1fr;gap:6px}.gpi-link{transform:rotate(-90deg)}}
+</style>
+<div class="card">
+  <div class="gpi-head">
+    <div><span class="chip">GAE 中间复盘过程</span><p id="gpi-title" style="font-weight:500;margin:6px 0 0">1 / 5 · 先跳过空白 PAD，准备从最后真词倒算</p></div>
+    <span class="chip">折扣 γ=0.1 · 记忆 λ=0.2 · 传递 0.02</span>
+  </div>
+  <div class="gpi-row">
+    <div class="gpi-box" id="gpi-c0">
+      <span class="gpi-word">第 0 步：答案</span>
+      <span class="gpi-in">原猜 V=0.00<br>得分 R=0.00</span>
+      <span class="gpi-out" id="gpi-o0">惊喜 A = 待算<br>真值 G = 待算</span>
+    </div>
+    <div class="gpi-link" id="gpi-l01">←<br>×0.02</div>
+    <div class="gpi-box" id="gpi-c1">
+      <span class="gpi-word">第 1 步：是</span>
+      <span class="gpi-in">原猜 V=0.02<br>得分 R=0.00</span>
+      <span class="gpi-out" id="gpi-o1">惊喜 A = 待算<br>真值 G = 待算</span>
+    </div>
+    <div class="gpi-link" id="gpi-l12">←<br>×0.02</div>
+    <div class="gpi-box" id="gpi-c2">
+      <span class="gpi-word">第 2 步：2</span>
+      <span class="gpi-in">原猜 V=0.50<br>得分 R=1.00</span>
+      <span class="gpi-out" id="gpi-o2">惊喜 A = 待算<br>真值 G = 待算</span>
+    </div>
+    <div class="gpi-link">×</div>
+    <div class="gpi-box gpi-pad" id="gpi-c3">
+      <span class="gpi-word">第 3 步：PAD</span>
+      <span class="gpi-in">mask = 0<br>空白占位</span>
+      <span class="gpi-out">A = 0<br>G = 0</span>
+    </div>
+  </div>
+  <div class="gpi-panel gpi-panel-on" data-gpi-p="0">
+    <div class="gpi-step">第 3 步是用来对齐长度的空白格（PAD），<code>action_mask=0</code> 直接跳过，不参与计算。</div>
+    <div class="gpi-step">所以后面没有未来分数了，设边界：<span class="gpi-num">V₃ = 0，A₃ = 0</span>，接下来从第 2 步“2”倒着往回算。</div>
+  </div>
+  <div class="gpi-panel" data-gpi-p="1">
+    <div class="gpi-step">1. 当场落差 δ₂ = 实际得分 1.00 + 下步期待 0.1×0 − 原猜 0.50 = <span class="gpi-num">+0.50</span></div>
+    <div class="gpi-step">2. 加上后面传来的功劳：A₂ = +0.50 + 0.02×0 = <span class="gpi-num">+0.50</span>（比老师预料好太多）</div>
+    <div class="gpi-step">3. 复盘实际值多少分：G₂ = 原猜 0.50 + 惊喜 0.50 = <span class="gpi-num">1.00</span></div>
+  </div>
+  <div class="gpi-panel" data-gpi-p="2">
+    <div class="gpi-step">1. 当场落差 δ₁ = 过程分 0 + 看见下步值 0.1×0.50 − 原猜 0.02 = <span class="gpi-num">+0.03</span>（选完“是”离答对更近了）</div>
+    <div class="gpi-step">2. 加上“2”传回的 2% 功劳：A₁ = +0.03 + 0.02×(+0.50) = <span class="gpi-num">+0.04</span></div>
+    <div class="gpi-step">3. 复盘实际值多少分：G₁ = 原猜 0.02 + 惊喜 0.04 = <span class="gpi-num">0.06</span></div>
+  </div>
+  <div class="gpi-panel" data-gpi-p="3">
+    <div class="gpi-step">1. 当场落差 δ₀ = 过程分 0 + 看见下步值 0.1×0.02 − 原猜 0.00 = <span class="gpi-num">+0.002</span></div>
+    <div class="gpi-step">2. 加上“是”传回的 2% 功劳：A₀ = +0.002 + 0.02×(+0.04) = <span class="gpi-num">+0.0028</span></div>
+    <div class="gpi-step">3. 复盘实际值多少分：G₀ = 原猜 0.00 + 惊喜 0.0028 = <span class="gpi-num">0.0028</span></div>
+  </div>
+  <div class="gpi-panel" data-gpi-p="4">
+    <div class="gpi-step">倒推结束！虽然只有最后说出“2”拿到 1.00 分，但前面的“是”和“答案”也通过 <span class="gpi-num">← ×0.02</span> 分到了铺垫功劳。</div>
+    <div class="gpi-step">输出 A = <span class="gpi-num">[+0.0028, +0.04, +0.50, 0]</span> 教 Actor；输出 G = <span class="gpi-num">[0.0028, 0.06, 1.00, 0]</span> 教 Critic。</div>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px">
+    <button id="gpi-prev">上一步</button>
+    <button id="gpi-play" class="primary">暂停</button>
+    <button id="gpi-next">下一步</button>
+    <button id="gpi-restart">重新播放</button>
+    <span id="gpi-status" class="muted" style="font-size:12px;margin-left:auto">正在演示中间过程</span>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var titles=[
+    "1 / 5 · 先跳过空白 PAD，准备从最后真词倒算",
+    "2 / 5 · 倒数第 1 步：计算第 2 步“2”（终于答对）",
+    "3 / 5 · 倒数第 2 步：计算第 1 步“是”（收到“2”传回的功劳）",
+    "4 / 5 · 倒数第 3 步：计算第 0 步“答案”（功劳继续往前传）",
+    "5 / 5 · 复盘完成：输出最终两张成绩单"
+  ];
+  var activeCards=[3,2,1,0,-1];
+  var advs=["+0.0028","+0.04","+0.50"];
+  var rets=["0.0028","0.06","1.00"];
+  var current=0,playing=false,last=0,raf=0;
+  var playBtn=document.getElementById("gpi-play");
+
+  function render(){
+    var act=activeCards[current];
+    var done=current===4;
+    for(var i=0;i<3;i++){
+      var ready=done||(act>=0&&act<=2&&i>=act);
+      document.getElementById("gpi-c"+i).classList.toggle("gpi-active",i===act);
+      document.getElementById("gpi-o"+i).textContent="";
+      var out=document.getElementById("gpi-o"+i);
+      out.innerHTML=ready?"惊喜 A = "+advs[i]+"<br>真值 G = "+rets[i]:"惊喜 A = 待算<br>真值 G = 待算";
+    }
+    document.getElementById("gpi-c3").classList.toggle("gpi-active",act===3);
+    document.getElementById("gpi-l12").classList.toggle("gpi-link-on",current===2||done);
+    document.getElementById("gpi-l01").classList.toggle("gpi-link-on",current===3||done);
+    document.querySelectorAll("[data-gpi-p]").forEach(function(p,idx){
+      p.classList.toggle("gpi-panel-on",idx===current);
+    });
+    document.getElementById("gpi-title").textContent=titles[current];
+    playBtn.textContent=playing?"暂停":"播放";
+    document.getElementById("gpi-status").textContent=done?"全部算完":(playing?"正在播放":"可单步查看");
+  }
+  function stop(){playing=false;last=0;if(raf)cancelAnimationFrame(raf);raf=0;render();}
+  function tick(ts){
+    if(!playing)return;
+    if(!last)last=ts;
+    if(ts-last>=2400){
+      last=ts;
+      if(current<4){current++;render();}else{stop();return;}
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function start(){if(current===4)current=0;playing=true;last=0;render();raf=requestAnimationFrame(tick);}
+  playBtn.addEventListener("click",function(){if(playing)stop();else start();});
+  document.getElementById("gpi-prev").addEventListener("click",function(){stop();current=(current+4)%5;render();});
+  document.getElementById("gpi-next").addEventListener("click",function(){stop();current=(current+1)%5;render();});
+  document.getElementById("gpi-restart").addEventListener("click",function(){stop();current=0;start();});
+  render();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){start();}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>harness_vla_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Harness VLA 通过解析基元与局部 VLA 接触控制完成目标重定向的循环动图</h2>
+<style>
+.hv-wrap{max-width:680px;margin:0 auto}.hv-wrap svg{display:block;width:100%;height:auto;font-family:var(--font-sans)}
+.hv-wrap .th{fill:var(--text-primary);font-size:14px;font-weight:500}.hv-wrap .t{fill:var(--text-primary);font-size:14px;font-weight:400}.hv-wrap .ts{fill:var(--text-secondary);font-size:12px;font-weight:400}
+.panel{fill:var(--surface-1);stroke:var(--border);stroke-width:1.2}.island{fill:var(--c-coral-fill);stroke:var(--c-coral-stroke);stroke-opacity:.25}
+.success-route{fill:none;stroke:var(--border-strong);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.fail-route{fill:none;stroke:var(--danger);stroke-width:2;stroke-dasharray:6 6;stroke-linecap:round}
+.contact{fill:var(--c-coral-fill);stroke:var(--c-coral-stroke);stroke-width:2.5}.analytic{fill:var(--c-teal-fill);stroke:var(--c-teal-stroke);stroke-width:2.5}
+.pulse-c{fill:none;stroke:var(--c-coral-stroke);stroke-width:2}.pulse-a{fill:none;stroke:var(--c-teal-stroke);stroke-width:2}.pulse{transform-box:fill-box;transform-origin:center}
+.risk line{stroke:var(--danger);stroke-width:3;stroke-linecap:round}.legend-line{stroke:var(--border-strong);stroke-width:3;stroke-linecap:round}
+@keyframes hvPulse{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.65);opacity:0}}@keyframes hvRisk{0%,100%{opacity:.4}50%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:hvPulse 1.8s ease-out infinite}.risk{animation:hvRisk 1.8s ease-in-out infinite}}
+</style>
+<div class="hv-wrap">
+<svg viewBox="0 0 680 540" role="img">
+<title>Harness VLA 执行过程动图</title>
+<desc>机器人沿灰色路径依次经过解析基元和 VLA 接触节点到达目标，红色虚线表示直接执行 VLA 的不稳定路径。</desc>
+<path d="M48 272 C65 146 219 67 394 45 C545 25 637 86 624 208 C612 327 511 401 346 418 C177 435 36 390 48 272 Z" fill="var(--c-teal-fill)" opacity=".42"/>
+<ellipse class="island" cx="115" cy="290" rx="75" ry="55"/>
+<ellipse class="island" cx="295" cy="220" rx="90" ry="65"/>
+<ellipse class="island" cx="500" cy="140" rx="78" ry="58"/>
+<rect class="panel" x="45" y="40" width="180" height="100" rx="8"/>
+<text class="th" x="65" y="65">任务指令</text>
+<text class="ts" x="65" y="91">将锅和海绵放入水槽</text>
+<text class="ts" x="65" y="113">然后打开水龙头</text>
+<rect class="panel" x="520" y="40" width="115" height="92" rx="8"/>
+<text class="th" x="577" y="65" text-anchor="middle">目标状态</text>
+<text class="ts" x="577" y="91" text-anchor="middle">完成放置</text>
+<text class="ts" x="577" y="112" text-anchor="middle">打开水龙头</text>
+<text class="t" x="372" y="73" fill="var(--c-teal-text)">空间偏移</text>
+<text class="t" x="82" y="399" fill="var(--c-teal-text)">语义重定向</text>
+<path class="fail-route" d="M115 290 C163 224 225 188 295 220 C360 251 428 238 500 140"/>
+<g class="risk" transform="translate(224 195)"><line x1="-6" y1="-6" x2="6" y2="6"/><line x1="-6" y1="6" x2="6" y2="-6"/></g>
+<g class="risk" transform="translate(420 229)" style="animation-delay:-.9s"><line x1="-6" y1="-6" x2="6" y2="6"/><line x1="-6" y1="6" x2="6" y2="-6"/></g>
+<path id="success-path" class="success-route" d="M115 290 C188 338 278 382 365 350 C309 323 257 270 295 220 C263 181 266 145 300 125 C367 105 434 111 500 140"/>
+<text class="ts" x="249" y="337">感知目标并重新预置</text>
+<circle class="pulse pulse-c" cx="115" cy="290" r="14"/>
+<circle class="pulse pulse-a" cx="365" cy="350" r="14" style="animation-delay:-.35s"/>
+<circle class="pulse pulse-c" cx="295" cy="220" r="14" style="animation-delay:-.7s"/>
+<circle class="pulse pulse-a" cx="300" cy="125" r="14" style="animation-delay:-1.05s"/>
+<circle class="pulse pulse-c" cx="500" cy="140" r="14" style="animation-delay:-1.4s"/>
+<g><circle class="contact" cx="115" cy="290" r="13"/><circle cx="115" cy="290" r="4" fill="var(--c-coral)"/></g>
+<g><circle class="analytic" cx="365" cy="350" r="13"/><circle cx="365" cy="350" r="4" fill="var(--c-teal)"/></g>
+<g><circle class="contact" cx="295" cy="220" r="13"/><circle cx="295" cy="220" r="4" fill="var(--c-coral)"/></g>
+<g><circle class="analytic" cx="300" cy="125" r="13"/><circle cx="300" cy="125" r="4" fill="var(--c-teal)"/></g>
+<g><circle class="contact" cx="500" cy="140" r="13"/><circle cx="500" cy="140" r="4" fill="var(--c-coral)"/></g>
+<g id="runner" transform="translate(115 290)"><circle r="9" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="2"/><circle r="3.5" fill="var(--text-primary)"/></g>
+<rect class="panel" x="40" y="435" width="600" height="80" rx="8"/>
+<line x1="60" y1="458" x2="85" y2="458" class="fail-route"/><text class="ts" x="95" y="462">VLA 直接执行（易失败）</text>
+<line x1="292" y1="458" x2="317" y2="458" class="legend-line"/><text class="ts" x="327" y="462">Harness VLA 执行路径</text>
+<rect x="512" y="450" width="15" height="15" rx="3" fill="var(--c-teal-fill)"/><text class="ts" x="537" y="462">部署扰动</text>
+<circle class="contact" cx="70" cy="490" r="8"/><text class="ts" x="88" y="494">VLA 富接触控制</text>
+<circle class="analytic" cx="300" cy="490" r="8"/><text class="ts" x="318" y="494">解析基元控制</text>
+<ellipse class="island" cx="520" cy="490" rx="12" ry="8"/><text class="ts" x="540" y="494">VLA 分布内轨迹</text>
+</svg>
+<button id="hv-toggle" type="button" style="margin-top:8px">暂停动图</button>
+</div>
+<script>
+(function(){var path=document.getElementById('success-path'),runner=document.getElementById('runner'),button=document.getElementById('hv-toggle');var length=path.getTotalLength(),progress=0,last=0,raf=0,running=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;function draw(){var point=path.getPointAtLength(progress*length);runner.setAttribute('transform','translate('+point.x.toFixed(2)+' '+point.y.toFixed(2)+')');var fade=Math.min(1,progress/.06,(1-progress)/.06);runner.setAttribute('opacity',Math.max(0,fade).toFixed(2))}function tick(time){if(!running)return;if(!last)last=time;progress=(progress+(time-last)/2000)%1;last=time;draw();raf=requestAnimationFrame(tick)}function sync(){button.textContent=running?'暂停动图':'播放动图'}button.onclick=function(){running=!running;last=0;sync();if(running)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf)};draw();sync();if(running)raf=requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>

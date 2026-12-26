@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vla_direct_vs_harness</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">通过把锅放入新水槽的任务，对比 VLA 全程直接执行与 Harness VLA 分段组合执行</h2>
+<style>
+.vcmp{max-width:680px;margin:0 auto}.vcmp svg{display:block;width:100%;height:auto;font-family:var(--font-sans)}
+.vcmp .th{fill:var(--text-primary);font-size:14px;font-weight:500}.vcmp .t{fill:var(--text-primary);font-size:14px}.vcmp .ts{fill:var(--text-secondary);font-size:12px}.vcmp .tiny{fill:var(--text-secondary);font-size:11px}
+.vcmp .panel{fill:var(--surface-1);stroke:var(--border);stroke-width:1.2}.vcmp .subpanel{fill:var(--surface-2);stroke:var(--border)}
+.vcmp .vla-line{fill:none;stroke:var(--c-coral);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.vcmp .program-line{fill:none;stroke:var(--c-teal);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.vcmp .direct-line{stroke-dasharray:6 5}.vcmp .pot{fill:var(--surface-1);stroke:var(--border-strong);stroke-width:1.4}.vcmp .sink{fill:var(--surface-0);stroke:var(--border-strong);stroke-width:1.5}
+.vcmp .old-sink{fill:none;stroke:var(--text-muted);stroke-width:1.4;stroke-dasharray:4 3;opacity:.6}.vcmp .cross line{stroke:var(--danger);stroke-width:3;stroke-linecap:round}
+.vcmp .runner-ring{fill:var(--surface-0);stroke:var(--text-primary);stroke-width:1.3}.vcmp .gripper{fill:none;stroke:var(--text-primary);stroke-width:1.8;stroke-linecap:round}
+.vcmp .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.vcmp .controls input{flex:1;min-width:120px}
+</style>
+<div class="vcmp">
+<svg viewBox="0 0 680 480" role="img">
+<title>VLA 直接执行与 Harness VLA 组合执行对照</title>
+<desc>上方橙色虚线表示 VLA 全程控制并把锅送到旧位置。下方绿色线段表示程序移动和搬运，橙色线段表示 VLA 抓取和放置，最终把锅送到新水槽。</desc>
+<text class="th" x="60" y="28">同一个任务：把锅放进新位置的水槽</text>
+<rect class="panel" x="40" y="43" width="600" height="158" rx="8"/>
+<text class="th" x="60" y="67" fill="var(--c-coral-text)">① VLA 直接执行</text>
+<text class="ts" x="60" y="88">抓取、搬运和放置，从头到尾都由 VLA 决定</text>
+<text class="tiny" x="248" y="112" fill="var(--c-coral-text)">VLA 控制所有动作</text>
+<path id="direct-1" class="vla-line direct-line" d="M135 112 C150 118 165 130 180 140"/>
+<path id="direct-2" class="vla-line direct-line" d="M180 140 C240 100 325 100 385 120"/>
+<g id="direct-pot" transform="translate(180 140)">
+<ellipse class="pot" cx="0" cy="-4" rx="12" ry="4"/><path class="pot" d="M-11 -4 L-8 8 Q0 13 8 8 L11 -4"/><path d="M10 0 L21 -3" fill="none" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(385 140)"><path class="old-sink" d="M-24 -8 L24 -8 L20 14 L-20 14 Z"/><path class="old-sink" d="M-15 -3 L15 -3 L12 8 L-12 8 Z"/></g>
+<g transform="translate(550 140)"><path class="sink" d="M-27 -9 L27 -9 L22 15 L-22 15 Z"/><path class="sink" d="M-17 -3 L17 -3 L13 8 L-13 8 Z"/><path d="M12 -10 L12 -24 Q12 -29 6 -29 L1 -29" fill="none" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/></g>
+<g class="cross" transform="translate(385 118)"><line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/></g>
+<text class="tiny" x="385" y="181" text-anchor="middle">训练时记住的旧位置</text>
+<text class="tiny" x="550" y="181" text-anchor="middle">真正的新水槽</text>
+<g id="direct-runner" transform="translate(135 112)"><circle class="runner-ring" r="9"/><path class="gripper" d="M-6 -4 L-2 -4 L-2 4 L-6 4 M6 -4 L2 -4 L2 4 L6 4"/></g>
+<rect class="panel" x="40" y="215" width="600" height="240" rx="8"/>
+<text class="th" x="60" y="239">② Harness VLA 组合执行</text>
+<text class="ts" x="60" y="260">程序负责移动与搬运；VLA 只在接触锅时接管</text>
+<path id="harness-1" class="program-line" d="M135 285 C160 275 195 278 220 300"/>
+<path id="harness-2" class="vla-line" d="M220 300 L220 326"/>
+<path id="harness-3" class="program-line" d="M220 326 C300 270 440 265 540 298"/>
+<path id="harness-4" class="vla-line" d="M540 298 L540 326"/>
+<text class="tiny" x="150" y="274" fill="var(--c-teal-text)">程序移动</text>
+<text class="tiny" x="230" y="316" fill="var(--c-coral-text)">VLA 抓取</text>
+<text class="tiny" x="353" y="274" fill="var(--c-teal-text)">程序搬运</text>
+<text class="tiny" x="551" y="316" fill="var(--c-coral-text)">VLA 放置</text>
+<g id="harness-pot" transform="translate(220 330)">
+<ellipse class="pot" cx="0" cy="-4" rx="12" ry="4"/><path class="pot" d="M-11 -4 L-8 8 Q0 13 8 8 L11 -4"/><path d="M10 0 L21 -3" fill="none" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(540 338)"><path class="sink" d="M-27 -9 L27 -9 L22 15 L-22 15 Z"/><path class="sink" d="M-17 -3 L17 -3 L13 8 L-13 8 Z"/><path d="M12 -10 L12 -24 Q12 -29 6 -29 L1 -29" fill="none" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/></g>
+<g id="harness-success" transform="translate(579 319)" opacity="0"><circle r="11" fill="var(--bg-success)" stroke="var(--success)"/><path d="M-5 0 L-1 4 L6 -5" fill="none" stroke="var(--success)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="harness-runner" transform="translate(135 285)"><circle class="runner-ring" r="9"/><path class="gripper" d="M-6 -4 L-2 -4 L-2 4 L-6 4 M6 -4 L2 -4 L2 4 L6 4"/></g>
+<text id="phase-text" class="ts" x="60" y="371">当前：程序移动，尚未接触锅</text>
+<g><rect id="step-bg-0" x="55" y="385" width="135" height="52" rx="8" fill="var(--c-teal-fill)" opacity=".55"/><text class="ts" x="67" y="406">① 程序移动</text><text class="tiny" x="67" y="425">对准锅的位置</text></g>
+<g><rect id="step-bg-1" x="200" y="385" width="125" height="52" rx="8" fill="var(--c-coral-fill)" opacity=".08"/><text class="ts" x="212" y="406">② VLA 抓取</text><text class="tiny" x="212" y="425">接触并夹稳锅</text></g>
+<g><rect id="step-bg-2" x="335" y="385" width="145" height="52" rx="8" fill="var(--c-teal-fill)" opacity=".08"/><text class="ts" x="347" y="406">③ 程序搬运</text><text class="tiny" x="347" y="425">移到新水槽上方</text></g>
+<g><rect id="step-bg-3" x="490" y="385" width="135" height="52" rx="8" fill="var(--c-coral-fill)" opacity=".08"/><text class="ts" x="502" y="406">④ VLA 放置</text><text class="tiny" x="502" y="425">放入并松开夹爪</text></g>
+</svg>
+<div class="controls"><button id="vc-toggle" type="button">暂停动图</button><label for="vc-progress" class="ts">拖动进度逐段查看</label><input id="vc-progress" type="range" min="0" max="1000" value="0" aria-label="执行进度"></div>
+</div>
+<script>
+(function(){var $=function(id){return document.getElementById(id)},button=$('vc-toggle'),slider=$('vc-progress'),phaseText=$('phase-text');var running=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,progress=0,last=0,raf=0,lastPhase=-1;var phases=['当前：程序移动，尚未接触锅','当前：VLA 接管，正在抓取锅','当前：程序搬运，VLA 暂不控制','当前：VLA 再次接管，正在放置'];function route(ids){var paths=ids.map($),lengths=paths.map(function(p){return p.getTotalLength()}),total=lengths.reduce(function(a,b){return a+b},0);return{paths:paths,lengths:lengths,total:total}}var direct=route(['direct-1','direct-2']),harness=route(['harness-1','harness-2','harness-3','harness-4']);function locate(r,p){var d=p*r.total,i=0;while(i<r.lengths.length-1&&d>r.lengths[i]){d-=r.lengths[i];i++}var path=r.paths[i],len=r.lengths[i],point=path.getPointAtLength(d),near=d+2<=len?path.getPointAtLength(d+2):path.getPointAtLength(Math.max(0,d-2)),sign=d+2<=len?1:-1,angle=Math.atan2((near.y-point.y)*sign,(near.x-point.x)*sign)*180/Math.PI;return{point:point,angle:angle,index:i}}function pose(el,state,p){el.setAttribute('transform','translate('+state.point.x.toFixed(2)+' '+state.point.y.toFixed(2)+') rotate('+state.angle.toFixed(1)+')');el.setAttribute('opacity',Math.max(0,Math.min(1,p/.05,(1-p)/.05)).toFixed(2))}function draw(){var d=locate(direct,progress),h=locate(harness,progress);pose($('direct-runner'),d,progress);pose($('harness-runner'),h,progress);var directAttached=progress>direct.lengths[0]/direct.total;var harnessAttached=progress>(harness.lengths[0]+harness.lengths[1])/harness.total;$('direct-pot').setAttribute('transform',directAttached?'translate('+d.point.x.toFixed(2)+' '+(d.point.y+8).toFixed(2)+')':'translate(180 140)');$('harness-pot').setAttribute('transform',harnessAttached?'translate('+h.point.x.toFixed(2)+' '+(h.point.y+8).toFixed(2)+')':'translate(220 330)');$('harness-success').setAttribute('opacity',progress>.93?Math.min(1,(progress-.93)/.04):0);if(h.index!==lastPhase){phaseText.textContent=phases[h.index];for(var i=0;i<4;i++)$('step-bg-'+i).setAttribute('opacity',i===h.index?'.55':'.08');lastPhase=h.index}slider.value=Math.round(progress*1000)}function tick(time){if(!running)return;if(!last)last=time;progress=(progress+(time-last)/2000)%1;last=time;draw();raf=requestAnimationFrame(tick)}function sync(){button.textContent=running?'暂停动图':'播放动图'}button.onclick=function(){running=!running;last=0;sync();if(running)raf=requestAnimationFrame(tick);else cancelAnimationFrame(raf)};slider.oninput=function(){running=false;cancelAnimationFrame(raf);last=0;progress=Number(slider.value)/1000;sync();draw()};draw();sync();if(running)raf=requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>

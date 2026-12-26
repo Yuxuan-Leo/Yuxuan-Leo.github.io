@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_deltanet_matrix_chunk_blueprint</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 2420" role="img">
+  <title>Gated DeltaNet 状态矩阵与 Chunk 并行施工蓝图</title>
+  <desc>画出单 token 状态矩阵更新、Chunk 输入矩阵、因果衰减矩阵、严格下三角系统、块求逆和跨 Chunk 状态更新的全部公式与核心代码。</desc>
+  <style>
+    .code{font-family:var(--font-mono);font-size:11px}
+    .codebox{fill:var(--surface-1);stroke:var(--border)}
+    .panel{fill:var(--surface-1);stroke:var(--border-strong)}
+    .grid{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1}
+    .gridline{stroke:var(--border);stroke-width:.8}
+    .math{font-size:14px}
+  </style>
+  <text class="th" x="40" y="30">Gated DeltaNet · 状态矩阵与 Chunk 并行</text>
+  <text class="ts" x="40" y="51">单个 value head；q,k∈ℝ^(T×dₖ)，v∈ℝ^(T×dᵥ)，S∈ℝ^(dₖ×dᵥ)，默认 C=64</text>
+
+  <rect class="panel" x="40" y="72" width="600" height="500" rx="18"/>
+  <text class="th" x="62" y="100">A. 逐 token 参考实现 · 先保证这个版本正确</text>
+
+  <text class="t math" x="118" y="142" text-anchor="middle">Sₜ₋₁ · dₖ×dᵥ</text>
+  <rect class="grid" x="70" y="158" width="96" height="96"/>
+  <path class="gridline" d="M86 158 V254 M102 158 V254 M118 158 V254 M134 158 V254 M150 158 V254 M70 174 H166 M70 190 H166 M70 206 H166 M70 222 H166 M70 238 H166"/>
+  <text class="t math" x="232" y="142" text-anchor="middle">kₜ · dₖ×1</text>
+  <rect class="grid" x="220" y="158" width="24" height="96"/>
+  <path class="gridline" d="M220 174 H244 M220 190 H244 M220 206 H244 M220 222 H244 M220 238 H244"/>
+  <text class="t math" x="268" y="292" text-anchor="middle">vₜᵀ · 1×dᵥ</text>
+  <rect class="grid" x="220" y="306" width="96" height="24"/>
+  <path class="gridline" d="M236 306 V330 M252 306 V330 M268 306 V330 M284 306 V330 M300 306 V330"/>
+  <text class="t math" x="82" y="366" text-anchor="middle">qₜ · dₖ×1</text>
+  <rect class="grid" x="70" y="382" width="24" height="96"/>
+  <path class="gridline" d="M70 398 H94 M70 414 H94 M70 430 H94 M70 446 H94 M70 462 H94"/>
+
+  <g class="c-purple">
+    <rect x="370" y="126" width="220" height="54" rx="8"/>
+    <text class="t math" x="480" y="149" text-anchor="middle">① 遗忘：S̃=αₜSₜ₋₁</text>
+    <text class="ts" x="480" y="169" text-anchor="middle">αₜ=exp(gₜ)，标量乘整个矩阵</text>
+    <rect x="370" y="216" width="220" height="54" rx="8"/>
+    <text class="t math" x="480" y="239" text-anchor="middle">② 旧值：v̂=S̃ᵀkₜ</text>
+    <text class="ts" x="480" y="259" text-anchor="middle">(dᵥ×dₖ)(dₖ×1)→dᵥ×1</text>
+    <rect x="370" y="306" width="220" height="70" rx="8"/>
+    <text class="t math" x="480" y="328" text-anchor="middle">③ 误差：Δv=vₜ−v̂</text>
+    <text class="t math" x="480" y="352" text-anchor="middle">④ 写入：Sₜ=S̃+βₜkₜΔvᵀ</text>
+    <text class="ts" x="480" y="370" text-anchor="middle">外积：(dₖ×1)(1×dᵥ)→dₖ×dᵥ</text>
+    <rect x="370" y="416" width="220" height="48" rx="8"/>
+    <text class="t math" x="480" y="440" text-anchor="middle">状态 Sₜ · dₖ×dᵥ</text>
+    <rect x="370" y="496" width="220" height="48" rx="8"/>
+    <text class="t math" x="480" y="520" text-anchor="middle">⑤ 输出：oₜ=Sₜᵀqₜ · dᵥ×1</text>
+  </g>
+  <line class="arr" x1="480" y1="180" x2="480" y2="212" marker-end="url(#arrow)"/>
+  <line class="arr" x1="480" y1="270" x2="480" y2="302" marker-end="url(#arrow)"/>
+  <line class="arr" x1="480" y1="376" x2="480" y2="412" marker-end="url(#arrow)"/>
+  <line class="arr" x1="480" y1="464" x2="480" y2="492" marker-end="url(#arrow)"/>
+  <path class="arr" d="M166 206 L340 206 L340 153 L366 153" marker-end="url(#arrow)"/>
+  <path class="arr" d="M244 206 L326 206 L326 243 L366 243" marker-end="url(#arrow)"/>
+  <path class="arr" d="M268 330 L326 330 L326 341 L366 341" marker-end="url(#arrow)"/>
+  <path class="arr" d="M94 430 L326 430 L326 520 L366 520" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="40" y="612" width="600" height="1148" rx="18"/>
+  <text class="th" x="62" y="640">B. 训练用 Chunk 并行 · 一个 Chunk 内的矩阵构造</text>
+  <text class="ts" x="62" y="663">先 FP32 L2-Norm(q,k)，再 q←q/√dₖ；T 补齐到 N·C，q/k/v 补 0，β 补 0，g 补 0</text>
+
+  <text class="t math" x="96" y="710" text-anchor="middle">Qc · C×dₖ</text>
+  <rect class="grid" x="60" y="726" width="72" height="84"/>
+  <path class="gridline" d="M78 726 V810 M96 726 V810 M114 726 V810 M60 740 H132 M60 754 H132 M60 768 H132 M60 782 H132 M60 796 H132"/>
+  <text class="t math" x="236" y="710" text-anchor="middle">Kc · C×dₖ</text>
+  <rect class="grid" x="200" y="726" width="72" height="84"/>
+  <path class="gridline" d="M218 726 V810 M236 726 V810 M254 726 V810 M200 740 H272 M200 754 H272 M200 768 H272 M200 782 H272 M200 796 H272"/>
+  <text class="t math" x="376" y="710" text-anchor="middle">Vc · C×dᵥ</text>
+  <rect class="grid" x="340" y="726" width="72" height="84"/>
+  <path class="gridline" d="M358 726 V810 M376 726 V810 M394 726 V810 M340 740 H412 M340 754 H412 M340 768 H412 M340 782 H412 M340 796 H412"/>
+  <g class="c-teal">
+    <rect x="480" y="710" width="130" height="44" rx="8"/>
+    <text class="t math" x="545" y="732" text-anchor="middle">βc · C×1</text>
+    <rect x="480" y="766" width="130" height="44" rx="8"/>
+    <text class="t math" x="545" y="788" text-anchor="middle">gc · C×1 → G=cumsum(g)</text>
+  </g>
+
+  <text class="t math" x="108" y="886" text-anchor="middle">D · C×C 因果衰减</text>
+  <rect class="grid" x="60" y="906" width="96" height="96"/>
+  <path d="M60 906 L60 1002 L156 1002 Z" fill="var(--c-teal-fill)" stroke="none"/>
+  <path class="gridline" d="M76 906 V1002 M92 906 V1002 M108 906 V1002 M124 906 V1002 M140 906 V1002 M60 922 H156 M60 938 H156 M60 954 H156 M60 970 H156 M60 986 H156"/>
+  <text class="ts math" x="108" y="1026" text-anchor="middle">Dᵢⱼ=e^(Gᵢ−Gⱼ), j≤i；否则 0</text>
+
+  <text class="t math" x="298" y="886" text-anchor="middle">A · C×C 严格下三角</text>
+  <rect class="grid" x="250" y="906" width="96" height="96"/>
+  <path d="M250 922 L250 1002 L330 1002 Z" fill="var(--c-purple-fill)" stroke="none"/>
+  <path class="gridline" d="M266 906 V1002 M282 906 V1002 M298 906 V1002 M314 906 V1002 M330 906 V1002 M250 922 H346 M250 938 H346 M250 954 H346 M250 970 H346 M250 986 H346"/>
+  <text class="ts math" x="298" y="1026" text-anchor="middle">A=tril(((βK)Kᵀ)⊙D,−1)</text>
+
+  <text class="t math" x="488" y="886" text-anchor="middle">T_inv · 单位下三角逆</text>
+  <rect class="grid" x="440" y="906" width="96" height="96"/>
+  <path d="M440 906 L440 1002 L536 1002 Z" fill="var(--c-coral-fill)" stroke="none"/>
+  <path class="gridline" d="M456 906 V1002 M472 906 V1002 M488 906 V1002 M504 906 V1002 M520 906 V1002 M440 922 H536 M440 938 H536 M440 954 H536 M440 970 H536 M440 986 H536"/>
+  <text class="ts math" x="488" y="1026" text-anchor="middle">T_inv=(I+A)⁻¹</text>
+  <text class="ts math" x="340" y="1062" text-anchor="middle">Kβ=K⊙β；Vβ=V⊙β；指数仅作用在下三角，掩码上三角为 −∞ 后再 exp</text>
+
+  <g class="c-purple">
+    <rect x="60" y="1100" width="160" height="86" rx="8"/>
+    <text class="th" x="140" y="1124" text-anchor="middle">U = T_inv·Vβ</text>
+    <text class="ts" x="140" y="1147" text-anchor="middle">new_values</text>
+    <text class="ts math" x="140" y="1170" text-anchor="middle">C×dᵥ</text>
+    <rect x="250" y="1100" width="160" height="86" rx="8"/>
+    <text class="th" x="330" y="1124" text-anchor="middle">W = T_inv·(Kβ⊙eᴳ)</text>
+    <text class="ts" x="330" y="1147" text-anchor="middle">k_cumdecay</text>
+    <text class="ts math" x="330" y="1170" text-anchor="middle">C×dₖ</text>
+    <rect x="440" y="1100" width="160" height="86" rx="8"/>
+    <text class="th" x="520" y="1124" text-anchor="middle">P = (QKᵀ)⊙D</text>
+    <text class="ts" x="520" y="1147" text-anchor="middle">intra_chunk_attn</text>
+    <text class="ts math" x="520" y="1170" text-anchor="middle">C×C</text>
+  </g>
+  <text class="ts math" x="340" y="1220" text-anchor="middle">Qd=Q⊙eᴳ；Kd=K⊙e^(G_last−G)；Γ=e^(G_last)，三者供跨 Chunk 状态读写</text>
+
+  <rect class="panel" x="62" y="1260" width="556" height="330" rx="14"/>
+  <text class="th" x="84" y="1288">第 n 个 Chunk · 唯一的串行部分</text>
+  <text class="t math" x="124" y="1330" text-anchor="middle">Sₙ₋₁</text>
+  <rect class="grid" x="88" y="1346" width="72" height="72"/>
+  <path class="gridline" d="M106 1346 V1418 M124 1346 V1418 M142 1346 V1418 M88 1364 H160 M88 1382 H160 M88 1400 H160"/>
+
+  <g class="c-coral">
+    <rect x="230" y="1320" width="190" height="68" rx="8"/>
+    <text class="t math" x="325" y="1345" text-anchor="middle">Vnew=Uₙ−WₙSₙ₋₁</text>
+    <text class="ts" x="325" y="1369" text-anchor="middle">(C×dₖ)(dₖ×dᵥ) → C×dᵥ</text>
+    <rect x="230" y="1430" width="190" height="74" rx="8"/>
+    <text class="t math" x="325" y="1454" text-anchor="middle">Oₙ=QdₙSₙ₋₁+PₙVnew</text>
+    <text class="ts" x="325" y="1478" text-anchor="middle">C×dᵥ；拼回 (B,T,Hᵥ,dᵥ)</text>
+  </g>
+  <text class="t math" x="520" y="1330" text-anchor="middle">Sₙ</text>
+  <rect class="grid" x="484" y="1346" width="72" height="72"/>
+  <path class="gridline" d="M502 1346 V1418 M520 1346 V1418 M538 1346 V1418 M484 1364 H556 M484 1382 H556 M484 1400 H556"/>
+  <text class="ts math" x="520" y="1446" text-anchor="middle">Sₙ=ΓₙSₙ₋₁</text>
+  <text class="ts math" x="520" y="1470" text-anchor="middle">+KdₙᵀVnew</text>
+  <text class="ts" x="520" y="1494" text-anchor="middle">dₖ×dᵥ</text>
+  <line class="arr" x1="160" y1="1374" x2="226" y2="1354" marker-end="url(#arrow)"/>
+  <line class="arr" x1="160" y1="1390" x2="226" y2="1460" marker-end="url(#arrow)"/>
+  <line class="arr" x1="420" y1="1354" x2="480" y2="1374" marker-end="url(#arrow)"/>
+  <path class="arr" d="M520 1418 L520 1548 L124 1548 L124 1422" marker-end="url(#arrow)"/>
+  <text class="ts" x="322" y="1572" text-anchor="middle">S₀=0；n=0…N−1；最后裁掉 padding 对应的输出</text>
+
+  <text class="ts math" x="62" y="1630">矩阵维数校验：WₙS=(C×dₖ)(dₖ×dᵥ)；QdₙS=(C×dₖ)(dₖ×dᵥ)；PₙVnew=(C×C)(C×dᵥ)</text>
+  <text class="ts math" x="62" y="1660">KdₙᵀVnew=(dₖ×C)(C×dᵥ)→dₖ×dᵥ；因此所有状态项均可与 Sₙ₋₁ 相加</text>
+  <text class="ts" x="62" y="1700">实现顺序：recurrent → T=1 对齐 → C=1 对齐 → T=63/64/65/129 对齐 → 梯度对齐</text>
+  <text class="ts" x="62" y="1728">源码数值验证：Delta 输出 max_abs=1.788e−7；q/k/v/g/β 梯度 max_abs=2.049e−7</text>
+
+  <rect class="panel" x="40" y="1800" width="600" height="240" rx="18"/>
+  <text class="th" x="62" y="1828">C. 不用 triangular solve：单位下三角矩阵的分块求逆</text>
+  <rect class="grid" x="80" y="1860" width="144" height="112"/>
+  <line class="gridline" x1="152" y1="1860" x2="152" y2="1972"/>
+  <line class="gridline" x1="80" y1="1916" x2="224" y2="1916"/>
+  <text class="t math" x="116" y="1888" text-anchor="middle">L₁₁</text>
+  <text class="t math" x="188" y="1888" text-anchor="middle">0</text>
+  <text class="t math" x="116" y="1944" text-anchor="middle">L₂₁</text>
+  <text class="t math" x="188" y="1944" text-anchor="middle">L₂₂</text>
+  <text class="th" x="252" y="1916" text-anchor="middle">⁻¹ =</text>
+  <rect class="grid" x="282" y="1860" width="144" height="112"/>
+  <line class="gridline" x1="354" y1="1860" x2="354" y2="1972"/>
+  <line class="gridline" x1="282" y1="1916" x2="426" y2="1916"/>
+  <text class="t math" x="318" y="1888" text-anchor="middle">X₁₁</text>
+  <text class="t math" x="390" y="1888" text-anchor="middle">0</text>
+  <text class="ts math" x="318" y="1944" text-anchor="middle">−X₂₂L₂₁X₁₁</text>
+  <text class="t math" x="390" y="1944" text-anchor="middle">X₂₂</text>
+  <text class="ts math" x="448" y="1882">X₁₁=L₁₁⁻¹</text>
+  <text class="ts math" x="448" y="1910">X₂₂=L₂₂⁻¹</text>
+  <text class="ts" x="448" y="1940">从 1×1 逆开始</text>
+  <text class="ts" x="448" y="1964">1→2→4→…→64</text>
+  <text class="ts" x="448" y="1988">log₂64=6 轮 batched matmul</text>
+  <text class="ts" x="80" y="2014">每轮合并相邻块：X₂₁=−X₂₂L₂₁X₁₁；精确代数，不是级数近似。</text>
+
+  <rect class="codebox" x="40" y="2070" width="600" height="326" rx="12"/>
+  <text class="th" x="62" y="2098">图内代码 · Chunk 主计算（按源码变量压缩排版）</text>
+  <text class="ts code" x="62" y="2126">G = g.reshape(B,H,N,C).cumsum(dim=-1)</text>
+  <text class="ts code" x="62" y="2147">D = (G.unsqueeze(-1)-G.unsqueeze(-2)).masked_fill(upper,-inf).exp()</text>
+  <text class="ts code" x="62" y="2168">Kb, Vb = k*beta.unsqueeze(-1), v*beta.unsqueeze(-1)</text>
+  <text class="ts code" x="62" y="2189">A = ((Kb @ k.mT) * D).tril(-1)</text>
+  <text class="ts code" x="62" y="2210">Ti = invert_unit_lower_triangular(A)</text>
+  <text class="ts code" x="62" y="2231">U = Ti @ Vb</text>
+  <text class="ts code" x="62" y="2252">W = Ti @ (Kb * G.exp().unsqueeze(-1))</text>
+  <text class="ts code" x="62" y="2273">P = (q @ k.mT) * D</text>
+  <text class="ts code" x="62" y="2294">Qd = q * G.exp().unsqueeze(-1)</text>
+  <text class="ts code" x="62" y="2315">Kd = k * (G[...,-1:]-G).exp().unsqueeze(-1)</text>
+  <text class="ts code" x="62" y="2336">S = q.new_zeros(B,H,dk,dv)</text>
+  <text class="ts code" x="62" y="2357">for n in range(N):</text>
+  <text class="ts code" x="62" y="2378">    Vn = U[:,:,n] - W[:,:,n] @ S</text>
+  <text class="ts code" x="62" y="2399">    out[n] = Qd[:,:,n] @ S + P[:,:,n] @ Vn</text>
+  <text class="ts code" x="62" y="2420">    S = G[:,:,n,-1].exp()[...,None,None]*S + Kd[:,:,n].mT @ Vn</text>
+</svg>
+</body>
+</html>

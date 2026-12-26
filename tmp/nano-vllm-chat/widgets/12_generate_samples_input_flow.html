@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>generate_samples_input_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">动态说明 generate_samples 的输入来源、六个参数、全局依赖以及传入模型的张量</h2>
+<style>
+.gi-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.9fr);gap:12px;align-items:start}
+.gi-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gi-box{padding:10px;border:1px solid var(--border);border-radius:8px;margin:7px 0;background:var(--surface-1)}
+.gi-flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:6px;align-items:center}
+.gi-arrow{text-align:center;color:var(--text-muted)}
+.gi-chips{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.gi-token{padding:6px 8px;border-radius:6px;border:1px solid var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text);font:12px var(--font-mono)}
+.gi-tensor{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.gi-param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px;border-radius:5px;font-size:12px;margin:2px 0}
+.gi-active{background:var(--bg-accent);color:var(--text-primary)}
+.gi-code{font:11px/1.65 var(--font-mono);white-space:pre-wrap;word-break:break-word;color:var(--text-secondary)}
+.gi-pop{animation:gi-in .3s ease-out}
+@keyframes gi-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.gi-wrap{grid-template-columns:1fr}.gi-flow{grid-template-columns:1fr}.gi-arrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.gi-pop{animation:none}}
+</style>
+<div class="gi-wrap">
+  <div class="card">
+    <div class="gi-head"><span class="chip">INPUT RUNTIME</span><span id="gi-status" class="muted" style="font-size:12px">输入演示</span></div>
+    <p id="gi-title" style="font-weight:500;margin:0 0 4px">1 / 7 · 原始 prompt_list</p>
+    <p id="gi-desc" class="muted" style="margin:0;font-size:13px">最初只有普通中文字符串，还没有 token，也没有张量。</p>
+    <div id="gi-view" class="gi-pop" style="margin-top:12px">
+      <div class="gi-box"><div class="muted" style="font-size:12px">prompt_list[0]</div><div style="margin-top:4px">请问1+1等于多少？</div></div>
+      <div class="gi-chips"><span class="gi-token">字符串 0</span><span class="gi-token">字符串 1</span><span class="gi-token">字符串 2</span><span class="gi-token">……</span><span class="gi-token">字符串 7</span></div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px">
+      <button id="gi-prev">上一步</button><button id="gi-play" class="primary">暂停</button><button id="gi-next">下一步</button><button id="gi-restart">重新开始</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="gi-head"><span class="chip">函数输入清单</span><span class="muted" style="font-size:12px">高亮当前项</span></div>
+    <div id="gi-params">
+      <div class="gi-param gi-active" data-k="prompts"><code>prompts</code><span>list[str]</span></div>
+      <div class="gi-param" data-k="model"><code>model</code><span>actor_model</span></div>
+      <div class="gi-param" data-k="max_length"><code>max_length</code><span>256</span></div>
+      <div class="gi-param" data-k="max_new_tokens"><code>max_new_tokens</code><span>50</span></div>
+      <div class="gi-param" data-k="n_samples"><code>n_samples_per_prompt</code><span>2</span></div>
+      <div class="gi-param" data-k="micro"><code>micro_rollout_batch_size</code><span>2</span></div>
+    </div>
+    <div class="muted" style="font-size:12px;margin:10px 0 4px;border-top:1px solid var(--border);padding-top:9px">还会读取函数外的变量</div>
+    <div id="gi-globals">
+      <div class="gi-param" data-k="tokenizer"><code>actor_tokenizer</code><span>左填充</span></div>
+      <div class="gi-param" data-k="device"><code>device</code><span>cuda / cpu</span></div>
+      <div class="gi-param" data-k="eos"><code>eos_token_id</code><span>int</span></div>
+      <div class="gi-param" data-k="pad"><code>pad_token_id</code><span>int</span></div>
+    </div>
+    <div id="gi-note" class="muted" style="font-size:12px;margin-top:10px">输入 Prompt 已在外面应用过聊天模板。</div>
+  </div>
+</div>
+<script>
+var giCurrent=0,giPlaying=false,giLast=0,giRaf=0;
+var giView=document.getElementById('gi-view'),giPlay=document.getElementById('gi-play');
+function giChip(t,tensor){return '<span class="gi-token '+(tensor?'gi-tensor':'')+'">'+t+'</span>'}
+function giBox(title,body,tensor){return '<div class="gi-box"><div class="muted" style="font-size:12px">'+title+'</div><div style="margin-top:5px" class="'+(tensor?'gi-code':'')+'">'+body+'</div></div>'}
+function giArrow(){return '<div class="gi-arrow">→</div>'}
+var giSteps=[
+ {t:'原始 prompt_list',d:'最初只有普通中文字符串，还没有 token，也没有张量。',k:['prompts'],n:'prompt_list 是 Python 字符串列表，这里共 8 条。',v:function(){return giBox('prompt_list[0]','请问1+1等于多少？')+'<div class="gi-chips">'+['字符串 0','字符串 1','字符串 2','……','字符串 7'].map(function(x){return giChip(x)}).join('')+'</div>'+giBox('Python 类型','list[str]，长度为 8',true)}},
+ {t:'PromptDataset 应用聊天模板',d:'每条字符串先包装成 user 消息，再由 tokenizer 转成模型约定的完整提示文本。',k:['prompts','tokenizer'],n:'apply_chat_template 返回的仍然是字符串，不是 input_ids。',v:function(){return '<div class="gi-flow">'+giBox('原始字符串','请问1+1等于多少？')+giArrow()+giBox('消息结构','role = user<br>content = 请问1+1等于多少？')+'</div><div style="text-align:center;color:var(--text-muted);margin:8px">↓</div>'+giBox('final_prompts[index]','聊天模板标记 + user 内容 + assistant 生成起始标记',true)+'<p class="muted" style="font-size:12px">完整文本由 Qwen tokenizer 的 chat_template 决定；tokenize=False，所以此时尚未编码。</p>'}},
+ {t:'DataLoader 形成 rand_prompts',d:'shuffle=True 打乱顺序，batch_size=8 每次交出 8 条已模板化的字符串。',k:['prompts'],n:'train() 将 rand_prompts 原样传给 generate_samples 的 prompts 参数。',v:function(){return '<div class="gi-chips">'+['P3','P0','P6','P1','P7','P2','P4','P5'].map(function(x){return giChip(x)}).join('')+'</div>'+giBox('rand_prompts','list[str]，长度为 8<br>每项都已经应用聊天模板',true)+'<div class="gi-code">samples = generate_samples(rand_prompts, actor_model, ...)</div>'}},
+ {t:'六个显式参数进入函数',d:'它们分别控制输入模型、Prompt 长度、输出长度、每条 Prompt 的样本数和微批大小。',k:['prompts','model','max_length','max_new_tokens','n_samples','micro'],n:'rollout_batch_size 不直接传入函数，它在上游决定 len(prompts)。',v:function(){return giBox('prompts','8 条模板化字符串',true)+giBox('model','actor_model：Qwen2.5-0.5B-Instruct',true)+'<div class="gi-chips">'+giChip('max_length = 256',true)+giChip('max_new_tokens = 50',true)+giChip('n = 2',true)+giChip('micro = 2',true)+'</div>'}},
+ {t:'样本数与微批大小不是一回事',d:'n 决定总共生成多少条 rollout，micro 决定每次 generate 同时处理多少条。',k:['n_samples','micro'],n:'总样本数仍是 16；微批只切分计算，不减少样本。',v:function(){return giBox('复制后','[P0, P0, P1, P1, …, P7, P7]<br>总长度 = 8 × 2 = 16',true)+'<div style="text-align:center;color:var(--text-muted);margin:8px">↓ 每次取 2 条</div>'+giBox('8 次模型调用','[P0,P0] → [P1,P1] → … → [P7,P7]',true)+'<div class="gi-chips">'+giChip('总 rollout = 16',true)+giChip('每次 batch = 2',true)+giChip('Samples = 8 个',true)+'</div>'}},
+ {t:'tokenizer 产生真正的模型输入',d:'当前微批的两个字符串被编码为定长整数张量，并移到模型所在设备。',k:['tokenizer','max_length','device','pad'],n:'max_length=256 只限制 Prompt 输入宽度，不包含后续新生成的 token。',v:function(){return '<div class="gi-flow">'+giBox('两个字符串','[P0, P0]')+giArrow()+giBox('左填充编码','[PAD … PAD, 真实 Prompt token]<br>[PAD … PAD, 真实 Prompt token]',true)+'</div><div class="gi-chips">'+giChip('input_ids: [2, 256]',true)+giChip('attention_mask: [2, 256]',true)+giChip('dtype: long',true)+giChip('device: cuda',true)+'</div>'+giBox('model.generate 收到','input_ids + attention_mask<br>通过 **inputs.to(device) 一起传入',true)+'<p class="muted" style="font-size:12px">padding=max_length；truncation=True，超长 Prompt 会被截断。</p>'}},
+ {t:'model.generate 开始生成',d:'模型读取 Prompt 张量和结束标记，最多为每条序列新增 50 个 token。',k:['model','max_new_tokens','eos','pad','device'],n:'最终代码再把 seqs 统一为 [2,306]，其中 306=256+50。',v:function(){return giBox('输入 model.generate','input_ids [2,256]<br>attention_mask [2,256]<br>max_new_tokens = 50<br>eos_token_id、pad_token_id',true)+'<div style="text-align:center;color:var(--text-muted);margin:8px">↓ actor_model 逐 token 生成</div>'+giBox('generate 原始返回','seqs: [2, L]，256 &lt; L ≤ 306',true)+'<div style="text-align:center;color:var(--text-muted);margin:8px">↓ 截断或右侧补 PAD</div>'+giBox('交给后续掩码逻辑','seqs: [2,306]',true)}}
+];
+function giShow(){var s=giSteps[giCurrent];document.getElementById('gi-title').textContent=(giCurrent+1)+' / '+giSteps.length+' · '+s.t;document.getElementById('gi-desc').textContent=s.d;giView.innerHTML=s.v();giView.classList.remove('gi-pop');void giView.offsetWidth;giView.classList.add('gi-pop');document.getElementById('gi-note').textContent=s.n;var nodes=document.querySelectorAll('.gi-param');nodes.forEach(function(n){n.classList.toggle('gi-active',s.k.indexOf(n.getAttribute('data-k'))>=0)});giPlay.textContent=giPlaying?'暂停':'播放流程';document.getElementById('gi-status').textContent=giPlaying?'正在播放':'可单步查看'}
+function giStop(){giPlaying=false;giLast=0;if(giRaf)cancelAnimationFrame(giRaf);giRaf=0;giShow()}
+function giFrame(ts){if(!giPlaying)return;if(!giLast)giLast=ts;if(ts-giLast>=1900){giLast=ts;if(giCurrent<giSteps.length-1){giCurrent++;giShow()}else{giStop();return}}giRaf=requestAnimationFrame(giFrame)}
+giPlay.onclick=function(){if(giPlaying){giStop();return}if(giCurrent===giSteps.length-1)giCurrent=0;giPlaying=true;giLast=0;giShow();giRaf=requestAnimationFrame(giFrame)};
+document.getElementById('gi-prev').onclick=function(){giStop();giCurrent=(giCurrent+giSteps.length-1)%giSteps.length;giShow()};
+document.getElementById('gi-next').onclick=function(){giStop();giCurrent=(giCurrent+1)%giSteps.length;giShow()};
+document.getElementById('gi-restart').onclick=function(){giStop();giCurrent=0;giShow()};
+giShow();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){giPlaying=true;giShow();giRaf=requestAnimationFrame(giFrame)}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_concrete_shape_walkthrough</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 1900" role="img">
+  <title>Qwen3.8 微小配置具体 Shape 走查</title>
+  <desc>使用一组可运行的微小配置，把主干、Gated Attention、Gated DeltaNet、MoE 和 MTP 的每一步输入输出尺寸全部列出。</desc>
+  <style>
+    .code{font-family:var(--font-mono);font-size:11px}
+    .codebox{fill:var(--surface-1);stroke:var(--border)}
+    .panel{fill:var(--surface-1);stroke:var(--border-strong)}
+    .shape{font-family:var(--font-mono);font-size:12px}
+  </style>
+  <text class="th" x="40" y="30">可运行教学配置 · 具体 Shape 走查</text>
+  <text class="ts" x="40" y="51">这不是官方大模型尺寸，而是专门用于从 0 写代码、肉眼检查矩阵维度的最小例子</text>
+
+  <rect class="codebox" x="40" y="72" width="600" height="154" rx="12"/>
+  <text class="ts code" x="62" y="100">B=1, T=8, D=16, V=50, L=4</text>
+  <text class="ts code" x="62" y="126">Full Attention: H=2, Hkv=1, dh=8, rotary r=2, n_rep=2</text>
+  <text class="ts code" x="62" y="152">GDN: Hk=1, Hv=2, dk=4, dv=4, conv K=4, chunk C=4 → N=2</text>
+  <text class="ts code" x="62" y="178">Dense FFN: F=32；MoE: E=4, top_k=2, Fe=Fs=8；MTP depth=1</text>
+  <text class="ts code" x="62" y="204">约定：权重 Linear(in,out).weight 的形状为 (out,in)，计算 x @ weight.T</text>
+
+  <g class="c-gray">
+    <rect x="40" y="260" width="100" height="48" rx="8"/>
+    <text class="t shape" x="90" y="284" text-anchor="middle">IDs (1,8)</text>
+  </g>
+  <g class="c-purple">
+    <rect x="180" y="260" width="120" height="48" rx="8"/>
+    <text class="t shape" x="240" y="284" text-anchor="middle">Embed (1,8,16)</text>
+    <rect x="340" y="260" width="140" height="48" rx="8"/>
+    <text class="t shape" x="410" y="284" text-anchor="middle">4 Layers (1,8,16)</text>
+  </g>
+  <g class="c-coral">
+    <rect x="520" y="260" width="120" height="48" rx="8"/>
+    <text class="t shape" x="580" y="284" text-anchor="middle">Logits (1,8,50)</text>
+  </g>
+  <line class="arr" x1="140" y1="284" x2="176" y2="284" marker-end="url(#arrow)"/>
+  <line class="arr" x1="300" y1="284" x2="336" y2="284" marker-end="url(#arrow)"/>
+  <line class="arr" x1="480" y1="284" x2="516" y2="284" marker-end="url(#arrow)"/>
+  <text class="ts shape" x="340" y="338" text-anchor="middle">层序：GDN → GDN → GDN → Full Attention；每层保持 (1,8,16)</text>
+
+  <rect class="panel" x="40" y="380" width="600" height="430" rx="18"/>
+  <text class="th" x="62" y="408">Full Attention · 第 4 层</text>
+  <g class="c-purple">
+    <rect x="62" y="440" width="170" height="58" rx="8"/>
+    <text class="t shape" x="147" y="462" text-anchor="middle">X (8,16)</text>
+    <text class="ts shape" x="147" y="484" text-anchor="middle">省略 B=1</text>
+    <rect x="272" y="440" width="170" height="58" rx="8"/>
+    <text class="t shape" x="357" y="462" text-anchor="middle">Wq (32,16)</text>
+    <text class="ts shape" x="357" y="484" text-anchor="middle">XWqᵀ → (8,32)</text>
+    <rect x="462" y="440" width="156" height="58" rx="8"/>
+    <text class="t shape" x="540" y="462" text-anchor="middle">view (1,8,2,16)</text>
+    <text class="ts shape" x="540" y="484" text-anchor="middle">每头 [q:8 | gate:8]</text>
+  </g>
+  <line class="arr" x1="232" y1="469" x2="268" y2="469" marker-end="url(#arrow)"/>
+  <line class="arr" x1="442" y1="469" x2="458" y2="469" marker-end="url(#arrow)"/>
+  <text class="t shape" x="62" y="538">Q：(1,8,2,8) → transpose → (1,2,8,8)</text>
+  <text class="t shape" x="62" y="568">Gate：(1,8,2,8) → reshape → (1,8,16)</text>
+  <text class="t shape" x="62" y="598">K/V：Wk,Wv=(8,16) → (1,1,8,8) → repeat → (1,2,8,8)</text>
+  <g class="c-coral">
+    <rect x="62" y="632" width="170" height="56" rx="8"/>
+    <text class="t shape" x="147" y="654" text-anchor="middle">QKᵀ/√8</text>
+    <text class="ts shape" x="147" y="676" text-anchor="middle">Scores (1,2,8,8)</text>
+    <rect x="272" y="632" width="170" height="56" rx="8"/>
+    <text class="t shape" x="357" y="654" text-anchor="middle">Softmax @ V</text>
+    <text class="ts shape" x="357" y="676" text-anchor="middle">A (1,2,8,8)</text>
+    <rect x="462" y="632" width="156" height="56" rx="8"/>
+    <text class="t shape" x="540" y="654" text-anchor="middle">Merge A</text>
+    <text class="ts shape" x="540" y="676" text-anchor="middle">(1,8,16)</text>
+  </g>
+  <line class="arr" x1="232" y1="660" x2="268" y2="660" marker-end="url(#arrow)"/>
+  <line class="arr" x1="442" y1="660" x2="458" y2="660" marker-end="url(#arrow)"/>
+  <text class="t shape" x="62" y="728">门控：A_merged (1,8,16) ⊙ sigmoid(Gate) (1,8,16) → (1,8,16)</text>
+  <text class="t shape" x="62" y="762">输出：(1,8,16) @ Wo.T，其中 Wo=(16,16) → (1,8,16)</text>
+  <text class="ts" x="62" y="792">RoPE 只转 dh=8 中前 r=2 维；其余 6 维原样拼接。Q/K 先 Norm，再 RoPE。</text>
+
+  <rect class="panel" x="40" y="850" width="600" height="474" rx="18"/>
+  <text class="th" x="62" y="878">Gated DeltaNet · 第 1～3 层</text>
+  <text class="t shape" x="62" y="918">Dk=Hk·dk=1·4=4；Dv=Hv·dv=2·4=8；conv_dim=2·4+8=16</text>
+  <g class="c-purple">
+    <rect x="62" y="946" width="170" height="62" rx="8"/>
+    <text class="t shape" x="147" y="968" text-anchor="middle">Wqkv (16,16)</text>
+    <text class="ts shape" x="147" y="990" text-anchor="middle">(1,8,16)→(1,8,16)</text>
+    <rect x="272" y="946" width="170" height="62" rx="8"/>
+    <text class="t shape" x="357" y="968" text-anchor="middle">DW-Conv K=4</text>
+    <text class="ts shape" x="357" y="990" text-anchor="middle">形状不变 → SiLU</text>
+    <rect x="462" y="946" width="156" height="62" rx="8"/>
+    <text class="t shape" x="540" y="968" text-anchor="middle">split 4,4,8</text>
+    <text class="ts shape" x="540" y="990" text-anchor="middle">q,k,v</text>
+  </g>
+  <line class="arr" x1="232" y1="977" x2="268" y2="977" marker-end="url(#arrow)"/>
+  <line class="arr" x1="442" y1="977" x2="458" y2="977" marker-end="url(#arrow)"/>
+  <text class="t shape" x="62" y="1048">q,k：(1,8,4)→(1,8,1,4)→repeat×2→(1,8,2,4)</text>
+  <text class="t shape" x="62" y="1078">v：(1,8,8)→(1,8,2,4)；z：(1,8,16)→(1,8,2,4)</text>
+  <text class="t shape" x="62" y="1108">β,g：(1,8,16) 经各自 Linear(16,2) → (1,8,2)</text>
+  <g class="c-coral">
+    <rect x="62" y="1140" width="170" height="62" rx="8"/>
+    <text class="t shape" x="147" y="1162" text-anchor="middle">状态 S</text>
+    <text class="ts shape" x="147" y="1184" text-anchor="middle">(B,Hv,dk,dv)=(1,2,4,4)</text>
+    <rect x="272" y="1140" width="170" height="62" rx="8"/>
+    <text class="t shape" x="357" y="1162" text-anchor="middle">Delta Rule</text>
+    <text class="ts shape" x="357" y="1184" text-anchor="middle">o (1,8,2,4)</text>
+    <rect x="462" y="1140" width="156" height="62" rx="8"/>
+    <text class="t shape" x="540" y="1162" text-anchor="middle">GatedRMSNorm</text>
+    <text class="ts shape" x="540" y="1184" text-anchor="middle">o,z 同形逐元素计算</text>
+  </g>
+  <line class="arr" x1="232" y1="1171" x2="268" y2="1171" marker-end="url(#arrow)"/>
+  <line class="arr" x1="442" y1="1171" x2="458" y2="1171" marker-end="url(#arrow)"/>
+  <text class="t shape" x="62" y="1242">flatten：(1,8,2,4)→(1,8,8)；Wo=(16,8) → 输出 (1,8,16)</text>
+  <text class="t shape" x="62" y="1276">Chunk：T=8,C=4 → N=2；Qc/Kc=(1,2,2,4,4)，Vc=(1,2,2,4,4)</text>
+  <text class="ts" x="62" y="1304">前四维依次是 B,Hv,N,C；最后才是 dk 或 dv。跨 Chunk 仅传 S=(1,2,4,4)。</text>
+
+  <rect class="panel" x="40" y="1364" width="600" height="510" rx="18"/>
+  <text class="th" x="62" y="1392">MoE FFN · 将 token 维展平为 N=B·T=8</text>
+  <text class="t shape" x="62" y="1430">Xflat：(1,8,16)→(8,16)；Router Wr=(4,16) → logits/probs=(8,4)</text>
+  <text class="t shape" x="62" y="1462">Top-2：topk_idx=(8,2)，topk_weights=(8,2)，每行权重重新归一化</text>
+  <g class="c-purple">
+    <rect x="62" y="1490" width="250" height="80" rx="8"/>
+    <text class="t shape" x="187" y="1514" text-anchor="middle">Routed Experts</text>
+    <text class="ts shape" x="187" y="1538" text-anchor="middle">gate_up=(4,16,16)，down=(4,16,8)</text>
+    <text class="ts shape" x="187" y="1558" text-anchor="middle">加权 index_add → (8,16)</text>
+    <rect x="350" y="1490" width="268" height="80" rx="8"/>
+    <text class="t shape" x="484" y="1514" text-anchor="middle">Shared Expert + Gate</text>
+    <text class="ts shape" x="484" y="1538" text-anchor="middle">Shared:(8,16)→(8,8)→(8,16)</text>
+    <text class="ts shape" x="484" y="1558" text-anchor="middle">σ(WsgX)：(8,1)，广播相乘</text>
+  </g>
+  <text class="t shape" x="62" y="1608">MoE 输出：(8,16)→reshape→(1,8,16)；router_logits 供 Laux</text>
+
+  <text class="th" x="62" y="1652">MTP · k=1，预测下下个 token</text>
+  <text class="t shape" x="62" y="1688">主干 h：(1,8,16) 取 h[:,:7] → (1,7,16)</text>
+  <text class="t shape" x="62" y="1718">下一 token 嵌入：E(x[:,1:8]) → (1,7,16)</text>
+  <text class="t shape" x="62" y="1748">分别 Norm 后 concat → (1,7,32)；fc:(32→16) → (1,7,16)</text>
+  <text class="t shape" x="62" y="1778">1 个 Full DecoderLayer → Norm → 共享 LM Head(16→50)</text>
+  <g class="c-coral">
+    <rect x="160" y="1804" width="360" height="48" rx="8"/>
+    <text class="t shape" x="340" y="1826" text-anchor="middle">MTP logits=(1,7,50) ↔ 标签 Y[:,1:]=(1,7)</text>
+  </g>
+</svg>
+</body>
+</html>

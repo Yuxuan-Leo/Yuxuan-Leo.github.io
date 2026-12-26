@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>generate_experiences_line_by_line_fixed</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">修正版：逐步演示 generate_experiences 的模型计算、奖励、优势回报与经验封装</h2>
+<style>
+.ge2-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.9fr);gap:12px;align-items:start}
+.ge2-head{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.ge2-slide{display:none}.ge2-show{display:block}
+.ge2-box{padding:10px;border:1px solid var(--border);border-radius:8px;margin:8px 0}
+.ge2-flow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.ge2-pill{padding:7px 8px;border:1px solid var(--c-purple-stroke);border-radius:6px;background:var(--c-purple-fill);color:var(--c-purple-text);font:11px var(--font-mono)}
+.ge2-out{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.ge2-arrow{color:var(--text-muted)}
+.ge2-code{margin:0;font:11px/1.65 var(--font-mono);white-space:pre-wrap;word-break:break-word}
+.ge2-line{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;padding:2px 4px;border-radius:4px;color:var(--text-secondary)}
+.ge2-active{background:var(--bg-accent);color:var(--text-primary)}
+.ge2-bar{display:flex;gap:3px;margin:8px 0}
+.ge2-seg{flex:1;min-width:0;padding:8px 3px;border:1px solid var(--border);border-radius:5px;text-align:center;font:11px var(--font-mono)}
+.ge2-show{animation:ge2-in .25s ease-out}
+@keyframes ge2-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.ge2-wrap{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ge2-show{animation:none}}
+</style>
+<div class="ge2-wrap">
+  <div class="card">
+    <div class="ge2-head">
+      <div style="display:flex;gap:4px;flex-wrap:wrap"><button data-ge2-jump="2">Actor</button><button data-ge2-jump="6">Ref</button><button data-ge2-jump="7">Critic</button><button data-ge2-jump="9">Reward</button></div>
+      <span id="ge2-counter" class="chip">1 / 15</span>
+    </div>
+    <section class="ge2-slide ge2-show" data-lines="0">
+      <p style="font-weight:500;margin:0 0 4px">1. 四个模型进入 eval</p><p class="muted" style="font-size:13px">随后在 no_grad 中计算，只制作训练数据，不更新参数。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">Actor</span><span class="ge2-pill">Ref</span><span class="ge2-pill">Critic</span><span class="ge2-pill">Reward</span><span class="ge2-pill ge2-out">no_grad</span></div><p class="muted" style="font-size:12px">eval 控制评估行为，no_grad 关闭梯度记录。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="1,2,3">
+      <p style="font-weight:500;margin:0 0 4px">2. 初始化列表并读取 Samples</p><p class="muted" style="font-size:13px">每次处理一个微批，取出序列、掩码和回答宽度。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">seqs [2,306]</span><span class="ge2-pill">attention [2,306]</span><span class="ge2-pill">action [2,50]</span><span class="ge2-pill ge2-out">num_actions=50</span></div><p class="muted" style="font-size:12px">experiences 初始为空，处理完后追加一个 Experience。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="4">
+      <p style="font-weight:500;margin:0 0 4px">3. Actor 前向计算</p><p class="muted" style="font-size:13px">完整序列经过策略模型，得到每个位置的词表 logits。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">seqs [2,306]</span><span class="ge2-arrow">→</span><span class="ge2-pill">Actor</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">logits [2,306,V]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="5">
+      <p style="font-weight:500;margin:0 0 4px">4. 左移并计算 log_softmax</p><p class="muted" style="font-size:13px">位置 t 的 logits 预测位置 t+1，因此去掉最后一个预测位置。</p>
+      <div class="ge2-box"><div class="ge2-bar"><span class="ge2-seg">位置0：预测token1</span><span class="ge2-seg ge2-pill ge2-out">位置1：预测token2</span><span class="ge2-seg">……</span><span class="ge2-seg ge2-pill ge2-out">位置304：预测token305</span></div><div class="ge2-flow"><span class="ge2-pill ge2-out">log_probs [2,305,V]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="6">
+      <p style="font-weight:500;margin:0 0 4px">5. gather 取实际 token 的概率</p><p class="muted" style="font-size:13px">标签是 seqs[:,1:]，即每个位置真正出现的下一个 token。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">log_probs [2,305,V]</span><span class="ge2-arrow">+</span><span class="ge2-pill">实际 token IDs</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">[2,305,1]</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">squeeze [2,305]</span></div><p class="muted" style="font-size:12px">取实际生成 token 的概率，不是词表最大概率。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="7">
+      <p style="font-weight:500;margin:0 0 4px">6. 切出最后 50 个回答位置</p><p class="muted" style="font-size:13px">保留的动作概率将充当 PPO 的 old_log_probs。</p>
+      <div class="ge2-box"><div class="ge2-bar"><span class="ge2-seg">前面的位置</span><span class="ge2-seg ge2-pill ge2-out">最后50个回答位置</span></div><div class="ge2-flow"><span class="ge2-pill ge2-out">action_log_probs [2,50]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="8">
+      <p style="font-weight:500;margin:0 0 4px">7. Ref 计算参考概率</p><p class="muted" style="font-size:13px">Ref 对相同 token、相同位置重复同样的取概率过程。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">Actor old [2,50]</span><span class="ge2-pill">Ref ref [2,50]</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">逐位置对齐</span></div><p class="muted" style="font-size:12px">Ref 不生成回答，只评价已有 token。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="9">
+      <p style="font-weight:500;margin:0 0 4px">8. Critic 估计每步价值</p><p class="muted" style="font-size:13px">回归头将隐藏状态压成标量，再取最后50列。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">hidden [2,306,H]</span><span class="ge2-arrow">→</span><span class="ge2-pill">value_head</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">values [2,50]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="10">
+      <p style="font-weight:500;margin:0 0 4px">9. 解码为完整文本</p><p class="muted" style="font-size:13px">去掉特殊标记，得到两条包含 Prompt 与回答的字符串。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">seqs token IDs</span><span class="ge2-arrow">→</span><span class="ge2-pill">batch_decode</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">seq_texts：2条文本</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="11">
+      <p style="font-weight:500;margin:0 0 4px">10. Reward Model 整体评分</p><p class="muted" style="font-size:13px">每条完整文本得到一个标量，而不是每个 token 一个分数。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">2条完整文本</span><span class="ge2-arrow">→</span><span class="ge2-pill">reward_tokenizer</span><span class="ge2-arrow">→</span><span class="ge2-pill">Reward Model</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">r [2,1]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="12">
+      <p style="font-weight:500;margin:0 0 4px">11. 计算对数概率差</p><p class="muted" style="font-size:13px">old_log_probs 减 ref_log_probs，再乘 action_mask 屏蔽 PAD。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">old - ref</span><span class="ge2-arrow">×</span><span class="ge2-pill">action_mask</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">kl [2,50]</span></div><p class="muted" style="font-size:12px">示例：-2.0 - (-2.2) = 0.2。这里是 log-ratio，不是完整 KL 数值。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="13">
+      <p style="font-weight:500;margin:0 0 4px">12. 组合 token 级奖励</p><p class="muted" style="font-size:13px">有效位置加入 KL 约束，最后有效动作额外加入整体评分。</p>
+      <div class="ge2-box"><div class="ge2-bar"><span class="ge2-seg ge2-pill ge2-out">有效动作：-0.1×kl</span><span class="ge2-seg ge2-pill ge2-out">最后动作：加clip(r)</span><span class="ge2-seg">PAD：0</span></div><p class="muted" style="font-size:12px">r 裁剪到[-0.2,0.2]后加入；Experience 保存原始 r。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="14">
+      <p style="font-weight:500;margin:0 0 4px">13. GAE 反向递推</p><p class="muted" style="font-size:13px">结合 values 和 rewards，从后向前计算优势与回报。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">values + rewards</span><span class="ge2-arrow">→</span><span class="ge2-pill">从后向前递推</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">advantages [2,50]</span><span class="ge2-pill ge2-out">returns [2,50]</span></div></div>
+    </section>
+    <section class="ge2-slide" data-lines="15">
+      <p style="font-weight:500;margin:0 0 4px">14. 封装并追加 Experience</p><p class="muted" style="font-size:13px">保存旧概率、旧价值、奖励、优势、回报、KL、原序列和掩码。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill">当前微批训练数据</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">Experience</span><span class="ge2-arrow">→</span><span class="ge2-pill ge2-out">加入 experiences</span></div><p class="muted" style="font-size:12px">随后继续处理下一个 Samples 微批。</p></div>
+    </section>
+    <section class="ge2-slide" data-lines="16">
+      <p style="font-weight:500;margin:0 0 4px">15. 返回全部经验</p><p class="muted" style="font-size:13px">8个微批处理完成，交给经验池和后续 train_step。</p>
+      <div class="ge2-box"><div class="ge2-flow"><span class="ge2-pill ge2-out">8个 Experience</span><span class="ge2-pill">每个2条序列</span><span class="ge2-arrow">→</span><span class="ge2-pill">PPO 训练</span></div><p class="muted" style="font-size:12px">ref_log_probs 和 token 级 rewards 只是中间量，不保存在 Experience 中。</p></div>
+    </section>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px"><button id="ge2-prev">上一步</button><button id="ge2-play" class="primary">暂停</button><button id="ge2-next">下一步</button><button id="ge2-restart">重新开始</button><span id="ge2-status" class="muted" style="font-size:12px;margin-left:auto">逐行执行</span></div>
+  </div>
+  <div class="card">
+    <div class="ge2-head"><span class="chip">主干代码</span><span class="chip">no_grad</span></div>
+    <pre class="ge2-code">
+<div class="ge2-line" data-line="0"><span>1</span><span>actor_model.eval(); ref_model.eval(); reward_model.eval(); critic_model.eval()</span></div>
+<div class="ge2-line" data-line="1"><span>2</span><span>experiences = []</span></div>
+<div class="ge2-line" data-line="2"><span>3</span><span>for samples in samples_list:</span></div>
+<div class="ge2-line" data-line="3"><span>4</span><span>    seqs, attention_mask, action_mask, num_actions = ...</span></div>
+<div class="ge2-line" data-line="4"><span>5</span><span>    output = actor_model(seqs, attention_mask=attention_mask)</span></div>
+<div class="ge2-line" data-line="5"><span>6</span><span>    log_probs = log_softmax(output.logits[:, :-1, :], dim=-1)</span></div>
+<div class="ge2-line" data-line="6"><span>7</span><span>    labels = log_probs.gather(-1, seqs[:, 1:].unsqueeze(-1))</span></div>
+<div class="ge2-line" data-line="7"><span>8</span><span>    action_log_probs = labels.squeeze(-1)[:, -num_actions:]</span></div>
+<div class="ge2-line" data-line="8"><span>9</span><span>    ref_action_log_probs = 对 ref_model 重复上述过程</span></div>
+<div class="ge2-line" data-line="9"><span>10</span><span>    value = critic_model(seqs, attention_mask, num_actions)</span></div>
+<div class="ge2-line" data-line="10"><span>11</span><span>    seq_texts = actor_tokenizer.batch_decode(seqs, skip_special_tokens=True)</span></div>
+<div class="ge2-line" data-line="11"><span>12</span><span>    r = reward_model(**reward_model_inputs.to(device)).logits</span></div>
+<div class="ge2-line" data-line="12"><span>13</span><span>    kl = compute_approx_kl(action_log_probs, ref_action_log_probs, action_mask)</span></div>
+<div class="ge2-line" data-line="13"><span>14</span><span>    rewards = compute_rewards(kl, r, action_mask, 0.1, 0.2)</span></div>
+<div class="ge2-line" data-line="14"><span>15</span><span>    advantages, returns = get_advantages_and_returns(value, rewards, ...)</span></div>
+<div class="ge2-line" data-line="15"><span>16</span><span>experiences.append(Experience(...))</span></div>
+<div class="ge2-line" data-line="16"><span>17</span><span>return experiences</span></div>
+    </pre>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".ge2-slide"));
+  var codeLines = Array.prototype.slice.call(document.querySelectorAll(".ge2-line"));
+  var playButton = document.getElementById("ge2-play");
+  var current = 0;
+  var playing = false;
+  var lastTime = 0;
+  var frameId = 0;
+
+  function showStep(){
+    var active = slides[current].getAttribute("data-lines").split(",");
+    slides.forEach(function(slide,index){
+      slide.classList.toggle("ge2-show",index===current);
+    });
+    codeLines.forEach(function(line){
+      var value = line.getAttribute("data-line");
+      line.classList.toggle("ge2-active",active.indexOf(value)!==-1);
+    });
+    document.getElementById("ge2-counter").textContent = String(current+1)+" / "+String(slides.length);
+    playButton.textContent = playing ? "暂停" : "播放";
+    document.getElementById("ge2-status").textContent = playing ? "正在播放" : "可单步查看";
+  }
+
+  function stopPlaying(){
+    playing = false;
+    lastTime = 0;
+    if(frameId){cancelAnimationFrame(frameId);}
+    frameId = 0;
+    showStep();
+  }
+
+  function animationFrame(timestamp){
+    if(!playing){return;}
+    if(!lastTime){lastTime=timestamp;}
+    if(timestamp-lastTime>=1600){
+      lastTime=timestamp;
+      if(current<slides.length-1){
+        current=current+1;
+        showStep();
+      }else{
+        stopPlaying();
+        return;
+      }
+    }
+    frameId=requestAnimationFrame(animationFrame);
+  }
+
+  function startPlaying(){
+    if(current===slides.length-1){current=0;}
+    playing=true;
+    lastTime=0;
+    showStep();
+    frameId=requestAnimationFrame(animationFrame);
+  }
+
+  playButton.addEventListener("click",function(){
+    if(playing){stopPlaying();}else{startPlaying();}
+  });
+  document.getElementById("ge2-prev").addEventListener("click",function(){
+    stopPlaying();
+    current=(current+slides.length-1)%slides.length;
+    showStep();
+  });
+  document.getElementById("ge2-next").addEventListener("click",function(){
+    stopPlaying();
+    current=(current+1)%slides.length;
+    showStep();
+  });
+  document.getElementById("ge2-restart").addEventListener("click",function(){
+    stopPlaying();
+    current=0;
+    showStep();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ge2-jump]"),function(button){
+    button.addEventListener("click",function(){
+      stopPlaying();
+      current=parseInt(button.getAttribute("data-ge2-jump"),10);
+      showStep();
+    });
+  });
+
+  showStep();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){startPlaying();}
+})();
+</script>
+</body>
+</html>

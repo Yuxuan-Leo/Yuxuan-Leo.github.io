@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_gated_deltanet_detail</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 1800" role="img">
+  <title>Gated DeltaNet 详细架构</title>
+  <desc>展示 QKV 卷积路径、门控参数路径、头扩展、状态递推、Chunk 内并行和输出归一化，并嵌入 forward 核心代码。</desc>
+  <style>
+    .code{font-family:var(--font-mono);font-size:11px}
+    .math{font-size:15px}
+    .codebox{fill:var(--surface-1);stroke:var(--border)}
+    .panel{fill:var(--surface-1);stroke:var(--border-strong)}
+  </style>
+  <text class="th" x="40" y="32">Gated DeltaNet · 线性注意力层</text>
+  <text class="ts" x="40" y="54">局部因果卷积 + 固定大小快速权重状态 + Delta Rule 精确改写 + 输出门控归一化</text>
+
+  <g class="c-gray">
+    <rect x="220" y="78" width="240" height="52" rx="8"/>
+    <text class="th" x="340" y="97" text-anchor="middle">输入 x</text>
+    <text class="ts" x="340" y="116" text-anchor="middle">(B,T,D)，已完成 Pre-Norm</text>
+  </g>
+
+  <rect class="panel" x="40" y="170" width="290" height="220" rx="16"/>
+  <text class="th" x="62" y="196">QKV 主路径</text>
+  <g class="c-purple">
+    <rect x="62" y="214" width="246" height="44" rx="8"/>
+    <text class="t" x="185" y="236" text-anchor="middle">in_proj_qkv：D → 2Dₖ+Dᵥ</text>
+    <rect x="62" y="282" width="246" height="44" rx="8"/>
+    <text class="t" x="185" y="304" text-anchor="middle">因果 Depthwise Conv1D · K=4</text>
+    <rect x="62" y="342" width="246" height="36" rx="8"/>
+    <text class="t" x="185" y="360" text-anchor="middle">SiLU → split(q, k, v)</text>
+  </g>
+  <line class="arr" x1="185" y1="258" x2="185" y2="278" marker-end="url(#arrow)"/>
+  <line class="arr" x1="185" y1="326" x2="185" y2="338" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="350" y="170" width="290" height="220" rx="16"/>
+  <text class="th" x="372" y="196">控制与输出门分支</text>
+  <g class="c-teal">
+    <rect x="372" y="214" width="246" height="44" rx="8"/>
+    <text class="t" x="495" y="229" text-anchor="middle">z = in_proj_z(x)</text>
+    <text class="ts" x="495" y="247" text-anchor="middle">供 GatedRMSNorm 使用</text>
+    <rect x="372" y="272" width="246" height="44" rx="8"/>
+    <text class="t" x="495" y="287" text-anchor="middle">β = sigmoid(in_proj_b(x))</text>
+    <text class="ts" x="495" y="305" text-anchor="middle">每 token、每 value head 一个标量</text>
+    <rect x="372" y="330" width="246" height="48" rx="8"/>
+    <text class="t" x="495" y="346" text-anchor="middle">g = −exp(A_log)·softplus(a+dt_bias)</text>
+    <text class="ts" x="495" y="366" text-anchor="middle">a=in_proj_a(x)；g≤0，α=exp(g)</text>
+  </g>
+  <path class="arr" d="M340 130 L340 150 L185 150 L185 166" marker-end="url(#arrow)"/>
+  <path class="arr" d="M340 130 L340 150 L495 150 L495 166" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="40" y="430" width="290" height="130" rx="16"/>
+  <text class="th" x="62" y="456">QKV 形状</text>
+  <text class="t math" x="62" y="488">q,k：(B,T,Hₖ,dₖ)</text>
+  <text class="t math" x="62" y="518">v：(B,T,Hᵥ,dᵥ)</text>
+  <text class="ts" x="62" y="544">Dₖ=Hₖdₖ；Dᵥ=Hᵥdᵥ；Hᵥ=n_rep·Hₖ</text>
+
+  <rect class="panel" x="350" y="430" width="290" height="130" rx="16"/>
+  <text class="th" x="372" y="456">控制张量形状</text>
+  <text class="t math" x="372" y="488">z：(B,T,Hᵥ,dᵥ)</text>
+  <text class="t math" x="372" y="518">β,g：(B,T,Hᵥ)</text>
+  <text class="ts" x="372" y="544">β∈(0,1) 控制写入；α∈(0,1] 控制遗忘</text>
+  <line class="arr" x1="185" y1="390" x2="185" y2="426" marker-end="url(#arrow)"/>
+  <line class="arr" x1="495" y1="390" x2="495" y2="426" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="40" y="600" width="600" height="150" rx="16"/>
+  <text class="th" x="62" y="628">进入 Delta Rule 前的预处理</text>
+  <g class="c-purple">
+    <rect x="62" y="654" width="170" height="62" rx="8"/>
+    <text class="t" x="147" y="676" text-anchor="middle">repeat q,k 的头</text>
+    <text class="ts" x="147" y="698" text-anchor="middle">Hₖ → Hᵥ · n_rep=Hᵥ/Hₖ</text>
+  </g>
+  <g class="c-purple">
+    <rect x="255" y="654" width="170" height="62" rx="8"/>
+    <text class="t" x="340" y="676" text-anchor="middle">FP32 L2-Norm</text>
+    <text class="ts" x="340" y="698" text-anchor="middle">q,k 各自沿最后维归一化</text>
+  </g>
+  <g class="c-purple">
+    <rect x="448" y="654" width="170" height="62" rx="8"/>
+    <text class="t" x="533" y="676" text-anchor="middle">查询缩放</text>
+    <text class="ts" x="533" y="698" text-anchor="middle">q ← q·dₖ^(−1/2)</text>
+  </g>
+  <line class="arr" x1="232" y1="685" x2="251" y2="685" marker-end="url(#arrow)"/>
+  <line class="arr" x1="425" y1="685" x2="444" y2="685" marker-end="url(#arrow)"/>
+  <path class="arr" d="M185 560 L185 580 L147 580 L147 596" marker-end="url(#arrow)"/>
+
+  <rect class="panel" x="40" y="790" width="600" height="400" rx="16"/>
+  <text class="th" x="62" y="818">Delta Rule · 单头递推定义</text>
+  <text class="t math" x="340" y="854" text-anchor="middle">S̃ₜ = αₜSₜ₋₁，αₜ=exp(gₜ)</text>
+  <text class="t math" x="340" y="888" text-anchor="middle">Sₜ = S̃ₜ + βₜkₜ(vₜ − S̃ₜᵀkₜ)ᵀ</text>
+  <text class="t math" x="340" y="922" text-anchor="middle">oₜ = Sₜᵀqₜ，Sₜ∈ℝ^(dₖ×dᵥ)</text>
+  <text class="ts" x="340" y="950" text-anchor="middle">先衰减旧记忆，再按“新值−旧读出”的误差进行 rank-1 覆盖写入</text>
+  <text class="t math" x="340" y="984" text-anchor="middle">Sₜ = αₜ(I−βₜkₜkₜᵀ)Sₜ₋₁ + βₜkₜvₜᵀ</text>
+
+  <g class="c-coral">
+    <rect x="62" y="1010" width="170" height="62" rx="8"/>
+    <text class="t" x="147" y="1032" text-anchor="middle">序列切成 Chunks</text>
+    <text class="ts" x="147" y="1054" text-anchor="middle">C=64；N=⌈T/C⌉</text>
+    <rect x="255" y="1010" width="170" height="62" rx="8"/>
+    <text class="t" x="340" y="1032" text-anchor="middle">Chunk 内并行</text>
+    <text class="ts" x="340" y="1054" text-anchor="middle">WY / UT 变换 + MatMul</text>
+    <rect x="448" y="1010" width="170" height="62" rx="8"/>
+    <text class="t" x="533" y="1032" text-anchor="middle">Chunk 间串行</text>
+    <text class="ts" x="533" y="1054" text-anchor="middle">只传递状态矩阵 S</text>
+  </g>
+  <line class="arr" x1="232" y1="1041" x2="251" y2="1041" marker-end="url(#arrow)"/>
+  <line class="arr" x1="425" y1="1041" x2="444" y2="1041" marker-end="url(#arrow)"/>
+  <text class="ts math" x="62" y="1102">Gᵢ=Σᵣ≤ᵢgᵣ；Dᵢⱼ=exp(Gᵢ−Gⱼ) (j≤i)；Aᵢⱼ=βᵢ(kᵢᵀkⱼ)Dᵢⱼ (j&lt;i)</text>
+  <text class="ts math" x="62" y="1130">T_inv=(I+A)⁻¹；new_values=T_inv·v_β；块求逆仅需 log₂C 轮合并</text>
+  <text class="ts math" x="62" y="1160">[L₁₁ 0; L₂₁ L₂₂]⁻¹ = [X₁₁ 0; −X₂₂L₂₁X₁₁ X₂₂]，Xᵢᵢ=Lᵢᵢ⁻¹</text>
+  <line class="arr" x1="340" y1="750" x2="340" y2="786" marker-end="url(#arrow)"/>
+
+  <g class="c-teal">
+    <rect x="40" y="1230" width="290" height="110" rx="12"/>
+    <text class="th" x="185" y="1258" text-anchor="middle">GatedRMSNorm(o,z)</text>
+    <text class="t math" x="185" y="1290" text-anchor="middle">RMSNorm(o)·w·SiLU(z)</text>
+    <text class="ts" x="185" y="1318" text-anchor="middle">逐 value head；w 初始化为 1</text>
+  </g>
+  <g class="c-purple">
+    <rect x="350" y="1230" width="290" height="110" rx="12"/>
+    <text class="th" x="495" y="1258" text-anchor="middle">out_proj</text>
+    <text class="t math" x="495" y="1290" text-anchor="middle">Hᵥdᵥ → D</text>
+    <text class="ts" x="495" y="1318" text-anchor="middle">返回 (B,T,D)，随后进入残差相加</text>
+  </g>
+  <line class="arr" x1="340" y1="1190" x2="340" y2="1210 L185 1210 L185 1226" marker-end="url(#arrow)"/>
+  <line class="arr" x1="330" y1="1285" x2="346" y2="1285" marker-end="url(#arrow)"/>
+
+  <rect class="codebox" x="40" y="1380" width="600" height="396" rx="12"/>
+  <text class="th" x="62" y="1408">GatedDeltaNet.forward · 核心代码</text>
+  <text class="ts code" x="62" y="1438">mixed_qkv = silu(causal_depthwise_conv1d(</text>
+  <text class="ts code" x="62" y="1460">    self.in_proj_qkv(x), self.conv1d_weight))</text>
+  <text class="ts code" x="62" y="1482">q, k, v = mixed_qkv.split(</text>
+  <text class="ts code" x="62" y="1504">    [self.key_dim, self.key_dim, self.value_dim], dim=-1)</text>
+  <text class="ts code" x="62" y="1526">z = self.in_proj_z(x).reshape(</text>
+  <text class="ts code" x="62" y="1548">    B, T, self.num_v_heads, self.head_v_dim)</text>
+  <text class="ts code" x="62" y="1570">beta = torch.sigmoid(self.in_proj_b(x))</text>
+  <text class="ts code" x="62" y="1592">g = -self.A_log.float().exp() * softplus(</text>
+  <text class="ts code" x="62" y="1614">    self.in_proj_a(x).float() + self.dt_bias)</text>
+  <text class="ts code" x="62" y="1636">n_rep = self.num_v_heads // self.num_k_heads</text>
+  <text class="ts code" x="62" y="1658">q = repeat_kv(q, n_rep, dim=2)</text>
+  <text class="ts code" x="62" y="1680">k = repeat_kv(k, n_rep, dim=2)</text>
+  <text class="ts code" x="62" y="1702">o = chunk_gated_delta_rule(q, k, v, g, beta,</text>
+  <text class="ts code" x="62" y="1724">                           chunk_size=self.chunk_size)</text>
+  <text class="ts code" x="62" y="1746">o = self.gated_norm(o, z).reshape(B, T, self.value_dim)</text>
+  <text class="ts code" x="62" y="1768">return self.out_proj(o)</text>
+</svg>
+</body>
+</html>

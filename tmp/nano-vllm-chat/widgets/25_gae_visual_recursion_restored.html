@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gae_visual_recursion_restored</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">清晰版 GAE 动画：左侧展示终局奖励逐步向左传播，右侧展示排版公式</h2>
+<style>
+.gae3-wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr);gap:14px;align-items:start}
+.gae3-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.gae3-track{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr);gap:3px;align-items:center;margin:20px 0 16px}
+.gae3-node{min-width:0;min-height:128px;padding:14px 5px;border:1px solid var(--border);border-radius:12px;text-align:center;background:var(--surface-1);transition:transform .25s ease,opacity .25s ease}
+.gae3-node-active{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);transform:translateY(-5px)}
+.gae3-time{display:block;font-weight:500;font-size:16px}
+.gae3-input{display:block;color:var(--text-muted);font:11px var(--font-mono);margin:8px 0}
+.gae3-a{display:block;font:500 16px var(--font-mono);color:var(--c-teal-text);min-height:24px}
+.gae3-g{display:block;color:var(--text-secondary);font:11px var(--font-mono);margin-top:6px}
+.gae3-link{text-align:center;color:var(--c-teal-text);font:11px var(--font-mono)}
+.gae3-link strong{display:block;font-size:20px;font-weight:400}
+.gae3-panel{display:none;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.gae3-panel-active{display:block;animation:gae3-in .3s ease-out}
+.gae3-eq{font:16px/1.9 var(--font-mono);text-align:center;overflow-wrap:anywhere}
+.gae3-result{color:var(--c-teal-text);font-weight:500}
+.gae3-note{font-size:12px;line-height:1.6;color:var(--text-secondary);text-align:center;margin-top:7px}
+.gae3-math{padding:11px 4px;border-bottom:1px solid var(--border);text-align:center;font-size:17px}
+.gae3-math:last-child{border-bottom:0}
+.gae3-math math{font-size:17px}
+.gae3-tag{display:inline-block;padding:4px 8px;border-radius:6px;background:var(--c-teal-fill);color:var(--c-teal-text);font:12px var(--font-mono);margin:3px}
+@keyframes gae3-in{from{opacity:0;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:680px){.gae3-wrap{grid-template-columns:1fr}.gae3-track{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr)}.gae3-node{min-height:116px;padding:11px 2px}.gae3-eq{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.gae3-panel-active{animation:none}.gae3-node{transition:none}}
+</style>
+<div class="gae3-wrap">
+  <div class="card">
+    <div class="gae3-head"><div><span class="chip">GAE BACKWARD PASS</span><p id="gae3-title" style="font-weight:500;margin:8px 0 0">终局奖励，从右向左传播</p></div><span id="gae3-counter" class="chip">1 / 6</span></div>
+    <div class="gae3-track">
+      <div class="gae3-node" id="gae3-node-0"><span class="gae3-time">t = 0</span><span class="gae3-input">R=0 · V=0</span><strong class="gae3-a" id="gae3-a-0">Â = —</strong><span class="gae3-g" id="gae3-g-0">G = —</span></div>
+      <div class="gae3-link"><strong>←</strong>0.02</div>
+      <div class="gae3-node" id="gae3-node-1"><span class="gae3-time">t = 1</span><span class="gae3-input">R=0 · V=0</span><strong class="gae3-a" id="gae3-a-1">Â = —</strong><span class="gae3-g" id="gae3-g-1">G = —</span></div>
+      <div class="gae3-link"><strong>←</strong>0.02</div>
+      <div class="gae3-node" id="gae3-node-2"><span class="gae3-time">t = 2</span><span class="gae3-input">R=0 · V=0</span><strong class="gae3-a" id="gae3-a-2">Â = —</strong><span class="gae3-g" id="gae3-g-2">G = —</span></div>
+      <div class="gae3-link"><strong>←</strong>0.02</div>
+      <div class="gae3-node" id="gae3-node-3"><span class="gae3-time">t = 3</span><span class="gae3-input">R=1 · V=0</span><strong class="gae3-a" id="gae3-a-3">Â = —</strong><span class="gae3-g" id="gae3-g-3">G = —</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">边界：V₄ = 0，Â₄ = 0</span><span class="muted" style="font-size:12px">计算顺序：t₃ → t₂ → t₁ → t₀</span></div>
+    <div class="gae3-panel gae3-panel-active" data-gae3-panel="0"><div class="gae3-eq">先设置边界：<span class="gae3-result">V₄ = 0，Â₄ = 0</span></div><div class="gae3-note">从最后一个有效动作 t₃ 开始。每一步先算 δ，再算 Â，最后算 G。</div></div>
+    <div class="gae3-panel" data-gae3-panel="1"><div class="gae3-eq">δ₃ = 1 + 0.1×0 − 0 = <span class="gae3-result">1</span></div><div class="gae3-eq">Â₃ = 1 + 0.02×0 = <span class="gae3-result">1</span></div><div class="gae3-eq">G₃ = 1 + 0 = <span class="gae3-result">1</span></div></div>
+    <div class="gae3-panel" data-gae3-panel="2"><div class="gae3-eq">δ₂ = 0 + 0.1×0 − 0 = <span class="gae3-result">0</span></div><div class="gae3-eq">Â₂ = 0 + 0.02×1 = <span class="gae3-result">0.02</span></div><div class="gae3-eq">G₂ = 0.02 + 0 = <span class="gae3-result">0.02</span></div></div>
+    <div class="gae3-panel" data-gae3-panel="3"><div class="gae3-eq">δ₁ = 0 + 0.1×0 − 0 = <span class="gae3-result">0</span></div><div class="gae3-eq">Â₁ = 0 + 0.02×0.02 = <span class="gae3-result">0.0004</span></div><div class="gae3-eq">G₁ = 0.0004 + 0 = <span class="gae3-result">0.0004</span></div></div>
+    <div class="gae3-panel" data-gae3-panel="4"><div class="gae3-eq">δ₀ = 0 + 0.1×0 − 0 = <span class="gae3-result">0</span></div><div class="gae3-eq">Â₀ = 0 + 0.02×0.0004 = <span class="gae3-result">0.000008</span></div><div class="gae3-eq">G₀ = 0.000008 + 0 = <span class="gae3-result">0.000008</span></div></div>
+    <div class="gae3-panel" data-gae3-panel="5"><div class="gae3-eq">Â₀ = (γλ)³δ₃ = 0.02³ = <span class="gae3-result">0.000008</span></div><div class="gae3-note">终局奖励每向左传播一步，就乘一次 γλ=0.02。</div></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px"><button id="gae3-prev">上一步</button><button id="gae3-play" class="primary">暂停</button><button id="gae3-next">下一步</button><button id="gae3-restart">重播</button></div>
+  </div>
+  <div class="card">
+    <div class="gae3-head"><span class="chip">公式</span><span class="muted" style="font-size:12px">γ=0.1 · λ=0.2</span></div>
+    <div class="gae3-math"><math display="block"><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>R</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>V</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>V</mi><mi>t</mi></msub></mrow></math></div>
+    <div class="gae3-math"><math display="block"><mrow><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi>δ</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mi>λ</mi><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math></div>
+    <div class="gae3-math"><math display="block"><mrow><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>+</mo><msub><mi>V</mi><mi>t</mi></msub></mrow></math></div>
+    <div style="text-align:center;margin:14px 0"><span class="gae3-tag">γλ = 0.02</span></div>
+    <p class="muted" style="font-size:13px;line-height:1.65">本例把 V 设为 0，专门观察奖励回传。真实计算时，V 来自 Critic，δ 不一定为 0，因此 G 也不一定等于 Â。</p>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var active=[-1,3,2,1,0,-1];
+  var advantages=["0.000008","0.0004","0.02","1"];
+  var returns=["0.000008","0.0004","0.02","1"];
+  var titles=["终局奖励，从右向左传播","第一步：计算 t = 3","第二步：计算 t = 2","第三步：计算 t = 1","第四步：计算 t = 0","递推完成"];
+  var current=0,playing=false,lastTime=0,frameId=0;
+  var playButton=document.getElementById("gae3-play");
+  function showStep(){
+    var activeIndex=active[current];
+    var finished=current===5;
+    document.querySelectorAll("[data-gae3-panel]").forEach(function(panel,index){panel.classList.toggle("gae3-panel-active",index===current);});
+    for(var i=0;i<4;i++){
+      var computed=finished||(activeIndex>=0&&i>=activeIndex);
+      document.getElementById("gae3-a-"+i).textContent=computed?"Â = "+advantages[i]:"Â = —";
+      document.getElementById("gae3-g-"+i).textContent=computed?"G = "+returns[i]:"G = —";
+      document.getElementById("gae3-node-"+i).classList.toggle("gae3-node-active",i===activeIndex);
+    }
+    document.getElementById("gae3-title").textContent=titles[current];
+    document.getElementById("gae3-counter").textContent=String(current+1)+" / 6";
+    playButton.textContent=playing?"暂停":"播放";
+  }
+  function stopPlaying(){playing=false;lastTime=0;if(frameId){cancelAnimationFrame(frameId);}frameId=0;showStep();}
+  function animationFrame(timestamp){
+    if(!playing){return;}
+    if(!lastTime){lastTime=timestamp;}
+    if(timestamp-lastTime>=2000){lastTime=timestamp;if(current<5){current=current+1;showStep();}else{stopPlaying();return;}}
+    frameId=requestAnimationFrame(animationFrame);
+  }
+  function startPlaying(){if(current===5){current=0;}playing=true;lastTime=0;showStep();frameId=requestAnimationFrame(animationFrame);}
+  playButton.addEventListener("click",function(){if(playing){stopPlaying();}else{startPlaying();}});
+  document.getElementById("gae3-prev").addEventListener("click",function(){stopPlaying();current=(current+5)%6;showStep();});
+  document.getElementById("gae3-next").addEventListener("click",function(){stopPlaying();current=(current+1)%6;showStep();});
+  document.getElementById("gae3-restart").addEventListener("click",function(){stopPlaying();current=0;startPlaying();});
+  showStep();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){startPlaying();}
+})();
+</script>
+</body>
+</html>

@@ -31,7 +31,12 @@ def build_conv_index(conv_dir):
             continue
         idx = m.get("self_idx", 0)
         for f in m.get("file_ids") or []:
-            files[f["id"]] = "attachments/" + f["filename"]
+            name = f["filename"]
+            if name in att_files:
+                files[f["id"]] = "attachments/" + name
+            else:
+                note = "note_%s.html" % f["id"][:8]
+                files[f["id"]] = "attachments/" + (note if note in att_files else name)
         for k, iid in enumerate(m.get("image_ids") or []):
             name = "msg%02d_%d_%s.png" % (idx, k + 1, iid[:8])
             if name not in att_files:

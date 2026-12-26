@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qwen38_zero_to_one_interactive_deck</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Qwen3.8 从输入到训练的二十页矩阵级交互实现课件</h2>
+<style>
+.deck-top{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:10px}.deck-top h3{margin:0;font-size:20px;font-weight:500}.deck-top p{margin:2px 0 0}.deck-controls,.deck-meta,.deck-tabs,.deck-chips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}.deck-controls button,.deck-controls select,.deck-tabs button,.deck-chips button{min-height:36px}.deck-tabs button.active,.deck-chips button.active{background:var(--bg-accent);color:var(--accent);border-color:var(--accent)}.deck-progress{flex:1;min-width:100px;height:7px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;overflow:hidden}.deck-progress i{display:block;height:100%;background:var(--accent);width:5%}.deck-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.deck-panel{border:1px solid var(--border);border-radius:var(--radius);padding:12px;background:var(--surface-1);min-width:0}.deck-panel h4{margin:0 0 8px;font-size:14px;font-weight:500}.deck-panel p{font-size:13px;line-height:1.55}.deck-panel svg{display:block;width:100%;height:auto}.deck-shape{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.4}.deck-shape th,.deck-shape td{border-bottom:1px solid var(--border);padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.deck-shape th{color:var(--text-secondary);font-weight:500}.deck-code{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px}.deck-math{font-size:16px;line-height:1.8;padding:7px 0;color:var(--text-primary)}.deck-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.deck-rule{border:1px solid var(--border);border-left:3px solid var(--c-purple);border-radius:var(--radius);padding:9px;background:var(--surface-1);font-size:12px;line-height:1.5}.deck-rule b{display:block;font-weight:500;color:var(--c-purple-text)}.deck-rule.warn{border-left-color:var(--warning)}.deck-rule.warn b{color:var(--warning)}.deck-rule.ok{border-left-color:var(--success)}.deck-rule.ok b{color:var(--success)}.deck-trace{margin-top:12px}.deck-trace table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}.deck-trace td,.deck-trace th{padding:6px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}.deck-trace tr[data-i]{cursor:pointer}.deck-trace tr.active{background:var(--bg-accent)}.dn rect{fill:var(--c-purple-fill);stroke:var(--c-coral-stroke)}.dn text{fill:var(--c-purple-text);font-family:var(--font-sans)}.dn.teal rect{fill:var(--c-teal-fill);stroke:var(--c-teal-stroke)}.dn.teal text{fill:var(--c-teal-text)}.dn.coral rect{fill:var(--c-coral-fill);stroke:var(--c-coral-stroke)}.dn.coral text{fill:var(--c-coral-text)}.dn.gray rect{fill:var(--surface-2);stroke:var(--border-strong)}.dn.gray text{fill:var(--text-primary)}.de{fill:none;stroke:var(--border-strong);stroke-width:1.5;marker-end:url(#qarrow)}.de.dash{stroke-dasharray:5 4}.dm{fill:var(--surface-2);stroke:var(--border-strong)}.dml{stroke:var(--border);stroke-width:.7}.dtxt{font:12px var(--font-sans);fill:var(--text-primary);text-anchor:middle}.dts{font:11px var(--font-sans);fill:var(--text-secondary);text-anchor:middle}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:800px){.deck-grid{grid-template-columns:1fr}.deck-rules{grid-template-columns:1fr}.deck-top h3{font-size:18px}}
+</style>
+<div class="deck-top"><div><h3>Qwen3.8 · 从原始文本到反向传播</h3><p class="muted">20 页顺序施工图 · 矩阵、Shape、公式、代码、易错点同步</p></div><label>FFN 视图 <select id="ffnMode"><option value="dense">Dense</option><option value="moe" selected>Sparse MoE</option></select></label></div>
+<div class="deck-controls"><button id="prev" type="button">← 上一页</button><button id="play" class="primary" type="button">播放</button><button id="next" type="button">下一页 →</button><button id="reset" type="button">复位</button><label>速度 <select id="speed"><option value="0.6">0.6×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><select id="pageSelect" aria-label="页码跳转"></select></div>
+<div class="deck-meta"><span id="badge" class="chip">1 / 20</span><span id="groupBadge" class="chip">总览</span><span class="deck-progress"><i id="progress"></i></span><span class="muted">← → 翻页，空格播放</span></div>
+<div id="groupTabs" class="deck-tabs"></div><div id="pageChips" class="deck-chips"></div>
+<div class="deck-grid">
+<section class="deck-panel"><h4 id="visualTitle">端到端网络顺序</h4><div id="visual"><svg viewBox="0 0 620 390" role="img"><rect x="30" y="30" width="110" height="48" rx="8" fill="var(--surface-2)" stroke="var(--border)"/><text x="85" y="59" class="dtxt">原始文本</text><rect x="180" y="30" width="110" height="48" rx="8" fill="var(--surface-2)" stroke="var(--border)"/><text x="235" y="59" class="dtxt">BPE IDs</text><rect x="330" y="30" width="110" height="48" rx="8" fill="var(--surface-2)" stroke="var(--border)"/><text x="385" y="59" class="dtxt">Embedding</text><rect x="480" y="30" width="110" height="48" rx="8" fill="var(--surface-2)" stroke="var(--border)"/><text x="535" y="59" class="dtxt">主干层</text><text x="310" y="140" class="dtxt">GDN → GDN → GDN → Gated Attention</text><text x="310" y="190" class="dtxt">每层：Norm → Mixer → 残差 → Norm → FFN → 残差</text><text x="310" y="250" class="dtxt">Final Norm → LM Head → Main Logits</text><text x="310" y="305" class="dtxt">训练分支：MTP Logits + MoE Aux Loss</text></svg></div></section>
+<section class="deck-panel"><h4 id="stateTitle">先固定数据流</h4><p id="desc" class="muted">从文本开始，不接受任何跳步。每一页都列出本步输入、操作和输出。</p><div id="formula" class="deck-math">文本 → IDs → h<sub>0</sub> → h<sub>L</sub> → logits</div><table class="deck-shape"><thead><tr><th>项目</th><th>操作</th><th>教学 Shape</th></tr></thead><tbody id="shapeRows"><tr><td>输入</td><td>原始文本</td><td>string</td></tr><tr><td>输出</td><td>下一 token 分布</td><td>(B,T,V)</td></tr></tbody></table><pre id="code" class="deck-code">logits = model(x)</pre></section>
+</div>
+<div id="rules" class="deck-rules"></div>
+<details class="deck-trace"><summary>完整实现 Trace：点击任意行跳页</summary><table><thead><tr><th>#</th><th>阶段</th><th>本页任务</th><th>完成判据</th></tr></thead><tbody id="traceRows"></tbody></table></details>
+<script>
+function N(x,y,w,h,a,b,c){return{x:x,y:y,w:w,h:h,a:a,b:b||"",c:c||"purple"}}
+function M(x,y,w,h,a,b,tri){return{x:x,y:y,w:w,h:h,a:a,b:b||"",matrix:true,tri:!!tri}}
+function E(x1,y1,x2,y2,dash){return{d:"M"+x1+" "+y1+" L"+x2+" "+y2,dash:!!dash}}
+function P(d,dash){return{d:d,dash:!!dash}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function nn(n){var x=n.x+n.w/2,y=n.y+n.h/2;if(n.matrix){var s='<text class="dtxt" x="'+x+'" y="'+(n.y-8)+'">'+esc(n.a)+'</text><rect class="dm" x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="3"/>';if(n.tri)s+='<path d="M'+n.x+' '+n.y+' L'+n.x+' '+(n.y+n.h)+' L'+(n.x+n.w)+' '+(n.y+n.h)+' Z" fill="var(--c-purple-fill)" stroke="none"/>';for(var i=1;i<4;i++)s+='<line class="dml" x1="'+(n.x+n.w*i/4)+'" y1="'+n.y+'" x2="'+(n.x+n.w*i/4)+'" y2="'+(n.y+n.h)+'"/><line class="dml" x1="'+n.x+'" y1="'+(n.y+n.h*i/4)+'" x2="'+(n.x+n.w)+'" y2="'+(n.y+n.h*i/4)+'"/>';return s+'<text class="dts" x="'+x+'" y="'+(n.y+n.h+17)+'">'+esc(n.b)+'</text>'}
+return '<g class="dn '+n.c+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="8"/><text class="dtxt" x="'+x+'" y="'+(n.b?y-5:y+4)+'">'+esc(n.a)+'</text>'+(n.b?'<text class="dts" x="'+x+'" y="'+(y+15)+'">'+esc(n.b)+'</text>':"")+'</g>'}
+function graph(p){var nodes=typeof p.nodes==="function"?p.nodes(state):p.nodes||[],edges=p.edges||[],h=p.h||390,motion=p.motion||(edges[0]&&edges[0].d);var s='<svg viewBox="0 0 620 '+h+'" role="img"><title>'+esc(p.title)+'</title><defs><marker id="qarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--border-strong)"/></marker></defs>';edges.forEach(function(e){s+='<path class="de'+(e.dash?' dash':'')+'" d="'+e.d+'"/>'});nodes.forEach(function(n){s+=nn(n)});if(motion)s+='<path id="motionPath" d="'+motion+'" fill="none" stroke="none"/><circle id="walker" cx="0" cy="0" r="5" fill="var(--accent)" opacity="0"/>';return s+'</svg>'}
+var pages=[
+{group:"总览",title:"端到端网络顺序",done:"能默写完整前向顺序",desc:"原始文本先 tokenize，再进入 Embedding。主干每四层严格为 GDN、GDN、GDN、Full Attention；最后接主 LM Head，训练时额外接 MTP。",formula:"X → E(X) → Decoder<sub>1…L</sub> → Norm → LM Head",code:`h = self.embedding(x)
+for layer in self.layers:
+    h, router_logits = layer(h, cos, sin)
+h = self.norm(h)
+logits = self.lm_head(h)`,shapes:[["文本","byte-level BPE","IDs (B,T)"],["主干","L 个 DecoderLayer","(B,T,D)"],["主输出","Linear(D,V)","(B,T,V)"]],rules:[["顺序","位置只在 Full Attention 中使用；GDN 不做 RoPE。"],["两种 FFN","右上角切换只改变 FFN 与 aux loss，不改变注意力。"],["边界","本 deck 是文章对应的纯文本复现，不包含视觉编码器。"]],nodes:function(s){return[N(25,35,110,48,"原始文本","","gray"),N(175,35,110,48,"BPE IDs","","gray"),N(325,35,120,48,"Embedding"),N(485,35,110,48,"h₀"),N(150,140,320,58,"4 层循环","GDN ×3 → Full Attention"),N(45,260,140,52,"Final Norm","","teal"),N(240,260,140,52,"LM Head"),N(435,260,150,52,"Main Logits","","gray"),N(410,340,180,42,s.ffn==="moe"?"MTP + MoE Aux":"MTP","","coral")]},edges:[E(135,59,171,59),E(285,59,321,59),E(445,59,481,59),P("M540 83 L540 110 L310 110 L310 136"),E(230,198,140,256),E(185,286,236,286),E(380,286,431,286),P("M390 198 L500 198 L500 336",true)],motion:"M30 59 L540 59 L540 110 L310 110 L310 136"},
+{group:"输入",title:"01 文本、BPE 与样本构造",done:"得到 X 与右移标签 Y",desc:"仓库使用自训练 byte-level BPE。tokenized_data 中 train.bin、val.bin 是 uint16、无文件头的原始 ID 流；批数据按连续窗口切 X，Y 是同一窗口右移一位。",formula:"X=[x<sub>t</sub>,…,x<sub>t+T−1</sub>]，Y=[x<sub>t+1</sub>,…,x<sub>t+T</sub>]",code:`ids = tokenizer.encode(text)
+X, Y = get_batch(data, batch_size=B,
+                 context_length=T, device=device)
+# X.shape == Y.shape == (B,T)`,shapes:[["字符串","tokenizer.encode","List[int]"],["磁盘流","uint16 memmap","无 header"],["采样","连续 T+1 个 ID","X,Y:(B,T)"]],rules:[["标签对齐","主 logits[:,t] 对 Y[:,t]，不是对 X[:,t]。"],["词表","--vocab_size 必须等于 tokenizer 词表大小。"],["教学配置","B=1,T=8,V=50；原始语料仍是 TinyStories 文本。"]],nodes:[N(20,70,115,54,"原始文本","string","gray"),N(175,70,115,54,"Byte BPE","encode"),N(330,70,115,54,"uint16 IDs","memmap"),N(485,70,115,54,"窗口采样","T+1"),N(175,220,115,54,"X","(B,T)","gray"),N(330,220,115,54,"Y=X+1","(B,T)","coral")],edges:[E(135,97,171,97),E(290,97,326,97),E(445,97,481,97),P("M542 124 L542 170 L232 170 L232 216"),P("M542 170 L387 170 L387 216")],motion:"M20 97 L542 97 L542 170 L387 170 L387 216"},
+{group:"输入",title:"02 Embedding、位置与初始化",done:"得到 h₀ 和共享 cos/sin",desc:"Embedding 查表得到 h₀。token_positions 默认 arange(T)，PartialRoPE 只预计算 cos/sin；此时不旋转任何 hidden state。所有 Linear/Embedding 用截断正态，标准差 0.02。",formula:"h<sub>0</sub>=E(X)，h<sub>0</sub>∈ℝ<sup>B×T×D</sup>；p<sub>t</sub>=t",code:`cos, sin = self.rotary_emb(token_positions,
+    device=x.device, dtype=self.embedding.weight.dtype)
+h = self.embedding(x)   # (B,T,D)
+# embedding.weight 与 lm_head.weight 不绑定`,shapes:[["X","Embedding[V,D] 查表","h₀:(B,T,D)"],["positions","arange(T)","cos,sin:(T,r)"],["初始化","trunc_normal ±3σ","σ=0.02"]],rules:[["不要提前旋转","cos/sin 是共享缓存，Q/K 在 Full Attention 内才旋转。"],["不权重共享","主干 Embedding 与 LM Head untied。"],["教学 Shape","h₀=(1,8,16)，r=2，cos/sin=(8,2)。"]],nodes:[N(40,45,130,50,"Token IDs","(1,8)","gray"),N(235,45,150,50,"Embedding","V×D"),N(450,45,130,50,"h₀","(1,8,16)","gray"),N(40,210,130,50,"positions","0…7","gray"),N(235,210,150,50,"Partial RoPE","只算 cos/sin","teal"),N(450,210,130,50,"cos,sin","(8,2)","teal")],edges:[E(170,70,231,70),E(385,70,446,70),E(170,235,231,235),E(385,235,446,235)],motion:"M40 70 L580 70"},
+{group:"主干",title:"03 层序与四层循环",done:"正确生成 layer_types",desc:"零基索引 i 下，只有 (i+1)%4==0 是 full_attention，其余都是 linear_attention。教学 L=4 时是 GDN、GDN、GDN、Full；仓库 TinyStories 默认 L=8，则循环两次。",formula:"type<sub>i</sub>=Full ⇔ (i+1) mod 4=0",code:`self.layer_types = [
+  "full_attention" if (i+1) % full_attention_interval == 0
+  else "linear_attention" for i in range(num_layers)]`,shapes:[["Layer 1","GatedDeltaNet","(1,8,16)"],["Layer 2/3","GatedDeltaNet","shape 不变"],["Layer 4","GatedAttention","shape 不变"]],rules:[["顺序敏感","不是先 Full 后 GDN，也不是每三层一个 Full。"],["任意 L","L 不必须是 4 的倍数，按条件表达式逐层判断。"],["位置分支","cos/sin 传给所有层，但只有 Full 分支读取。"]],nodes:[N(15,95,130,58,"Layer 1","GDN"),N(170,95,130,58,"Layer 2","GDN"),N(325,95,130,58,"Layer 3","GDN"),N(480,95,125,58,"Layer 4","Full","coral"),N(205,245,210,50,"重复下一组","直到 L 层","gray")],edges:[E(145,124,166,124),E(300,124,321,124),E(455,124,476,124),P("M542 153 L542 220 L310 220 L310 241",true)],motion:"M15 124 L605 124"},
+{group:"主干",title:"04 Pre-Norm 与两条残差边",done:"独立写对 DecoderLayer",desc:"每层先做 input_layernorm，再进 Mixer，和原输入相加；随后做 post_attention_layernorm，再进 FFN，进行第二次残差。不是 Post-Norm，也不是把 Norm 放在残差之后。",formula:"u=x+Mixer(N<sub>1</sub>(x))；y=u+FFN(N<sub>2</sub>(u))",code:`h = self.input_layernorm(x)
+h = mixer(h)
+x = x + h
+h = self.post_attention_layernorm(x)
+h = self.mlp(h)          # MoE 时还返回 router_logits
+x = x + h`,shapes:[["N₁/N₂","ZC-RMSNorm(D)","(B,T,D)"],["残差 1","x+u 同 shape","(B,T,D)"],["残差 2","u+FFN 同 shape","(B,T,D)"]],rules:[["Zero-centered","Norm 输出=x·rsqrt(mean(x²)+ε)·(1+w)，w₀=0。"],["Weight decay","ZC Norm 的 w 要 decay，等效把有效 gain 拉回 1。"],["例外","A_log、dt_bias、GatedRMSNorm.weight 不做 decay。"]],nodes:[N(220,20,180,42,"x","","gray"),N(220,88,180,42,"ZC-RMSNorm₁","","teal"),N(220,154,180,42,"Mixer"),N(220,226,180,42,"⊕ 残差 1","","gray"),N(220,292,180,42,"ZC-RMSNorm₂","","teal"),N(40,292,150,42,"FFN"),N(220,354,180,42,"⊕ 残差 2","","gray")],edges:[E(310,62,310,84),E(310,130,310,150),E(310,196,310,222),P("M400 41 L520 41 L520 247 L404 247"),E(310,268,310,288),P("M220 313 L194 313"),P("M115 334 L115 375 L216 375"),E(310,334,310,350),P("M400 313 L560 313 L560 375 L404 375")],h:420,motion:"M310 20 L310 396"},
+{group:"FFN",title:"05 Dense SwiGLU 分支",done:"实现 dense FFN",desc:"当 num_experts=0，FFN 是 Dense SwiGLU。两路 D→F 投影分别产生 gate 与 up，逐元素相乘后再投影回 D。教学 F=32。",formula:"FFN(x)=W<sub>2</sub>[SiLU(W<sub>1</sub>x)⊙W<sub>3</sub>x]",code:`x1 = self.w1(x)
+x3 = self.w3(x)
+x = silu(x1) * x3
+x = self.w2(x)`,shapes:[["W1/W3","(F,D)=(32,16)","两路 (1,8,32)"],["门控乘","SiLU(x1)⊙x3","(1,8,32)"],["W2","(D,F)=(16,32)","输出 (1,8,16)"]],rules:[["矩阵方向","自写 Linear 是 x @ weight.T。"],["不是 GELU","门支使用 SiLU(z)=z·sigmoid(z)。"],["切换条件","num_experts=0 才走此分支。"]],nodes:[N(30,40,110,44,"x","T×D","gray"),N(200,20,130,44,"W₁x","gate"),N(200,90,130,44,"W₃x","up"),N(390,20,100,44,"SiLU","","teal"),N(390,100,100,44,"⊙"),N(200,200,130,44,"W₂","F→D"),N(390,200,130,44,"输出","T×D","gray")],edges:[P("M140 62 L196 42"),P("M140 62 L196 112"),E(330,42,386,42),P("M440 64 L440 96"),P("M330 112 L386 122"),P("M440 144 L440 180 L265 180 L265 196"),E(330,222,386,222)],motion:"M30 62 L330 42 L440 42 L440 180 L265 180 L265 222 L520 222"},
+{group:"GDN",title:"06 QKV 投影与因果深度卷积",done:"写对 GDN 的第一段",desc:"in_proj_qkv 一次产生 2Dk+Dv 通道，再做 kernel=4 的因果 depthwise Conv1D 和 SiLU。卷积只在时间维混合，每个通道有独立 4 权值，左侧补 3 个零。",formula:"u<sub>t,c</sub>=Σ<sub>j=0…3</sub>w<sub>c,j</sub>·qkv<sub>t−3+j,c</sub>；m=SiLU(u)",code:`mixed_qkv = silu(causal_depthwise_conv1d(
+    self.in_proj_qkv(x), self.conv1d_weight))
+q,k,v = mixed_qkv.split(
+    [self.key_dim,self.key_dim,self.value_dim],dim=-1)`,shapes:[["Dk/Dv","Hk·dk=4；Hv·dv=8","conv_dim=16"],["QKV 投影","Linear(16,16)","(1,8,16)"],["卷积权值","(conv_dim,K)=(16,4)","输出 shape 不变"]],rules:[["因果性","不能使用未来 token；只在左侧 pad K−1=3。"],["Depthwise","不是普通全连接 Conv1d，也不跨通道混合。"],["顺序","先投影，再卷积，再 SiLU，最后 split。"]],nodes:[N(20,45,100,46,"x","B,T,D","gray"),N(155,45,120,46,"Wqkv","2Dk+Dv"),N(310,45,130,46,"DW-Conv","K=4,causal"),N(475,45,110,46,"SiLU","","teal"),N(90,210,100,46,"q","Dk=4"),N(260,210,100,46,"k","Dk=4"),N(430,210,100,46,"v","Dv=8")],edges:[E(120,68,151,68),E(275,68,306,68),E(440,68,471,68),P("M530 91 L530 155 L140 155 L140 206"),P("M530 155 L310 155 L310 206"),P("M530 155 L480 155 L480 206")],motion:"M20 68 L530 68 L530 155 L480 155 L480 206"},
+{group:"GDN",title:"07 z、β、g 与头对齐",done:"收齐 Delta Rule 的全部输入",desc:"z 控制输出 GatedRMSNorm；β 是写入强度；g 是小于等于零的对数衰减。q/k 的 Hk 个头要 repeat 到 Hv，再 FP32 L2 归一化，q 额外除以 √dk。",formula:"β=σ(W<sub>b</sub>x)；g=−e<sup>Alog</sup>softplus(W<sub>a</sub>x+b<sub>dt</sub>)；α=e<sup>g</sup>",code:`z = self.in_proj_z(x).reshape(B,T,Hv,dv)
+beta = torch.sigmoid(self.in_proj_b(x))
+g = -self.A_log.float().exp() * softplus(
+    self.in_proj_a(x).float() + self.dt_bias)
+q,k = repeat_kv(q,n_rep,dim=2),repeat_kv(k,n_rep,dim=2)`,shapes:[["z","Linear(D,Hv·dv)","(1,8,2,4)"],["β/g","Linear(D,Hv)","(1,8,2)"],["q/k repeat","Hk=1→Hv=2","(1,8,2,4)"]],rules:[["不要对 v 做 L2","源码只归一化 q/k；v 保持原值。"],["g 不是 α","递推使用 α=exp(g)，chunk 中先对 g 做 cumsum。"],["repeat 顺序","repeat_interleave 得到 aabbcc。"]],nodes:[N(30,35,100,44,"x","","gray"),N(185,15,110,44,"Wz → z","","teal"),N(350,15,110,44,"Wb → σ → β","","teal"),N(480,90,110,54,"Wa,Alog,dt","softplus → g","teal"),N(60,200,120,50,"q,k heads","Hk=1"),N(250,200,120,50,"repeat","Hv=2"),N(440,200,120,50,"FP32 L2","q 再缩放"),N(250,310,120,44,"v heads","Hv=2","gray")],edges:[P("M130 57 L181 37"),P("M130 57 L346 37"),P("M130 57 L535 57 L535 86"),E(180,225,246,225),E(370,225,436,225),P("M295 37 L295 170 L310 170 L310 196",true),P("M405 37 L405 170 L330 170 L330 196",true),P("M535 144 L535 170 L350 170 L350 196",true)],motion:"M60 225 L560 225"},
+{group:"GDN",title:"08 逐 token Delta Rule 参考实现",done:"得到可运行的慢版 GDN",desc:"每个 value head 保存 S∈R^(dk×dv)。先衰减，再用当前 k 从状态读旧值，以 v−旧值为误差做 rank-1 外积更新，最后用 q 读出。这是正确性的基准，不是训练加速版。",formula:"S̃=αS；v̂=S̃<sup>T</sup>k；S=S̃+βk(v−v̂)<sup>T</sup>；o=S<sup>T</sup>q",code:`S = S * g[:,:,t].exp()[...,None,None]
+mem = (S * k[:,:,t].unsqueeze(-1)).sum(dim=-2)
+delta = (v[:,:,t] - mem) * beta[:,:,t].unsqueeze(-1)
+S = S + k[:,:,t].unsqueeze(-1) * delta.unsqueeze(-2)
+out = (S * q[:,:,t].unsqueeze(-1)).sum(dim=-2)`,shapes:[["S","每头 dk×dv","(1,2,4,4)"],["外积","k:(dk,1)，Δvᵀ:(1,dv)","dk×dv"],["读出","Sᵀq","(B,Hv,dv)"]],rules:[["更新两次？","源码先 S←αS，再 S←S+kΔvᵀ；等价于合并公式。"],["初始化","序列开始 S=0，不能随机初始化。"],["FP32","q/k/v/g/β 进入 kernel 后转 FP32，输出再 cast 回输入 dtype。"]],nodes:[M(25,60,72,72,"Sₜ₋₁","dk×dv"),N(170,70,105,44,"× α","遗忘","teal"),M(340,60,72,72,"S̃","dk×dv"),N(465,70,120,44,"S̃ᵀk → v̂"),N(465,170,120,44,"v−v̂=Δv","","coral"),N(250,170,120,44,"βkΔvᵀ","外积"),N(120,280,130,44,"S̃+更新 → Sₜ"),N(350,280,130,44,"Sₜᵀq → o","","gray")],edges:[E(97,96,166,92),E(275,92,336,92),E(412,96,461,92),E(525,114,525,166),E(461,192,374,192),P("M340 132 L310 132 L310 166"),P("M310 214 L310 250 L185 250 L185 276"),P("M412 132 L440 132 L440 250 L185 250 L185 276"),E(250,302,346,302),P("M185 324 L60 324 L60 136",true)],motion:"M25 96 L412 96 L525 96 L525 192 L310 192 L310 250 L185 250 L185 302 L480 302"},
+{group:"GDN",title:"09 Chunk 内 D、A 与三角系统",done:"构造 Chunk 并行所需矩阵",desc:"把 T 补齐到 N·C。每个 Chunk 内先算累计对数衰减 G，再构造因果衰减 D 和严格下三角 A，求 T_inv=(I+A)⁻¹。教学 T=8,C=4,N=2；实际默认 C=64。",formula:"G=cumsum(g)；D<sub>ij</sub>=e<sup>Gi−Gj</sup>；A=tril(((βK)K<sup>T</sup>)⊙D,−1)",code:`G = g.reshape(B,H,N,C).cumsum(dim=-1)
+decay = (G.unsqueeze(-1)-G.unsqueeze(-2))
+decay = decay.masked_fill(strictly_upper,-inf).exp()
+A = ((k_beta @ k.transpose(-1,-2))*decay).tril(-1)
+T_inv = invert_unit_lower_triangular(A)`,shapes:[["Qc/Kc","B,H,N,C,dk","(1,2,2,4,4)"],["D/A/T_inv","B,H,N,C,C","(1,2,2,4,4)"],["Vc","B,H,N,C,dv","(1,2,2,4,4)"]],rules:[["上三角","先 masked_fill(-∞)，再 exp，得到 0。"],["Padding","q/k/v 补 0，β 补 0，g 补 0；输出最后裁到原 T。"],["A 的对角","tril(-1)，对角必须为 0，I+A 才是单位下三角。"]],nodes:[M(25,65,64,64,"Kc","C×dk"),N(120,75,85,40,"βK"),M(245,65,64,64,"Kcᵀ","dk×C"),M(390,35,64,64,"D","j≤i",true),M(500,65,64,64,"A","tril −1",true),M(500,225,64,64,"T_inv","(I+A)⁻¹",true),N(245,225,110,44,"G=cumsum(g)","","teal")],edges:[E(89,97,116,97),E(205,97,241,97),P("M309 97 L350 97 L350 180 L532 180 L532 133"),P("M422 99 L422 155 L500 155"),E(532 129,532 221),P("M300 225 L300 120 L390 120",true)],motion:"M25 97 L309 97 L350 97 L350 180 L532 180 L532 225"},
+{group:"GDN",title:"10 块求逆与跨 Chunk 状态更新",done:"完成训练版 Delta Rule",desc:"T_inv 可用纯 batched matmul 分块求逆。每个 Chunk 先预计算 U、W、P、Qd、Kd，再串行更新 S。Chunk 内大量矩阵运算并行，Chunk 间只传固定大小状态。",formula:"Vn=U−WS；O=QdS+PVn；S⁺=ΓS+Kd<sup>T</sup>Vn",code:`new_values = T_inv @ v_beta                 # U
+k_cumdecay = T_inv @ (k_beta*G.exp()[...,None]) # W
+v_new = U[:,:,n] - W[:,:,n] @ S
+out = Qd[:,:,n] @ S + P[:,:,n] @ v_new
+S = S*chunk_decay[:,:,n] + Kd[:,:,n].mT @ v_new`,shapes:[["U","T_inv·Vβ","C×dv"],["W","T_inv·Kβeᴳ","C×dk"],["S 更新","Kdᵀ:(dk,C)，Vn:(C,dv)","dk×dv"]],rules:[["块逆公式","X21=−X22·L21·X11，X11/X22 递归求得。"],["六轮合并","C=64 时 1→2→4→8→16→32→64，精确而非近似。"],["复杂度直觉","串行深度从 T 个 token 降为 N 个 Chunk，不减少必要状态传递。"]],nodes:[M(25,45,64,64,"L","2×2 块",true),N(130,55,120,44,"递归块逆","6 轮 matmul"),M(290,45,64,64,"T_inv","单位下三角",true),M(55,210,64,64,"Sₙ₋₁","dk×dv"),N(200,200,120,54,"Vn=U−WS","","coral"),N(390,175,150,44,"O=QdS+PVn"),N(390,245,150,44,"S⁺=ΓS+KdᵀVn")],edges:[E(89,77,126,77),E(250,77,286,77),E(119,242,196,227),P("M119 226 L170 226 L170 160 L465 160 L465 171"),P("M320 227 L386 197"),P("M320 227 L386 267"),P("M119 258 L170 258 L170 310 L465 310 L465 293")],motion:"M55 242 L320 242 L320 227 L465 227"},
+{group:"Attention",title:"11 Full Attention 的 Q/K/V/Gate 投影",done:"写对四条投影与 reshape",desc:"q_proj 输出维度是普通 Q 的两倍，并且每个头内部按 [query(head_dim), gate(head_dim)] 排列。K/V 只有 Hkv 个头，head_dim 与 D 解耦。",formula:"XW<sub>q</sub><sup>T</sup>→[Q|G]；XW<sub>k</sub><sup>T</sup>→K；XW<sub>v</sub><sup>T</sup>→V",code:`q,gate = self.q_proj(x).view(
+  B,T,self.n_head,2*self.head_dim).split(self.head_dim,dim=-1)
+gate = gate.reshape(B,T,self.n_head*self.head_dim)
+k = self.k_proj(x).view(B,T,self.n_kv_head,self.head_dim)
+v = self.v_proj(x).view(B,T,self.n_kv_head,self.head_dim)`,shapes:[["Wq","(2Hdh,D)=(32,16)","XWqᵀ:(8,32)"],["Q/G","view (1,8,2,16)","各 (1,8,2,8)"],["Wk/Wv","(Hkv·dh,D)=(8,16)","K/V:(1,8,1,8)"]],rules:[["Gate 位置","Gate 是 q_proj 的逐元素输出，不是独立 sigmoid(Attention logits)。"],["转置","Q/K/V 进入注意力前 transpose(1,2)；Gate 不转置。"],["教学输出","K/V repeat 前为 (1,1,8,8)，Q 为 (1,2,8,8)。"]],nodes:[N(25,80,95,48,"X","T×D","gray"),N(185,20,130,48,"Wq","2Hdh×D"),N(185,100,130,48,"Wk","Hkv·dh×D"),N(185,180,130,48,"Wv","Hkv·dh×D"),N(400,20,150,48,"split per head","Q 与 Gate"),N(400,100,150,48,"K","Hkv 个头","gray"),N(400,180,150,48,"V","Hkv 个头","gray"),N(400,260,150,48,"Gate","B,T,Hdh","coral")],edges:[P("M120 104 L150 104 L150 44 L181 44"),P("M150 104 L150 124 L181 124"),P("M150 104 L150 204 L181 204"),E(315,44,396,44),E(315,124,396,124),E(315,204,396,204),P("M475 68 L475 256",true)],motion:"M25 104 L150 104 L150 44 L315 44 L475 44 L475 284"},
+{group:"Attention",title:"12 QK-Norm 与 Partial RoPE",done:"写对位置编码顺序和维度",desc:"Q/K 先分别做 Zero-centered RMSNorm，再应用 Partial RoPE；V 不做这两步。只旋转 head_dim 前 25%，rotate_half 采用前后半配对，θ=10⁷。",formula:"x′<sub>rot</sub>=x<sub>rot</sub>⊙cos+rotateHalf(x<sub>rot</sub>)⊙sin；x′=[x′<sub>rot</sub>∥x<sub>pass</sub>]",code:`q = self.q_norm(q).transpose(1,2)
+k = self.k_norm(k_proj_value).transpose(1,2)
+q = PartialRoPE.apply(q,cos,sin)
+k = PartialRoPE.apply(k,cos,sin)
+# rotate_half([x1,x2]) = [-x2,x1]`,shapes:[["QK-Norm","沿最后 dh 维","shape 不变"],["教学 dh=8","r=int(8×0.25)=2","rot:2，pass:6"],["cos/sin","T×r","(8,2)，广播到头"]],rules:[["不是相邻两维","与旧版 Llama adjacent-pair RoPE 不同。"],["r 必须为偶数","源码 int 后再减去 r%2，并断言 r>0。"],["多模态边界","纯文本 mRoPE 退化为 1D；本复现不实现视觉 t/h/w 三段。"]],nodes:[N(25,65,95,44,"Q/K","","gray"),N(170,65,120,44,"ZC-RMSNorm","last dim","teal"),N(340,65,120,44,"split head","rot | pass"),N(505,25,90,44,"RoPE","前 r 维","coral"),N(505,120,90,44,"Identity","后 75%","gray"),N(340,220,120,44,"concat","恢复 dh"),N(85,220,120,44,"V","无 Norm/RoPE","gray")],edges:[E(120,87,166,87),E(290,87,336,87),P("M460 87 L480 87 L480 47 L501 47"),P("M460 87 L480 87 L480 142 L501 142"),P("M550 69 L550 200 L460 200 L460 216"),P("M550 164 L550 200 L460 200 L460 216"),P("M145 264 L285 264 L285 264 L336 264",true)],motion:"M25 87 L460 87 L550 47 L550 200 L400 200 L400 220"},
+{group:"Attention",title:"13 GQA、因果 Softmax 与输出 Gate",done:"完成 Full Attention 核心",desc:"K/V repeat 到 H 个头后，计算 QKᵀ/√dh，应用下三角因果 mask，softmax 后乘 V。所有头合并为 Hd，再与 sigmoid(Gate) 逐元素相乘，最后 o_proj。",formula:"P=softmax(QK<sup>T</sup>/√d+M)；Y=[merge(PV)⊙σ(G)]W<sub>o</sub><sup>T</sup>",code:`k,v = repeat_kv(k,n_rep,dim=1),repeat_kv(v,n_rep,dim=1)
+a = scaled_dot_product_attention(q,k,v,attn_mask)
+a = a.transpose(1,2).reshape(B,T,self.n_head*self.head_dim)
+a = a * torch.sigmoid(gate)
+return self.o_proj(a)`,shapes:[["Q","B,H,T,dh","(1,2,8,8)"],["Scores/P","B,H,T,T","(1,2,8,8)"],["输出","merge→⊙Gate→Wo","(1,8,16)"]],rules:[["Mask","j>i 填 −∞；每行 softmax 分母只含可见历史。"],["GQA 缓存","真实推理只需保存 Hkv 组 K/V，不是 H 组。"],["Gate 顺序","先 merge heads，再乘 gate，最后 Wo；不要在 softmax 前加。"]],nodes:[M(20,60,56,56,"Q","T×d"),M(140,60,56,56,"Kᵀ","d×T"),M(265,50,72,72,"S","T×T",true),N(380,64,90,44,"softmax","","teal"),M(490,60,56,56,"P","T×T",true),M(140,220,56,56,"V","T×d"),M(265,210,72,72,"A","T×d"),N(420,220,90,44,"⊙σ(G)","","coral"),N(525,220,70,44,"Wo")],edges:[E(76,88,136,88),E(196,88,261,88),E(337,86,376,86),E(470,86,486,86),P("M518 116 L518 170 L301 170 L301 206"),P("M196 248 L261 248"),E(337 246,416 246),E(510 246,521 246)],motion:"M20 88 L337 88 L518 88 L518 170 L301 170 L301 248 L595 248"},
+{group:"MoE",title:"14 Router、Top-k 与专家矩阵",done:"写通稀疏专家路由",desc:"先将 X 展平成 N=B·T 行。Router 对 E 个专家做 softmax，取概率 top-k，仅对选中权重重新归一化。每个专家仍是 SwiGLU，token 按专家分桶计算后加权 index_add。",formula:"p=softmax(XW<sub>r</sub><sup>T</sup>)；w̃<sub>e</sub>=p<sub>e</sub>/Σ<sub>j∈TopK</sub>p<sub>j</sub>",code:`router_logits = x_flat @ self.gate.weight.T
+probs = softmax(router_logits.float(),dim=-1)
+topk_weights,topk_idx = torch.topk(probs,self.top_k,dim=-1)
+topk_weights = topk_weights/topk_weights.sum(dim=-1,keepdim=True)
+out.index_add_(0,tok,h*weight)`,shapes:[["Xflat","N×D","(8,16)"],["Router","Wr:(E,D)=(4,16)","logits:(8,4)"],["Top-2","idx/weights","(8,2)"],["专家参数","gate_up:(E,2Fe,D)","(4,16,16)"]],rules:[["Top-k 归一化","先对全部 E 做 softmax，再取 top-k，再归一化选中项。"],["文章大配置","E=256、top-8、Fe=512；教学仅 E=4、top-2。"],["工程边界","源码逐专家 Python loop 仅教学；生产需 grouped GEMM/专家并行。"]],nodes:[M(25,65,64,64,"Xflat","N×D"),M(145,65,64,64,"Wrᵀ","D×E"),M(270,55,80,80,"logits","N×E"),N(400,70,90,44,"Top-k","重归一化","coral"),N(510,20,85,40,"E₁","SwiGLU"),N(510,80,85,40,"E₂","SwiGLU"),N(510,140,85,40,"…","E=4/256","gray"),N(365,240,140,46,"Σw̃e·Experte","index_add")],edges:[E(89,97,141,97),E(209,97,266,97),E(350,95,396,92),P("M490 92 L506 40"),P("M490 92 L506 100"),P("M490 92 L506 160"),P("M552 60 L552 215 L435 215 L435 236"),P("M552 120 L552 215"),P("M552 180 L552 215")],motion:"M25 97 L490 97 L552 97 L552 215 L435 215 L435 240"},
+{group:"MoE",title:"15 共享专家与负载均衡损失",done:"完成 SparseMoEBlock 和 aux loss",desc:"稀疏专家加权和之外，所有 token 还经过共享专家；共享专家的输出再乘一个标量 sigmoid gate。Router logits 从每层收集，计算负载均衡损失并乘 0.001 加入总损失。",formula:"y=Σw̃<sub>e</sub>E<sub>e</sub>(x)+σ(W<sub>sg</sub>x)⊙E<sub>shared</sub>(x)；L<sub>aux</sub>=EΣf<sub>e</sub>P<sub>e</sub>",code:`out = self.experts(x_flat,topk_idx,topk_weights)
+out = out + torch.sigmoid(self.shared_expert_gate(x_flat)) \
+            * self.shared_expert(x_flat)
+aux_loss = load_balancing_loss(
+    router_logits_list,self.num_experts,self.num_experts_per_tok)`,shapes:[["Routed out","N×D","(8,16)"],["Shared gate","Linear(D,1)","(8,1) 广播"],["Shared expert","SwiGLU D→Fs→D","(8,16)"],["aux","聚合所有 MoE 层 logits","标量"]],rules:[["不是 Top-k+1 路由","共享专家始终执行，但其幅度另有 sigmoid 门。"],["全局 batch","文章指出生产训练应在全局 batch 统计，而非单 micro-batch。"],["系数","router_aux_loss_coef=0.001；不要把原始 aux 直接加入。"]],nodes:[N(30,45,120,44,"Routed Σ","","purple"),N(30,160,120,44,"Shared Expert","","teal"),N(200,160,110,44,"σ(Wsgx)","N×1","teal"),N(370,100,90,44,"+","两路相加"),N(510,100,80,44,"y","N×D","gray"),N(200,250,140,46,"Router logits","所有 MoE 层","coral"),N(420,250,140,46,"EΣfePe ×0.001","aux","coral")],edges:[P("M150 67 L250 67 L250 122 L366 122"),P("M150 182 L250 182 L250 122 L366 122"),E(150,182,196,182),P("M310 182 L340 182 L340 150 L390 150 L390 148"),E(460,122,506,122),E(340,273,416,273),P("M340 250 L340 215 L490 215 L490 296",true)],motion:"M30 67 L250 67 L250 122 L590 122"},
+{group:"输出",title:"16 Final Norm、LM Head 与自回归输出",done:"得到主 logits 并理解生成路径",desc:"主干结束后进行 Final ZC-RMSNorm，再用独立 LM Head 投影到词表。训练比较所有位置 logits 与 Y；生成只取最后位置分布并采样下一 token。",formula:"logits=LMHead(Norm(h<sub>L</sub>))；p(x<sub>t+1</sub>)=softmax(logits<sub>t</sub>)",code:`h = self.norm(h)
+logits = self.lm_head(h)       # (B,T,V)
+# generate 中：
+logits = model(idx_cond)
+logits = logits[:,-1,:] / temperature
+idx_next = torch.multinomial(probs,num_samples=1)`,shapes:[["Final Norm","D 维 ZC-RMSNorm","(1,8,16)"],["LM Head","weight (V,D)=(50,16)","(1,8,50)"],["Decode","取最后位置","(B,V)"]],rules:[["不要绑定权重","LM Head 与 Embedding 不共享。"],["Top-p","源码排序累计概率，并右移 cutoff mask，保留首个超阈值 token。"],["仓库限制","generate 每步重算整段；KV/GDN cache 管理尚未实现。"]],nodes:[N(20,70,100,44,"hL","B,T,D","gray"),N(160,70,110,44,"Final Norm","","teal"),N(310,70,110,44,"LM Head","D→V"),N(460,70,130,44,"logits","B,T,V","gray"),N(310,200,110,44,"最后位置","B,V"),N(460,200,130,44,"采样/Argmax","下一 token","coral"),N(70,230,150,70,"推理缓存边界","Full: KV 随 T\nGDN: S+conv 状态","coral")],edges:[E(120,92,156,92),E(270,92,306,92),E(420,92,456,92),P("M525 114 L525 160 L365 160 L365 196"),E(420,222,456,222),P("M145 230 L145 140 L365 140 L365 118",true)],motion:"M20 92 L590 92 L525 92 L525 160 L365 160 L365 222 L590 222"},
+{group:"训练",title:"17 MTP：融合主干状态与下一 token",done:"得到下下个 token 的辅助监督",desc:"一个 MTP 模块在位置 t 融合主干 h_t 和 E(x_{t+1})，经 fc、一个 Full DecoderLayer、Norm 和共享 LM Head 预测 x_{t+2}。T=8 时只产生 7 个位置。",formula:"u=FC([N<sub>e</sub>(E(x<sub>t+1</sub>))∥N<sub>h</sub>(h<sub>t</sub>)])；u→FullDecoder→Norm→LMHead",code:`h = torch.cat([
+  self.pre_fc_norm_embedding(next_token_embeds),
+  self.pre_fc_norm_hidden(hidden)],dim=-1)
+h = self.fc(h)
+h,router_logits = self.layer(h,cos_k,sin_k)
+h = self.norm(h)
+mtp_logits.append(self.lm_head(h))   # T-1 个位置`,shapes:[["hidden","h[:,:T−1]","(1,7,16)"],["next embeds","E(x[:,1:T])","(1,7,16)"],["concat/fc","(1,7,32)→(1,7,16)","fc:(16,32)"],["MTP logits","共享 LM Head","(1,7,50)"]],rules:[["标签","MTP_k 的 logits 对 Y[:,k:]；k=1 时对 Y[:,1:]。"],["共享的含义","MTP 复用主干 Embedding 和 LM Head；二者彼此仍 untied。"],["用途边界","这里只做训练信号，没有实现 MTP 投机解码。"]],nodes:[N(30,35,130,44,"hₜ","主干 hidden","gray"),N(30,145,130,44,"E(xₜ₊₁)","下一 token 嵌入","gray"),N(210,35,100,44,"Norm h","","teal"),N(210,145,100,44,"Norm e","","teal"),N(355,85,90,44,"concat","2D"),N(480,85,100,44,"FC","2D→D"),N(355,200,100,44,"Full Decoder"),N(480,200,100,44,"Norm+LM","xₜ₊₂","coral")],edges:[E(160,57,206,57),E(160,167,206,167),P("M310 57 L330 57 L330 107 L351 107"),P("M310 167 L330 167 L330 107 L351 107"),E(445,107,476,107),P("M530 129 L530 165 L405 165 L405 196"),E(455,222,476,222)],motion:"M30 57 L310 57 L330 107 L580 107 L530 107 L530 165 L405 165 L405 222 L580 222"},
+{group:"训练",title:"18 总损失、反向传播与 AdamW 分组",done:"完成一次训练 step",desc:"总损失由主 next-token CE、MTP CE 均值和 MoE aux 组成。仓库 MTP 权重取 0.3，明确说明这是跟随 DeepSeek-V3 的选择，并非 Qwen 公布值。",formula:"L=L<sub>main</sub>+0.3·mean<sub>k</sub>(L<sub>MTP,k</sub>)+1<sub>MoE</sub>·0.001·L<sub>aux</sub>",code:`main_loss = cross_entropy(logits.reshape(-1,V),Y.reshape(-1))
+loss = main_loss + 0.3 * torch.stack(mtp_losses).mean()
+if args.num_experts > 0:
+    loss = loss + 0.001 * aux_loss
+optimizer.zero_grad(set_to_none=True)
+loss.backward()
+grad_norm = gradient_clipping(model.parameters(),1.0)
+optimizer.step()`,shapes:[["Main CE","(B·T,V) vs (B·T)","标量"],["MTP CE","各 k 对齐 Y[:,k:]","均值标量"],["AdamW","β=(0.9,0.95),ε=1e−8","weight_decay=0.1"]],rules:[["Decay 分组","ZC Norm 要 decay；A_log、dt_bias、gated_norm.weight 排除。"],["LR 与裁剪","warmup+cosine；grad clip max_norm=1.0。"],["批判性核对","0.3 是复现者选择；不要把复现超参误当官方架构常数。"]],nodes:[N(25,40,130,46,"Main CE","next token","coral"),N(25,125,130,46,"MTP CE","weight 0.3","coral"),N(25,210,130,46,"MoE Aux","weight 0.001","coral"),N(230,125,100,46,"Total Loss"),N(390,125,100,46,"Backward"),N(230,250,100,46,"Clip","max_norm=1","teal"),N(390,250,100,46,"AdamW","parameter groups","teal")],edges:[P("M155 63 L190 63 L190 148 L226 148"),P("M155 148 L226 148"),P("M155 233 L190 233 L190 148 L226 148"),E(330,148,386,148),P("M440 171 L440 205 L280 205 L280 246"),E(330,273,386,273),P("M490 148 L540 148 L540 273 L494 273",true)],motion:"M25 148 L330 148 L440 148 L440 205 L280 205 L280 273 L490 273"},
+{group:"验证",title:"19 从慢版到对齐：实现与验收顺序",done:"能系统调试，而不是一次性硬写",desc:"先写 Linear/Norm/FFN，再写 Attention 和 recurrent GDN，之后写 Chunk、MoE、MTP。每一步都用 shape 断言和参考实现对拍，最后再做完整前向、反向和 checkpoint resume。",formula:"recurrent ≡ chunk；Dense/MoE logits ≈ HF；resume 后参数应完全一致",code:`python main/verify_model.py
+# T = 1, 63, 64, 65, 129
+# 比较 Delta 输出与 q,k,v,g,beta 梯度
+# 再比较 Dense/MoE logits、AdamW resume`,shapes:[["Delta 对拍","输出 max_abs","1.788e−7"],["Delta 梯度","q/k/v/g/β","2.049e−7"],["HF logits","Dense / MoE","4.061e−7 / 5.439e−7"],["Resume","连续训练 vs 恢复","0"]],rules:[["先慢后快","recurrent 正确后才优化 chunk；不要同时调试两套数学。"],["覆盖边界","重点 T=1、C−1、C、C+1、跨多个 Chunk。"],["未实现清单","视觉、多模态 mRoPE、推理 cache、MTP 投机解码、融合 kernel、高效 MoE、混合精度与后训练。"]],nodes:[N(20,40,110,44,"基础算子","Linear/Norm"),N(165,40,110,44,"Attention","SDPA"),N(310,40,110,44,"Recurrent","慢版 GDN"),N(455,40,110,44,"Chunk","边界对拍"),N(90,170,120,44,"MoE + MTP","完整模型"),N(270,170,120,44,"Backward","梯度/AdamW","teal"),N(450,170,120,44,"HF + Resume","最终验收","coral"),N(185,280,250,58,"通过后再优化","cache / fused kernel / grouped GEMM","gray")],edges:[E(130,62,161,62),E(275,62,306,62),E(420,62,451,62),P("M510 84 L510 120 L150 120 L150 166"),E(210,192,266,192),E(390,192,446,192),P("M510 214 L510 250 L310 250 L310 276")],motion:"M20 62 L565 62 L510 62 L510 120 L150 120 L150 192 L570 192 L510 192 L510 250 L310 250 L310 280"}
+];
+var state={i:0,playing:false,speed:1,dot:0,left:0,ffn:"moe"},last=0,DUR=4,DOT=1;
+function $(id){return document.getElementById(id)}
+function val(x){return typeof x==="function"?x(state):x}
+function pause(){state.playing=false;$("play").textContent="播放";$("play").setAttribute("aria-pressed","false")}
+function go(i){state.i=Math.max(0,Math.min(pages.length-1,i));state.left=DUR/state.speed;state.dot=0;render()}
+function render(){var p=pages[state.i];$("visualTitle").textContent=p.title;$("visual").innerHTML=graph(p);$("stateTitle").textContent=p.title;$("desc").textContent=val(p.desc);$("formula").innerHTML=val(p.formula);$("code").textContent=val(p.code);$("shapeRows").innerHTML=p.shapes.map(function(r){return"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td></tr>"}).join("");$("rules").innerHTML=p.rules.map(function(r,j){return'<div class="deck-rule '+(j===1?"warn":j===2?"ok":"")+'"><b>'+esc(r[0])+"</b>"+esc(r[1])+"</div>"}).join("");$("badge").textContent=(state.i+1)+" / "+pages.length;$("groupBadge").textContent=p.group;$("progress").style.width=((state.i+1)/pages.length*100)+"%";$("pageSelect").value=state.i;$("prev").disabled=state.i===0;$("next").disabled=state.i===pages.length-1;document.querySelectorAll("#pageChips button").forEach(function(b,k){b.classList.toggle("active",k===state.i)});document.querySelectorAll("#traceRows tr").forEach(function(tr,k){tr.classList.toggle("active",k===state.i)});renderWalker()}
+function renderWalker(){var dot=$("walker"),path=$("motionPath");if(!dot||!path||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(state.dot>=1){dot.setAttribute("opacity","0");return}var len=path.getTotalLength(),pt=path.getPointAtLength(len*state.dot);dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);dot.setAttribute("opacity","1")}
+function frame(now){if(!last)last=now;var dt=Math.min(.05,(now-last)/1000);last=now;if(state.dot<1){state.dot=Math.min(1,state.dot+dt/(DOT/state.speed));renderWalker()}if(state.playing){state.left-=dt;if(state.left<=0){if(state.i<pages.length-1){state.i++;state.left=DUR/state.speed;state.dot=0;render()}else pause()}}requestAnimationFrame(frame)}
+function play(){if(state.i===pages.length-1)state.i=0;state.playing=true;state.left=DUR/state.speed;$("play").textContent="暂停";$("play").setAttribute("aria-pressed","true");render()}
+function build(){var groups=[];pages.forEach(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+" · "+p.title;$("pageSelect").appendChild(o);if(groups.indexOf(p.group)<0)groups.push(p.group);var b=document.createElement("button");b.type="button";b.textContent=i+1;b.title=p.title;b.onclick=function(){pause();go(i)};$("pageChips").appendChild(b);var tr=document.createElement("tr");tr.dataset.i=i;tr.innerHTML="<td>"+(i+1)+"</td><td>"+esc(p.group)+"</td><td>"+esc(p.title)+"</td><td>"+esc(p.done)+"</td>";tr.onclick=function(){pause();go(i)};$("traceRows").appendChild(tr)});groups.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=function(){pause();go(pages.findIndex(function(p){return p.group===g}))};$("groupTabs").appendChild(b)})}
+$("prev").onclick=function(){pause();go(state.i-1)};$("next").onclick=function(){pause();go(state.i+1)};$("reset").onclick=function(){pause();go(0)};$("play").onclick=function(){state.playing?pause():play()};$("pageSelect").onchange=function(e){pause();go(+e.target.value)};$("speed").onchange=function(e){state.speed=+e.target.value;state.left=DUR/state.speed};$("ffnMode").onchange=function(e){state.ffn=e.target.value;pause();render()};document.addEventListener("keydown",function(e){if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;if(e.key==="ArrowLeft"){e.preventDefault();pause();go(state.i-1)}else if(e.key==="ArrowRight"){e.preventDefault();pause();go(state.i+1)}else if(e.key===" "){e.preventDefault();state.playing?pause():play()}});build();render();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
