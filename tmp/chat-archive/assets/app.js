@@ -194,7 +194,7 @@
     state.pending++;
     setTimeout(function () { settleFigure(fig); }, 4000);
     fig.load().then(function (html) {
-      fig.frame.srcdoc = html.replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
+      fig.frame.srcdoc = renderWidgetMath(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
     }).catch(function (err) {
       settleFigure(fig);
       fig.frame.remove();
@@ -343,6 +343,52 @@
     }));
   }
 
+  // Widget HTML exported from the platform can still carry raw \(...\) / \[...\] LaTeX that the
+  // platform's own renderer draws. KaTeX-render it before the frame does its first layout.
+  function renderWidgetMath(html) {
+    if (!window.katex || !/\\\(|\\\[/.test(html)) return html;
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var root = doc.body || doc.documentElement;
+    var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    var re = /\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
+    var changed = false;
+    nodes.forEach(function (n) {
+      var t = n.nodeValue;
+      if (t.indexOf('\\(') < 0 && t.indexOf('\\[') < 0) return;
+      var par = n.parentElement;
+      if (par && /^(SCRIPT|STYLE|TEXTAREA|PRE|CODE)$/.test(par.tagName)) return;
+      re.lastIndex = 0;
+      var m, last = 0, frag = null;
+      while ((m = re.exec(t))) {
+        if (!frag) frag = doc.createDocumentFragment();
+        if (m.index > last) frag.appendChild(doc.createTextNode(t.slice(last, m.index)));
+        var span = doc.createElement('span');
+        try {
+          span.innerHTML = window.katex.renderToString(m[1] != null ? m[1] : m[2], {
+            displayMode: m[2] != null, throwOnError: false, strict: 'ignore'
+          });
+        } catch (e) { span.textContent = m[0]; }
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (frag) {
+        if (last < t.length) frag.appendChild(doc.createTextNode(t.slice(last)));
+        n.parentNode.replaceChild(frag, n);
+        changed = true;
+      }
+    });
+    if (changed) {
+      var lk = doc.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = new URL('assets/vendor/katex.min.css', BASE).href;
+      lk.setAttribute('data-katex-link', '');
+      doc.head.appendChild(lk);
+    }
+    return '<!doctype html>\n' + doc.documentElement.outerHTML;
+  }
+
   var SNAP_SCRIPT = '<script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.type!=="fig-height"||!e.source)return;var fs=document.querySelectorAll(".plate iframe");for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var h=Math.max(60,Math.min(12000,Math.round(+d.h||0)));fs[i].style.height=h+"px";return;}}});<\/script>';
 
   function downloadHtml(button) {
@@ -355,9 +401,8 @@
       var rec = state.figs.filter(function (f) { return 'fig' + f.n === pl.id; })[0];
       var fr = pl.querySelector('iframe');
       if (!rec || !fr) return;
-      var src = (rec.frame && rec.frame.srcdoc) ? Promise.resolve(rec.frame.srcdoc) : rec.load();
-      jobs.push(src.then(function (html) {
-        fr.setAttribute('srcdoc', String(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>'));
+      jobs.push(rec.load().then(function (html) {
+        fr.setAttribute('srcdoc', renderWidgetMath(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>'));
         fr.removeAttribute('src');
         if (rec.frame && rec.frame.style && rec.frame.style.height) fr.style.height = rec.frame.style.height;
       }).catch(function () { /* keep the untouched iframe */ }));
@@ -373,6 +418,16 @@
         inlineCssUrls(css[1], new URL('assets/vendor/katex.min.css', BASE))
       ]);
     }).then(function (css) {
+      // Widgets whose text carries LaTeX need KaTeX's stylesheet inside their own frame; once
+      // offline, the external link no longer resolves, so inline it into the srcdoc.
+      $$('figure.plate iframe', clone).forEach(function (fr) {
+        var s = fr.getAttribute('srcdoc') || '';
+        if (s.indexOf('data-katex-link') >= 0) {
+          fr.setAttribute('srcdoc', s.replace(/<link[^>]*data-katex-link[^>]*>/, function () {
+            return '<style>' + css[1] + '</style>';
+          }));
+        }
+      });
       var ttl = state.idx.title || state.conv.title || 'conversation';
       var esc = h('span');
       esc.textContent = ttl;
