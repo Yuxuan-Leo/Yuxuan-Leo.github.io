@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step_4_1_value_expectation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">第4.1步交互图：裁判模型的201档概率分布通过加权平均得到连续进度分V</h2>
+<style>
+.vlab{font-family:var(--font-sans);color:var(--text-primary)}.vlab *{box-sizing:border-box}.vtitle{font-size:16px;font-weight:500;margin:2px 0 10px}.vflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vflow .card{padding:12px;min-width:0}.vflow h3{font-size:13px;font-weight:500;margin:0 0 7px}.vflow p{font-size:12px;line-height:1.65;color:var(--text-secondary);margin:3px 0}.vmath{font-family:var(--font-sans);color:var(--text-primary);white-space:normal}.vcontrols{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.vcontrols button.on{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}.vslider{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:12px;color:var(--text-secondary)}.vslider input{width:100%;accent-color:var(--accent)}.vout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.vout .card{padding:10px 12px}.vout b{font-size:13px;font-weight:500}.vout strong{display:block;font-size:19px;font-weight:500;margin-top:4px}.vchart{padding:6px 0}.vchart svg{display:block;width:100%;height:auto}.vchart .th{font:500 13px var(--font-sans);fill:var(--text-primary)}.vchart .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}.vchart .tm{font:400 11px var(--font-sans);fill:var(--text-muted)}.vchart .axis{stroke:var(--border-strong);stroke-width:1}.vtablewrap{overflow-x:auto;margin-top:4px}.vtable{width:100%;min-width:580px;border-collapse:collapse;font-size:12px}.vtable th{font-weight:500;color:var(--text-secondary);text-align:left}.vtable th,.vtable td{padding:9px 8px;border-bottom:1px solid var(--border)}.vtable tr:last-child td{border-bottom:0;font-weight:500}.vnote{font-size:12px;line-height:1.6;color:var(--text-secondary);margin:8px 0 0}
+@media(max-width:680px){.vflow{grid-template-columns:1fr}.vout{grid-template-columns:1fr}.vslider{grid-template-columns:1fr auto}.vslider input{grid-column:1/-1;grid-row:2}.vtitle{font-size:15px}}
+</style>
+<div class="vlab" id="vlab">
+  <div class="vtitle">4.1 数据流：输入一帧观测 \(\mathbf{o}_t\) → 输出连续进度分 \(V^{\pi_{\mathrm{ref}}}(\mathbf{o}_t,\ell)\)</div>
+  <div class="vflow">
+    <section class="card"><h3>① 输入：第 \(t\) 帧现场快照</h3><p class="vmath"><b>o</b><sub>t</sub> = [<b>X</b><sub>t</sub><sup>1</sup>, <b>X</b><sub>t</sub><sup>2</sup>, <b>X</b><sub>t</sub><sup>3</sup>, <b>q</b><sub>t</sub>]</p><p>3 路相机图像 + 关节/夹爪状态</p><p class="vmath">ℓ = “make me an espresso”</p></section>
+    <section class="card"><h3>② 裁判 \(V\)：投出 201 张概率票</h3><p class="vmath">p<sub>φ</sub>(V=b | <b>o</b><sub>t</sub>,ℓ)，b∈{0,…,200}</p><p class="vmath">v(b)=b/200−1∈[−1,0]</p><p class="vmath">Σ<sub>b=0</sub><sup>200</sup>p<sub>φ</sub>(V=b | <b>o</b><sub>t</sub>,ℓ)=1</p></section>
+    <section class="card"><h3>③ 加权求和：分布压缩为一个实数</h3><p class="vmath">V<sup>πref</sup>(<b>o</b><sub>t</sub>,ℓ)=Σ<sub>b=0</sub><sup>200</sup>p<sub>φ</sub>(V=b | <b>o</b><sub>t</sub>,ℓ)·v(b)</p><p>每格“概率 × 刻度分值”，再全部相加</p></section>
+  </div>
+  <div class="vcontrols" id="vpresets"><button data-risk="0">情景 1：稳步接近（0% 翻车）</button><button class="on" data-risk="30">情景 2：杯子略歪（30% 翻车）</button><button data-risk="80">情景 3：快砸了（80% 翻车）</button></div>
+  <label class="vslider"><span>手动调节左峰“会翻车”的概率质量 \(p_{\mathrm{fail}}\)</span><input id="vrisk" type="range" min="0" max="100" value="30" step="1" aria-label="翻车概率百分比"><b id="vriskText">30% 翻车</b></label>
+  <div class="vout">
+    <section class="card"><b>论文做法：201 档加权平均（分布重心）</b><strong id="vmean" style="color:var(--success)">V(o_t,ℓ) = −0.480</strong><span class="ts" id="vremain">等效剩余约 480 步；风险连续计入</span></section>
+    <section class="card" id="vmodeCard"><b>对照：只取最高柱 \(\arg\max_b p_\varphi(V=b)\)</b><strong id="vmode">最高峰 v(140) = −0.300</strong><span class="ts" id="vmodeNote">仍只看成功峰，无视 30% 翻车风险</span></section>
+  </div>
+  <div class="vchart" id="vchart">
+    <svg viewBox="0 0 680 270" role="img"><title>30%翻车风险的双峰价值分布</title><desc>左峰位于b20，右峰位于b140，加权均值为负0.480</desc><path d="M40 206H640" stroke="var(--border-strong)"/><path d="M88 206C98 205 102 192 108 162C114 192 120 205 130 206Z" fill="var(--c-red)" opacity=".65"/><path d="M408 206C426 205 438 176 460 92C482 176 494 205 512 206Z" fill="var(--c-teal)" opacity=".75"/><path d="M352 52V218" stroke="var(--success)" stroke-width="2"/><path d="M460 66V206" stroke="var(--text-muted)" stroke-dasharray="4 4"/><text x="352" y="38" text-anchor="middle" class="th" fill="var(--success)">重心 V=−0.480</text><text x="460" y="58" text-anchor="middle" class="ts">最高峰 −0.300</text><text x="40" y="232" class="tm">b=0，v=−1.00</text><text x="190" y="232" text-anchor="middle" class="tm">b=50，v=−0.75</text><text x="340" y="232" text-anchor="middle" class="tm">b=100，v=−0.50</text><text x="490" y="232" text-anchor="middle" class="tm">b=150，v=−0.25</text><text x="640" y="232" text-anchor="end" class="tm">b=200，v=0.00</text><text x="340" y="256" text-anchor="middle" class="ts">横轴：格子编号 b 及其刻度 v(b)=b/200−1；纵轴：概率 pφ(V=b|o_t,ℓ)</text></svg>
+  </div>
+  <div class="vtablewrap"><table class="vtable"><thead><tr><th>峰区（合并代表格附近概率）</th><th>代表格 \(b\)</th><th>刻度 \(v(b)\)</th><th>峰区总概率 \(\sum p_b\)</th><th>对期望的贡献</th></tr></thead><tbody>
+    <tr><td>左侧失败峰：可能碰杯</td><td id="vlb">20</td><td>−0.900</td><td id="vlp">30.0%</td><td id="vlc">−0.270</td></tr>
+    <tr><td>右侧成功峰：顺利推进</td><td>140</td><td>−0.300</td><td id="vrp">70.0%</td><td id="vrc">−0.210</td></tr>
+    <tr><td>全部 201 档合计</td><td>b=0…200</td><td>加权平均</td><td>100.0%</td><td id="vtotal">V = −0.480</td></tr>
+  </tbody></table></div>
+  <p class="vnote" id="vnote">当前最高峰仍在成功峰：argmax 只报 −0.300；加权期望把 30% 失败风险折算进来，得到 −0.480。</p>
+</div>
+<script>
+(function(){
+var root=document.getElementById('vlab'),risk=30;
+function f3(x){var s=Math.abs(x)<0.0005?0:x;return (s<0?'−':'+')+Math.abs(s).toFixed(3);}
+function signed(x){return (x<0?'−':'+')+Math.abs(x).toFixed(3);}
+function esc(x){return String(x).replace(/-/g,'−');}
+function draw(){
+ var p=risk/100,q=1-p,mean=-0.6*p-0.3,mode=risk>50?20:140,modeV=mode/200-1,remain=Math.round(-1000*mean);
+ document.getElementById('vrisk').value=risk;document.getElementById('vriskText').textContent=risk+'% 翻车';
+ document.getElementById('vmean').textContent='V(o_t,ℓ) = '+f3(mean);document.getElementById('vremain').textContent='等效剩余约 '+remain+' 步；V = '+f3(mean)+'，T_max = 1000';
+ var modeText=risk===50?'双峰同高：v(20)=−0.900 / v(140)=−0.300':'最高峰 v('+mode+') = '+f3(modeV);
+ document.getElementById('vmode').textContent=modeText;
+ document.getElementById('vmodeNote').textContent=risk===50?'argmax 不唯一，单点估值发生跳变':risk<50?'仍只看成功峰，无视 '+risk+'% 翻车风险':'最高峰切到失败峰，成功可能性被完全忽略';
+ document.getElementById('vmodeCard').style.borderColor=risk>50?'var(--danger)':'var(--border)';
+ document.getElementById('vlp').textContent=(100*p).toFixed(1)+'%';document.getElementById('vrp').textContent=(100*q).toFixed(1)+'%';
+ document.getElementById('vlc').textContent=signed(-0.9*p);document.getElementById('vrc').textContent=signed(-0.3*q);document.getElementById('vtotal').textContent='V = '+f3(mean);
+ document.getElementById('vnote').textContent=risk===50?'两峰概率相等，argmax 在并列峰之间失去唯一答案；加权期望仍连续地等于 −0.600。':risk<50?'当前最高峰仍在成功峰：argmax 只报 −0.300；加权期望把 '+risk+'% 失败风险折算进来，得到 '+f3(mean)+'。':'当前最高峰已经切到失败峰：argmax 从 −0.300 跳为 −0.900；加权期望则随风险连续变化，目前为 '+f3(mean)+'。';
+ var bs=root.querySelectorAll('[data-risk]');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('on',Number(bs[i].getAttribute('data-risk'))===risk);}
+ var bars='',weights=[],z=0,j,b,d,w;
+ for(d=-12;d<=12;d++){z+=Math.exp(-0.5*Math.pow(d/3.2,2));}
+ for(b=0;b<=200;b++){var dl=Math.abs(b-20)<=12?Math.exp(-0.5*Math.pow((b-20)/3.2,2))/z:0;var dr=Math.abs(b-140)<=12?Math.exp(-0.5*Math.pow((b-140)/3.2,2))/z:0;weights[b]=p*dl+q*dr;}
+ for(b=0;b<=200;b++){var h=Math.min(122,weights[b]/0.13*122),x=40+b*3,y=206-h;var col=b<80?'var(--c-red)':'var(--c-teal)';if(h>0.08){bars+='<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="2.15" height="'+h.toFixed(2)+'" fill="'+col+'" opacity=".82"/>';}}
+ var meanB=200*(mean+1),meanX=40+meanB*3,modeX=40+(risk===50?140:mode)*3;
+ var meanLabel=meanX<105?'start':meanX>575?'end':'middle';var modeLabel=modeX<105?'start':modeX>575?'end':'middle';
+ var svg='<svg viewBox="0 0 680 270" role="img"><title>'+risk+'%翻车风险的201档价值分布</title><desc>失败峰位于b20，成功峰位于b140，加权期望为'+f3(mean)+'</desc>';
+ svg+='<line class="axis" x1="40" y1="206" x2="640" y2="206"/><line class="axis" x1="40" y1="72" x2="40" y2="206"/>';
+ for(j=0;j<=4;j++){var tb=j*50,tx=40+tb*3;svg+='<line class="axis" x1="'+tx+'" y1="206" x2="'+tx+'" y2="211"/>';}
+ svg+=bars+'<line x1="'+meanX.toFixed(2)+'" y1="50" x2="'+meanX.toFixed(2)+'" y2="218" stroke="var(--success)" stroke-width="2"/><path d="M'+(meanX-5).toFixed(2)+' 218L'+(meanX+5).toFixed(2)+' 218L'+meanX.toFixed(2)+' 210Z" fill="var(--success)"/>';
+ svg+='<text x="'+meanX.toFixed(2)+'" y="36" text-anchor="'+meanLabel+'" class="th" fill="var(--success)">重心 V='+f3(mean)+'</text>';
+ if(risk===50){svg+='<line x1="100" y1="66" x2="100" y2="206" stroke="var(--text-muted)" stroke-dasharray="4 4"/><line x1="460" y1="66" x2="460" y2="206" stroke="var(--text-muted)" stroke-dasharray="4 4"/><text x="280" y="62" text-anchor="middle" class="ts">双峰同高，argmax 不唯一</text>';}
+ else{svg+='<line x1="'+modeX+'" y1="68" x2="'+modeX+'" y2="206" stroke="var(--text-muted)" stroke-dasharray="4 4"/><text x="'+modeX+'" y="60" text-anchor="'+modeLabel+'" class="ts">argmax：b='+mode+'</text>';}
+ var ticks=[[0,'b=0，v=−1.00','start'],[50,'b=50，v=−0.75','middle'],[100,'b=100，v=−0.50','middle'],[150,'b=150，v=−0.25','middle'],[200,'b=200，v=0.00','end']];
+ for(j=0;j<ticks.length;j++){svg+='<text x="'+(40+ticks[j][0]*3)+'" y="232" text-anchor="'+ticks[j][2]+'" class="tm">'+ticks[j][1]+'</text>';}
+ svg+='<text x="340" y="256" text-anchor="middle" class="ts">横轴：格子编号 b 与刻度 v(b)=b/200−1；纵轴：概率 pφ(V=b|o_t,ℓ)</text>';
+ svg+='<text x="100" y="196" text-anchor="middle" class="ts">失败峰 '+risk+'%</text><text x="460" y="196" text-anchor="middle" class="ts">成功峰 '+(100-risk)+'%</text></svg>';
+ document.getElementById('vchart').innerHTML=svg;
+}
+document.getElementById('vpresets').addEventListener('click',function(e){var b=e.target.closest('button[data-risk]');if(!b)return;risk=Number(b.getAttribute('data-risk'));draw();});
+document.getElementById('vrisk').addEventListener('input',function(){risk=Number(this.value);draw();});draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_1_p3_value_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">第4.1步完整数据流：输入快照、裁判201档概率投票、加权期望计算及合并明细表</h2>
+<style>
+.p3v{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.55}
+.p3v *{box-sizing:border-box}
+.p3v-sec{font-size:14px;font-weight:500;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.p3v-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.p3v-box{border-radius:8px;padding:11px 12px;border:1px solid var(--border)}
+.p3v-box h3{font-size:13px;font-weight:500;margin:0 0 6px}
+.p3v-box p{font-size:12px;margin:4px 0;color:var(--text-secondary)}
+.p3v-eq{font-family:var(--font-mono);font-size:12px;color:var(--text-primary);background:var(--surface-0);border:1px solid var(--border);border-radius:6px;padding:5px 8px;margin:6px 0;overflow-wrap:anywhere}
+.p3v-pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.p3v-pills button{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.p3v-pills button.on{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.p3v-slider{display:grid;grid-template-columns:auto minmax(140px,1fr) auto;gap:10px;align-items:center;margin:10px 0 12px;font-size:12px;color:var(--text-secondary)}
+.p3v-slider input{width:100%;accent-color:var(--accent)}
+.p3v-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.p3v-cmp .card{padding:11px 13px;border-radius:8px}
+.p3v-cmp b{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
+.p3v-cmp .val{font-size:14px;font-weight:500}
+.p3v-chart svg{display:block;width:100%;height:auto}
+.p3v-tblwrap{overflow-x:auto;margin-top:6px}
+.p3v-tbl{width:100%;min-width:580px;border-collapse:collapse;font-size:12px}
+.p3v-tbl th{font-weight:500;color:var(--text-secondary);text-align:left;padding:8px 8px;border-bottom:1px solid var(--border-strong);background:var(--surface-1)}
+.p3v-tbl td{padding:8px 8px;border-bottom:1px solid var(--border)}
+.p3v-tbl tr.sum td{font-weight:500;background:var(--surface-1);border-bottom:1px solid var(--border-strong)}
+.p3v-note{font-size:12px;color:var(--text-secondary);margin:8px 0 0;line-height:1.65}
+@media(max-width:660px){.p3v-flow,.p3v-cmp{grid-template-columns:1fr}.p3v-slider{grid-template-columns:1fr auto}.p3v-slider input{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="p3v" id="p3vRoot">
+  <div class="p3v-sec">一、4.1 步的数据流：输入一帧画面 → 输出一个数字 <i>V</i><sup>π<sub>ref</sub></sup>(<b>o</b><sub><i>t</i></sub>, <i>ℓ</i>)</div>
+  <div class="p3v-flow">
+    <section class="p3v-box c-gray">
+      <h3>① 输入：第 <i>t</i> 帧现场快照</h3>
+      <div class="p3v-eq"><b>o</b><sub><i>t</i></sub> = [<b>X</b><sub><i>t</i></sub><sup>1</sup>, <b>X</b><sub><i>t</i></sub><sup>2</sup>, <b>X</b><sub><i>t</i></sub><sup>3</sup>, <b>q</b><sub><i>t</i></sub>]</div>
+      <p>• <b>X</b><sub><i>t</i></sub><sup>1~3</sup>：主相机 + 左右腕相机照片</p>
+      <p>• <b>q</b><sub><i>t</i></sub>：关节角度 + 夹爪开合读数</p>
+      <p>• <i>ℓ</i>：任务指令（如 "make me an espresso"）</p>
+    </section>
+    <section class="p3v-box c-amber">
+      <h3>② 裁判 <i>V</i> (670M) 投 201 票</h3>
+      <div class="p3v-eq"><i>p</i><sub>φ</sub>(<i>V</i> = <i>b</i> | <b>o</b><sub><i>t</i></sub>, <i>ℓ</i>),  <i>b</i> ∈ {0,…,200}</div>
+      <p>把进度区间 [−1, 0] 切成 201 格，编号 <i>b</i> = 0,…,200。裁判给每一格分配一个概率 <i>p</i><sub><i>b</i></sub>，所有格子概率总和等于 1。</p>
+    </section>
+    <section class="p3v-box c-teal">
+      <h3>③ 4.1 核心：加权算出唯一小数</h3>
+      <div class="p3v-eq"><i>V</i><sup>π<sub>ref</sub></sup>(<b>o</b><sub><i>t</i></sub>, <i>ℓ</i>) = ∑<sub><i>b</i>=0</sub><sup>200</sup> <i>p</i><sub><i>b</i></sub> · <i>v</i>(<i>b</i>)</div>
+      <p>每格对应真实刻度 <i>v</i>(<i>b</i>) = <i>b</i>/200 − 1。乘上该格概率再全部求和，得到能拿去做加减的连续期望进度分。</p>
+    </section>
+  </div>
+
+  <div class="p3v-pills" id="p3vPresets">
+    <button data-risk="0">情景 1：稳妥推进（0% 翻车）</button>
+    <button class="on" data-risk="30">情景 2：杯子略歪（30% 翻车风险）</button>
+    <button data-risk="80">情景 3：快砸了（80% 翻车风险）</button>
+  </div>
+
+  <label class="p3v-slider">
+    <span>手动调节左峰“要翻车”的概率占比：</span>
+    <input id="p3vSlider" type="range" min="0" max="100" value="30" step="1" aria-label="翻车概率百分比">
+    <b id="p3vPct" style="color:var(--text-primary)">30% 概率</b>
+  </label>
+
+  <div class="p3v-cmp">
+    <section class="card c-teal">
+      <b>论文做法：201 档加权平均（分布重心）</b>
+      <div class="val" id="p3vMean"><i>V</i>(<b>o</b><sub><i>t</i></sub>, <i>ℓ</i>) = −0.480（等效还差约 480 步）</div>
+    </section>
+    <section class="card c-red" id="p3vModeCard">
+      <b>错误做法：只取最高柱子（argmax）</b>
+      <div class="val" id="p3vMode">最高峰仍在 −0.300（无视 30% 翻车风险）</div>
+    </section>
+  </div>
+
+  <div class="p3v-chart" id="p3vChart"></div>
+
+  <div class="p3v-sec" style="margin-top:14px">二、把 201 档合并计算明细（以最大步长 <i>T</i><sub>max</sub> = 1000 步为例）</div>
+  <div class="p3v-tblwrap">
+    <table class="p3v-tbl">
+      <thead>
+        <tr>
+          <th>代表区域</th>
+          <th>格子编号 <i>b</i></th>
+          <th>格子分值 <i>v</i>(<i>b</i>) = <i>b</i>/200 − 1</th>
+          <th>物理意义</th>
+          <th>裁判投票 <i>p</i><sub><i>b</i></sub></th>
+          <th>乘积贡献 <i>p</i><sub><i>b</i></sub> · <i>v</i>(<i>b</i>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>左侧翻车峰</td>
+          <td><code>b = 20</code></td>
+          <td><code>−0.900</code></td>
+          <td>可能会砸杯（扣重罚，折算剩 900 步）</td>
+          <td id="p3vLp"><code>30.0%</code></td>
+          <td id="p3vLc"><code>−0.270</code></td>
+        </tr>
+        <tr>
+          <td>右侧成功峰</td>
+          <td><code>b = 140</code></td>
+          <td><code>−0.300</code></td>
+          <td>顺利救回，还剩约 300 步完成</td>
+          <td id="p3vRp"><code>70.0%</code></td>
+          <td id="p3vRc"><code>−0.210</code></td>
+        </tr>
+        <tr class="sum">
+          <td>全部 201 档合计</td>
+          <td><code>b = 0..200</code></td>
+          <td>加权平均</td>
+          <td>4.1 最终输出 <i>V</i><sup>π<sub>ref</sub></sup>(<b>o</b><sub><i>t</i></sub>, <i>ℓ</i>)</td>
+          <td><code>100.0%</code></td>
+          <td id="p3vTot"><code>−0.480</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="p3v-note" id="p3vExplain"></p>
+</div>
+<script>
+(function(){
+  var root = document.getElementById('p3vRoot');
+  var risk = 30;
+  function fmt(x){
+    var v = Math.abs(x) < 0.0005 ? 0 : x;
+    return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(3);
+  }
+  function fmtShort(x){
+    var v = Math.abs(x) < 0.0005 ? 0 : x;
+    return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+  }
+  function draw(){
+    var p = risk / 100, q = 1 - p;
+    var mean = -0.900 * p + (-0.300) * q;
+    var remain = Math.round(-1000 * mean);
+    document.getElementById('p3vSlider').value = risk;
+    document.getElementById('p3vPct').textContent = risk + '% 概率';
+    document.getElementById('p3vMean').innerHTML = '<i>V</i>(<b>o</b><sub><i>t</i></sub>, <i>ℓ</i>) = ' + fmt(mean) + '（等效还差约 ' + remain + ' 步）';
+
+    var modeHtml;
+    if (risk === 0) {
+      modeHtml = '最高峰 −0.300（单峰情形，二者恰好一致）';
+    } else if (risk < 50) {
+      modeHtml = '最高峰仍在 −0.300（无视 ' + risk + '% 翻车风险）';
+    } else if (risk === 50) {
+      modeHtml = '双峰并列最高（−0.900 与 −0.300 之间剧烈摇摆）';
+    } else if (risk < 100) {
+      modeHtml = '最高峰骤跳至 −0.900（完全无视 ' + (100 - risk) + '% 救回可能）';
+    } else {
+      modeHtml = '最高峰 −0.900（必然砸杯情形）';
+    }
+    document.getElementById('p3vMode').textContent = modeHtml;
+
+    document.getElementById('p3vLp').innerHTML = '<code>' + (100 * p).toFixed(1) + '%</code>';
+    document.getElementById('p3vRp').innerHTML = '<code>' + (100 * q).toFixed(1) + '%</code>';
+    document.getElementById('p3vLc').innerHTML = '<code>' + fmt(-0.900 * p) + '</code>';
+    document.getElementById('p3vRc').innerHTML = '<code>' + fmt(-0.300 * q) + '</code>';
+    document.getElementById('p3vTot').innerHTML = '<code>' + fmt(mean) + '</code>';
+
+    var exp;
+    if (risk === 0) {
+      exp = '情景 1（稳妥推进）：裁判把 100% 的概率都投在右侧 b=140 附近，翻车峰占比 0%。此时加权平均与最高柱结果相同，均相当于“大约还差 300 步完成”。';
+    } else if (risk < 50) {
+      exp = '情景 2（杯子略歪，' + risk + '% 翻车风险）：虽然有 ' + (100 - risk) + '% 机会在 300 步内救回并做完，但仍有 ' + risk + '% 可能会砸杯重罚。只看最高峰会盲目乐观（只报 −0.300）；加权求和把翻车风险折算进去，把综合分诚实地拉低到 ' + fmt(mean) + '（约剩 ' + remain + ' 步）。';
+    } else if (risk === 50) {
+      exp = '临界点（50% 对 50%）：两根高峰一样高，取最高柱子（argmax）会出现双峰跳变，风险从 49% 涨到 51% 时估值直接从 −0.300 断崖摔到 −0.900；而加权平均始终平滑等于 −0.600。';
+    } else {
+      exp = '情景 3（快砸了，' + risk + '% 翻车风险）：左侧翻车峰占绝对主导，但依然存在 ' + (100 - risk) + '% 极限救回的概率。加权平均给出 ' + fmt(mean) + '，既反映高度危险，又保留“如能及时扶正仍可挽回”的连续信号。';
+    }
+    document.getElementById('p3vExplain').textContent = exp;
+
+    var bs = document.getElementById('p3vPresets').querySelectorAll('button[data-risk]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-risk')) === risk);
+    }
+
+    var z = 0, d;
+    for (d = -14; d <= 14; d++) z += Math.exp(-0.5 * Math.pow(d / 3.6, 2));
+    var bars = '', b, wL, wR, w, h, x, y, col;
+    for (b = 0; b <= 200; b++) {
+      wL = Math.abs(b - 20) <= 14 ? Math.exp(-0.5 * Math.pow((b - 20) / 3.6, 2)) / z : 0;
+      wR = Math.abs(b - 140) <= 14 ? Math.exp(-0.5 * Math.pow((b - 140) / 3.6, 2)) / z : 0;
+      w = p * wL + q * wR;
+      h = Math.min(132, (w / 0.112) * 132);
+      x = 40 + b * 3;
+      y = 186 - h;
+      col = b < 80 ? 'var(--c-red)' : 'var(--c-blue)';
+      if (h > 0.2) {
+        bars += '<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="2.2" height="' + h.toFixed(2) + '" fill="' + col + '" opacity="0.88"/>';
+      }
+    }
+    var meanB = 200 * (mean + 1), meanX = 40 + meanB * 3;
+    var modeB = risk > 50 ? 20 : 140;
+    var modeX = 40 + modeB * 3;
+    var modeTopY = risk === 50 ? 118 : 186 - Math.min(132, (Math.max(p, q) * (1 / z) / 0.112) * 132);
+    var meanAnchor = meanX < 95 ? 'start' : meanX > 585 ? 'end' : 'middle';
+    var modeAnchor = modeX < 95 ? 'start' : modeX > 585 ? 'end' : 'middle';
+
+    var svg = '<svg viewBox="0 0 680 242" role="img">';
+    svg += '<title>201档概率分布与加权重心对比</title>';
+    svg += '<desc>左侧翻车峰在b=20，右侧成功峰在b=140，当前翻车概率' + risk + '%，加权重心为' + fmt(mean) + '</desc>';
+    svg += '<line x1="40" y1="186" x2="640" y2="186" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    svg += bars;
+    if (risk !== 50) {
+      svg += '<line x1="' + modeX + '" y1="' + Math.max(30, modeTopY - 12).toFixed(1) + '" x2="' + modeX + '" y2="186" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      svg += '<text x="' + modeX + '" y="' + Math.max(20, modeTopY - 18).toFixed(1) + '" text-anchor="' + modeAnchor + '" font-size="12" font-weight="500" fill="var(--c-amber)">最高峰 ' + fmtShort(modeB / 200 - 1) + '</text>';
+    } else {
+      svg += '<line x1="100" y1="42" x2="100" y2="186" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      svg += '<line x1="460" y1="42" x2="460" y2="186" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      svg += '<text x="280" y="34" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber)">双峰同高 (−0.90 与 −0.30)</text>';
+    }
+    svg += '<line x1="' + meanX.toFixed(2) + '" y1="44" x2="' + meanX.toFixed(2) + '" y2="195" stroke="var(--c-green)" stroke-width="2.2"/>';
+    svg += '<polygon points="' + (meanX - 5).toFixed(2) + ',198 ' + (meanX + 5).toFixed(2) + ',198 ' + meanX.toFixed(2) + ',188" fill="var(--c-green)"/>';
+    svg += '<text x="' + meanX.toFixed(2) + '" y="213" text-anchor="' + meanAnchor + '" font-size="12" font-weight="500" fill="var(--c-green)">重心 V = ' + fmt(mean) + '</text>';
+
+    var ticks = [[0,'b=0 (v=−1.00)','start'],[50,'b=50 (v=−0.75)','middle'],[100,'b=100 (v=−0.50)','middle'],[150,'b=150 (v=−0.25)','middle'],[200,'b=200 (v=0.00)','end']];
+    for (var t = 0; t < ticks.length; t++) {
+      var tx = 40 + ticks[t][0] * 3;
+      svg += '<line x1="' + tx + '" y1="186" x2="' + tx + '" y2="191" stroke="var(--border-strong)"/>';
+      svg += '<text x="' + tx + '" y="232" text-anchor="' + ticks[t][2] + '" font-size="11" fill="var(--text-muted)">' + ticks[t][1] + '</text>';
+    }
+    svg += '</svg>';
+    document.getElementById('p3vChart').innerHTML = svg;
+  }
+
+  document.getElementById('p3vPresets').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-risk]');
+    if (!b) return;
+    risk = Number(b.getAttribute('data-risk'));
+    draw();
+  });
+  document.getElementById('p3vSlider').addEventListener('input', function(){
+    risk = Number(this.value);
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

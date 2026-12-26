@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_recap_complete_six_step_loop</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6与RECAP完整六步闭环：示范初始化、真机采集、训练裁判、计算优势标签、条件重训以及锁I=1部署并回流新经验</h2>
+<style>
+.loop{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.55}.loop *{box-sizing:border-box}.loop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-right:74px;margin-bottom:8px}.loop-head span{font-size:13px;font-weight:500;color:var(--text-secondary)}.loop button{font-family:var(--font-sans);font-size:12px;padding:7px 9px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-1);color:var(--text-primary);cursor:pointer;line-height:1.45}.loop button.on{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}.loop button.on math{color:var(--surface-0)}.loop-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}.loop-formula{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);margin-bottom:10px}.loop-formula-title{font-size:12px;color:var(--text-secondary);font-weight:500;line-height:1.75;margin-bottom:4px}.loop-eq{overflow-x:auto}.loop-eq math{font-size:14px;color:var(--text-primary)}.loop math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif}.loop-sub{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:12px;color:var(--text-secondary)}.loop-stage{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:6px}.loop-stage svg{display:block;width:100%;height:auto}.loop-stage .th{font:500 13px var(--font-sans);fill:var(--text-primary)}.loop-stage .t{font:400 12px var(--font-sans);fill:var(--text-primary)}.loop-stage .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}.loop-stage .m{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-style:italic}.loop-stage .mb{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-weight:700}.loop-cap{font-size:12px;color:var(--text-secondary);line-height:1.75;margin:8px 2px 0}.loop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}.loop-progress{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;flex:1;min-width:250px}.loop-progress i{height:4px;border-radius:2px;background:var(--surface-2)}.loop-progress i.on{background:var(--accent)}@media(max-width:620px){.loop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.loop-head{padding-right:62px}.loop-eq math{font-size:12px}}
+</style>
+<div class="loop" id="loopRoot">
+  <div class="loop-head"><span>完整闭环：示范策略 <math display="inline"><msub><mi>π</mi><mn>0</mn></msub></math> → 新经验 <math display="inline"><msub><mi mathvariant="script">D</mi><mi>j</mi></msub></math> → 新策略 <math display="inline"><msub><mi>π</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></math></span><button id="loopPlay">暂停动画</button></div>
+  <div class="loop-tabs" id="loopTabs">
+    <button class="on" data-step="0">1. 示范初始化 π₀</button><button data-step="1">2. 真机采集 Dⱼ</button><button data-step="2">3. 倒推训练裁判 Vφ</button>
+    <button data-step="3">4. 对账：V → Aₜ → Iₜ</button><button data-step="4">5. 条件重训小脑 θ</button><button data-step="5">6. 锁 I=1 部署并回流</button>
+  </div>
+  <div class="loop-formula"><div class="loop-formula-title" id="loopFormulaTitle"></div><div class="loop-eq" id="loopFormula"></div></div>
+  <div class="loop-sub" id="loopSub"></div>
+  <div class="loop-stage" id="loopStage"></div>
+  <div class="loop-cap" id="loopCap"></div>
+  <div class="loop-foot"><button id="loopPrev">上一步</button><div class="loop-progress" id="loopProgress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><button id="loopNext">下一步</button></div>
+</div>
+<script>
+(function(){
+var step=0,playing=true,t=0,last=performance.now(),beta=1,mode='recap',reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)playing=false;
+var stageEl=document.getElementById('loopStage'),subEl=document.getElementById('loopSub'),capEl=document.getElementById('loopCap'),titleEl=document.getElementById('loopFormulaTitle'),formulaEl=document.getElementById('loopFormula'),playBtn=document.getElementById('loopPlay');
+function M(x){return '<math display="inline">'+x+'</math>';}
+var mV=M('<mi>V</mi>'),mI1=M('<mi>I</mi><mo>=</mo><mn>1</mn>'),mI0=M('<mi>I</mi><mo>=</mo><mn>0</mn>'),mIt=M('<msub><mi>I</mi><mi>t</mi></msub>'),mAt=M('<msub><mi>A</mi><mi>t</mi></msub>');
+function sv(sym,sub,sup){var s='<tspan class="m">'+sym+'</tspan>';if(sub)s+='<tspan class="m" dy="3" font-size="9">'+sub+'</tspan><tspan dy="-3" font-size="11">&#8203;</tspan>';if(sup)s+='<tspan class="m" dy="-4" font-size="9">'+sup+'</tspan><tspan dy="4" font-size="11">&#8203;</tspan>';return s;}
+function svb(sym,sub){var s='<tspan class="mb">'+sym+'</tspan>';if(sub)s+='<tspan class="m" dy="3" font-size="9">'+sub+'</tspan><tspan dy="-3" font-size="11">&#8203;</tspan>';return s;}
+function lerp(a,b,u){return a+(b-a)*u;}function bez(a,b,c,u){var m=1-u;return[m*m*a[0]+2*m*u*b[0]+u*u*c[0],m*m*a[1]+2*m*u*b[1]+u*u*c[1]];}
+var DATA=[
+{title:'第 1 步：用人类示范得到初始策略，先具备基本任务能力',formula:'<math display="block"><msub><mi>π</mi><mn>0</mn></msub><mo>=</mo><mi mathvariant="normal">SFT</mi><mo>(</mo><msub><mi mathvariant="script">D</mi><mi mathvariant="normal">demo</mi></msub><mo>)</mo><mo>,</mo><mspace width="1.5em"/><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>~</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mo>·</mo><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><mi>I</mi><mo>=</mo><mn>1</mn><mo>)</mo></math>',cap:'大脑 Gemma 3 4B 负责理解和规划，860M 动作专家负责 50Hz 控制。示范让机器人先动起来，但没有真机纠错经验，遇到分布外状态仍可能越错越远。'},
+{title:'第 2 步：当前参考策略跑真机，保存完整轨迹与逐帧奖励',formula:'<math display="block"><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><mo>(</mo><msub><mi mathvariant="bold">o</mi><mn>0</mn></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>r</mi><mn>0</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi mathvariant="bold">o</mi><mi>T</mi></msub><mo>,</mo><msub><mi>r</mi><mi>T</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>τ</mi><mi>i</mi></msub><mo>~</mo><msub><mi>π</mi><mi>j</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub></mfrac><mspace width="1em"/><mtext>（普通未结束帧）</mtext></math>',cap:'人只在局末判断成功或失败，并在危险时接管救场。录像同时包含高效、低效、失败和人工纠正，后续不会只挑成功轨迹。'},
+{title:'第 3 步：用结局倒推每帧剩余步数，训练 201 档裁判 Vφ',formula:'<math display="block"><msup><mi>V</mi><mo>∗</mo></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi></mrow><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>=</mo><mi>b</mi><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>=</mo><mfrac><mi>b</mi><mn>200</mn></mfrac><mo>−</mo><mn>1</mn></math><math display="block"><msup><mi>V</mi><mrow><msub><mi>π</mi><mi>j</mi></msub></mrow></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo></math>',cap:'对成功轨迹，第 t 帧的监督目标来自真实剩余步数；失败轨迹使用失败端目标。201 是分类档数，不是帧数。部署前先把概率分布加权成连续估值。'},
+{title:'第 4 步：比较动作段前后估值，扣除真实成本并生成条件标签',formula:'<math display="block"><msub><mi>A</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><msup><mi>V</mi><mrow><msub><mi>π</mi><mi>j</mi></msub></mrow></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>−</mo><msup><mi>V</mi><mrow><msub><mi>π</mi><mi>j</mi></msub></mrow></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mi>𝟙</mi><mo>(</mo><msub><mi>A</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>ε</mi><mi>ℓ</mi></msub><mo>)</mo></math>',cap:'普通帧奖励只记录时间流逝，无法区分推进与磨蹭；优势把进度变化和成本放在同一尺度上。坏片段进入 I=0 对照池，人工救场片段按规则进入 I=1。'},
+{title:'第 5 步：保留好坏数据，按 Iₜ 条件训练动作专家，并阻断大脑梯度',formula:'<math display="block"><mi>ℒ</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><msup><mo>‖</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>τ</mi></msubsup><mo>∣</mo><mi mathvariant="normal">sg</mi><mo>[</mo><msub><mi mathvariant="bold">h</mi><mi>φ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>]</mo><mo>,</mo><msub><mi>I</mi><mi>t</mi></msub><mo>)</mo><mo>−</mo><msub><mi mathvariant="bold">u</mi><mi>t</mi></msub><mo>‖</mo><mn>2</mn></msup><mo>]</mo><mo>,</mo><mspace width="1em"/><msub><mo>∇</mo><mi>φ</mi></msub><mi>ℒ</mi><mo>=</mo><mn mathvariant="bold">0</mn></math>',cap:'同一个策略学习两种条件分布，而不是训练两个模型。I=0 数据用于划清负优势动作边界，I=1 数据提供高质量动作；按演示设定，4B VLM 冻结，只更新 860M 动作专家。'},
+{title:'第 6 步：部署只用高优势条件，新策略产生的新录像回到第 2 步',formula:'<math display="block"><msub><mover><mi mathvariant="bold">v</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><mi>I</mi><mo>=</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>β</mi><mo>[</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><mi>I</mi><mo>=</mo><mn>1</mn><mo>)</mo><mo>−</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><mi>I</mi><mo>=</mo><mn>0</mn><mo>)</mo><mo>]</mo></math><math display="block"><msub><mi>π</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi mathvariant="script">D</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi>V</mi><mrow><mi>φ</mi><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi>π</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub></math>',cap:'实时控制时不再计算 V 或 Aₜ，始终给策略 I=1；需要引导时，I=0 分支提供推离方向。新策略产生的新数据重新进入录像池，完成经验迭代闭环。'}
+];
+function baseSvg(title,desc,h){return '<svg viewBox="0 0 680 '+h+'" role="img"><title>'+title+'</title><desc>'+desc+'</desc>';}
+function endSvg(){return '</svg>';}
+function box(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="'+fill+'" stroke="'+stroke+'"/>';}
+function arrow(d,color,dash){return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" '+(dash?'stroke-dasharray="5 4"':'')+'/>';}
+function stage0(){var s=baseSvg('第一步示范初始化','4B大脑负责规划，860M动作专家输出50Hz动作，人类示范提供初始训练数据',282);
+s+=box(22,52,166,100,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="105" y="76" text-anchor="middle">人类示范数据</text><text class="ts" x="105" y="102" text-anchor="middle">D_demo：遥操作轨迹</text><text class="ts" x="105" y="124" text-anchor="middle">观察、动作、语言指令</text>';
+s+=arrow('M188 102 L238 102','var(--accent)')+box(242,52,184,100,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="334" y="76" text-anchor="middle">预训练 + 示范微调</text><text class="ts" x="334" y="102" text-anchor="middle">π₀ = SFT(D_demo)</text><text class="ts" x="334" y="124" text-anchor="middle">先学会基本任务流程</text>';
+s+=arrow('M426 102 L476 102','var(--accent)')+box(480,52,178,100,'var(--bg-success)','var(--c-green)')+'<text class="th" x="569" y="76" text-anchor="middle">初始策略 π₀</text><text class="ts" x="569" y="102" text-anchor="middle">大脑 4B：理解与规划</text><text class="ts" x="569" y="124" text-anchor="middle">小脑 860M：50Hz 动作</text>';
+s+=box(22,188,296,66,'var(--bg-warning)','var(--c-amber)')+'<text class="th" x="170" y="213" text-anchor="middle">只有示范仍不够</text><text class="ts" x="170" y="236" text-anchor="middle">遇意外偏离示范分布，容易连续犯错</text>';
+s+=box(362,188,296,66,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="510" y="213" text-anchor="middle">进入第 2 步</text><text class="ts" x="510" y="236" text-anchor="middle">让 π₀ 自己上机，暴露真实问题</text>';
+s+='<circle id="loopDot" r="6" fill="var(--c-teal)"/>';return s+endSvg();}
+function stage1(){var s=baseSvg('第二步真机采集','当前策略运行任务，记录观测、动作、逐帧奖励、结局和人工接管',282);
+s+=box(20,46,182,150,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="111" y="70" text-anchor="middle">当前策略 πⱼ 跑真机</text><text class="ts" x="111" y="96" text-anchor="middle">输入 oₜ 与指令 ℓ</text><text class="ts" x="111" y="118" text-anchor="middle">输出动作序列 aₜ</text><text class="ts" x="111" y="150" text-anchor="middle">成功 / 磨蹭 / 失败</text><text class="ts" x="111" y="172" text-anchor="middle">必要时人工救场</text>';
+s+=arrow('M202 121 L254 121','var(--accent)')+box(258,34,198,174,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="357" y="58" text-anchor="middle">录像池 Dⱼ</text>';
+for(var i=0;i<12;i++){var col=i<4?'var(--c-teal)':i<8?'var(--c-amber)':'var(--c-red)';s+='<rect x="'+(278+(i%4)*38)+'" y="'+(82+Math.floor(i/4)*30)+'" width="28" height="20" rx="3" fill="'+col+'" opacity=".78"/>';}
+s+='<text class="ts" x="357" y="184" text-anchor="middle">每帧保存 (oₖ, aₖ, rₖ)</text>';
+s+=box(486,34,174,82,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="573" y="58" text-anchor="middle">人的轻量标注</text><text class="ts" x="573" y="82" text-anchor="middle">局末判成功或失败</text><text class="ts" x="573" y="101" text-anchor="middle">无需逐帧打价值分</text>';
+s+=box(486,126,174,82,'var(--bg-warning)','var(--c-amber)')+'<text class="th" x="573" y="150" text-anchor="middle">逐帧死规则记账</text><text class="ts" x="573" y="174" text-anchor="middle">普通帧 rₖ = −0.001</text><text class="ts" x="573" y="193" text-anchor="middle">失败终点 r_T = −C_fail</text>';
+s+=arrow('M357 208 L357 242 L526 242 L526 212','var(--c-teal)',true)+'<text class="ts" x="414" y="258" text-anchor="middle">完整轨迹送入第 3 步训练裁判</text><circle id="loopDot" r="6" fill="var(--c-teal)"/>';return s+endSvg();}
+function stage2(){var s=baseSvg('第三步训练裁判','从结局倒推剩余步数作为监督目标，训练201档分类裁判并加权输出V',292);
+s+=box(22,42,210,76,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="127" y="66" text-anchor="middle">已知完整轨迹结局</text><text class="ts" x="127" y="91" text-anchor="middle">例：T=1000，抽第 620 帧</text>';
+s+=arrow('M232 80 L278 80','var(--c-amber)')+box(282,42,184,76,'var(--bg-warning)','var(--c-amber)')+'<text class="th" x="374" y="66" text-anchor="middle">倒推监督答案</text><text class="ts" x="374" y="91" text-anchor="middle">V* = −(1000−620)/1000</text>';
+s+=box(498,42,162,76,'var(--bg-success)','var(--c-green)')+'<text class="th" x="579" y="66" text-anchor="middle">y₆₂₀ = −0.380</text><text class="ts" x="579" y="91" text-anchor="middle">不是猜未来，是倒推</text>';
+s+=arrow('M374 118 L374 154','var(--c-amber)')+box(242,158,264,96,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="374" y="182" text-anchor="middle">裁判 Vφ（670M）做 201 选 1</text><text class="ts" x="374" y="206" text-anchor="middle">输入单帧 oₜ，不含动作与未来</text><text class="ts" x="374" y="227" text-anchor="middle">输出 pφ(V=b | oₜ, ℓ)</text>';
+for(var b=0;b<25;b++){var bh=8+38*Math.exp(-Math.pow(b-7,2)/8)+24*Math.exp(-Math.pow(b-18,2)/10);s+='<rect x="'+(28+b*7)+'" y="'+(236-bh)+'" width="5" height="'+bh+'" fill="'+(b<12?'var(--c-red)':'var(--c-blue)')+'" opacity=".8"/>';}
+s+='<text class="ts" x="120" y="254" text-anchor="middle">201 档概率分布（示意）</text><circle id="loopDot" r="6" fill="var(--c-amber)"/>';return s+endSvg();}
+function stage3(){var s=baseSvg('第四步优势标签','比较前后V并扣除奖励成本，将动作段分入正负条件数据池',282);
+s+=box(22,44,176,72,'var(--surface-0)','var(--border-strong)')+'<text class="th" x="110" y="68" text-anchor="middle">动作段 [t, t+50)</text><text class="ts" x="110" y="92" text-anchor="middle">实际奖励 Σrₖ</text>';
+s+=arrow('M198 80 L248 80','var(--accent)')+box(252,34,184,154,'var(--bg-warning)','var(--c-amber)')+'<text class="th" x="344" y="60" text-anchor="middle">收支对账</text><text class="ts" x="344" y="88" text-anchor="middle">V(oₜ) → V(oₜ₊₅₀)</text><text class="ts" x="344" y="112" text-anchor="middle">Aₜ = Σrₖ + ΔV</text><text class="ts" x="344" y="140" text-anchor="middle">Iₜ = 𝟙(Aₜ &gt; εℓ)</text><text class="ts" x="344" y="164" text-anchor="middle">人工救场：强制 I=1</text>';
+s+=arrow('M436 72 Q476 52 510 52','var(--c-teal)')+arrow('M436 152 Q476 214 510 214','var(--c-red)');
+s+=box(514,22,146,88,'var(--bg-success)','var(--c-green)')+'<text class="th" x="587" y="46" text-anchor="middle">Iₜ = 1</text><text class="ts" x="587" y="70" text-anchor="middle">快稳推进与救场</text><text class="ts" x="587" y="91" text-anchor="middle">正条件样本</text>';
+s+=box(514,174,146,88,'var(--bg-danger)','var(--c-red)')+'<text class="th" x="587" y="198" text-anchor="middle">Iₜ = 0</text><text class="ts" x="587" y="222" text-anchor="middle">磨蹭、卡壳、失败</text><text class="ts" x="587" y="243" text-anchor="middle">负条件对照样本</text>';
+s+='<circle id="loopDotA" r="6" fill="var(--c-teal)"/><circle id="loopDotB" r="6" fill="var(--c-red)"/>';return s+endSvg();}
+function stage4(){var s=baseSvg('第五步条件重训','冻结大脑特征，使用优势条件训练动作专家',294);
+s+=box(22,48,180,64,'var(--bg-success)','var(--c-green)')+'<text class="th" x="112" y="72" text-anchor="middle">I=1 正条件样本</text><text class="ts" x="112" y="94" text-anchor="middle">好动作作为学习目标</text>';
+s+=box(22,136,180,64,'var(--bg-danger)','var(--c-red)')+'<text class="th" x="112" y="160" text-anchor="middle">I=0 负条件样本</text><text class="ts" x="112" y="182" text-anchor="middle">保留错题边界</text>';
+s+=arrow('M202 80 L250 116','var(--c-teal)')+arrow('M202 168 L250 132','var(--c-red)')+box(254,82,164,104,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="336" y="108" text-anchor="middle">条件训练同一个 πθ</text><text class="ts" x="336" y="132" text-anchor="middle">输入 Iₜ 与动作目标</text><text class="ts" x="336" y="154" text-anchor="middle">只更新小脑参数 θ</text>';
+s+=box(470,40,180,64,'var(--surface-2)','var(--border-strong)')+'<text class="th" x="560" y="64" text-anchor="middle">大脑 VLM · 4B</text><text class="ts" x="560" y="86" text-anchor="middle">冻结 φ：∇φL = 0</text>';
+s+=box(470,164,180,64,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="560" y="188" text-anchor="middle">动作专家 · 860M</text><text class="ts" x="560" y="210" text-anchor="middle">更新 θ：形成两条条件轨道</text>';
+s+=arrow('M510 164 L510 108','var(--c-red)',true)+'<g id="loopX"><circle cx="510" cy="136" r="12" fill="var(--bg-danger)" stroke="var(--c-red)"/><path d="M504 130L516 142M516 130L504 142" stroke="var(--c-red)" stroke-width="2.5"/></g><text class="ts" x="530" y="140">sg[hφ] 红叉挡梯度</text>';
+s+=arrow('M456 104 L456 164 L466 164','var(--text-secondary)')+'<text class="ts" x="434" y="136" text-anchor="middle">前向特征</text><circle id="loopDotA" r="6" fill="var(--c-teal)"/><circle id="loopDotB" r="6" fill="var(--c-red)"/>';return s+endSvg();}
+function stage5(){var s=baseSvg('第六步部署并闭环','锁I=1进行实时控制，新策略产生的新录像回流到第二步',312);
+s+=box(26,36,166,66,'var(--surface-2)','var(--border)')+'<text class="th" x="109" y="60" text-anchor="middle">裁判 V 下班</text><text class="ts" x="109" y="82" text-anchor="middle">实时控制不计算 V、Aₜ</text>';
+s+=box(224,36,208,66,'var(--bg-success)','var(--c-green)')+'<text class="th" x="328" y="60" text-anchor="middle">部署条件恒为 I = 1</text><text class="ts" x="328" y="82" text-anchor="middle">πⱼ₊₁ 输出高优势动作</text>';
+s+=box(464,36,190,66,'var(--bg-accent)','var(--c-teal)')+'<text class="th" x="559" y="60" text-anchor="middle">50Hz 控制真机</text><text class="ts" x="559" y="82" text-anchor="middle">必要时 CFG 推离 I=0</text>';
+s+=arrow('M192 69 L220 69','var(--c-green)')+arrow('M432 69 L460 69','var(--c-green)');
+s+='<rect x="26" y="132" width="628" height="72" rx="10" fill="var(--surface-0)" stroke="var(--border-strong)"/><ellipse cx="334" cy="184" rx="90" ry="22" fill="var(--bg-danger)" stroke="var(--c-red)" stroke-dasharray="4 3"/><text class="ts" x="334" y="188" text-anchor="middle">I=0：磨蹭 / 失误流场</text><path id="loopDeployPath" fill="none" stroke="var(--c-green)" stroke-width="3"/><circle cx="62" cy="180" r="12" fill="var(--surface-2)" stroke="var(--border-strong)"/><circle cx="604" cy="150" r="13" fill="var(--bg-success)" stroke="var(--c-green)"/><text class="ts" x="62" y="208" text-anchor="middle">当前 oₜ</text><text class="ts" x="604" y="180" text-anchor="middle">完成任务</text><circle id="loopDot" r="7" fill="var(--c-green)"/>';
+s+=arrow('M559 204 L559 252 L112 252 L112 214','var(--c-teal)',true)+'<text class="th" x="340" y="274" text-anchor="middle">新录像 Dⱼ₊₁ 回流到第 2 步 → 更新裁判与策略，进入 j+1 轮</text><circle id="loopReturn" r="6" fill="var(--c-teal)"/>';return s+endSvg();}
+var builders=[stage0,stage1,stage2,stage3,stage4,stage5];
+function renderSub(){if(step===4){subEl.innerHTML='<span>对比训练方式：</span><button data-mode="bc">普通模仿</button><button data-mode="filter">删除坏数据</button><button data-mode="recap" class="on">RECAP 条件分流</button>';}else if(step===5){subEl.innerHTML='<span>CFG 引导强度 '+M('<mi>β</mi>')+'：</span><input id="loopBeta" type="range" min="0" max="1.6" step="0.05" value="'+beta+'" aria-label="CFG引导强度"><b id="loopBetaVal">'+M('<mi>β</mi><mo>=</mo><mn>'+beta.toFixed(2)+'</mn>')+'</b>';}else{subEl.innerHTML=['起点：示范只提供先验，不提供真机自我纠错经验','采集：成功、失败、低效和救场轨迹都进入数据池','监督：201 个 b 是价值档位，T 才是轨迹帧数','分流：Iₜ 是训练条件，不是实时奖励','断梯：φ 冻结，θ 更新；不是训练两个独立模型','回流：部署产生新数据，闭环接回第 2 步，而非重新做人类示范'][step];}}
+function updateDynamic(){if(step===4){var bs=subEl.querySelectorAll('[data-mode]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-mode')===mode);}if(step===5){var path=document.getElementById('loopDeployPath'),lift=18+beta*30;if(path)path.setAttribute('d','M62 180 Q334 '+(180-lift).toFixed(1)+' 604 150');}}
+function animate(){var u=(t*.32)%1,p;if(step===0){var d=document.getElementById('loopDot');if(d){var x;if(u<.5)x=lerp(188,242,u*2);else x=lerp(426,480,(u-.5)*2);d.setAttribute('cx',x);d.setAttribute('cy',102);}}else if(step===1){var d=document.getElementById('loopDot');if(d){p=bez([202,121],[230,121],[258,121],u);d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);}}else if(step===2){var d=document.getElementById('loopDot');if(d){p=bez([232,80],[255,80],[282,80],u);d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);}}else if(step===3){var a=document.getElementById('loopDotA'),b=document.getElementById('loopDotB');if(a){p=bez([436,72],[476,52],[514,52],u);a.setAttribute('cx',p[0]);a.setAttribute('cy',p[1]);}if(b){p=bez([436,152],[476,214],[514,214],u);b.setAttribute('cx',p[0]);b.setAttribute('cy',p[1]);}}else if(step===4){var a=document.getElementById('loopDotA'),b=document.getElementById('loopDotB');if(a){p=bez([202,80],[230,100],[254,116],u);a.setAttribute('cx',p[0]);a.setAttribute('cy',p[1]);}if(b){p=bez([202,168],[230,150],[254,132],u);b.setAttribute('cx',p[0]);b.setAttribute('cy',p[1]);}var x=document.getElementById('loopX');if(x)x.setAttribute('opacity',.55+.45*Math.abs(Math.sin(t*3)));}else{var lift=18+beta*30,p=bez([62,180],[334,180-lift],[604,150],u),d=document.getElementById('loopDot');if(d){d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);}var r=document.getElementById('loopReturn');if(r){var q=(t*.24)%1;if(q<.5){r.setAttribute('cx',559);r.setAttribute('cy',lerp(204,252,q*2));}else if(q<.75){r.setAttribute('cx',lerp(559,112,(q-.5)*4));r.setAttribute('cy',252);}else{r.setAttribute('cx',112);r.setAttribute('cy',lerp(252,214,(q-.75)*4));}}}}
+function render(){titleEl.innerHTML=DATA[step].title;formulaEl.innerHTML=DATA[step].formula;capEl.innerHTML=DATA[step].cap;stageEl.innerHTML=builders[step]();renderSub();updateDynamic();var tabs=document.getElementById('loopTabs').querySelectorAll('button');for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',i===step);var bars=document.getElementById('loopProgress').children;for(var j=0;j<bars.length;j++)bars[j].classList.toggle('on',j<=step);playBtn.textContent=playing?'暂停动画':'播放动画';animate();}
+function setStep(n){step=(n+6)%6;render();}
+document.getElementById('loopTabs').onclick=function(e){var b=e.target.closest('button[data-step]');if(b)setStep(Number(b.getAttribute('data-step')));};document.getElementById('loopPrev').onclick=function(){setStep(step-1);};document.getElementById('loopNext').onclick=function(){setStep(step+1);};playBtn.onclick=function(){playing=!playing;playBtn.textContent=playing?'暂停动画':'播放动画';};subEl.onclick=function(e){var b=e.target.closest('button[data-mode]');if(b){mode=b.getAttribute('data-mode');updateDynamic();capEl.innerHTML=mode==='bc'?'普通模仿将好坏动作混合拟合，容易得到折中动作。':mode==='filter'?'只保留好数据能减少直接污染，但缺少对错误边界的显式建模。':DATA[4].cap;}};subEl.oninput=function(e){if(e.target.id==='loopBeta'){beta=Number(e.target.value);document.getElementById('loopBetaVal').innerHTML=M('<mi>β</mi><mo>=</mo><mn>'+beta.toFixed(2)+'</mn>');updateDynamic();}};function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;if(playing)t+=dt;animate();requestAnimationFrame(loop);}render();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

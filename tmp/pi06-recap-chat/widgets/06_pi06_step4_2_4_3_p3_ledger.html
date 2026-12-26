@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_2_4_3_p3_ledger</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">第4.2和4.3步完整交互：50帧逐帧成本累加动画、三数收支对账、优势公式代入与阈值打标</h2>
+<style>
+.p3a{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.55}
+.p3a *{box-sizing:border-box}
+.p3a-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+.p3a-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.p3a-tabs button,.p3a-ctrl button{font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.p3a-tabs button.on{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.p3a-ctrl{display:flex;gap:7px;align-items:center}
+.p3a-cfg{font-size:12px;color:var(--text-secondary);margin:4px 0 12px;padding:7px 10px;border-radius:8px;background:var(--surface-1);border:1px solid var(--border)}
+.p3a-sec{font-size:14px;font-weight:500;margin:12px 0 8px}
+.p3a-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.p3a-rules div{font-size:12px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary)}
+.p3a-frames svg,.p3a-scale svg{display:block;width:100%;height:auto}
+.p3a-scrub{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:9px;align-items:center;margin:6px 0 10px;font-size:12px;color:var(--text-secondary)}
+.p3a-scrub input,.p3a-eps input{width:100%;accent-color:var(--accent)}
+.p3a-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px}
+.p3a-card{border-radius:8px;padding:10px 12px;border:1px solid var(--border)}
+.p3a-card b{display:block;font-size:12px;font-weight:500;margin-bottom:5px}
+.p3a-card .big{font-size:16px;font-weight:500;margin-bottom:3px}
+.p3a-card span{font-size:12px;color:var(--text-secondary)}
+.p3a-eqbox{border:1px dashed var(--border-strong);border-radius:8px;padding:10px 12px;background:var(--surface-1);margin:8px 0}
+.p3a-eqline{font-size:13px;margin:4px 0;overflow-wrap:anywhere}
+.p3a-eqline code{font-family:var(--font-mono);font-size:12px}
+.p3a-eps{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:9px;align-items:center;margin:8px 0 4px;font-size:12px;color:var(--text-secondary)}
+.p3a-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;margin-left:6px}
+.p3a-note{font-size:12px;color:var(--text-secondary);line-height:1.65;margin:8px 0 0}
+@media(max-width:660px){.p3a-cards,.p3a-rules{grid-template-columns:1fr}.p3a-scrub,.p3a-eps{grid-template-columns:1fr auto}.p3a-scrub input,.p3a-eps input{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="p3a" id="p3aRoot">
+  <div class="p3a-top">
+    <div class="p3a-tabs" id="p3aTabs">
+      <button class="on" data-case="fast">1. 快稳推进（赚180步 &gt; 花50步）</button>
+      <button data-case="slow">2. 慢慢磨蹭（赚20步 &lt; 花50步）</button>
+      <button data-case="stuck">3. 原地卡壳（赚0步，白花50步）</button>
+      <button data-case="crash">4. 碰倒砸杯（触发重罚 −<i>C</i><sub>fail</sub>）</button>
+    </div>
+    <div class="p3a-ctrl">
+      <button id="p3aPlay">暂停动画</button>
+      <button id="p3aReplay">重播</button>
+    </div>
+  </div>
+
+  <div class="p3a-cfg">
+    任务设定：<i>T</i><sub>max</sub> = 1000 步（50 Hz = 20 秒上限），每走 1 帧时间成本 = −1/1000 = −0.001；从第 <i>t</i> = 500 帧往后看 <i>N</i> = 50 帧（1 秒），终点评估第 550 帧。
+  </div>
+
+  <div class="p3a-sec">4.2 步：逐帧累加这 1 秒（50 帧）的真实成本 ∑<sub><i>k</i>=500</sub><sup>549</sup> <i>r</i><sub><i>k</i></sub></div>
+  <div class="p3a-rules">
+    <div>普通未结束帧：<i>r</i><sub><i>k</i></sub> = −1/<i>T</i><sub>max</sub> = −0.001</div>
+    <div>成功终点（<i>k</i> = <i>T</i>）：<i>r</i><sub><i>T</i></sub> = 0，停表</div>
+    <div>失败终点（<i>k</i> = <i>T</i>）：<i>r</i><sub><i>T</i></sub> = −<i>C</i><sub>fail</sub> = −0.950</div>
+  </div>
+  <div class="p3a-frames" id="p3aFrames"></div>
+  <label class="p3a-scrub">
+    <span>拖动检查逐帧记账进度：</span>
+    <input id="p3aScrub" type="range" min="0" max="50" value="50" step="1" aria-label="已记账帧数">
+    <b id="p3aCount" style="color:var(--text-primary)">50 / 50 帧</b>
+  </label>
+
+  <div class="p3a-sec">4.3 步：收支对账算优势 <i>A</i><sub><i>t</i></sub>，决定这一秒归入好动作还是坏动作</div>
+  <div class="p3a-cards">
+    <section class="p3a-card c-blue">
+      <b>① 起点进度分 <i>V</i><sup>π<sub>ref</sub></sup>(<b>o</b><sub>500</sub>)</b>
+      <div class="big">−0.500（还差 500 步）</div>
+      <span>由 4.1 步 201 档加权平均算出</span>
+    </section>
+    <section class="p3a-card c-teal" id="p3aEndCard">
+      <b>② 1 秒后进度分 <i>V</i><sup>π<sub>ref</sub></sup>(<b>o</b><sub>550</sub>)</b>
+      <div class="big" id="p3aV1">−0.320（只差 320 步）</div>
+      <span id="p3aDelta">净推进 Δ<i>V</i> = +0.180（赚 180 步）</span>
+    </section>
+    <section class="p3a-card c-amber">
+      <b>③ 50 帧真实成本 ∑<sub><i>k</i>=500</sub><sup>549</sup> <i>r</i><sub><i>k</i></sub></b>
+      <div class="big" id="p3aCost">−0.050（花掉 50 步时间）</div>
+      <span id="p3aCostDesc">50 × (−0.001) 直接求和，绝不是平均</span>
+    </section>
+  </div>
+
+  <div class="p3a-eqbox">
+    <div class="p3a-eqline"><b>代入优势公式：</b><code><i>A</i><sub>500</sub> = ∑<sub>k=500</sub><sup>549</sup> <i>r</i><sub><i>k</i></sub> + (<i>V</i>(<b>o</b><sub>550</sub>) − <i>V</i>(<b>o</b><sub>500</sub>))</code> <span id="p3aSubEq"></span></div>
+    <div class="p3a-eqline" id="p3aTagLine"></div>
+  </div>
+
+  <label class="p3a-eps">
+    <span>调节任务门槛 <i>ε</i><sub><i>ℓ</i></sub>（论文取本任务前 30% 分位线）：</span>
+    <input id="p3aEps" type="range" min="-0.10" max="0.15" value="0.00" step="0.01" aria-label="优势标签门槛">
+    <b id="p3aEpsVal" style="color:var(--text-primary)"><i>ε</i><sub><i>ℓ</i></sub> = 0.000</b>
+  </label>
+
+  <div class="p3a-scale" id="p3aScale"></div>
+  <p class="p3a-note" id="p3aExplain"></p>
+</div>
+<script>
+(function(){
+  var root = document.getElementById('p3aRoot');
+  var caseKey = 'fast', eps = 0, n = 0, playing = false, raf = 0, last = 0, acc = 0;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CASES = {
+    fast: {
+      name: '快稳推进',
+      v1: -0.320, v1Note: '−0.320（只差 320 步）',
+      delta: 0.180, deltaNote: '净推进 ΔV = +0.180（赚 180 步）',
+      cost: -0.050, costNote: '−0.050（花掉 50 步时间）',
+      costDesc: '50 × (−0.001) 直接求和，绝不是平均',
+      adv: 0.130,
+      explain: '【快稳推进】物理意义最直观：机器人花了 1 秒（50 步时间成本），却让离任务成功的距离缩短了 180 步！净赚 +130 步效率，因此 A_500 = +0.130 > ε_ℓ，被标记为 I=1 好动作。'
+    },
+    slow: {
+      name: '慢慢磨蹭',
+      v1: -0.480, v1Note: '−0.480（还差 480 步）',
+      delta: 0.020, deltaNote: '净推进 ΔV = +0.020（仅赚 20 步）',
+      cost: -0.050, costNote: '−0.050（花掉 50 步时间）',
+      costDesc: '50 × (−0.001) 同样消耗了整整 1 秒',
+      adv: -0.030,
+      explain: '【慢慢磨蹭】最体现 RECAP 威力：没有砸杯、甚至往前挪了 20 步，但花了整整 50 步时间成本！入不敷出，净亏 −0.030。普通模仿学习只会把“慢但做成了”也学进去，而优势公式精准把它判负剔除。'
+    },
+    stuck: {
+      name: '原地卡壳',
+      v1: -0.500, v1Note: '−0.500（依然差 500 步）',
+      delta: 0.000, deltaNote: '净推进 ΔV = 0.000（赚 0 步，原地踏步）',
+      cost: -0.050, costNote: '−0.050（白花 50 步时间）',
+      costDesc: '50 × (−0.001) 纯时间亏损',
+      adv: -0.050,
+      explain: '【原地卡壳】进度一寸没动（ΔV = 0），白白消耗了 50 帧时间成本 −0.050，净优势等于 −0.050，落入 I=0 错题本。'
+    },
+    crash: {
+      name: '碰倒砸杯',
+      v1: -0.950, v1Note: '−0.950（进度崩溃/失败终态）',
+      delta: -0.450, deltaNote: '净倒退 ΔV = −0.450（雪上加霜）',
+      cost: -0.985, costNote: '−0.985（35 步耗时 + 重罚 −0.950）',
+      costDesc: '第 535 帧砸杯触发 −0.950 大罚金后停表',
+      adv: -1.435,
+      explain: '【碰倒砸杯】第 500~534 帧走了 35 步（耗时 −0.035），第 535 帧砸杯当场记入大罚金 −0.950 并终止，累计成本 −0.985；再加上进度从 −0.500 暴跌到 −0.950（ΔV = −0.450），净优势跌至 −1.435。'
+    }
+  };
+
+  function fmt(x, plus){
+    var v = Math.abs(x) < 0.0005 ? 0 : x;
+    return (v < 0 ? '−' : plus ? '+' : '') + Math.abs(v).toFixed(3);
+  }
+  function costAt(m){
+    if (caseKey === 'crash') return m <= 35 ? -0.001 * m : -0.985;
+    return -0.001 * m;
+  }
+  function buildFrames(){
+    var s = '<svg viewBox="0 0 680 86" role="img">';
+    s += '<title>第500帧到第549帧逐帧记账条</title>';
+    s += '<desc>共50个格子，蓝色为普通耗时帧，红色为第535帧失败重罚帧，灰色为未走或终止后无效帧</desc>';
+    for (var i = 0; i < 50; i++){
+      s += '<rect id="p3af' + i + '" x="' + (40 + i * 12) + '" y="14" width="10" height="28" rx="2.5" fill="var(--surface-2)" stroke="var(--border)"/>';
+    }
+    s += '<text x="40" y="62" font-size="11" fill="var(--text-secondary)">第 500 帧（起点）</text>';
+    s += '<text id="p3aLive" x="340" y="62" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">已走 0 帧</text>';
+    s += '<text x="638" y="62" text-anchor="end" font-size="11" fill="var(--text-secondary)">第 549 帧（1 秒末）</text>';
+    s += '</svg>';
+    document.getElementById('p3aFrames').innerHTML = s;
+  }
+  function drawScale(curCost){
+    var c = CASES[caseKey];
+    var d = c.delta;
+    var curAdv = curCost + d;
+    var zeroX = 480, scale = 230;
+    function px(val){ return zeroX + val * scale; }
+    var x0 = zeroX;
+    var xCost = px(curCost);
+    var xFinal = px(curAdv);
+    var costLeft = Math.min(x0, xCost), costW = Math.abs(xCost - x0);
+    var deltaLeft = Math.min(xCost, xFinal), deltaW = Math.abs(xFinal - xCost);
+    var xEps = px(eps);
+    var labelAnchor = xFinal > 590 ? 'end' : xFinal < 95 ? 'start' : 'middle';
+    var good = c.adv > eps;
+
+    var s = '<svg viewBox="0 0 680 120" role="img">';
+    s += '<title>收支对账尺：成本与进度合成净优势</title>';
+    s += '<desc>橙色条为累计成本，绿色或红色条为净进展，竖线为最终净优势，虚线为任务门槛</desc>';
+    s += '<text x="340" y="18" text-anchor="middle" font-size="11" fill="var(--text-secondary)">← 亏损 / 成本 / 倒退   |   赚到进度 →</text>';
+    s += '<line x1="60" y1="60" x2="620" y2="60" stroke="var(--border-strong)" stroke-width="1"/>';
+    var ticks = [-1.5, -1.0, -0.5, 0.0, 0.2];
+    for (var i = 0; i < ticks.length; i++){
+      var tx = px(ticks[i]);
+      s += '<line x1="' + tx.toFixed(1) + '" y1="30" x2="' + tx.toFixed(1) + '" y2="90" stroke="var(--border)"/>';
+      s += '<text x="' + tx.toFixed(1) + '" y="106" text-anchor="middle" font-size="11" fill="var(--text-muted)">' + (ticks[i] > 0 ? '+' : '') + ticks[i].toFixed(1) + '</text>';
+    }
+    s += '<line x1="' + x0 + '" y1="26" x2="' + x0 + '" y2="92" stroke="var(--border-strong)" stroke-width="1.5"/>';
+    if (costW > 0.3) {
+      s += '<rect x="' + costLeft.toFixed(1) + '" y="36" width="' + costW.toFixed(1) + '" height="18" rx="3" fill="var(--c-amber)" opacity="0.88"/>';
+    }
+    if (deltaW > 0.3) {
+      s += '<rect x="' + deltaLeft.toFixed(1) + '" y="62" width="' + deltaW.toFixed(1) + '" height="18" rx="3" fill="' + (d >= 0 ? 'var(--c-green)' : 'var(--c-red)') + '" opacity="0.88"/>';
+    } else {
+      s += '<line x1="' + xCost.toFixed(1) + '" y1="60" x2="' + xCost.toFixed(1) + '" y2="82" stroke="var(--text-muted)" stroke-width="2"/>';
+    }
+    s += '<line x1="' + xEps.toFixed(1) + '" y1="26" x2="' + xEps.toFixed(1) + '" y2="92" stroke="var(--c-purple)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s += '<text x="' + xEps.toFixed(1) + '" y="22" text-anchor="middle" font-size="11" fill="var(--c-purple)">门槛 ε=' + fmt(eps, false) + '</text>';
+    s += '<line x1="' + xFinal.toFixed(1) + '" y1="30" x2="' + xFinal.toFixed(1) + '" y2="88" stroke="var(--text-primary)" stroke-width="2"/>';
+    s += '<text x="' + xFinal.toFixed(1) + '" y="96" text-anchor="' + labelAnchor + '" font-size="12" font-weight="500" fill="' + (good ? 'var(--success)' : 'var(--danger)') + '">' + (n >= 50 ? '净优势 A_500 = ' + fmt(c.adv, true) + ' → I_500 = ' + (good ? '1' : '0') : '当前累计 = ' + fmt(curAdv, true)) + '</text>';
+    s += '</svg>';
+    document.getElementById('p3aScale').innerHTML = s;
+  }
+
+  function render(){
+    var c = CASES[caseKey], curCost = costAt(n), i, el;
+    for (i = 0; i < 50; i++){
+      el = document.getElementById('p3af' + i);
+      if (!el) continue;
+      var fill = 'var(--surface-2)', op = '1';
+      if (caseKey === 'crash'){
+        if (i < 35 && i < n) fill = 'var(--c-blue)';
+        if (i === 35 && n >= 36) fill = 'var(--c-red)';
+        if (i > 35) { fill = 'var(--surface-1)'; op = n >= 36 ? '0.32' : '0.6'; }
+      } else if (i < n) {
+        fill = 'var(--c-blue)';
+      }
+      el.setAttribute('fill', fill);
+      el.setAttribute('opacity', op);
+    }
+    var liveTxt;
+    if (caseKey === 'crash' && n >= 36) {
+      liveTxt = '35 帧 × (−0.001) + 第 535 帧砸杯重罚 (−0.950) = −0.985（已终止）';
+    } else {
+      liveTxt = '已走 ' + n + ' 帧 × (−0.001) = ' + fmt(curCost, false) + '（直接求和，绝不是求平均）';
+    }
+    document.getElementById('p3aLive').textContent = liveTxt;
+    document.getElementById('p3aScrub').value = n;
+    document.getElementById('p3aCount').textContent = n + ' / 50 帧';
+
+    document.getElementById('p3aV1').textContent = c.v1Note;
+    document.getElementById('p3aDelta').textContent = c.deltaNote;
+    document.getElementById('p3aCost').textContent = c.costNote;
+    document.getElementById('p3aCostDesc').textContent = c.costDesc;
+    document.getElementById('p3aEndCard').className = 'p3a-card ' + (c.delta > 0 ? 'c-teal' : c.delta < 0 ? 'c-red' : 'c-gray');
+
+    document.getElementById('p3aSubEq').innerHTML = '= <code>(' + fmt(c.cost, false) + ') + (' + fmt(c.delta, true) + ') = <b>' + fmt(c.adv, true) + '</b></code>';
+    var good = c.adv > eps;
+    var badge = '<span class="p3a-badge" style="background:' + (good ? 'var(--bg-success)' : 'var(--bg-danger)') + ';color:' + (good ? 'var(--success)' : 'var(--danger)') + '">' + (good ? '好动作：送进第 5 步正样本池 (Advantage: positive)' : '坏动作：记入第 5 步负样本对照池 (Advantage: negative)') + '</span>';
+    document.getElementById('p3aTagLine').innerHTML = '<b>对比阈值贴标签：</b><code><i>I</i><sub>500</sub> = 𝟙(<i>A</i><sub>500</sub> &gt; <i>ε</i><sub><i>ℓ</i></sub>) ⇒ ' + fmt(c.adv, true) + (good ? ' &gt; ' : ' ≤ ') + fmt(eps, false) + ' ⇒ <b><i>I</i><sub>500</sub> = ' + (good ? '1' : '0') + '</b></code>' + badge;
+
+    document.getElementById('p3aEpsVal').innerHTML = '<i>ε</i><sub><i>ℓ</i></sub> = ' + fmt(eps, false);
+    document.getElementById('p3aExplain').textContent = c.explain + '（注：如果该片段属于人工遥操作救场纠正，则不论数值大小均强制标为 I=1。）';
+
+    var bs = document.getElementById('p3aTabs').querySelectorAll('button[data-case]');
+    for (i = 0; i < bs.length; i++){
+      bs[i].classList.toggle('on', bs[i].getAttribute('data-case') === caseKey);
+    }
+    document.getElementById('p3aPlay').textContent = playing ? '暂停动画' : (n >= 50 ? '重新播放' : '继续播放');
+    drawScale(curCost);
+  }
+
+  function pause(){
+    playing = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; last = 0; acc = 0;
+    render();
+  }
+  function loop(ts){
+    if (!playing) return;
+    if (!last) last = ts;
+    acc += ts - last;
+    last = ts;
+    var steps = Math.floor(acc / 90);
+    if (steps > 0) {
+      acc -= steps * 90;
+      n = Math.min(50, n + steps);
+      render();
+    }
+    if (n >= 50) { pause(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function play(){
+    if (playing) return;
+    if (n >= 50) n = 0;
+    playing = true; last = 0; acc = 0;
+    render();
+    raf = requestAnimationFrame(loop);
+  }
+
+  document.getElementById('p3aTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-case]');
+    if (!b) return;
+    pause();
+    caseKey = b.getAttribute('data-case');
+    n = 0;
+    if (!reduced) play(); else { n = 50; render(); }
+  });
+  document.getElementById('p3aPlay').onclick = function(){ if (playing) pause(); else play(); };
+  document.getElementById('p3aReplay').onclick = function(){ pause(); n = 0; play(); };
+  document.getElementById('p3aScrub').addEventListener('input', function(){ pause(); n = Number(this.value); render(); });
+  document.getElementById('p3aEps').addEventListener('input', function(){ eps = Number(this.value); render(); });
+
+  buildFrames();
+  if (reduced) { n = 50; render(); } else { n = 0; play(); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_recap_interactive_steps</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 RECAP 六步交互演示，可逐步查看模型、录像、裁判、优势、训练与部署</h2>
+<style>
+.p6{font-family:var(--font-sans);color:var(--text-primary)}.p6 *{box-sizing:border-box}.p6bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.p6count{margin-left:auto;font-size:12px;color:var(--text-secondary)}
+.p6steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}.p6steps button{font-size:12px;padding:6px 4px}.p6steps button.on{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}
+.p6stage{padding:8px;margin-top:8px}.p6 svg{display:block;width:100%;height:auto}.p6 .th{font:500 14px var(--font-sans);fill:var(--text-primary)}.p6 .t{font:400 13px var(--font-sans);fill:var(--text-primary)}.p6 .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}.p6 .tm{font:400 11px var(--font-sans);fill:var(--text-muted)}
+.p6 .bx{fill:var(--surface-2);stroke:var(--border-strong)}.p6 .ln{stroke:var(--border-strong);stroke-width:1.5;fill:none}.p6 .fl{stroke:var(--accent);stroke-width:2;fill:none}.p6cap{font-size:13px;color:var(--text-secondary);margin:8px 2px 0}.p6scen{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}.p6scen button.on{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}
+.p6mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.p6mini .card{padding:12px;font-size:13px}.p6mini b{display:block;font-weight:500;margin-bottom:4px}
+@media(max-width:520px){.p6steps{grid-template-columns:repeat(3,minmax(0,1fr))}.p6count{width:100%;margin-left:0}.p6mini{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){@keyframes p6pulse{0%,100%{opacity:.3}50%{opacity:1}}@keyframes p6move{0%{transform:translateX(0)}100%{transform:translateX(34px)}}.p6pulse{animation:p6pulse 1.6s infinite}.p6move{animation:p6move 1.8s infinite alternate}}
+</style>
+<div class="p6" id="p6root">
+  <div class="p6bar">
+    <button id="p6prev">上一步</button><button id="p6play" class="primary">自动播放</button><button id="p6next">下一步</button><button id="p6replay">重播本步</button>
+    <span class="p6count" id="p6count">第 1 / 6 步</span>
+  </div>
+  <div class="p6steps" id="p6steps">
+    <button class="on" data-step="0">1 示范</button><button data-step="1">2 录像</button><button data-step="2">3 教裁判</button><button data-step="3">4 算优势</button><button data-step="4">5 重训</button><button data-step="5">6 部署</button>
+  </div>
+  <div class="card p6stage" id="p6stage">
+    <div class="p6mini"><div class="card"><b>大脑 VLM · Gemma 3 4B</b>理解相机画面与指令，规划子任务</div><div class="card"><b>小脑动作专家 · 860M</b>接收前向特征，以 50Hz 输出动作</div><div class="card"><b>裁判 V · 670M</b>独立小模型，后续用录像离线训练</div></div>
+  </div>
+  <div class="p6scen" id="p6scen" style="display:none">
+    <button class="on" data-scen="fast">快且稳</button><button data-scen="stall">原地磨蹭</button><button data-scen="bimodal">双峰悬</button><button data-scen="crash">碰倒失败</button>
+    <span id="p6sub" style="display:none;gap:6px;align-items:center"><span class="ts">下一秒</span><button class="on" data-sub="resc">救回</button><button data-sub="fail">翻车</button></span>
+  </div>
+  <p class="p6cap" id="p6cap">示范微调让模型先动起来；真正部署时，小脑直接控制机械臂，前向运行没有反向梯度。</p>
+</div>
+<script>
+(function(){
+var stage=document.getElementById('p6stage'),cap=document.getElementById('p6cap'),count=document.getElementById('p6count');
+var scenBox=document.getElementById('p6scen'),subBox=document.getElementById('p6sub'),playBtn=document.getElementById('p6play');
+var cur=0,timer=null,scenario='fast',sub='resc';
+var caps=[
+'示范微调让模型先动起来；真正部署时，小脑直接控制机械臂，前向运行没有反向梯度。',
+'每条轨迹按帧记奖励：1000 帧对应 1000 个 r。人只判局末成败，并在危险时接管救场。',
+'从完整轨迹的结局倒推每一帧的剩余步数，再把归一化结果作为裁判 V 的监督答案。',
+'帧决定 r 的数量；201 是价值分布的档数；优势 A 用 50 个 r 求和，再加“后值 − 前值”。',
+'好、坏样本都参与训练，但梯度只更新 860M 动作专家；4B VLM 被冻结。',
+'部署只输入 I=1，裁判 V 不参与控制；小脑走高优势路线，吞吐提升、失败率下降。'
+];
+var defs='<defs><marker id="p6a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-muted)"/></marker><marker id="p6b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker><marker id="p6r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--danger)"/></marker></defs>';
+function wrap(title,desc,body,h){return '<svg viewBox="0 0 680 '+(h||300)+'" role="img"><title>'+title+'</title><desc>'+desc+'</desc>'+defs+body+'</svg>';}
+function txt(x,y,s,c){return '<text class="'+(c||'ts')+'" x="'+x+'" y="'+y+'" dominant-baseline="central">'+s+'</text>';}
+function ctx(x,y,s,c){return '<text class="'+(c||'ts')+'" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+s+'</text>';}
+function box(x,y,w,h){return '<rect class="bx" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/>';}
+function arrow(x1,y1,x2,y2,accent){return '<line class="'+(accent?'fl':'ln')+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#'+(accent?'p6b':'p6a')+')"/>';}
+function cup(x,y,color){return '<g transform="translate('+x+','+y+')"><rect width="24" height="28" rx="3" fill="var(--surface-0)" stroke="var(--c-'+color+')" stroke-width="2"/><path d="M24 7q10 4 0 14" fill="none" stroke="var(--c-'+color+')" stroke-width="2"/></g>';}
+function p1(){var b=ctx(340,25,'策略模型：大脑规划，小脑控制','th');
+b+=box(30,60,140,82)+ctx(100,84,'现场输入','th')+ctx(100,108,'3 路相机 + 关节')+ctx(100,128,'指令：做咖啡');
+b+=arrow(170,101,204,101)+box(210,54,170,94)+ctx(295,78,'大脑 VLM','th')+ctx(295,102,'Gemma 3 · 4B')+ctx(295,124,'理解现场，规划子任务');
+b+=arrow(380,101,414,101)+box(420,54,190,94)+ctx(515,78,'小脑动作专家','th')+ctx(515,102,'860M · flow matching')+ctx(515,124,'好坏条件：I=1 / I=0');
+b+=arrow(515,148,515,184,true)+ctx(540,169,'50Hz 动作','ts');
+b+='<line class="ln" x1="420" y1="246" x2="640" y2="246"/><rect class="bx" x="452" y="220" width="42" height="26" rx="5"/><path class="ln" d="M473 220L490 190L520 208"/><circle cx="490" cy="190" r="4" fill="var(--text-secondary)"/><g class="p6move">'+cup(548,218,'teal')+'</g>'+ctx(548,270,'机械臂前向执行');
+b+=box(30,190,240,72)+ctx(150,214,'人类示范打底','th')+ctx(150,238,'多平台预训练 + 示范微调');
+b+=box(30,272,240,40)+ctx(150,292,'短板：遇意外容易越错越远');
+b+=box(300,190,150,72)+ctx(375,214,'裁判 V · 670M','th')+ctx(375,238,'第 3 步离线训练');
+return wrap('第1步 模型与示范','4B大脑规划，860M小脑以50Hz控制机械臂，裁判随后离线训练',b,330);}
+function p2(){var b=ctx(340,24,'真机跑完整任务，录像按帧入库','th');
+b+=box(30,58,170,126)+ctx(115,84,'真机自主运行','th')+ctx(115,110,'小脑前向控制')+ctx(115,132,'无反向梯度')+ctx(115,158,'连续跑一批任务');
+b+=arrow(200,121,238,121,true)+box(244,48,256,196)+ctx(372,70,'录像池','th');
+for(var i=0;i<18;i++){var x=262+(i%9)*25,y=94+Math.floor(i/9)*34;b+='<rect x="'+x+'" y="'+y+'" width="19" height="24" rx="3" fill="var(--surface-0)" stroke="var(--border-strong)"/><text class="tm" x="'+(x+9.5)+'" y="'+(y+12)+'" text-anchor="middle" dominant-baseline="central">'+((i+1)*50)+'</text>';}
+b+=ctx(372,178,'1000 帧 = 1000 个 r','t')+ctx(372,204,'好片段与差片段都保留')+ctx(372,226,'救场片段也入库');
+b+=box(536,58,114,186)+ctx(593,84,'人类','th')+ctx(593,116,'局末判一次')+ctx(593,140,'成功或失败')+ctx(593,176,'危险时救场')+ctx(593,202,'无需逐帧标注');
+b+=box(30,266,190,38)+ctx(125,285,'普通帧：r = −0.016');b+=box(236,266,174,38)+ctx(323,285,'成功终点：r = 0');b+=box(426,266,224,38)+ctx(538,285,'失败终点：r = −η（罚金）');
+return wrap('第2步 真机存录像','真机轨迹按帧记录奖励，人类只负责结局和接管',b,322);}
+function p3(){var b=ctx(340,24,'用完整轨迹开“上帝视角”，倒推监督答案','th');
+b+=box(46,48,588,44)+ctx(340,70,'第 1 帧  →  第 620 帧  →  第 1000 帧（成功）','t');
+for(var i=0;i<24;i++){b+='<rect x="'+(58+i*23)+'" y="100" width="17" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)"/>';}
+b+='<path d="M612 94L414 94" stroke="var(--c-amber)" stroke-width="2" fill="none" marker-end="url(#p6a)"/><path d="M408 94l10-5v10z" fill="var(--c-amber)"/>'+ctx(520,86,'从结局向前倒推','tm');
+b+=box(46,142,284,78)+ctx(188,164,'第 620 帧的标准答案','th')+ctx(188,188,'剩余 380 步 → −380 / 1000','t')+ctx(188,208,'归一化答案 = −0.38');
+b+=arrow(330,181,372,181)+box(378,142,212,78)+ctx(484,164,'裁判 V · 670M','th')+ctx(484,188,'只看这一帧画面')+ctx(484,208,'做“201 选 1”监督题');
+for(var j=0;j<25;j++){var fill=j===8?'var(--bg-warning)':'var(--surface-2)',stroke=j===8?'var(--warning)':'var(--border)';b+='<rect x="'+(62+j*22)+'" y="250" width="16" height="24" rx="2" fill="'+fill+'" stroke="'+stroke+'"/>';}
+b+=ctx(70,290,'−1','tm')+ctx(340,290,'201 个价值档位','tm')+ctx(610,290,'0','tm')+ctx(252,238,'目标：−0.38 所在档','tm');
+return wrap('第3步 倒推教裁判','倒推第620帧剩余步数，训练裁判在201个价值档中分类',b,312);}
+var data={
+fast:{sum:'Σr = −0.80',delta:'后 − 前 = +1.60',a:'A = +0.80',good:true,note:'推进比预期快，贴 I=1 好样本。',v:[1,1,2,2,3,4,6,9,14,20,28,24,15,8,4]},
+stall:{sum:'Σr = −0.80',delta:'后 − 前 = +0.05',a:'A = −0.75',good:false,note:'没有碰撞，但时间被白白消耗，贴 I=0。',v:[6,10,16,24,30,26,18,10,6,4,3,2,2,1,1]},
+crash:{sum:'Σr = −3.78（含罚金）',delta:'后 − 前 = −0.90',a:'A = −4.68',good:false,note:'终点大罚金进入窗口，形成强负优势错题。',v:[30,26,16,9,4,2,1,1,1,1,1,1,1,1,1]}
+};
+function d4(){if(scenario==='bimodal'){return sub==='resc'?{sum:'Σr = −0.80',delta:'后 − 前 = +1.10',a:'A = +0.30',good:true,note:'票型双峰表示未来不确定；下一秒救回，A 仍为正。',v:[20,13,5,2,1,2,2,4,8,16,22,15,6,2,1]}:{sum:'Σr = −0.80',delta:'后 − 前 = −0.90',a:'A = −1.70',good:false,note:'同样的双峰票型；下一秒翻车，A 转为明显负值。',v:[22,15,6,2,1,2,3,6,12,18,20,12,5,2,1]};}return data[scenario];}
+function p4(){var d=d4(),b=ctx(340,22,'A = Σ（50 个 r） + V后 − V前','th');
+b+=box(30,52,196,206)+ctx(128,74,'50 帧奖励窗口','th')+'<line class="ln" x1="46" y1="190" x2="210" y2="190"/>';
+var pts='';for(var i=0;i<25;i++){var r=scenario==='crash'&&i>=21?[-0.25,-0.9,-1.9,-3][i-21]:-0.016+0.004*Math.sin(i*0.9);pts+=(46+i*6.6)+','+(190+r*34).toFixed(1)+' ';}b+='<polyline points="'+pts+'" fill="none" stroke="var(--c-teal)" stroke-width="2"/>'+ctx(128,220,'求和，不取平均','t')+ctx(128,242,d.sum);
+b+=box(242,52,196,206)+ctx(340,74,'裁判 V 的 201 档票','th')+'<line class="ln" x1="258" y1="190" x2="422" y2="190"/>';
+for(var j=0;j<15;j++){var h=d.v[j]*3.4;b+='<rect x="'+(262+j*10.5)+'" y="'+(190-h)+'" width="7" height="'+h+'" rx="2" fill="var(--c-teal)"/>';}
+b+=ctx(340,212,'概率加权平均得到 V','t')+ctx(340,236,d.delta);
+b+=box(454,52,196,206)+ctx(552,74,'优势标签','th')+ctx(552,118,d.a,'th')+'<rect x="484" y="148" width="136" height="34" rx="17" fill="'+(d.good?'var(--bg-success)':'var(--bg-danger)')+'"/><text x="552" y="165" text-anchor="middle" dominant-baseline="central" font-size="13" fill="'+(d.good?'var(--success)':'var(--danger)')+'">'+(d.good?'I=1 · 好样本':'I=0 · 差样本')+'</text>'+ctx(552,214,d.good?'值得强化':'作为对照保留','t');
+return wrap('第4步 求和算优势','四种场景下奖励求和、价值分布与优势标签的变化',b,278);}
+function p5(){var b=ctx(340,24,'离线重训：两条数据通路，一条被阻断的梯度','th');
+b+='<rect x="30" y="58" width="180" height="64" rx="10" fill="var(--bg-success)"/>'+ctx(120,82,'I=1 · 好样本','th')+ctx(120,104,'快稳推进 + 救场');
+b+='<rect x="30" y="142" width="180" height="64" rx="10" fill="var(--bg-danger)"/>'+ctx(120,166,'I=0 · 差样本','th')+ctx(120,188,'磨蹭 + 失误');
+b+=arrow(210,90,250,118)+arrow(210,174,250,146)+box(256,94,150,88)+ctx(331,118,'离线重训','th')+ctx(331,142,'好坏数据都使用')+ctx(331,164,'真机停机');
+b+=box(478,50,172,66)+ctx(564,74,'大脑 VLM · 4B','th')+ctx(564,98,'冻结，保持理解力');
+b+='<rect x="478" y="164" width="172" height="66" rx="10" fill="var(--surface-2)" stroke="var(--accent)"/>'+ctx(564,188,'小脑 · 860M','th')+ctx(564,212,'只更新这一部分');
+b+='<path d="M406 138L450 138L450 197L474 197" class="fl" marker-end="url(#p6b)"/>'+ctx(438,124,'训练梯度','tm');
+b+='<path d="M510 164L510 120" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#p6r)"/><path d="M498 134l18 18M516 134l-18 18" stroke="var(--danger)" stroke-width="3"/>'+ctx(568,142,'梯度在此阻断','tm');
+b+=ctx(340,270,'小脑学会“好动作与错题”的差距，大脑不被改错','t');
+return wrap('第5步 离线重训','优势条件数据重训动作专家，红叉阻断流向VLM的梯度',b,292);}
+function p6(){var b=ctx(340,24,'部署：锁死 I=1，裁判下班','th');
+b+=box(30,56,164,116)+ctx(112,80,'条件拨片','th')+'<rect x="58" y="98" width="108" height="28" rx="14" fill="var(--surface-0)" stroke="var(--border-strong)"/><circle cx="151" cy="112" r="10" fill="var(--success)"/>'+ctx(82,112,'I=0','tm')+ctx(132,112,'I=1','tm')+ctx(112,150,'锁死在 I=1','t');
+b+=arrow(194,114,236,114,true)+box(242,72,156,84)+ctx(320,96,'π*0.6 策略','th')+ctx(320,120,'同一套模型参数')+ctx(320,142,'只走高优势路线');
+b+=arrow(398,114,438,114,true)+box(444,72,190,84)+ctx(539,96,'真机 50Hz 执行','th')+ctx(539,120,'裁判 V 不参与控制')+'<g class="p6move">'+cup(524,130,'green')+'</g>';
+b+=box(30,204,286,72)+ctx(173,226,'任务成功率','ts')+'<rect x="54" y="244" width="178" height="14" rx="7" fill="var(--surface-2)"/><rect x="54" y="244" width="162" height="14" rx="7" fill="var(--c-green)"/>'+ctx(270,251,'90%+','t');
+b+=box(348,204,286,72)+ctx(491,226,'干活吞吐','ts')+'<rect x="372" y="244" width="178" height="14" rx="7" fill="var(--surface-2)"/><rect x="372" y="244" width="178" height="14" rx="7" fill="var(--c-teal)"/>'+ctx(588,251,'2.2x+','t');
+return wrap('第6步 锁定I=1部署','部署时只输入好动作条件，成功率和吞吐提升',b,298);}
+var panels=[p1,p2,p3,p4,p5,p6];
+function stop(){if(timer){clearInterval(timer);timer=null;}playBtn.textContent='自动播放';playBtn.classList.add('primary');}
+function draw(){stage.innerHTML=panels[cur]();count.textContent='第 '+(cur+1)+' / 6 步';cap.textContent=caps[cur]+(cur===3?' '+d4().note:'');
+var bs=document.querySelectorAll('#p6steps button');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('on',i===cur);}
+scenBox.style.display=cur===3?'flex':'none';subBox.style.display=cur===3&&scenario==='bimodal'?'inline-flex':'none';
+var ss=document.querySelectorAll('[data-scen]');for(var j=0;j<ss.length;j++){ss[j].classList.toggle('on',ss[j].getAttribute('data-scen')===scenario);}
+var us=document.querySelectorAll('[data-sub]');for(var k=0;k<us.length;k++){us[k].classList.toggle('on',us[k].getAttribute('data-sub')===sub);}}
+document.getElementById('p6prev').onclick=function(){stop();cur=(cur+5)%6;draw();};
+document.getElementById('p6next').onclick=function(){stop();cur=(cur+1)%6;draw();};
+document.getElementById('p6replay').onclick=function(){draw();};
+playBtn.onclick=function(){if(timer){stop();return;}playBtn.textContent='暂停';playBtn.classList.remove('primary');timer=setInterval(function(){cur=(cur+1)%6;draw();},4500);};
+document.getElementById('p6steps').onclick=function(e){var b=e.target.closest('button[data-step]');if(!b)return;stop();cur=Number(b.getAttribute('data-step'));draw();};
+scenBox.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-scen')){scenario=b.getAttribute('data-scen');}else if(b.hasAttribute('data-sub')){sub=b.getAttribute('data-sub');}draw();};
+draw();
+})();
+</script>
+</body>
+</html>

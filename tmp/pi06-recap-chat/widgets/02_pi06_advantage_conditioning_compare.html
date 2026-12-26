@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_advantage_conditioning_compare</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">I=1 与 I=0 在部署和训练阶段的作用对比</h2>
+<style>
+.io{font-family:var(--font-sans);color:var(--text-primary)}.iobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.iobar button.on{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}.iocap{font-size:12px;color:var(--text-secondary)}
+.io svg{display:block;width:100%;height:auto}.io .th{font:500 14px var(--font-sans);fill:var(--text-primary)}.io .t{font:400 13px var(--font-sans);fill:var(--text-primary)}.io .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}.io .tm{font:400 11px var(--font-sans);fill:var(--text-muted)}.io .bx{fill:var(--surface-2);stroke:var(--border-strong)}.io .ln{stroke:var(--border-strong);stroke-width:1.5;fill:none}
+.iomini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.iomini .card{padding:12px;font-size:13px}.iomini b{display:block;font-weight:500;margin-bottom:4px}@media(max-width:480px){.iomini{grid-template-columns:1fr}.iocap{width:100%}}
+</style>
+<div class="io" id="ioroot">
+  <div class="iobar"><button class="on" data-view="deploy">部署视角</button><button data-view="train">训练视角</button><span class="iocap" id="iocap">同一现场，条件开关决定输出哪类动作</span></div>
+  <div class="card" id="iostage" style="padding:8px"><div class="iomini"><div class="card"><b>I=1 · 实际部署</b>果断、连贯地扶正并避坑，走高优势轨迹。</div><div class="card"><b>I=0 · 对照条件</b>呈现磨蹭或失误轨迹，平时不用于干活。</div></div></div>
+</div>
+<script>
+(function(){
+var view='deploy',stage=document.getElementById('iostage'),cap=document.getElementById('iocap');
+var defs='<defs><marker id="ioa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-muted)"/></marker><marker id="iog" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--success)"/></marker></defs>';
+function ctx(x,y,s,c){return '<text class="'+(c||'ts')+'" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+s+'</text>';}
+function box(x,y,w,h){return '<rect class="bx" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/>';}
+function cup(x,y,c,r){return '<g transform="translate('+x+','+y+') rotate('+(r||0)+')"><rect width="22" height="26" rx="3" fill="var(--surface-0)" stroke="var(--c-'+c+')" stroke-width="2"/><path d="M22 7q9 3 0 12" fill="none" stroke="var(--c-'+c+')" stroke-width="2"/></g>';}
+function wrap(title,desc,body){return '<svg viewBox="0 0 680 326" role="img"><title>'+title+'</title><desc>'+desc+'</desc>'+defs+body+'</svg>';}
+function deploy(){var b=ctx(340,22,'同一个 π*0.6，同一个略歪的杯子，同一条指令','th');
+b+=box(206,42,268,52)+ctx(340,60,'大脑 VLM 对现场的理解一致','t')+ctx(340,80,'子任务规划也一致');
+b+='<rect x="36" y="118" width="120" height="26" rx="13" fill="var(--bg-success)"/><text x="96" y="131" text-anchor="middle" dominant-baseline="central" font-size="12" fill="var(--success)">I=1 · 部署</text>';
+b+='<path d="M48 174C120 174 148 160 202 160S278 146 334 146S402 136 456 136" fill="none" stroke="var(--c-green)" stroke-width="2.5" marker-end="url(#iog)"/>'+cup(466,110,'green')+ctx(550,124,'扶正避坑','t')+ctx(550,146,'连贯完成','ts');
+b+='<rect x="36" y="210" width="120" height="26" rx="13" fill="var(--bg-danger)"/><text x="96" y="223" text-anchor="middle" dominant-baseline="central" font-size="12" fill="var(--danger)">I=0 · 对照</text>';
+b+='<path d="M48 268C86 254 108 280 142 266S190 282 226 270S272 284 308 270S350 276 384 262" fill="none" stroke="var(--c-red)" stroke-width="2.5"/><circle cx="230" cy="270" r="10" fill="none" stroke="var(--c-red)"/>'+cup(392,248,'red',72)+ctx(528,254,'反复微调','t')+ctx(528,276,'磨蹭、易碰歪','ts');
+b+=ctx(340,310,'实际部署锁在 I=1，并引导动作分布远离 I=0','tm');return wrap('部署视角','I=1产生稳快成功轨迹，I=0呈现磨蹭和失败轨迹',b);}
+function train(){var b=ctx(340,22,'训练时不混桶，也不直接删除坏数据','th');
+b+='<rect x="36" y="52" width="270" height="112" rx="12" fill="var(--bg-success)"/>'+ctx(171,78,'I=1 · 纯净栏','th')+ctx(171,104,'快稳推进 + 人类救场')+ctx(171,128,'贴 A>0 标签')+ctx(171,150,'告诉模型：应当这样做');
+b+='<rect x="374" y="52" width="270" height="112" rx="12" fill="var(--bg-danger)"/>'+ctx(509,78,'I=0 · 回收桶','th')+ctx(509,104,'磨蹭 + 失误 + 翻车')+ctx(509,128,'贴 A<0 标签')+ctx(509,150,'告诉模型：差距在这里');
+b+='<line class="ln" x1="171" y1="164" x2="171" y2="194" marker-end="url(#ioa)"/><line class="ln" x1="509" y1="164" x2="509" y2="194" marker-end="url(#ioa)"/>';
+b+=box(182,200,316,62)+ctx(340,222,'两栏都参与优势条件训练','th')+ctx(340,246,'留住错题，同时区分好坏输出');
+b+=ctx(171,292,'普通模仿：好坏混合，动作被拉向平均','tm')+ctx(509,292,'只删坏数据：模型仍不知道错在哪','tm');return wrap('训练视角','I=1与I=0数据都训练，部署只使用I=1',b);}
+function draw(){stage.innerHTML=view==='deploy'?deploy():train();cap.textContent=view==='deploy'?'同一现场，条件开关决定输出哪类动作':'I=0 是训练对照，不是部署选项';var bs=document.querySelectorAll('#ioroot [data-view]');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('on',bs[i].getAttribute('data-view')===view);}}
+document.getElementById('ioroot').addEventListener('click',function(e){var b=e.target.closest('button[data-view]');if(!b)return;view=b.getAttribute('data-view');draw();});draw();
+})();
+</script>
+</body>
+</html>
