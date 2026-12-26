@@ -245,6 +245,185 @@
     return themePromise;
   }
 
+  var ICONS = {
+    more: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/></svg>',
+    code: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5 4 12l4.5 4.5"/><path d="M15.5 7.5 20 12l-4.5 4.5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10.5" height="10.5" rx="2"/><path d="M6 15V6.5A2.5 2.5 0 0 1 8.5 4H15"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>'
+  };
+
+  function closePlateMenus(except) {
+    $$('.plate-menu').forEach(function (m) {
+      if (m === except) return;
+      m.hidden = true;
+      var b = m.parentNode && m.parentNode.querySelector('.plate-more');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  var toastTimer = 0;
+  function showToast(msg) {
+    var t = document.querySelector('.toast');
+    if (!t) {
+      t = h('div', 'toast');
+      (els.transcript || document.body).appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    ta.remove();
+  }
+
+  function writeClipboard(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { if (okMsg) showToast(okMsg); })
+        .catch(function () { fallbackCopy(text); if (okMsg) showToast(okMsg); });
+    } else {
+      fallbackCopy(text);
+      if (okMsg) showToast(okMsg);
+    }
+  }
+
+  // Standalone widget HTML: LaTeX rendered and KaTeX CSS inlined so the file opens anywhere.
+  function widgetStandaloneHtml(rec) {
+    return rec.load().then(function (html) {
+      var out = renderWidgetMath(html);
+      if (out.indexOf('data-katex-link') < 0) return out;
+      return fetch(new URL('assets/vendor/katex.min.css', BASE)).then(function (r) { return r.text(); })
+        .then(function (css) { return inlineCssUrls(css, new URL('assets/vendor/katex.min.css', BASE)); })
+        .then(function (css) {
+          return out.replace(/<link[^>]*data-katex-link[^>]*>/, function () { return '<style>' + css + '</style>'; });
+        });
+    });
+  }
+
+  function openWidgetStandalone(rec) {
+    widgetStandaloneHtml(rec).then(function (html) {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function (err) { showToast('打开失败：' + (err && err.message || err)); });
+  }
+
+  function showSourceModal(title, text) {
+    var back = h('div', 'src-backdrop');
+    var box = h('div', 'src-modal');
+    var head = h('header', 'src-head');
+    head.appendChild(h('strong', 'src-title', title));
+    var copy = h('button', 'btn', '复制代码');
+    var close = h('button', 'btn', '关闭');
+    head.appendChild(copy);
+    head.appendChild(close);
+    box.appendChild(head);
+    var pre = h('pre', 'src-pre');
+    pre.textContent = text;
+    box.appendChild(pre);
+    back.appendChild(box);
+    function shut() {
+      back.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(ev) { if (ev.key === 'Escape') shut(); }
+    back.addEventListener('click', function (ev) { if (ev.target === back) shut(); });
+    close.addEventListener('click', shut);
+    copy.addEventListener('click', function () { writeClipboard(text, '源码已复制'); });
+    document.addEventListener('keydown', onKey);
+    (els.transcript || document.body).appendChild(back);
+  }
+
+  function viewWidgetSource(rec) {
+    rec.load().then(function (html) {
+      showSourceModal('图 ' + rec.n + ' · ' + rec.title, html);
+    }).catch(function (err) { showToast('读取源码失败：' + (err && err.message || err)); });
+  }
+
+  function copyWidgetCode(rec) {
+    rec.load().then(function (html) {
+      writeClipboard(html, '代码已复制');
+    }).catch(function (err) { showToast('复制失败：' + (err && err.message || err)); });
+  }
+
+  function exportWidgetHtml(rec) {
+    widgetStandaloneHtml(rec).then(function (html) {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = ((rec.title || ('图' + rec.n)).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)) + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      showToast('已导出交互 HTML');
+    }).catch(function (err) { showToast('导出失败：' + (err && err.message || err)); });
+  }
+
+  function plateTools(rec) {
+    var wrap = h('div', 'plate-tools');
+
+    var exp = h('button', 'plate-tool plate-expand');
+    exp.type = 'button';
+    exp.title = '展开查看';
+    exp.setAttribute('aria-label', '展开查看');
+    exp.innerHTML = ICONS.expand;
+    exp.addEventListener('click', function () { openWidgetStandalone(rec); });
+    wrap.appendChild(exp);
+
+    var more = h('button', 'plate-tool plate-more');
+    more.type = 'button';
+    more.title = '更多';
+    more.setAttribute('aria-label', '更多操作');
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    more.innerHTML = ICONS.more;
+    wrap.appendChild(more);
+
+    var menu = h('div', 'plate-menu');
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+    [
+      ['查看源码', ICONS.code, viewWidgetSource],
+      ['复制代码', ICONS.copy, copyWidgetCode],
+      ['导出交互 HTML', ICONS.download, exportWidgetHtml]
+    ].forEach(function (it) {
+      var b = h('button', 'plate-menu-item');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      var ic = h('span', 'plate-menu-ico');
+      ic.innerHTML = it[1];
+      b.appendChild(ic);
+      b.appendChild(document.createTextNode(it[0]));
+      b.addEventListener('click', function () {
+        menu.hidden = true;
+        more.setAttribute('aria-expanded', 'false');
+        it[2](rec);
+      });
+      menu.appendChild(b);
+    });
+    wrap.appendChild(menu);
+    more.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = menu.hidden;
+      closePlateMenus(menu);
+      menu.hidden = !open;
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    return wrap;
+  }
+
   // url may be null for figures built from inline source (no standalone page to open)
   function buildPlate(title, url, ap, load) {
     var n = state.figs.length + 1;
@@ -261,14 +440,16 @@
     var cap = h('figcaption');
     cap.appendChild(h('span', 'fig-no', '图 ' + n));
     cap.appendChild(h('span', 'fig-title', title));
+    var rec = { n: n, url: url, title: title, model: ap.approach_id, root: root, frame: frame, mounted: false, load: load };
     if (url) {
       var open = h('a', 'fig-open', '单独打开 ↗');
       open.href = url; open.target = '_blank'; open.rel = 'noopener';
+      open.addEventListener('click', function (ev) { ev.preventDefault(); openWidgetStandalone(rec); });
       cap.appendChild(open);
     }
     root.appendChild(cap);
 
-    var rec = { n: n, url: url, title: title, model: ap.approach_id, root: root, frame: frame, mounted: false, load: load };
+    box.appendChild(plateTools(rec));
     root.__fig = rec;
     state.figs.push(rec);
     return root;
@@ -561,18 +742,6 @@
     });
     head.appendChild(meta);
 
-    var actions = h('div', 'conv-actions');
-    var repo = state.archive.repo, branch = state.archive.branch || 'main';
-    if (repo && conv.path) {
-      var base = 'https://github.com/' + repo + '/blob/' + branch + '/' + conv.path + '/';
-      actions.appendChild(link('Markdown 原文', base + 'conversation.md'));
-      actions.appendChild(link('原始数据', base + 'history.json'));
-    }
-    if (idx.source_url) actions.appendChild(link('平台原对话', idx.source_url));
-    var dl = btn('下载 HTML', function () { downloadHtml(dl); });
-    dl.classList.add('btn-primary', 'btn-download');
-    actions.appendChild(dl);
-    head.appendChild(actions);
     t.appendChild(head);
 
     users.forEach(function (m, i) {
@@ -929,6 +1098,9 @@
   els.scrim.addEventListener('click', function () { setDrawer(false); });
   els.nav.addEventListener('click', function (e) { if (e.target.closest('a')) setDrawer(false); });
   els.filter.addEventListener('input', renderNav);
+
+  document.addEventListener('click', function () { closePlateMenus(null); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePlateMenus(null); });
 
   els.themeBtn.addEventListener('click', function () {
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
