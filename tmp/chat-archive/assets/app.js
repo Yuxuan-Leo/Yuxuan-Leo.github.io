@@ -56,7 +56,9 @@
     figFiles: {},       // widget file -> true (first plate wins)
     cache: new Map(),   // key -> { idx, hist }
     marks: [], markAt: -1,
-    showHidden: false   // sidebar: show locally deleted conversations
+    roundsAll: [],      // every round incl. locally deleted ones (outline "manage" view)
+    showHidden: false,  // sidebar: show locally deleted conversations
+    showHiddenRounds: false  // outline: show locally deleted rounds
   };
 
   /* ---------- deleted conversations (hidden per browser) ---------- */
@@ -85,6 +87,24 @@
       }
     }
     return null;
+  }
+
+  /* ---------- deleted rounds (hidden per browser) ---------- */
+  var HIDDEN_ROUNDS_KEY = 'chat-archive-hidden-rounds';
+  function hiddenRoundsList() {
+    try {
+      var v = JSON.parse(localStorage.getItem(HIDDEN_ROUNDS_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function roundKey(u, c, n) { return u.id + '/' + c.id + '/r' + n; }
+  function isRoundHidden(u, c, n) { return hiddenRoundsList().indexOf(roundKey(u, c, n)) >= 0; }
+  function setRoundHidden(u, c, n, on) {
+    var key = roundKey(u, c, n);
+    var list = hiddenRoundsList().filter(function (k) { return k !== key; });
+    if (on) list.push(key);
+    try { localStorage.setItem(HIDDEN_ROUNDS_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+    return list;
   }
 
   /* ---------- markdown ---------- */
@@ -746,7 +766,7 @@
   function renderTranscript() {
     var t = els.transcript;
     t.textContent = '';
-    state.rounds = []; state.figs = []; state.figFiles = {}; state.pending = 0;
+    state.rounds = []; state.roundsAll = []; state.figs = []; state.figFiles = {}; state.pending = 0;
     stopSettle();
     if (figObserver) figObserver.disconnect();
 
@@ -782,6 +802,12 @@
 
     users.forEach(function (m, i) {
       var n = i + 1;
+      var text = (m.content || '').trim();
+      var q = text.replace(/\s+/g, ' ').slice(0, 70) || '（无文字内容）';
+      if (isRoundHidden(user, conv, n)) {
+        state.roundsAll.push({ n: n, q: q, figs: [], hidden: true });
+        return;
+      }
       var sec = h('section', 'round');
       sec.id = 'r' + n;
       sec.dataset.round = n;
@@ -795,7 +821,6 @@
       hd.appendChild(h('time', 'round-time', fmtTime(m.created_at)));
       sec.appendChild(hd);
 
-      var text = (m.content || '').trim();
       var images = m.image_ids || [];
       var files = m.file_ids || [];
       var ask = h('div', 'ask');
@@ -826,9 +851,10 @@
       else if (!images.length && !files.length) ask.appendChild(h('p', 'answer-note', '（无文字内容）'));
       sec.appendChild(ask);
 
-      var rec = { n: n, id: sec.id, q: text.replace(/\s+/g, ' ').slice(0, 70) || '（无文字内容）', figs: [] };
+      var rec = { n: n, id: sec.id, q: q, figs: [] };
       (children[m.self_idx] || []).forEach(function (ap) { sec.appendChild(renderAnswer(ap, rec)); });
       state.rounds.push(rec);
+      state.roundsAll.push(rec);
       t.appendChild(sec);
     });
 
@@ -842,20 +868,41 @@
     o.textContent = '';
     o.appendChild(h('p', 'outline-title', '轮次'));
     var ol = h('ol', 'outline-list');
-    state.rounds.forEach(function (r) {
-      var li = h('li');
-      var a = h('a', 'outline-link');
-      a.href = '#/u/' + enc(state.user.id) + '/c/' + enc(state.conv.id) + '/r/' + r.n;
-      a.dataset.round = r.n;
-      a.appendChild(h('span', 'n', pad(r.n)));
-      a.appendChild(h('span', 'q', r.q));
+    var hiddenCount = 0;
+    (state.roundsAll || []).forEach(function (r) {
+      if (r.hidden) hiddenCount++;
+      if (r.hidden && !state.showHiddenRounds) return;
+      var li = h('li', 'outline-item' + (r.hidden ? ' is-hidden' : ''));
+      var node;
+      if (r.hidden) {
+        node = h('span', 'outline-link');
+      } else {
+        node = h('a', 'outline-link');
+        node.href = '#/u/' + enc(state.user.id) + '/c/' + enc(state.conv.id) + '/r/' + r.n;
+        node.dataset.round = r.n;
+      }
+      node.appendChild(h('span', 'n', pad(r.n)));
+      node.appendChild(h('span', 'q', r.q));
       var figs = h('span', 'figs');
       r.figs.forEach(function (n) { figs.appendChild(h('span', null, '图 ' + n)); });
-      a.appendChild(figs);
-      li.appendChild(a);
+      node.appendChild(figs);
+      li.appendChild(node);
+      var act = h('button', 'outline-del', r.hidden ? '恢复' : '删除');
+      act.type = 'button';
+      act.dataset.round = r.n;
+      act.dataset.on = r.hidden ? '1' : '0';
+      act.title = r.hidden ? '恢复这条会话记录' : '删除这条会话记录（只在本机隐藏，可恢复）';
+      act.setAttribute('aria-label', (r.hidden ? '恢复' : '删除') + '会话记录：第 ' + r.n + ' 轮');
+      li.appendChild(act);
       ol.appendChild(li);
     });
     o.appendChild(ol);
+    if (hiddenCount) {
+      var toggle = h('button', 'outline-foot-btn', state.showHiddenRounds ? '收起已删除（' + hiddenCount + '）' : '已删除 ' + hiddenCount + ' 条 · 管理');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-pressed', state.showHiddenRounds ? 'true' : 'false');
+      o.appendChild(toggle);
+    }
   }
 
   var ticking = false;
@@ -1178,6 +1225,29 @@
       state.showHidden = !state.showHidden;
       renderNav();
     }
+  });
+  els.outline.addEventListener('click', function (e) {
+    var foot = e.target.closest('.outline-foot-btn');
+    if (foot) {
+      state.showHiddenRounds = !state.showHiddenRounds;
+      renderOutline();
+      return;
+    }
+    var act = e.target.closest('.outline-del');
+    if (!act) return;
+    e.preventDefault();
+    var n = +act.dataset.round;
+    var restore = act.dataset.on === '1';
+    if (!restore) {
+      var ok = window.confirm('删除第 ' + n + ' 轮会话记录？\n\n只在这台设备的轮次列表里隐藏，随时可以在「已删除 · 管理」里恢复。');
+      if (!ok) return;
+    }
+    setRoundHidden(state.user, state.conv, n, !restore);
+    showToast(restore ? '已恢复第 ' + n + ' 轮' : '已删除第 ' + n + ' 轮（可在轮次栏底部恢复）');
+    var y = window.scrollY;
+    renderTranscript();
+    renderOutline();
+    window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight));
   });
   els.filter.addEventListener('input', renderNav);
 
