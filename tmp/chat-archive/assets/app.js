@@ -303,6 +303,101 @@
     });
   }
 
+  /* ---------- standalone HTML download ---------- */
+
+  function blobToDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result)); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  // The saved file has to work offline, so fonts and CSS images become data: URLs.
+  function inlineCssUrls(css, base) {
+    var re = /url\(\s*(['"]?)([^)'"]+)\1\s*\)/g;
+    var items = [], m;
+    while ((m = re.exec(css))) items.push(m[2]);
+    return Promise.all(items.map(function (u) {
+      if (/^(data:|https?:|#)/i.test(u)) return null;
+      return fetch(new URL(u, base)).then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (b) { return b ? blobToDataURL(b) : null; })
+        .catch(function () { return null; });
+    })).then(function (urls) {
+      var i = 0;
+      return css.replace(re, function (all) {
+        var val = urls[i++];
+        return val ? 'url("' + val + '")' : all;
+      });
+    });
+  }
+
+  function inlineImages(root) {
+    return Promise.all($$('img[src]', root).map(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || /^data:/i.test(src)) return null;
+      return fetch(src).then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (b) { if (b) return blobToDataURL(b).then(function (d) { img.setAttribute('src', d); }); })
+        .catch(function () {});
+    }));
+  }
+
+  var SNAP_SCRIPT = '<script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.type!=="fig-height"||!e.source)return;var fs=document.querySelectorAll(".plate iframe");for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var h=Math.max(60,Math.min(12000,Math.round(+d.h||0)));fs[i].style.height=h+"px";return;}}});<\/script>';
+
+  function downloadHtml(button) {
+    if (button) { button.disabled = true; button.textContent = '正在打包…'; }
+    var restore = function () { if (button) { button.disabled = false; button.textContent = '下载 HTML'; } };
+    var clone = els.transcript.cloneNode(true);
+    $$('.btn-download', clone).forEach(function (b) { b.remove(); });
+    var jobs = [inlineImages(clone)];
+    $$('figure.plate', clone).forEach(function (pl) {
+      var rec = state.figs.filter(function (f) { return 'fig' + f.n === pl.id; })[0];
+      var fr = pl.querySelector('iframe');
+      if (!rec || !fr) return;
+      var src = (rec.frame && rec.frame.srcdoc) ? Promise.resolve(rec.frame.srcdoc) : rec.load();
+      jobs.push(src.then(function (html) {
+        fr.setAttribute('srcdoc', String(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>'));
+        fr.removeAttribute('src');
+        if (rec.frame && rec.frame.style && rec.frame.style.height) fr.style.height = rec.frame.style.height;
+      }).catch(function () { /* keep the untouched iframe */ }));
+    });
+    Promise.all(jobs).then(function () {
+      return Promise.all([
+        fetch(new URL('assets/app.css', BASE)).then(function (r) { return r.text(); }),
+        fetch(new URL('assets/vendor/katex.min.css', BASE)).then(function (r) { return r.text(); })
+      ]);
+    }).then(function (css) {
+      return Promise.all([
+        inlineCssUrls(css[0], new URL('assets/app.css', BASE)),
+        inlineCssUrls(css[1], new URL('assets/vendor/katex.min.css', BASE))
+      ]);
+    }).then(function (css) {
+      var ttl = state.idx.title || state.conv.title || 'conversation';
+      var esc = h('span');
+      esc.textContent = ttl;
+      var theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      var html = '<!doctype html>\n<html lang="zh-CN" data-theme="' + theme + '">\n<head>\n<meta charset="utf-8">\n' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc.innerHTML + '</title>\n' +
+        '<style>\n' + css[0] + '\n' + css[1] + '\n</style>\n</head>\n<body class="snapshot">\n' +
+        '<main class="main"><article class="transcript">' + clone.innerHTML + '</article></main>\n' +
+        SNAP_SCRIPT + '\n</body>\n</html>\n';
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = ttl.replace(/[\\/:*?"<>|]/g, '_').slice(0, 80) + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      restore();
+    }).catch(function (err) {
+      restore();
+      window.alert('下载失败：' + err.message);
+    });
+  }
+
   /* ---------- transcript ---------- */
 
   function resolveImage(m, id, k) {
@@ -419,6 +514,9 @@
       actions.appendChild(link('原始数据', base + 'history.json'));
     }
     if (idx.source_url) actions.appendChild(link('平台原对话', idx.source_url));
+    var dl = btn('下载 HTML', function () { downloadHtml(dl); });
+    dl.classList.add('btn-primary', 'btn-download');
+    actions.appendChild(dl);
     head.appendChild(actions);
     t.appendChild(head);
 
@@ -441,9 +539,6 @@
       var images = m.image_ids || [];
       var files = m.file_ids || [];
       var ask = h('div', 'ask');
-      ask.appendChild(h('div', 'ask-label', '提问'));
-      if (text) renderMd(text, ask);
-      else if (!images.length && !files.length) ask.appendChild(h('p', 'answer-note', '（无文字内容）'));
       var media = h('div', 'ask-media');
       images.forEach(function (id, k) {
         var src = resolveImage(m, id, k);
@@ -467,6 +562,8 @@
         media.appendChild(a);
       });
       ask.appendChild(media);
+      if (text) renderMd(text, ask);
+      else if (!images.length && !files.length) ask.appendChild(h('p', 'answer-note', '（无文字内容）'));
       sec.appendChild(ask);
 
       var rec = { n: n, id: sec.id, q: text.replace(/\s+/g, ' ').slice(0, 70) || '（无文字内容）', figs: [] };
