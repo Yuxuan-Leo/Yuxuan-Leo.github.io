@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_k_and_target_bin_explainer</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 中 k 与 b 星号的直观解释：k 是完整录像中抽取当前观测的时间帧号，b 星号是第一步根据后续回报计算出的标准答案档位。拖动时间帧号可同步查看当前画面、回报、归一化分数、目标档位和独热标签。</h2>
+<style>
+.kb-wrap{max-width:780px;display:grid;gap:10px}.kb-box{border:1px solid var(--border);border-radius:11px;background:var(--surface-1);padding:11px}.kb-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.kb-row button{cursor:pointer;font-size:12px;padding:5px 10px}.kb-row input{flex:1;min-width:160px}.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kb-card{border:1.5px solid var(--border);border-radius:11px;background:var(--surface-1);padding:11px;display:grid;gap:7px;align-content:start}.kb-card.time{border-color:var(--c-teal-stroke)}.kb-card.target{border-color:var(--c-amber-stroke)}.kb-title{font-size:14px;font-weight:500}.kb-big{font-size:22px;text-align:center;padding:5px;border-radius:8px;background:var(--surface-2)}.kb-note{font-size:12px;color:var(--text-secondary);line-height:1.5}.kb-pill{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;background:var(--surface-2);border:1px solid var(--border)}.kb-eq{text-align:center;margin:5px 0}.kb-eq math{font-size:14px}.kb-mono{font-family:var(--font-mono);font-size:11px}.kb-flow{display:grid;grid-template-columns:1fr 22px 1.3fr 22px 1fr;align-items:stretch;gap:4px}.kb-flow-card{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface-2);display:grid;gap:4px;align-content:center;text-align:center}.kb-arrow{display:flex;align-items:center;justify-content:center;color:var(--text-secondary)}.kb-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kb-step{border:1px solid var(--border);border-radius:7px;padding:7px;background:var(--surface-2);font-size:11.5px;line-height:1.45}.kb-svg-txt{font-family:var(--font-sans);fill:var(--text-secondary);font-size:10px}@media(max-width:620px){.kb-grid{grid-template-columns:1fr}.kb-flow{grid-template-columns:1fr}.kb-arrow{transform:rotate(90deg)}.kb-steps{grid-template-columns:1fr 1fr}}
+</style>
+<div class="kb-wrap">
+  <div class="kb-box" style="display:grid;gap:8px">
+    <div class="kb-row"><strong>同一个例子，分别跟踪“帧号”和“答案档号”</strong><button id="kbSuccess" class="primary" type="button">成功录像</button><button id="kbFailure" type="button">失败录像</button></div>
+    <div class="kb-row"><span>拖动时间帧号 <math><mi>k</mi></math>：</span><input id="kbRange" type="range" min="0" max="1000" value="722" aria-label="时间帧号 k"><strong id="kbKRead" class="kb-mono">k = 722</strong></div>
+    <div id="kbSetting" class="kb-note">成功例：T=1000，T_max=1000，终点奖励 r_T=0。</div>
+  </div>
+
+  <div class="kb-grid">
+    <section class="kb-card time">
+      <div class="kb-title"><math><mi>k</mi></math>：录像里的第几帧？</div>
+      <div class="kb-big"><math><mi>k</mi><mo>=</mo><mn id="kbK1">722</mn></math></div>
+      <svg width="100%" viewBox="0 0 340 108" role="img">
+        <title>时间帧号 k 在完整轨迹上的位置</title>
+        <desc>完整轨迹从第 0 帧到第 T 帧，k 用来选择当前观测，k 之后的帧属于未来。</desc>
+        <line x1="20" y1="56" x2="320" y2="56" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+        <line id="kbPastLine" x1="20" y1="56" x2="236" y2="56" stroke="var(--c-teal)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="20" cy="56" r="5" fill="var(--text-secondary)"/>
+        <circle cx="320" cy="56" r="5" fill="var(--text-secondary)"/>
+        <g id="kbKMarker"><line id="kbKLine" x1="236" y1="26" x2="236" y2="82" stroke="var(--c-teal)" stroke-width="2.5"/><rect id="kbKFrame" x="214" y="29" width="44" height="38" rx="7" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text id="kbKOnLine" class="kb-svg-txt" x="236" y="53" text-anchor="middle" style="fill:var(--c-teal-text);font-weight:500">o_k</text></g>
+        <text class="kb-svg-txt" x="20" y="86" text-anchor="middle">第 0 帧</text>
+        <text id="kbKBelow" class="kb-svg-txt" x="236" y="99" text-anchor="middle" style="fill:var(--c-teal-text)">k=722</text>
+        <text id="kbTBelow" class="kb-svg-txt" x="320" y="86" text-anchor="middle">T=1000</text>
+        <text id="kbPastLabel" class="kb-svg-txt" x="96" y="20" text-anchor="middle">过去 0~721</text>
+        <text id="kbFutureLabel" class="kb-svg-txt" x="278" y="20" text-anchor="middle">未来 723~1000</text>
+      </svg>
+      <div class="kb-row">
+        <svg width="66" height="66" viewBox="0 0 66 66" role="img"><title>当前帧咖啡杯示意</title><desc>随着 k 改变，杯中液位和杯身倾斜状态改变。</desc><line x1="8" y1="56" x2="58" y2="56" stroke="var(--border-strong)"/><g id="kbCup"><path d="M19 14 L47 14 L43 54 L23 54 Z" fill="var(--surface-2)" stroke="var(--c-teal-stroke)" stroke-width="2"/><rect id="kbLiquid" x="23" y="34" width="20" height="18" fill="var(--c-amber)"/></g></svg>
+        <div><strong id="kbScene">萃取过半，液位约 55%</strong><div id="kbRemain" class="kb-note">k 不是剩余步数；剩余步数要另算：T-k=278。</div></div>
+      </div>
+      <div class="kb-note"><span class="kb-pill">单位：时间步</span> 它是轨迹的“地址”。程序通过它找到 <math><msub><mi mathvariant="bold">o</mi><mi>k</mi></msub></math>，但第 2 步不会把这个编号告诉裁判 <math><mi>V</mi></math>。</div>
+    </section>
+
+    <section class="kb-card target">
+      <div class="kb-title"><math><msup><mi>b</mi><mo>∗</mo></msup></math>：这一帧的标准答案落在哪一档？</div>
+      <div class="kb-big"><math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="kbB1">144</mn></math></div>
+      <div class="kb-note">这里的上标 <math><mo>∗</mo></math> 读作“目标 / 标准答案”，<strong>不是乘号，也不是另一个时间步</strong>。</div>
+      <div class="kb-eq"><math display="block"><msub><mi>R</mi><mi>k</mi></msub><mo>=</mo><mo>(</mo><mi>T</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>×</mo><mo>(</mo><mn>−1</mn><mo>)</mo><mo>+</mo><msub><mi>r</mi><mi>T</mi></msub><mo>=</mo><mn id="kbR">−278</mn></math></div>
+      <div class="kb-eq"><math display="block"><msub><mover><mi>R</mi><mo>~</mo></mover><mi>k</mi></msub><mo>=</mo><mi>clip</mi><mo>(</mo><mfrac><msub><mi>R</mi><mi>k</mi></msub><msub><mi>T</mi><mi>max</mi></msub></mfrac><mo>,</mo><mn>−1</mn><mo>,</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn id="kbNorm">−0.278</mn></math></div>
+      <div class="kb-eq"><math display="block"><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mi>round</mi><mo>(</mo><mo>(</mo><msub><mover><mi>R</mi><mo>~</mo></mover><mi>k</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo><mo>×</mo><mn>200</mn><mo>)</mo><mo>=</mo><mn id="kbB2">144</mn></math></div>
+      <svg width="100%" viewBox="0 0 340 62" role="img">
+        <title>201 档中的标准答案档</title><desc>201 个档位从第 0 档至第 200 档，橙色位置是 b 星号对应的标准答案档。</desc>
+        <g id="kbOneHot"></g>
+        <line id="kbBMarker" x1="236" y1="7" x2="236" y2="40" stroke="var(--c-amber)" stroke-width="2.5"/>
+        <text id="kbBOnLine" class="kb-svg-txt" x="236" y="7" text-anchor="middle" style="fill:var(--c-amber-text)">b*=144</text>
+        <text class="kb-svg-txt" x="20" y="57" text-anchor="start">0 档</text><text class="kb-svg-txt" x="170" y="57" text-anchor="middle">100 档</text><text class="kb-svg-txt" x="320" y="57" text-anchor="end">200 档</text>
+      </svg>
+      <div id="kbLabelText" class="kb-note"><span class="kb-pill">单位：档位编号</span> b*=144 是 0 起始编号，也就是第 145 格；对应读数 v(144)=144/200−1=−0.28。</div>
+    </section>
+  </div>
+
+  <section class="kb-box">
+    <div class="kb-title" style="margin-bottom:7px">它们分别流向哪里？</div>
+    <div class="kb-flow">
+      <div class="kb-flow-card" style="border-color:var(--c-teal-stroke);background:var(--c-teal-fill)"><strong>抽帧程序使用 <math><mi>k</mi></math></strong><span id="kbFlowK" class="kb-note">k=722 → 取出 o_722</span></div>
+      <div class="kb-arrow">→</div>
+      <div class="kb-flow-card" style="border-color:var(--c-blue-stroke);background:var(--c-blue-fill)"><strong>裁判只看 <math><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math></strong><span class="kb-note">输出每个档 b 的概率 p_b；看不到 k，也看不到 b*</span></div>
+      <div class="kb-arrow">→</div>
+      <div class="kb-flow-card" style="border-color:var(--c-amber-stroke);background:var(--c-amber-fill)"><strong>损失函数使用 <math><msup><mi>b</mi><mo>∗</mo></msup></math></strong><span id="kbFlowLoss" class="kb-note">H=−ln p_φ(b*=144)</span></div>
+    </div>
+  </section>
+
+  <section class="kb-box">
+    <div class="kb-title" style="margin-bottom:7px">放回四步流程</div>
+    <div class="kb-steps">
+      <div class="kb-step"><strong>第 1 步</strong><br>老师知道 <math><mi>k</mi></math>，并查看它之后的奖励，算出 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 和 one-hot 标签 <math><mi class="kb-vec">y</mi></math>。</div>
+      <div class="kb-step"><strong>第 2 步</strong><br>程序用 <math><mi>k</mi></math> 抽当前帧；送给 <math><mi>V</mi></math> 的只有 <math><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math>。</div>
+      <div class="kb-step"><strong>第 3 步</strong><br><math><mi>b</mi></math> 没有星号时表示任意一个档位。<math><mi>V</mi></math> 为所有 201 个 <math><mi>b</mi></math> 各输出一个 <math><msub><mi>p</mi><mi>b</mi></msub></math>。</div>
+      <div class="kb-step"><strong>第 4 步</strong><br>只把标准答案那一档代入 <math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><msup><mi>b</mi><mo>∗</mo></msup><mo>)</mo></math>，再更新 <math><mi>φ</mi></math>。</div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",isFail=false,k=722,cells=[];
+  function id(x){return document.getElementById(x);}function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  for(var b=0;b<=200;b++){var r=document.createElementNS(NS,"rect");r.setAttribute("x",20+b*1.5);r.setAttribute("y",16);r.setAttribute("width",1.25);r.setAttribute("height",20);r.setAttribute("fill","var(--surface-2)");id("kbOneHot").appendChild(r);cells.push(r);}
+  function setMode(fail){isFail=fail;k=fail?410:722;id("kbSuccess").classList.toggle("primary",!fail);id("kbFailure").classList.toggle("primary",fail);id("kbRange").max=fail?800:1000;id("kbSetting").textContent=fail?"失败例：T=800，T_max=1000，C_fail=700，终点奖励 r_T=−700。":"成功例：T=1000，T_max=1000，终点奖励 r_T=0。";update();}
+  function update(){var T=isFail?800:1000,rT=isFail?-700:0,rem=T-k,R=-rem+rT,norm=clamp(R/1000,-1,0),b=Math.round((norm+1)*200),v=b/200-1,x=20+(k/T)*300,bx=20+b*1.5;
+    id("kbRange").value=k;id("kbKRead").textContent="k = "+k;id("kbK1").textContent=k;id("kbB1").textContent=b;id("kbB2").textContent=b;id("kbR").textContent=(R<0?"−"+Math.abs(R):R);id("kbNorm").textContent=(norm<0?"−"+Math.abs(norm).toFixed(3):norm.toFixed(3));
+    id("kbKLine").setAttribute("x1",x);id("kbKLine").setAttribute("x2",x);id("kbKFrame").setAttribute("x",x-22);id("kbKOnLine").setAttribute("x",x);id("kbKBelow").setAttribute("x",clamp(x,48,292));id("kbKBelow").textContent="k="+k;id("kbTBelow").textContent="T="+T;id("kbPastLine").setAttribute("x2",x);
+    id("kbPastLabel").textContent=k===0?"没有过去帧":"过去 0~"+(k-1);id("kbFutureLabel").textContent=k===T?"没有未来帧":"未来 "+(k+1)+"~"+T;
+    id("kbRemain").textContent="k 不是剩余步数；剩余步数要另算：T−k="+rem+"。";id("kbBMarker").setAttribute("x1",bx);id("kbBMarker").setAttribute("x2",bx);id("kbBOnLine").setAttribute("x",clamp(bx,42,298));id("kbBOnLine").textContent="b*="+b;
+    cells.forEach(function(c,i){c.setAttribute("fill",i===b?"var(--c-amber)":"var(--surface-2)");c.setAttribute("stroke",i===b?"var(--c-amber-stroke)":"none");});
+    id("kbLabelText").innerHTML='<span class="kb-pill">单位：档位编号</span> b*='+b+' 是 0 起始编号，也就是第 '+(b+1)+' 格；对应读数 v('+b+')='+b+'/200−1='+(v<0?"−"+Math.abs(v).toFixed(2):v.toFixed(2))+'。';
+    id("kbFlowK").textContent="k="+k+" → 取出 o_"+k;id("kbFlowLoss").textContent="H=−ln p_φ(b*="+b+")";
+    var ratio=k/T,fill=0,tilt=0,scene="";
+    if(!isFail){fill=clamp((ratio-0.45)/0.5,0,1);scene=ratio<0.2?"拿空杯、准备接粉":ratio<0.45?"接咖啡粉、准备压粉":ratio<0.65?"压平咖啡粉":ratio<0.95?"正在萃取，液位约 "+Math.round(fill*100)+"%":"接近完成或已经完成";}
+    else{fill=clamp(0.55*(1-ratio),0.05,0.55);tilt=clamp((ratio-0.35)*25,0,18);scene=ratio<0.35?"操作尚未出现明显异常":ratio<0.75?"杯身倾斜约 "+tilt.toFixed(0)+"°，出现危险苗头":ratio<1?"杯子逐渐打翻":"已经失败";}
+    id("kbScene").textContent=scene;var h=Math.round(fill*32),y=52-h;id("kbLiquid").setAttribute("y",y);id("kbLiquid").setAttribute("height",h);id("kbCup").setAttribute("transform","rotate("+(-tilt)+" 33 36)");
+  }
+  id("kbRange").addEventListener("input",function(){k=parseInt(id("kbRange").value,10);update();});id("kbSuccess").onclick=function(){setMode(false);};id("kbFailure").onclick=function(){setMode(true);};setMode(false);
+})();
+</script>
+</body>
+</html>

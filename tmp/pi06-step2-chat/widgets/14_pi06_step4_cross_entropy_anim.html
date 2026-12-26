@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_cross_entropy_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第四步交互动图：展示交叉熵损失如何产生梯度，把裁判模型预测的蓝色 201 档概率分布一步步拽向第 1 步算出的橙色标准答案线，并展示反向传播只更新裁判模型参数 φ 而不改动策略模型权重。</h2>
+<style>
+.s4-wrap{max-width:720px;display:grid;gap:10px}
+.s4-box{border:1px solid var(--border);border-radius:11px;background:var(--surface-1);padding:10px 12px}
+.s4-ctrl{display:grid;gap:8px}
+.s4-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.s4-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.s4-row input{flex:1;min-width:140px;cursor:pointer}
+.s4-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.s4-m{font-size:13.5px}
+.s4-vec{font-weight:700;font-style:normal}
+.s4-mono{font-family:var(--font-mono);font-size:11.5px}
+.s4-eq{text-align:center;margin:6px 0}
+.s4-eq math{font-size:14.5px}
+
+.s4-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px}
+.s4-stat{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:7px 9px;text-align:center}
+.s4-stat.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+.s4-stat.is-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.s4-stat.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+
+.s4-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:10px}
+.s4-card{border:1px solid var(--border);border-radius:11px;background:var(--surface-1);padding:10px 12px;display:grid;gap:7px;align-content:start}
+.s4-hd{font-size:13.5px;font-weight:500}
+.s4-target-node{border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;display:grid;gap:3px}
+.s4-target-node.is-update{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.s4-target-node.is-frozen{border-color:var(--border-strong);background:var(--surface-2);opacity:0.82}
+.s4-svg-txt{font-family:var(--font-sans);fill:var(--text-secondary);font-size:10.5px}
+</style>
+
+<div class="s4-wrap">
+  <div class="s4-box s4-ctrl">
+    <div class="s4-row">
+      <strong id="s4Title" class="s4-m" style="margin-right:auto;font-size:13px">
+        成功纠偏：把蓝柱从 <math><mn>−0.54</mn></math> 一步步拽向橙线 <math><mn>−0.28</mn></math>
+      </strong>
+      <button id="s4Play" class="primary" type="button">暂停迭代</button>
+      <button id="s4Replay" type="button">重头训练</button>
+    </div>
+    <div class="s4-row">
+      <span style="font-size:12px;color:var(--text-secondary)">训练场景：</span>
+      <button id="s4Sc0" class="primary" type="button">成功录像纠偏 (−0.54 → −0.28)</button>
+      <button id="s4Sc1" type="button">失败录像预警 (拽向 −1 附近)</button>
+    </div>
+    <div class="s4-row">
+      <span style="font-size:12.5px;font-weight:500">反向传播迭代进度：</span>
+      <input id="s4Step" type="range" min="0" max="100" step="1" value="0" aria-label="调整训练迭代进度">
+      <span id="s4StepTxt" class="s4-mono" style="min-width:86px;text-align:right">Step 0 / 100</span>
+    </div>
+  </div>
+
+  <!-- 上方：201 档分布向橙线移动的动画主图 -->
+  <section class="s4-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+      <div class="s4-hd s4-m">
+        交叉熵拽动过程：蓝柱 <math><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>∣</mo><msub><mi class="s4-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math> → 橙线 <math><msubsup><mi>R</mi><mi>k</mi><mi>B</mi></msubsup><mo>(</mo><mi>τ</mi><mo>)</mo></math>
+      </div>
+      <div class="s4-note">实心橙线 = 第 1 步标准答案</div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 660 226" role="img">
+      <title>第 4 步交叉熵损失推向标准答案动画图</title>
+      <desc>展示 201 档蓝色预测分布随着反向传播迭代，从最初猜偏的位置逐步移动并收紧到橙色标准答案线，同时交叉熵损失逐步下降。</desc>
+
+      <g id="s4Grid"></g>
+      <line x1="42" y1="184" x2="642" y2="184" stroke="var(--border-strong)"/>
+      <line x1="42" y1="28" x2="42" y2="184" stroke="var(--border-strong)"/>
+
+      <!-- 201 根预测蓝柱 -->
+      <g id="s4Bars"></g>
+
+      <!-- 初始猜错位置淡标线 -->
+      <line id="s4InitLine" x1="318" y1="36" x2="318" y2="184" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text id="s4InitLbl" class="s4-svg-txt" x="318" y="29" text-anchor="middle">初始猜偏 (−0.54)</text>
+
+      <!-- 橙色标准答案目标线 (R_k^B) -->
+      <line id="s4TargetLine" x1="474" y1="26" x2="474" y2="184" stroke="var(--c-amber)" stroke-width="2.5"/>
+      <rect id="s4TargetPill" x="406" y="4" width="136" height="20" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="s4TargetLbl" class="s4-svg-txt" x="474" y="18" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500">橙线答案 b=144 (−0.28)</text>
+
+      <!-- 当前蓝柱峰顶位置线 -->
+      <line id="s4CurPeakLine" x1="318" y1="54" x2="318" y2="184" stroke="var(--c-blue)" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <!-- 梯度拽动箭头（从当前蓝峰指向橙线） -->
+      <g id="s4PullGroup">
+        <line id="s4PullArrow" x1="322" y1="74" x2="466" y2="74" stroke="var(--c-coral)" stroke-width="2.4" marker-end="url(#arrow)"/>
+        <circle id="s4PullDot" cx="350" cy="74" r="4" fill="var(--c-coral)"/>
+        <rect id="s4PullPill" x="342" y="49" width="104" height="19" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="s4PullTxt" class="s4-svg-txt" x="394" y="62" text-anchor="middle" style="fill:var(--c-coral-text)">交叉熵梯度拽过去</text>
+      </g>
+
+      <!-- X 轴刻度 -->
+      <text class="s4-svg-txt" x="42" y="201" text-anchor="start">b=0 (−1.00 失败)</text>
+      <text class="s4-svg-txt" x="192" y="201" text-anchor="middle">b=50 (−0.75)</text>
+      <text class="s4-svg-txt" x="342" y="201" text-anchor="middle">b=100 (−0.50)</text>
+      <text class="s4-svg-txt" x="492" y="201" text-anchor="middle">b=150 (−0.25)</text>
+      <text class="s4-svg-txt" x="642" y="201" text-anchor="end">b=200 (0.00 成功)</text>
+      <text id="s4Caption" class="s4-svg-txt" x="342" y="218" text-anchor="middle" style="fill:var(--text-primary)">迭代第 0 步：当前概率峰离橙线还很远，交叉熵惩罚很大</text>
+    </svg>
+
+    <div class="s4-metrics">
+      <div class="s4-stat is-blue">
+        <div class="s4-note">当前蓝柱期望 <math><mi>𝔼</mi><mo>[</mo><mi>V</mi><mo>]</mo></math></div>
+        <strong id="s4ExpOut" class="s4-mono" style="font-size:14px">−0.540</strong>
+      </div>
+      <div class="s4-stat is-amber">
+        <div class="s4-note">目标档概率 <math><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><msup><mi>b</mi><mo>∗</mo></msup><mo>)</mo></math></div>
+        <strong id="s4TargetP" class="s4-mono" style="font-size:14px">0.0005</strong>
+      </div>
+      <div class="s4-stat is-coral">
+        <div class="s4-note">交叉熵损失 <math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><msup><mi>b</mi><mo>∗</mo></msup><mo>)</mo></math></div>
+        <strong id="s4LossOut" class="s4-mono" style="font-size:14px">7.60</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下方：左栏公式计算 + 右栏反向传播隔离（只更 φ，不动策略 π） -->
+  <div class="s4-grid2">
+    <section class="s4-card">
+      <div class="s4-hd">① 交叉熵损失与训练目标</div>
+      <div class="s4-eq">
+        <math display="block">
+          <munder><mi>min</mi><mi>φ</mi></munder>
+          <msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∈</mo><mi>D</mi></mrow></msub>
+          <mo>[</mo>
+          <munder><mo>∑</mo><mrow><msub><mi class="s4-vec">o</mi><mi>k</mi></msub><mo>∈</mo><mi>τ</mi></mrow></munder>
+          <mi>H</mi><mo>(</mo>
+          <msubsup><mi>R</mi><mi>k</mi><mi>B</mi></msubsup><mo>(</mo><mi>τ</mi><mo>)</mo>
+          <mo>,</mo>
+          <msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>∣</mo><msub><mi class="s4-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo>
+          <mo>)</mo>
+          <mo>]</mo>
+        </math>
+      </div>
+      <div class="s4-note">
+        因为第 1 步标准答案是 one-hot（只有第 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 格为 1），交叉熵化简为只看目标那一格的概率：
+      </div>
+      <div class="s4-eq">
+        <math display="block">
+          <mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi>
+          <msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>=</mo><mn id="s4Mb">144</mn><mo>∣</mo><msub><mi class="s4-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo>
+          <mo>=</mo><mo>−</mo><mi>ln</mi><mo>(</mo><mn id="s4Mp">0.0005</mn><mo>)</mo>
+          <mo>=</mo><mn id="s4Mh">7.60</mn>
+        </math>
+      </div>
+    </section>
+
+    <section class="s4-card">
+      <div class="s4-hd">② 反向传播：只更新裁判，策略全程不动</div>
+
+      <!-- 梯度流向图示 -->
+      <svg width="100%" viewBox="0 0 300 42" role="img">
+        <title>反向传播梯度流向</title>
+        <desc>交叉熵梯度只流向裁判模型参数，不流向策略模型。</desc>
+        <rect x="4" y="9" width="66" height="24" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text class="s4-svg-txt" x="37" y="25" text-anchor="middle" style="fill:var(--c-coral-text)">梯度 ∇H</text>
+
+        <path d="M72 21 L122 21" fill="none" stroke="var(--c-blue)" stroke-width="2.2" marker-end="url(#arrow)"/>
+        <circle id="s4GradDot" cx="84" cy="21" r="3.8" fill="var(--c-blue)"/>
+
+        <rect x="126" y="6" width="84" height="30" rx="6" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/>
+        <text class="s4-svg-txt" x="168" y="25" text-anchor="middle" style="fill:var(--c-blue-text);font-weight:500">更新 V (φ)</text>
+
+        <line x1="212" y1="21" x2="228" y2="21" stroke="var(--border-strong)" stroke-dasharray="3 2"/>
+        <text class="s4-svg-txt" x="220" y="15" text-anchor="middle" style="fill:var(--c-coral-text)">✕</text>
+        <rect x="230" y="6" width="66" height="30" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="s4-svg-txt" x="263" y="25" text-anchor="middle">策略 π 冻结</text>
+      </svg>
+
+      <div class="s4-target-node is-update">
+        <div class="s4-m"><strong>裁判模型 <math><mi>V</mi></math>（参数 <math><mi>φ</mi></math>）：更新中 ✓</strong></div>
+        <div class="s4-note s4-m">
+          <math><mi>φ</mi><mo>←</mo><mi>φ</mi><mo>−</mo><mi>η</mi><msub><mo>∇</mo><mi>φ</mi></msub><mi>H</mi></math>，让打分越来越准
+        </div>
+      </div>
+
+      <div class="s4-target-node is-frozen">
+        <div class="s4-m"><strong>策略模型 <math><mi>π</mi></math>（参数 <math><mi>θ</mi></math>）：全程不动 🔒</strong></div>
+        <div class="s4-note">本步只训练裁判（论文 IV-A）；等 <math><mi>V</mi></math> 训好后，再用它算优势值去改进策略。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var scene=0,progress=0,playing=true,last=0,raf=0,bars=[];
+  var stepSlider=document.getElementById("s4Step");
+  var playBtn=document.getElementById("s4Play");
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<201;i++){
+    var r=el("rect",{x:42+i*(600/201),y:184,width:2.35,height:0,fill:"var(--c-blue)"});
+    id("s4Bars").appendChild(r);
+    bars.push(r);
+  }
+
+  function getCfg(){
+    if(scene===0){
+      return {
+        initB:92,initV:"−0.54",
+        targetB:144,targetV:"−0.28",
+        initSigma:6.2,finalSigma:1.45,
+        title:'成功纠偏：把蓝柱从 <math><mn>−0.54</mn></math> 一步步拽向橙线 <math><mn>−0.28</mn></math>',
+        pullText:"交叉熵梯度右拽",
+        endNote:"收敛！蓝峰已对齐橙线 −0.28，损失降到很低"
+      };
+    }
+    return {
+      initB:130,initV:"−0.35",
+      targetB:10,targetV:"−0.95",
+      initSigma:6.5,finalSigma:1.55,
+      title:'失败预警：把乐观蓝柱从 <math><mn>−0.35</mn></math> 拽向左侧 <math><mn>−1</mn></math> 附近 (<math><mn>−0.95</mn></math>)',
+      pullText:"见危险往左端拽",
+      endNote:"收敛！学会一见危险苗头就主动把分布压低到 −1 附近"
+    };
+  }
+
+  function computeDist(s){
+    var cfg=getCfg();
+    // 缓动让中段加速移动、末段稳定收紧
+    var ease=1-Math.pow(1-s,2.1);
+    var curMu=cfg.initB+(cfg.targetB-cfg.initB)*ease;
+    var curSig=cfg.initSigma+(cfg.finalSigma-cfg.initSigma)*ease;
+    var peakH=4.5+3.2*ease;
+    var z=new Array(201),w=new Array(201),maxZ=-99,sum=0,b;
+    for(b=0;b<=200;b++){
+      var d=b-curMu;
+      var val=-3.2+peakH*Math.exp(-(d*d)/(2*curSig*curSig));
+      z[b]=val;
+      if(val>maxZ)maxZ=val;
+    }
+    for(b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}
+    var p=new Array(201),expV=0,maxP=0;
+    for(b=0;b<=200;b++){
+      p[b]=w[b]/sum;
+      expV+=p[b]*(b/200-1);
+      if(p[b]>maxP)maxP=p[b];
+    }
+    return {p:p,mu:curMu,expV:expV,maxP:maxP,cfg:cfg};
+  }
+
+  function render(){
+    var s=clamp(progress,0,1);
+    var stepInt=Math.round(s*100);
+    stepSlider.value=stepInt;
+    id("s4StepTxt").textContent="Step "+stepInt+" / 100";
+
+    var res=computeDist(s);
+    var p=res.p,cfg=res.cfg;
+    var pTarget=p[cfg.targetB];
+    var loss=-Math.log(Math.max(1e-9,pTarget));
+
+    var yMax=Math.max(0.08,res.maxP*1.16);
+    var grid=id("s4Grid");grid.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=184-136*f;
+      grid.appendChild(el("line",{x1:42,y1:y,x2:642,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:36,y:y+3,"text-anchor":"end",class:"s4-svg-txt"});
+      t.textContent=(yMax*f).toFixed(2);
+      grid.appendChild(t);
+    });
+
+    for(var b=0;b<=200;b++){
+      var h=clamp((p[b]/yMax)*136,0.4,138);
+      bars[b].setAttribute("y",(184-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===cfg.targetB?"var(--c-amber)":"var(--c-blue)");
+    }
+
+    var initX=42+(cfg.initB/200)*600;
+    var tarX=42+(cfg.targetB/200)*600;
+    var curX=42+(res.mu/200)*600;
+
+    id("s4InitLine").setAttribute("x1",initX.toFixed(1));
+    id("s4InitLine").setAttribute("x2",initX.toFixed(1));
+    id("s4InitLbl").setAttribute("x",clamp(initX,95,585).toFixed(1));
+    id("s4InitLbl").textContent="初始猜偏 ("+cfg.initV+")";
+
+    id("s4TargetLine").setAttribute("x1",tarX.toFixed(1));
+    id("s4TargetLine").setAttribute("x2",tarX.toFixed(1));
+    var pillX=clamp(tarX-68,42,642-136);
+    id("s4TargetPill").setAttribute("x",pillX.toFixed(1));
+    id("s4TargetLbl").setAttribute("x",(pillX+68).toFixed(1));
+    id("s4TargetLbl").textContent="橙线答案 b="+cfg.targetB+" ("+cfg.targetV+")";
+
+    id("s4CurPeakLine").setAttribute("x1",curX.toFixed(1));
+    id("s4CurPeakLine").setAttribute("x2",curX.toFixed(1));
+
+    var distPx=Math.abs(tarX-curX);
+    var pullGrp=id("s4PullGroup");
+    if(distPx>18){
+      pullGrp.setAttribute("opacity","1");
+      var dir=tarX>curX?1:-1;
+      var x1=curX+dir*6;
+      var x2=tarX-dir*8;
+      id("s4PullArrow").setAttribute("x1",x1.toFixed(1));
+      id("s4PullArrow").setAttribute("x2",x2.toFixed(1));
+      var midX=(x1+x2)/2;
+      var pPillX=clamp(midX-52,44,640-104);
+      id("s4PullPill").setAttribute("x",pPillX.toFixed(1));
+      id("s4PullTxt").setAttribute("x",(pPillX+52).toFixed(1));
+      id("s4PullTxt").textContent=cfg.pullText;
+    }else{
+      pullGrp.setAttribute("opacity","0");
+    }
+
+    if(stepInt===0){
+      id("s4Caption").textContent="迭代第 0 步：分布猜偏了，目标格概率极低，交叉熵惩罚很大";
+    }else if(stepInt<95){
+      id("s4Caption").textContent="反向传播第 "+stepInt+" 步：交叉熵梯度惩罚猜错区域，把蓝柱往橙线方向拽";
+    }else{
+      id("s4Caption").textContent=cfg.endNote;
+    }
+
+    var expStr=res.expV<0?"−"+Math.abs(res.expV).toFixed(3):res.expV.toFixed(3);
+    id("s4ExpOut").textContent=expStr;
+    id("s4TargetP").textContent=pTarget.toFixed(4);
+    id("s4LossOut").textContent=loss.toFixed(2);
+
+    id("s4Mb").textContent=cfg.targetB;
+    id("s4Mp").textContent=pTarget.toFixed(4);
+    id("s4Mh").textContent=loss.toFixed(2);
+  }
+
+  function applyScene(sc){
+    scene=sc;
+    id("s4Sc0").classList.toggle("primary",sc===0);
+    id("s4Sc1").classList.toggle("primary",sc===1);
+    id("s4Title").innerHTML=getCfg().title;
+    progress=0;
+    render();
+  }
+
+  function setPlaying(v){
+    playing=v;
+    playBtn.textContent=playing?"暂停迭代":"继续迭代";
+    playBtn.classList.toggle("primary",playing);
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);
+    last=now;
+    if(playing){
+      progress+=dt/4400;
+      if(progress>1.25)progress=0; // 到终点停顿约 1 秒再循环
+      render();
+    }
+
+    // 拽动箭头上的小颗粒 + 反向传播小颗粒
+    var cfg=getCfg();
+    var s=clamp(progress,0,1);
+    var ease=1-Math.pow(1-s,2.1);
+    var curX=42+((cfg.initB+(cfg.targetB-cfg.initB)*ease)/200)*600;
+    var tarX=42+(cfg.targetB/200)*600;
+    var tp=(now%850)/850;
+    if(Math.abs(tarX-curX)>18){
+      var dir=tarX>curX?1:-1;
+      var x1=curX+dir*6,x2=tarX-dir*8;
+      id("s4PullDot").setAttribute("cx",(x1+(x2-x1)*tp).toFixed(1));
+    }
+    var tg=(now%950)/950;
+    id("s4GradDot").setAttribute("cx",(74+tg*46).toFixed(1));
+
+    raf=requestAnimationFrame(loop);
+  }
+
+  stepSlider.addEventListener("input",function(){
+    setPlaying(false);
+    progress=parseInt(stepSlider.value,10)/100;
+    render();
+  });
+  playBtn.onclick=function(){
+    if(!playing&&progress>=1)progress=0;
+    setPlaying(!playing);
+  };
+  id("s4Replay").onclick=function(){
+    progress=0;
+    setPlaying(true);
+    render();
+  };
+  id("s4Sc0").onclick=function(){applyScene(0);setPlaying(true);};
+  id("s4Sc1").onclick=function(){applyScene(1);setPlaying(true);};
+
+  applyScene(0);
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    setPlaying(false);progress=0.65;render();
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_cross_entropy_explainer_latex</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 交叉熵损失数学排版图解：展示独热标签如何把 201 项求和化简为负对数单项、负对数惩罚曲线以及 Softmax 分母拔河机制。</h2>
+<style>
+.cx-wrap{max-width:780px;display:grid;gap:10px}
+.cx-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 12px;display:grid;gap:8px}
+.cx-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cx-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.cx-row input{flex:1;min-width:140px;cursor:pointer}
+.cx-hd{font-size:14px;font-weight:500}
+.cx-note{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.cx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cx-card{border:1.5px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:7px;align-content:start}
+.cx-card.is-coral{border-color:var(--c-coral-stroke)}
+.cx-card.is-teal{border-color:var(--c-teal-stroke)}
+.cx-eq{text-align:center;margin:2px 0}
+.cx-eq math{font-size:14.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.cx-vec{font-weight:500;font-style:normal}
+.cx-mono{font-family:var(--font-mono);font-size:11.5px}
+
+.cx-tbl{width:100%;border-collapse:separate;border-spacing:4px;font-size:12px}
+.cx-tbl th{font-weight:500;color:var(--text-secondary);text-align:center;padding:3px 4px}
+.cx-tbl td:first-child{text-align:left;color:var(--text-secondary);white-space:nowrap;padding-right:6px}
+.cx-cell{border:1px solid var(--border);border-radius:6px;background:var(--surface-2);padding:5px 6px;text-align:center}
+.cx-cell.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--c-amber-text);font-weight:500}
+.cx-cell.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.cx-cell.is-dim{opacity:0.75}
+
+.cx-cake{display:flex;height:28px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.cx-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.cx-seg.is-coral{background:var(--c-coral-fill);color:var(--c-coral-text);border-right:1px solid var(--c-coral-stroke)}
+.cx-seg.is-other{background:var(--surface-2);color:var(--text-secondary)}
+.cx-seg.is-amber{background:var(--c-amber);color:var(--surface-1);font-weight:500}
+
+.cx-push-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cx-push{border:1px solid var(--border);border-radius:7px;padding:6px 8px;text-align:center;font-size:12px;display:grid;gap:2px}
+.cx-push.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.cx-push.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.cx-pill{border:1px solid var(--border);border-radius:7px;background:var(--surface-2);padding:7px 9px;font-size:12px;line-height:1.5}
+
+.cx-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.cx-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.cx-two,.cx-push-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="cx-wrap">
+  <div class="cx-box">
+    <div class="cx-row">
+      <strong class="cx-hd" style="margin-right:auto">拆解交叉熵：惩罚哪一项，又如何压低错峰？</strong>
+      <button id="cxPlay" class="primary" type="button">暂停演示</button>
+      <button id="cxPre0" type="button">刚猜偏 (<math><mn>0.8</mn><mo>%</mo></math>)</button>
+      <button id="cxPre1" type="button">拔河中 (<math><mn>35</mn><mo>%</mo></math>)</button>
+      <button id="cxPre2" type="button">快猜准 (<math><mn>88</mn><mo>%</mo></math>)</button>
+    </div>
+    <div class="cx-row">
+      <span style="font-size:12.5px">拖动优化进度（更新 <math><mi>φ</mi></math>）：</span>
+      <input id="cxRange" type="range" min="0" max="28" value="0" aria-label="梯度下降优化进度">
+      <strong class="cx-mono" id="cxStepRead" style="min-width:74px;text-align:right">第 0 / 28 轮</strong>
+    </div>
+  </div>
+
+  <!-- ① 独热过滤表格：全 HTML + MathML -->
+  <section class="cx-box">
+    <div class="cx-row" style="justify-content:space-between">
+      <div class="cx-hd">① 为什么 <math><mn>201</mn></math> 项求和最后只剩一项？</div>
+      <div class="cx-eq" style="margin:0">
+        <math>
+          <mi>H</mi><mo>(</mo><mi class="cx-vec">y</mi><mo>,</mo><msub><mi class="cx-vec">p</mi><mi>φ</mi></msub><mo>)</mo>
+          <mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover>
+          <msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub>
+          <mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>144</mn></msub>
+          <mo>=</mo><mn id="cxHTop">4.77</mn>
+        </math>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="cx-tbl">
+        <thead>
+          <tr>
+            <th style="text-align:left">档位</th>
+            <th><math><mi>b</mi><mo>=</mo><mn>0</mn></math></th>
+            <th style="color:var(--c-coral-text)">错峰 <math><mi>b</mi><mo>=</mo><mn>92</mn></math></th>
+            <th style="color:var(--c-amber-text)">答案 <math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn>144</mn></math></th>
+            <th><math><mi>b</mi><mo>=</mo><mn>200</mn></math></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>标签 <math><msub><mi>y</mi><mi>b</mi></msub></math></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn></math></div></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn></math></div></td>
+            <td><div class="cx-cell is-amber"><math><mn>1</mn></math>（唯一答案）</div></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn></math></div></td>
+          </tr>
+          <tr>
+            <td>概率 <math><msub><mi>p</mi><mi>b</mi></msub></math></td>
+            <td><div class="cx-cell cx-dim"><math><mn id="cxP0">0.0014</mn></math></div></td>
+            <td><div class="cx-cell is-coral"><math><mn id="cxP92">0.7634</mn></math></div></td>
+            <td><div class="cx-cell is-amber"><math><mn id="cxP144">0.0085</mn></math></div></td>
+            <td><div class="cx-cell cx-dim"><math><mn id="cxP200">0.0014</mn></math></div></td>
+          </tr>
+          <tr>
+            <td>损失项 <math><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub></math></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn><mo>×</mo><mo>(</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>0</mn></msub><mo>)</mo><mo>=</mo><mn>0</mn></math></div></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn><mo>×</mo><mo>(</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>92</mn></msub><mo>)</mo><mo>=</mo><mn>0</mn></math></div></td>
+            <td><div class="cx-cell is-coral"><math><mo>−</mo><mn>1</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn id="cxTermP">0.0085</mn><mo>)</mo><mo>=</mo><mn id="cxTermH">4.77</mn></math></div></td>
+            <td><div class="cx-cell cx-dim"><math><mn>0</mn><mo>×</mo><mo>(</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>200</mn></msub><mo>)</mo><mo>=</mo><mn>0</mn></math></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cx-note">
+      其余 <math><mn>200</mn></math> 项乘上 <math><msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></math> 后全部消去；损失函数在数值上只取决于 <math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math>。
+    </div>
+  </section>
+
+  <!-- 下排双栏 -->
+  <div class="cx-two">
+    <!-- ② -ln p 曲线 -->
+    <section class="cx-card is-coral">
+      <div class="cx-hd">② 为什么用 <math><mo>−</mo><mi>ln</mi><mi>p</mi></math> 当惩罚？</div>
+      <svg width="100%" viewBox="0 0 330 198" role="img">
+        <title>负对数惩罚函数曲线</title>
+        <desc>展示当模型分配给正确答案的概率接近零时，负对数损失急剧上升，而概率接近 1 时损失趋近于零。</desc>
+        <rect x="46" y="20" width="52" height="136" fill="var(--c-coral-fill)" opacity="0.55"/>
+        <rect x="242" y="20" width="66" height="136" fill="var(--c-teal-fill)" opacity="0.45"/>
+        <text class="cx-svg-t" x="72" y="34" text-anchor="middle" style="fill:var(--c-coral-text)">惩罚悬崖</text>
+        <text class="cx-svg-t" x="275" y="148" text-anchor="middle" style="fill:var(--c-teal-text)">收敛区</text>
+        <line x1="46" y1="156" x2="308" y2="156" stroke="var(--border-strong)"/>
+        <line x1="46" y1="20" x2="46" y2="156" stroke="var(--border-strong)"/>
+        <line x1="46" y1="88" x2="308" y2="88" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="46" y1="43" x2="308" y2="43" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <text class="cx-svg-t" x="40" y="160" text-anchor="end">0</text>
+        <text class="cx-svg-t" x="40" y="92" text-anchor="end">3</text>
+        <text class="cx-svg-t" x="40" y="47" text-anchor="end">5</text>
+        <path id="cxCurve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.4"/>
+        <line id="cxDotV" x1="48" y1="48" x2="48" y2="156" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <line id="cxDotH" x1="46" y1="48" x2="48" y2="48" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <circle id="cxDot" cx="48" cy="48" r="5.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <rect id="cxBadge" x="62" y="36" width="134" height="22" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="cxBadgeTxt" class="cx-svg-t" x="129" y="51" text-anchor="middle" style="fill:var(--c-amber-text)">
+          <tspan class="cx-svg-m" style="fill:var(--c-amber-text)">p</tspan><tspan id="cxBdP" style="fill:var(--c-amber-text)">=0.008</tspan>
+          <tspan style="fill:var(--c-amber-text)"> → </tspan>
+          <tspan class="cx-svg-m" style="fill:var(--c-amber-text)">H</tspan><tspan id="cxBdH" style="fill:var(--c-amber-text)">=4.77</tspan>
+        </text>
+        <text class="cx-svg-t" x="46" y="173" text-anchor="start">0%</text>
+        <text class="cx-svg-t" x="177" y="173" text-anchor="middle">50%</text>
+        <text class="cx-svg-t" x="308" y="173" text-anchor="end">100%</text>
+        <text class="cx-svg-t" x="177" y="190" text-anchor="middle">
+          答案档概率 <tspan class="cx-svg-m">p</tspan><tspan class="cx-svg-m" font-size="9" dy="3">b</tspan><tspan font-size="9" dy="-5">∗</tspan>
+        </text>
+      </svg>
+      <div class="cx-eq">
+        <math>
+          <msub><mi>p</mi><mn>144</mn></msub><mo>=</mo><mn id="cxCurveP">0.0085</mn>
+          <mo>⟹</mo>
+          <mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>144</mn></msub><mo>=</mo><mn id="cxCurveH">4.77</mn>
+        </math>
+      </div>
+      <div class="cx-note">
+        概率接近 <math><mn>0</mn></math> 时 <math><mo>−</mo><mi>ln</mi><mi>p</mi></math> 陡增，产生强纠偏梯度；概率升到 <math><mn>80</mn><mo>%</mo></math> 以上后损失平滑降至接近 <math><mn>0</mn></math>。
+      </div>
+    </section>
+
+    <!-- ③ Softmax 分母拔河：全 HTML + MathML -->
+    <section class="cx-card is-teal">
+      <div class="cx-hd">③ 只看 <math><msub><mi>p</mi><mn>144</mn></msub></math>，错峰 <math><mi>b</mi><mo>=</mo><mn>92</mn></math> 怎么会掉下来？</div>
+      <div class="cx-eq">
+        <math display="block">
+          <msub><mi>p</mi><mn>144</mn></msub>
+          <mo>=</mo>
+          <mfrac>
+            <msup><mi>e</mi><msub><mi>z</mi><mn>144</mn></msub></msup>
+            <mrow>
+              <msup><mi>e</mi><msub><mi>z</mi><mn>144</mn></msub></msup>
+              <mo>+</mo><msup><mi>e</mi><msub><mi>z</mi><mn>92</mn></msub></msup>
+              <mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mn>92</mn><mo>,</mo><mn>144</mn></mrow></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup>
+            </mrow>
+          </mfrac>
+        </math>
+      </div>
+
+      <div class="cx-note">所有 <math><mn>201</mn></math> 档概率之和恒为 <math><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mn>1</mn></math>（分蛋糕）：</div>
+
+      <div class="cx-cake">
+        <div id="cxSeg92" class="cx-seg is-coral" style="width:76.3%"></div>
+        <div id="cxSegOther" class="cx-seg is-other" style="width:22.8%"></div>
+        <div id="cxSeg144" class="cx-seg is-amber" style="width:0.9%"></div>
+      </div>
+
+      <div class="cx-row" style="justify-content:space-between;font-size:11.5px">
+        <span style="color:var(--c-coral-text)">错峰 <math><msub><mi>p</mi><mn>92</mn></msub><mo>=</mo><mn id="cxCake92">76.3</mn><mo>%</mo></math></span>
+        <span style="color:var(--text-secondary)">其余 <math><mn>199</mn></math> 档 <math><mn id="cxCakeOther">22.8</mn><mo>%</mo></math></span>
+        <span style="color:var(--c-amber-text)">答案 <math><msub><mi>p</mi><mn>144</mn></msub><mo>=</mo><mn id="cxCake144">0.85</mn><mo>%</mo></math></span>
+      </div>
+
+      <div class="cx-push-grid">
+        <div class="cx-push is-coral">
+          <span>压低分母中的 <math><msub><mi>z</mi><mn>92</mn></msub></math></span>
+          <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mn>92</mn></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mn>92</mn></msub><mo>−</mo><mn>0</mn><mo>=</mo><mo>+</mo><mn id="cxG92">0.763</mn></math>
+        </div>
+        <div class="cx-push is-teal">
+          <span>拉高分子中的 <math><msub><mi>z</mi><mn>144</mn></msub></math></span>
+          <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mn>144</mn></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mn>144</mn></msub><mo>−</mo><mn>1</mn><mo>=</mo><mo>−</mo><mn id="cxG144">0.992</mn></math>
+        </div>
+      </div>
+
+      <div class="cx-pill">
+        想把 <math><msub><mi>p</mi><mn>144</mn></msub></math> 变大，梯度 <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math> 同时作用在两头：把分子 <math><msub><mi>z</mi><mn>144</mn></msub></math> 往上推，并把分母里抢份额的 <math><msub><mi>z</mi><mn>92</mn></msub></math> 往下压。
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STEPS=28,lr=0.45,s=0,playing=true,acc=0,last=0,raf=0,traj=[];
+  var z92=2.5,z144=-2.0,zOther=-4.0;
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+  for(var i=0;i<=STEPS;i++){
+    var e92=Math.exp(z92),e144=Math.exp(z144),eOne=Math.exp(zOther),eSumOther=199*eOne;
+    var Z=e92+e144+eSumOther;
+    var p92=e92/Z,p144=e144/Z,pOne=eOne/Z,pOtherSum=eSumOther/Z;
+    var H=-Math.log(Math.max(1e-9,p144));
+    traj.push({p92:p92,p144:p144,pOne:pOne,pOtherSum:pOtherSum,H:H});
+    z92-=lr*p92;
+    z144-=lr*(p144-1);
+    zOther-=lr*pOne;
+  }
+
+  var pts=[];
+  for(var k=1;k<=120;k++){
+    var pv=k/120,hv=Math.min(6,-Math.log(pv));
+    pts.push((k===1?"M":"L")+(46+pv*262).toFixed(1)+" "+(156-(hv/6)*136).toFixed(1));
+  }
+  id("cxCurve").setAttribute("d",pts.join(" "));
+
+  function render(){
+    s=clamp(s,0,STEPS);
+    var st=traj[s];
+    id("cxRange").value=s;
+    id("cxStepRead").textContent="第 "+s+" / "+STEPS+" 轮";
+
+    id("cxHTop").textContent=st.H.toFixed(2);
+    id("cxP0").textContent=st.pOne.toFixed(4);
+    id("cxP92").textContent=st.p92.toFixed(4);
+    id("cxP144").textContent=st.p144.toFixed(4);
+    id("cxP200").textContent=st.pOne.toFixed(4);
+    id("cxTermP").textContent=st.p144.toFixed(4);
+    id("cxTermH").textContent=st.H.toFixed(2);
+
+    var hClamped=clamp(st.H,0,6);
+    var dx=46+st.p144*262,dy=156-(hClamped/6)*136;
+    id("cxDot").setAttribute("cx",dx.toFixed(1));
+    id("cxDot").setAttribute("cy",dy.toFixed(1));
+    id("cxDotV").setAttribute("x1",dx.toFixed(1));id("cxDotV").setAttribute("x2",dx.toFixed(1));id("cxDotV").setAttribute("y1",dy.toFixed(1));
+    id("cxDotH").setAttribute("x2",dx.toFixed(1));id("cxDotH").setAttribute("y1",dy.toFixed(1));id("cxDotH").setAttribute("y2",dy.toFixed(1));
+    var bx=clamp(dx+10,54,170),by=clamp(dy-14,24,124);
+    id("cxBadge").setAttribute("x",bx.toFixed(1));id("cxBadge").setAttribute("y",by.toFixed(1));
+    id("cxBadgeTxt").setAttribute("x",(bx+67).toFixed(1));id("cxBadgeTxt").setAttribute("y",(by+15).toFixed(1));
+    id("cxBdP").textContent="="+st.p144.toFixed(3);
+    id("cxBdH").textContent="="+st.H.toFixed(2);
+    id("cxCurveP").textContent=st.p144.toFixed(4);
+    id("cxCurveH").textContent=st.H.toFixed(2);
+
+    var p92Pct=st.p92*100,pOtherPct=st.pOtherSum*100,p144Pct=st.p144*100;
+    id("cxSeg92").style.width=p92Pct.toFixed(2)+"%";
+    id("cxSegOther").style.width=pOtherPct.toFixed(2)+"%";
+    id("cxSeg144").style.width=p144Pct.toFixed(2)+"%";
+    id("cxSeg92").textContent=p92Pct>22?(p92Pct.toFixed(1)+"%"):"";
+    id("cxSeg144").textContent=p144Pct>16?(p144Pct.toFixed(1)+"%"):"";
+
+    id("cxCake92").textContent=p92Pct.toFixed(1);
+    id("cxCakeOther").textContent=pOtherPct.toFixed(1);
+    id("cxCake144").textContent=p144Pct.toFixed(2);
+    id("cxG92").textContent=st.p92.toFixed(3);
+    id("cxG144").textContent=(1-st.p144).toFixed(3);
+  }
+
+  function setPlay(v){
+    playing=v;
+    id("cxPlay").textContent=playing?"暂停演示":"继续演示";
+    id("cxPlay").classList.toggle("primary",playing);
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);
+    last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=180){
+        acc-=180;s++;
+        if(s>STEPS+7)s=0;
+        if(s<=STEPS)render();
+      }
+    }
+    raf=requestAnimationFrame(loop);
+  }
+
+  id("cxRange").addEventListener("input",function(){setPlay(false);s=parseInt(id("cxRange").value,10);render();});
+  id("cxPlay").onclick=function(){if(!playing&&s>=STEPS)s=0;setPlay(!playing);};
+  id("cxPre0").onclick=function(){setPlay(false);s=0;render();};
+  id("cxPre1").onclick=function(){setPlay(false);s=8;render();};
+  id("cxPre2").onclick=function(){setPlay(false);s=24;render();};
+
+  render();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    setPlay(false);s=8;render();
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

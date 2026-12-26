@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step3_merged_pipeline</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第三步合并优化版：将 201 路分类头与原始 logits 波形整合为同一卡片，去掉冗余回折线，经 Softmax 桥接进入全宽 201 档概率分布直方图。</h2>
+<style>
+.m3-wrap{max-width:720px;display:grid;gap:10px}
+.m3-box{border:1px solid var(--border);border-radius:11px;background:var(--surface-1);padding:10px 12px}
+.m3-ctrl{display:grid;gap:8px}
+.m3-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.m3-row button{cursor:pointer;font-size:12px;padding:5px 9px}
+.m3-row input{flex:1;min-width:140px;cursor:pointer}
+.m3-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.m3-m{font-size:13.5px}
+.m3-eq{text-align:center;margin:4px 0}
+.m3-eq math{font-size:14.5px}
+.m3-vec{font-weight:700;font-style:normal}
+.m3-mono{font-family:var(--font-mono);font-size:11px}
+
+.m3-top{display:grid;grid-template-columns:1fr 24px 0.98fr 24px 1.18fr;align-items:stretch}
+.m3-card{border:1.5px solid var(--border);border-radius:11px;background:var(--surface-1);padding:10px;display:grid;gap:6px;align-content:start;transition:opacity .25s ease,border-color .25s ease}
+.m3-card.is-teal{border-color:var(--c-teal-stroke)}
+.m3-card.is-purple{border-color:var(--c-purple-stroke)}
+.m3-card.is-active{outline:2px solid var(--accent)}
+.m3-card.is-dim{opacity:.55}
+.m3-hd{font-size:13.5px;font-weight:500;text-align:center}
+.m3-sub{font-size:11.5px;color:var(--text-secondary);text-align:center}
+.m3-cams{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.m3-cam{border:1px solid var(--border);border-radius:6px;background:var(--surface-2);padding:4px 2px;display:grid;justify-items:center;gap:2px}
+.m3-pill{border:1px solid var(--border);border-radius:6px;background:var(--surface-2);padding:5px 6px;text-align:center}
+.m3-layer{border:1px solid var(--c-purple-stroke);border-radius:6px;background:var(--c-purple-fill);padding:4px 6px;font-size:11px;text-align:center}
+.m3-dash{border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2);padding:5px 6px;font-size:11px;color:var(--text-secondary);text-align:center;line-height:1.35}
+.m3-coral{border:1px solid var(--c-coral-stroke);border-radius:6px;background:var(--c-coral-fill);color:var(--c-coral-text);padding:4px 6px;font-size:11px;text-align:center;line-height:1.35}
+.m3-logit-box{border:1px solid var(--border);border-radius:7px;background:var(--surface-2);padding:5px 6px;display:grid;gap:3px}
+
+.m3-conn-h{display:flex;align-items:center;justify-content:center}
+.m3-bridge{position:relative;height:46px}
+.m3-bridge svg{width:100%;height:46px;display:block}
+.m3-bridge-pill{position:absolute;left:66.5%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--c-teal-stroke);border-radius:999px;background:var(--c-teal-fill);color:var(--c-teal-text);padding:3px 11px;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.m3-bridge-mob{display:none;text-align:center;font-size:12px;color:var(--c-teal-text)}
+
+.m3-bot-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.m3-svg-text{font-family:var(--font-sans);fill:var(--text-secondary);font-size:10px}
+@media(max-width:640px){
+  .m3-top{grid-template-columns:1fr;gap:8px}
+  .m3-conn-h,.m3-bridge{display:none}
+  .m3-bridge-mob{display:block}
+}
+</style>
+
+<div class="m3-wrap">
+  <div class="m3-box m3-ctrl">
+    <div class="m3-row">
+      <strong id="m3Title" class="m3-m" style="margin-right:auto;font-size:13px">
+        1/4 · 单帧观测 <math><mo>(</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math> 进入模型
+      </strong>
+      <button id="m3Play" class="primary" type="button">暂停动画</button>
+    </div>
+    <div class="m3-row">
+      <button class="m3-st primary" data-s="0" type="button">1 输入</button>
+      <button class="m3-st" data-s="1" type="button">2 670M 模型</button>
+      <button class="m3-st" data-s="2" type="button">3 分类头 &amp; Logits</button>
+      <button class="m3-st" data-s="3" type="button">4 Softmax 分布</button>
+      <span style="margin-left:auto;font-size:12px;color:var(--text-secondary)">场景：</span>
+      <button id="m3Sc0" type="button">刚放空杯</button>
+      <button id="m3Sc1" class="primary" type="button">萃取过半</button>
+      <button id="m3Sc2" type="button">杯倾 12°</button>
+    </div>
+    <div class="m3-row">
+      <span style="font-size:12.5px;font-weight:500">分布分散度（不确定度 <math><mi>σ</mi></math>）：</span>
+      <input id="m3Spread" type="range" min="1.6" max="12" step="0.2" value="3.2" aria-label="调整分布分散度">
+      <span class="m3-m" style="min-width:78px;text-align:right"><math><mi>σ</mi><mo>=</mo><mn id="m3SpreadNum">3.2</mn></math> 格</span>
+    </div>
+  </div>
+
+  <!-- 第一排：① 输入 -> ② 模型 -> ③ 201路分类头（内嵌实时 logits 波形） -->
+  <div class="m3-top">
+    <section id="m3Box0" class="m3-card is-teal is-active">
+      <div class="m3-hd m3-m">① 输入 <math><mo>(</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math></div>
+      <div class="m3-cams">
+        <div class="m3-cam">
+          <svg width="42" height="36" viewBox="0 0 42 36" role="img">
+            <title>全局相机图</title><desc>第 k 步全局视角中的杯子液位示意图。</desc>
+            <line x1="6" y1="31" x2="36" y2="31" stroke="var(--border-strong)"/>
+            <g id="m3Cup1"><path d="M13 10 L29 10 L27 30 L15 30 Z" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/><rect id="m3Liq1" x="15" y="19" width="12" height="10" fill="var(--c-amber)"/></g>
+          </svg>
+          <span class="m3-m"><math><msubsup><mi class="m3-vec">X</mi><mi>k</mi><mn>1</mn></msubsup></math></span>
+        </div>
+        <div class="m3-cam">
+          <svg width="42" height="36" viewBox="0 0 42 36" role="img">
+            <title>左手腕相机图</title><desc>第 k 步左手腕视角中的咖啡粉压平示意图。</desc>
+            <circle cx="21" cy="18" r="11" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/>
+            <path id="m3Pow" d="M13 18 L29 18" stroke="var(--c-teal)" stroke-width="2"/>
+          </svg>
+          <span class="m3-m"><math><msubsup><mi class="m3-vec">X</mi><mi>k</mi><mn>2</mn></msubsup></math></span>
+        </div>
+        <div class="m3-cam">
+          <svg width="42" height="36" viewBox="0 0 42 36" role="img">
+            <title>右手腕相机图</title><desc>第 k 步右手腕视角对准杯口示意图。</desc>
+            <g id="m3Cup3"><path d="M12 9 L30 9 L27 29 L15 29 Z" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/><rect id="m3Liq3" x="15" y="18" width="12" height="10" fill="var(--c-amber)"/></g>
+          </svg>
+          <span class="m3-m"><math><msubsup><mi class="m3-vec">X</mi><mi>k</mi><mn>3</mn></msubsup></math></span>
+        </div>
+      </div>
+      <div class="m3-pill m3-m">
+        <math><msub><mi class="m3-vec">q</mi><mi>k</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mn>14</mn></msup></math>：<span id="m3QVal" class="m3-mono">[0.18, -0.62, …, 0.90]</span>
+      </div>
+      <div class="m3-pill m3-m">
+        <math><mi>ℓ</mi></math>：<span class="m3-mono">"make espresso"</span>
+        <div id="m3SceneNote" style="font-size:11px;color:var(--c-teal-text);margin-top:2px">液位 55% · 粉平杯稳</div>
+      </div>
+    </section>
+
+    <div class="m3-conn-h">
+      <svg width="24" height="40" viewBox="0 0 24 40" role="img">
+        <title>数据流入模型</title><desc>观测与指令流向 670M Gemma 3 模型。</desc>
+        <line x1="2" y1="20" x2="19" y2="20" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+        <circle id="m3Dot1a" cx="6" cy="14" r="3" fill="var(--c-teal)"/>
+        <circle id="m3Dot1b" cx="12" cy="26" r="3" fill="var(--c-purple)"/>
+      </svg>
+    </div>
+
+    <section id="m3Box1" class="m3-card is-purple">
+      <div class="m3-hd m3-m">② 独立裁判模型 <math><mi>V</mi></math></div>
+      <div class="m3-sub">670M 参数 Gemma 3 VLM</div>
+      <div id="m3L1" class="m3-layer">视觉编码器 + 状态对齐</div>
+      <div id="m3L2" class="m3-layer">多模态 Transformer 层</div>
+      <div id="m3L3" class="m3-layer m3-m">隐向量 <math><msub><mi class="m3-vec">h</mi><mi>φ</mi></msub><mo>(</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math></div>
+      <div class="m3-dash">仅训练时：混入少量网页图文协同训练，防止小数据集过拟合</div>
+    </section>
+
+    <div class="m3-conn-h">
+      <svg width="24" height="40" viewBox="0 0 24 40" role="img">
+        <title>隐向量流入分类头</title><desc>模型隐向量送入 201 路分类头。</desc>
+        <line x1="2" y1="20" x2="19" y2="20" stroke="var(--c-purple)" stroke-width="2" marker-end="url(#arrow)"/>
+        <circle id="m3Dot2" cx="8" cy="20" r="3.5" fill="var(--c-purple)"/>
+      </svg>
+    </div>
+
+    <!-- 合并后的 ③：201 路分类头 + 原始 logits 实时波形 -->
+    <section id="m3Box2" class="m3-card is-purple">
+      <div class="m3-hd">③ 201 路分类头 → 原始 logits</div>
+      <div style="display:flex;align-items:center;gap:6px;justify-content:center">
+        <svg width="62" height="46" viewBox="0 0 62 46" role="img">
+          <title>201 路扇出结构</title><desc>一个隐向量扇出为 201 个原始 logits 输出。</desc>
+          <g stroke="var(--c-purple-stroke)" stroke-width="1.2">
+            <line x1="8" y1="23" x2="52" y2="5"/><line x1="8" y1="23" x2="52" y2="14"/><line x1="8" y1="23" x2="52" y2="23"/>
+            <line x1="8" y1="23" x2="52" y2="32"/><line x1="8" y1="23" x2="52" y2="41"/>
+          </g>
+          <circle cx="8" cy="23" r="4" fill="var(--c-purple)"/>
+          <g fill="var(--c-purple)">
+            <circle cx="52" cy="5" r="2.2"/><circle cx="52" cy="14" r="2.2"/><circle cx="52" cy="23" r="2.2"/>
+            <circle cx="52" cy="32" r="2.2"/><circle cx="52" cy="41" r="2.2"/>
+          </g>
+        </svg>
+        <div class="m3-m" style="font-size:12.5px">
+          <math><mi class="m3-vec">z</mi><mo>=</mo><mo>[</mo><msub><mi>z</mi><mn>0</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>z</mi><mn>200</mn></msub><mo>]</mo><mo>∈</mo><msup><mi>ℝ</mi><mn>201</mn></msup></math>
+          <div class="m3-sub">可正可负，<math><mo>∑</mo><msub><mi>z</mi><mi>b</mi></msub><mo>≠</mo><mn>1</mn></math></div>
+        </div>
+      </div>
+
+      <div class="m3-logit-box">
+        <svg width="100%" viewBox="0 0 210 92" role="img">
+          <title>原始 logits 实时波形</title><desc>展示 201 路分类头直接输出的未归一化 logits 分数。</desc>
+          <line x1="24" y1="54" x2="200" y2="54" stroke="var(--border-strong)"/>
+          <line x1="24" y1="12" x2="200" y2="12" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="24" y1="78" x2="200" y2="78" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <text class="m3-svg-text" x="20" y="15" text-anchor="end">+6</text>
+          <text class="m3-svg-text" x="20" y="57" text-anchor="end">0</text>
+          <text class="m3-svg-text" x="20" y="81" text-anchor="end">−4</text>
+          <path id="m3LogitArea" d="" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.5"/>
+          <line id="m3LogitProbe" x1="150" y1="10" x2="150" y2="80" stroke="var(--c-amber)" stroke-dasharray="3 3"/>
+          <text class="m3-svg-text" x="24" y="89" text-anchor="start">0</text>
+          <text class="m3-svg-text" x="112" y="89" text-anchor="middle">100</text>
+          <text class="m3-svg-text" x="200" y="89" text-anchor="end">200</text>
+        </svg>
+        <div class="m3-m" style="display:flex;justify-content:space-between;font-size:12px;padding:0 2px">
+          <span>未归一化得分</span>
+          <math><msub><mi>z</mi><mn id="m3LogitIdx">144</mn></msub><mo>=</mo><mn id="m3LogitVal">+6.00</mn></math>
+        </div>
+      </div>
+
+      <div class="m3-coral m3-m">✕ 不直接回归单个小数 <math><mover><mi>v</mi><mo>^</mo></mover></math></div>
+    </section>
+  </div>
+
+  <!-- Softmax 连接桥（由 ③ 直接流向全宽 ④） -->
+  <div class="m3-bridge">
+    <svg viewBox="0 0 680 46" preserveAspectRatio="none" role="img">
+      <title>Softmax 转换桥</title><desc>分类头的 201 个 logits 经 Softmax 归一化后送入概率分布图。</desc>
+      <path d="M566 0 L566 23 L340 23 L340 42" fill="none" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle id="m3DotBridge" cx="566" cy="12" r="4" fill="var(--c-teal)"/>
+    </svg>
+    <div class="m3-bridge-pill m3-m">
+      <strong>Softmax</strong>
+      <math><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>b</mi></msub></msup><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></msubsup><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math>
+    </div>
+  </div>
+  <div class="m3-bridge-mob m3-m">
+    ↓ Softmax：<math><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>b</mi></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z_j</mi></msub></msup></mrow></mfrac></math> ↓
+  </div>
+
+  <!-- 第二排：全宽 ④ 201 档概率分布 -->
+  <section id="m3Box3" class="m3-card is-teal">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div class="m3-hd m3-m">④ 201 档概率分布 <math><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>∣</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>∈</mo><msub><mi>Δ</mi><mn>201</mn></msub></math></div>
+      <div class="m3-m" style="display:flex;gap:14px;font-size:12.5px">
+        <span style="color:var(--c-teal-text)"><math><msub><mi>p</mi><mi>b</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"></mspace><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mn>1</mn></math></span>
+        <span style="color:var(--c-coral-text)">期望 <math><mi>𝔼</mi><mo>[</mo><mi>V</mi><mo>]</mo><mo>=</mo><mn id="m3ExpVal">−0.28</mn></math></span>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 660 184" role="img">
+      <title>201 档 Softmax 概率分布直方图</title><desc>横轴为第 0 至 200 档，纵轴为 Softmax 概率，支持悬停逐格检查。</desc>
+      <g id="m3Grid"></g>
+      <line x1="42" y1="146" x2="642" y2="146" stroke="var(--border-strong)"/>
+      <line x1="42" y1="22" x2="42" y2="146" stroke="var(--border-strong)"/>
+      <g id="m3Bars"></g>
+      <line id="m3ExpLine" x1="474" y1="22" x2="474" y2="146" stroke="var(--c-coral)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line id="m3HoverLine" x1="474" y1="22" x2="474" y2="146" stroke="var(--c-amber)" stroke-width="1.6"/>
+      <rect id="m3HoverPill" x="404" y="25" width="140" height="20" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="m3HoverTxt" class="m3-svg-text" x="474" y="39" text-anchor="middle" style="fill:var(--c-amber-text);font-family:var(--font-mono);font-size:11px">b=144, p=0.1247</text>
+
+      <text class="m3-svg-text" x="42" y="164" text-anchor="start">b=0 (−1.00 极差)</text>
+      <text class="m3-svg-text" x="192" y="164" text-anchor="middle">b=50 (−0.75)</text>
+      <text class="m3-svg-text" x="342" y="164" text-anchor="middle">b=100 (−0.50)</text>
+      <text class="m3-svg-text" x="492" y="164" text-anchor="middle">b=150 (−0.25)</text>
+      <text class="m3-svg-text" x="642" y="164" text-anchor="end">b=200 (0.00 完成)</text>
+      <rect id="m3Hit" x="42" y="22" width="600" height="128" fill="transparent" style="cursor:crosshair"/>
+    </svg>
+
+    <div id="m3Insight" class="m3-note" style="text-align:center">悬停柱状图可逐格查看：当前线索明确，概率集中在 b=144（v=−0.280）。</div>
+  </section>
+
+  <!-- 底部正式公式解说卡片 -->
+  <div class="m3-bot-cards">
+    <div class="m3-box">
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px">Softmax 逐档代入（当前选中档 <math><mi>b</mi><mo>=</mo><mn id="m3Mb0">144</mn></math>）</div>
+      <div class="m3-eq">
+        <math display="block">
+          <msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>=</mo><mn id="m3Mb1">144</mn><mo>∣</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac>
+            <msup><mi>e</mi><mn id="m3Mz1">6.00</mn></msup>
+            <mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow>
+          </mfrac>
+          <mo>=</mo>
+          <mn id="m3Mp1">0.1247</mn>
+        </math>
+      </div>
+      <div class="m3-note m3-m">对应进度值：<math><mi>v</mi><mo>(</mo><mn id="m3Mb2">144</mn><mo>)</mo><mo>=</mo><mfrac><mn id="m3Mb3">144</mn><mn>200</mn></mfrac><mo>−</mo><mn>1</mn><mo>=</mo><mn id="m3Mv1">−0.280</mn></math></div>
+    </div>
+    <div class="m3-box">
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px">为什么输出 <math><msub><mi>Δ</mi><mn>201</mn></msub></math> 而不是回归 1 个数？</div>
+      <div class="m3-note">点上方<b>「杯倾 12°」</b>可以看到：当出现失败苗头时，③ 的原始 logits 与 ④ 的概率分布会同步出现<b>左端低分峰（打翻）</b>与<b>中间峰（救回）</b>，保留完整风险信号。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var stage=0,scene=1,spread=3.2,playing=true,last=0,acc=0,raf=0,hoverBin=-1;
+  var curZ=new Array(201),tarZ=new Array(201),curP=new Array(201),tarP=new Array(201);
+  var bars=[],stageBtns=document.querySelectorAll(".m3-st");
+  var scBtns=[document.getElementById("m3Sc0"),document.getElementById("m3Sc1"),document.getElementById("m3Sc2")];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<201;i++){
+    curZ[i]=0;tarZ[i]=0;curP[i]=1/201;tarP[i]=1/201;
+    var r=el("rect",{x:42+i*(600/201),y:146,width:2.35,height:0,fill:"var(--c-teal)"});
+    id("m3Bars").appendChild(r);
+    bars.push(r);
+  }
+
+  function computeTarget(){
+    var b,maxZ=-999,sum=0,w=new Array(201);
+    for(b=0;b<=200;b++){
+      var z=-3.8;
+      if(scene===0){var d0=b-24;z=5.6-(d0*d0)/(2*spread*spread*1.3)-0.01*b;}
+      else if(scene===1){var d1=b-144;z=6.0-(d1*d1)/(2*spread*spread);}
+      else{var dA=b-92,dB=b-16,sA=spread*1.45,sB=Math.max(2.2,spread*0.95);var eA=Math.exp(-(dA*dA)/(2*sA*sA)),eB=0.72*Math.exp(-(dB*dB)/(2*sB*sB));z=-3.6+9.1*Math.max(eA,eB)+1.1*Math.min(eA,eB);}
+      tarZ[b]=clamp(z,-4.0,6.2);
+      if(tarZ[b]>maxZ)maxZ=tarZ[b];
+    }
+    for(b=0;b<=200;b++){w[b]=Math.exp(tarZ[b]-maxZ);sum+=w[b];}
+    for(b=0;b<=200;b++){tarP[b]=w[b]/sum;}
+  }
+
+  function updateSceneUI(){
+    for(var i=0;i<3;i++)scBtns[i].classList.toggle("primary",i===scene);
+    if(scene===0){
+      id("m3Liq1").setAttribute("y",29);id("m3Liq1").setAttribute("height",0);
+      id("m3Liq3").setAttribute("y",28);id("m3Liq3").setAttribute("height",0);
+      id("m3Cup1").setAttribute("transform","rotate(0 21 20)");
+      id("m3Cup3").setAttribute("transform","rotate(0 21 19)");
+      id("m3Pow").setAttribute("d","M13 18 L29 18");
+      id("m3QVal").textContent="[0.05, -0.80, …, 0.25]";
+      id("m3SceneNote").textContent="空杯刚放好 · 初期";
+      id("m3SceneNote").style.color="var(--c-teal-text)";
+      id("m3Insight").textContent="刚开局剩余步数多，概率集中于左端低分档。";
+    }else if(scene===1){
+      id("m3Liq1").setAttribute("y",19);id("m3Liq1").setAttribute("height",10);
+      id("m3Liq3").setAttribute("y",18);id("m3Liq3").setAttribute("height",10);
+      id("m3Cup1").setAttribute("transform","rotate(0 21 20)");
+      id("m3Cup3").setAttribute("transform","rotate(0 21 19)");
+      id("m3Pow").setAttribute("d","M13 18 L29 18");
+      id("m3QVal").textContent="[0.18, -0.62, …, 0.90]";
+      id("m3SceneNote").textContent="液位 55% · 粉平杯稳";
+      id("m3SceneNote").style.color="var(--c-teal-text)";
+      id("m3Insight").textContent="悬停柱状图可逐格查看：当前线索明确，概率集中于峰顶。";
+    }else{
+      id("m3Liq1").setAttribute("y",22);id("m3Liq1").setAttribute("height",7);
+      id("m3Liq3").setAttribute("y",21);id("m3Liq3").setAttribute("height",7);
+      id("m3Cup1").setAttribute("transform","rotate(-13 21 20)");
+      id("m3Cup3").setAttribute("transform","rotate(-13 21 19)");
+      id("m3Pow").setAttribute("d","M13 15 Q21 23 29 16");
+      id("m3QVal").textContent="[0.41, 0.25, …, 0.35]";
+      id("m3SceneNote").textContent="杯倾 12° · 存在危险";
+      id("m3SceneNote").style.color="var(--c-coral-text)";
+      id("m3Insight").textContent="出现双峰预警：可能救回（右峰）也可能打翻（左红峰）！";
+    }
+  }
+
+  function setStage(s){
+    stage=s;
+    for(var i=0;i<4;i++)stageBtns[i].classList.toggle("primary",i===s);
+    var titles=[
+      '1/4 · 单帧观测 <math><mo>(</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math> 进入模型',
+      '2/4 · 独立 670M Gemma 3 提取隐向量 <math><msub><mi class="m3-vec">h</mi><mi>φ</mi></msub></math>',
+      '3/4 · 201 路分类头输出原始分数 <math><mi class="m3-vec">z</mi><mo>∈</mo><msup><mi>ℝ</mi><mn>201</mn></msup></math>',
+      '4/4 · Softmax 转为 201 档分布 <math><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>∣</mo><msub><mi class="m3-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>∈</mo><msub><mi>Δ</mi><mn>201</mn></msub></math>'
+    ];
+    id("m3Title").innerHTML=titles[s];
+    id("m3Box0").classList.toggle("is-active",s===0);id("m3Box0").classList.toggle("is-dim",s!==0);
+    id("m3Box1").classList.toggle("is-active",s===1);id("m3Box1").classList.toggle("is-dim",s!==1);
+    id("m3Box2").classList.toggle("is-active",s===2);id("m3Box2").classList.toggle("is-dim",s!==2);
+    id("m3Box3").classList.toggle("is-active",s===3);id("m3Box3").classList.toggle("is-dim",s<2);
+  }
+
+  function renderCharts(){
+    var maxP=0,peakB=0,expV=0,b;
+    for(b=0;b<=200;b++){
+      if(curP[b]>maxP){maxP=curP[b];peakB=b;}
+      expV+=curP[b]*(b/200-1);
+    }
+    var yMax=Math.max(0.06,maxP*1.16);
+    var grid=id("m3Grid");grid.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=146-116*f;
+      grid.appendChild(el("line",{x1:42,y1:y,x2:642,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:36,y:y+3,"text-anchor":"end",class:"m3-svg-text"});
+      t.textContent=(yMax*f).toFixed(2);
+      grid.appendChild(t);
+    });
+
+    var inspectB=(hoverBin>=0&&hoverBin<=200)?hoverBin:peakB;
+    for(b=0;b<=200;b++){
+      var h=clamp((curP[b]/yMax)*116,0.4,118);
+      bars[b].setAttribute("y",(146-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===inspectB?"var(--c-amber)":(scene===2&&b<35?"var(--c-coral)":"var(--c-teal)"));
+    }
+
+    var pts=["M24 54"];
+    for(b=0;b<=200;b+=2){
+      var lx=24+(b/200)*176;
+      var ly=54-(curZ[b]>=0?(curZ[b]/6)*42:(curZ[b]/4)*24);
+      pts.push("L"+lx.toFixed(1)+" "+ly.toFixed(1));
+    }
+    pts.push("L200 54 Z");
+    id("m3LogitArea").setAttribute("d",pts.join(" "));
+    var pLX=24+(inspectB/200)*176;
+    id("m3LogitProbe").setAttribute("x1",pLX.toFixed(1));
+    id("m3LogitProbe").setAttribute("x2",pLX.toFixed(1));
+    id("m3LogitIdx").textContent=inspectB;
+    id("m3LogitVal").textContent=(curZ[inspectB]>=0?"+":"−")+Math.abs(curZ[inspectB]).toFixed(2);
+
+    var expX=42+((expV+1)*200/200)*600;
+    id("m3ExpLine").setAttribute("x1",expX.toFixed(1));
+    id("m3ExpLine").setAttribute("x2",expX.toFixed(1));
+    id("m3ExpVal").textContent=(expV<0?"−"+Math.abs(expV).toFixed(2):expV.toFixed(2));
+
+    var hx=42+(inspectB/200)*600;
+    id("m3HoverLine").setAttribute("x1",hx.toFixed(1));
+    id("m3HoverLine").setAttribute("x2",hx.toFixed(1));
+    var px=clamp(hx-70,42,642-140);
+    id("m3HoverPill").setAttribute("x",px.toFixed(1));
+    id("m3HoverTxt").setAttribute("x",(px+70).toFixed(1));
+    id("m3HoverTxt").textContent="b="+inspectB+", p="+curP[inspectB].toFixed(4);
+
+    var vVal=inspectB/200-1;
+    id("m3Mb0").textContent=inspectB;
+    id("m3Mb1").textContent=inspectB;
+    id("m3Mb2").textContent=inspectB;
+    id("m3Mb3").textContent=inspectB;
+    id("m3Mz1").textContent=(curZ[inspectB]>=0?"":"−")+Math.abs(curZ[inspectB]).toFixed(2);
+    id("m3Mp1").textContent=curP[inspectB].toFixed(4);
+    id("m3Mv1").textContent=(vVal<0?"−"+Math.abs(vVal).toFixed(3):vVal.toFixed(3));
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);
+    last=now;
+    if(playing){acc+=dt;if(acc>=2200){acc=0;setStage((stage+1)%4);}}
+
+    var t1=(now%1100)/1100;
+    id("m3Dot1a").setAttribute("cx",(4+t1*14).toFixed(1));
+    id("m3Dot1b").setAttribute("cx",(4+((t1+0.45)%1)*14).toFixed(1));
+    id("m3Dot2").setAttribute("cx",(4+t1*14).toFixed(1));
+
+    var tb=(now%1200)/1200;
+    var bx=566,by=0;
+    if(tb<0.2){bx=566;by=(tb/0.2)*23;}
+    else if(tb<0.75){bx=566-((tb-0.2)/0.55)*(566-340);by=23;}
+    else{bx=340;by=23+((tb-0.75)/0.25)*16;}
+    id("m3DotBridge").setAttribute("cx",bx.toFixed(1));
+    id("m3DotBridge").setAttribute("cy",by.toFixed(1));
+
+    var p1=stage===1?(0.55+0.45*Math.sin(now/220)):0.8;
+    var p2=stage===1?(0.55+0.45*Math.sin(now/220+1.1)):0.8;
+    var p3=stage===1?(0.55+0.45*Math.sin(now/220+2.2)):0.8;
+    id("m3L1").style.opacity=p1.toFixed(2);
+    id("m3L2").style.opacity=p2.toFixed(2);
+    id("m3L3").style.opacity=p3.toFixed(2);
+
+    var alpha=clamp(dt/95,0.08,0.45);
+    for(var b=0;b<=200;b++){
+      curZ[b]+=(tarZ[b]-curZ[b])*alpha;
+      curP[b]+=(tarP[b]-curP[b])*alpha;
+    }
+    renderCharts();
+    raf=requestAnimationFrame(loop);
+  }
+
+  stageBtns.forEach(function(btn){
+    btn.onclick=function(){
+      playing=false;id("m3Play").textContent="播放动画";id("m3Play").classList.remove("primary");
+      setStage(parseInt(btn.getAttribute("data-s"),10));
+    };
+  });
+  id("m3Play").onclick=function(){
+    playing=!playing;id("m3Play").textContent=playing?"暂停动画":"播放动画";id("m3Play").classList.toggle("primary",playing);
+  };
+  scBtns[0].onclick=function(){scene=0;computeTarget();updateSceneUI();};
+  scBtns[1].onclick=function(){scene=1;computeTarget();updateSceneUI();};
+  scBtns[2].onclick=function(){scene=2;computeTarget();updateSceneUI();};
+  id("m3Spread").addEventListener("input",function(){
+    spread=parseFloat(id("m3Spread").value);
+    id("m3SpreadNum").textContent=spread.toFixed(1);
+    computeTarget();
+  });
+
+  var hit=id("m3Hit");
+  function handleMove(cx){var rect=hit.getBoundingClientRect();hoverBin=Math.round(clamp((cx-rect.left)/rect.width,0,1)*200);}
+  hit.addEventListener("mousemove",function(e){handleMove(e.clientX);});
+  hit.addEventListener("mouseleave",function(){hoverBin=-1;});
+  hit.addEventListener("touchmove",function(e){if(e.touches[0])handleMove(e.touches[0].clientX);},{passive:true});
+
+  computeTarget();
+  for(var j=0;j<=200;j++){curZ[j]=tarZ[j];curP[j]=tarP[j];}
+  updateSceneUI();
+  setStage(0);
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    playing=false;id("m3Play").textContent="播放动画";setStage(3);
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

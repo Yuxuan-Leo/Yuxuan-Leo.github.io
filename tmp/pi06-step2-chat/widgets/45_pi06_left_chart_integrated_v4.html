@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_left_chart_integrated_v4</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">交叉熵梯度下降左图集成版：左侧完整展示 201 档离散分布、答案错峰与无关档三处现场标注、三行梯度算式表及四条核心直觉，右侧同步展示负对数损失曲线与对 z 求导的链式推导。</h2>
+<style>
+.z2-wrap{max-width:860px;display:grid;gap:10px}
+.z2-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.z2-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.z2-row button{cursor:pointer;font-size:12px;padding:5px 9px}
+.z2-row input{flex:1;min-width:100px;cursor:pointer}
+.z2-two{display:grid;grid-template-columns:1.42fr 1fr;gap:10px;align-items:start}
+.z2-hd{font-size:13.5px;font-weight:500}
+.z2-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.z2-eq{text-align:center;margin:2px 0}
+.z2-eq math{font-size:13px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.z2-vec{font-weight:500;font-style:normal}
+.z2-mono{font-family:var(--font-mono);font-size:11px}
+
+.z2-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.z2-tbl th,.z2-tbl td{padding:5px 3px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.z2-tbl th{font-weight:500;color:var(--text-secondary);font-size:11px}
+.z2-tbl td:first-child{text-align:left;white-space:nowrap}
+.z2-tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:11px}
+.z2-tag.up{background:var(--c-teal-fill);color:var(--c-teal-text)}
+.z2-tag.dn{background:var(--c-coral-fill);color:var(--c-coral-text)}
+.z2-tag.zr{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+
+.z2-intuition{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.z2-tip{border:1px solid var(--border);border-radius:7px;background:var(--surface-2);padding:6px 8px;font-size:11.5px;line-height:1.4;color:var(--text-secondary)}
+.z2-tip.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--text-primary)}
+.z2-tip.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--text-primary)}
+
+.z2-card{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;display:grid;gap:4px}
+.z2-card.is-purple{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+.z2-card.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+.z2-card.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+
+.z2-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.z2-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:680px){.z2-two,.z2-intuition{grid-template-columns:1fr}}
+</style>
+
+<div class="z2-wrap">
+  <div class="z2-box">
+    <div class="z2-row">
+      <button id="z2Mode0" class="primary" type="button">单步本质：按 <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac></math> 改 <math><msub><mi>z</mi><mi>b</mi></msub></math></button>
+      <button id="z2Mode1" type="button">网络训练：传回 <math><mi>φ</mi></math> 整峰滑动</button>
+      <button id="z2Snap" type="button">定格例图 (<math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn>20</mn></math>)</button>
+      <button id="z2Step1" type="button" style="margin-left:auto">+1 轮</button>
+      <button id="z2Play" type="button">播放</button>
+      <button id="z2Reset" type="button">重置</button>
+    </div>
+    <div class="z2-row">
+      <span style="font-size:12.5px">答案 <math><msup><mi>b</mi><mo>∗</mo></msup></math>：</span>
+      <input id="z2TarRange" type="range" min="0" max="200" value="20" aria-label="标准答案档位">
+      <span style="min-width:96px;text-align:right;font-size:12.5px"><math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="z2TarVal">20</mn></math> (<math><mn id="z2TarScore">−0.90</mn></math>)</span>
+      <span style="font-size:12.5px;margin-left:6px">轮次：</span>
+      <input id="z2StepRange" type="range" min="0" max="30" value="14" aria-label="梯度更新轮次">
+      <span id="z2StepVal" class="z2-mono" style="min-width:54px;text-align:right">14 / 30</span>
+    </div>
+  </div>
+
+  <div class="z2-two">
+    <section class="z2-box">
+      <div class="z2-row" style="justify-content:space-between">
+        <strong class="z2-hd">左图：<math><mn>201</mn></math> 档预测分布与梯度更新</strong>
+        <span style="font-size:12px;color:var(--c-amber-text)"><math><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mn>1</mn></math></span>
+      </div>
+      <div class="z2-note">
+        把 <math><mo>[</mo><mo>−</mo><mn>1.0</mn><mo>,</mo><mn>0.0</mn><mo>]</mo></math> 切为 <math><mn>201</mn></math> 档：答案 <math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="z2SetB">20</mn></math>（<math><msub><mi>y</mi><mn id="z2SetYB">20</mn></msub><mo>=</mo><mn>1</mn></math>，其余 <math><mn>200</mn></math> 档 <math><mo>=</mo><mn>0</mn></math>）。
+      </div>
+
+      <svg width="100%" viewBox="0 0 460 222" role="img">
+        <title>201 档预测概率分布及三档梯度标注</title>
+        <desc>展示 201 个离散档位上的预测概率分布，并在图上直接标出答案档拉高、错峰压低和无关档几乎不动的位置与概率。</desc>
+        <g id="z2GridL"></g>
+        <line x1="36" y1="184" x2="436" y2="184" stroke="var(--border-strong)"/>
+        <line x1="36" y1="30" x2="36" y2="184" stroke="var(--border-strong)"/>
+        <g id="z2Bars"></g>
+
+        <line id="z2TarLine" x1="76" y1="26" x2="76" y2="184" stroke="var(--c-amber)" stroke-width="2.2"/>
+        <rect id="z2TarPill" x="36" y="2" width="142" height="21" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="z2TarTxt" class="z2-svg-t" x="107" y="16" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500">
+          <tspan style="fill:var(--c-amber-text)">答案 </tspan><tspan class="z2-svg-m" style="fill:var(--c-amber-text)">p</tspan><tspan id="z2TarSub" font-size="9" dy="2" style="fill:var(--c-amber-text)">20</tspan><tspan id="z2TarNum" dy="-2" style="fill:var(--c-amber-text)">=0.721 ↑拉高</tspan>
+        </text>
+        <line id="z2UpArrow" x1="84" y1="88" x2="84" y2="50" stroke="var(--c-teal)" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+        <g id="z2WrongTag">
+          <line id="z2WrongPin" x1="180" y1="126" x2="180" y2="168" stroke="var(--c-coral)" stroke-width="2" marker-end="url(#arrow)"/>
+          <rect id="z2WrongPill" x="114" y="102" width="132" height="21" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+          <text id="z2WrongTxt" class="z2-svg-t" x="180" y="116" text-anchor="middle" style="fill:var(--c-coral-text)">
+            <tspan style="fill:var(--c-coral-text)">错峰 </tspan><tspan class="z2-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan id="z2WrongSub" font-size="9" dy="2" style="fill:var(--c-coral-text)">72</tspan><tspan id="z2WrongNum" dy="-2" style="fill:var(--c-coral-text)">=0.036 ↓压低</tspan>
+          </text>
+        </g>
+
+        <g id="z2IrrelTag">
+          <circle id="z2IrrelDot" cx="376" cy="182" r="3.5" fill="var(--text-secondary)"/>
+          <line id="z2IrrelPin" x1="376" y1="158" x2="376" y2="178" stroke="var(--border-strong)" stroke-dasharray="2 2"/>
+          <rect id="z2IrrelPill" x="310" y="136" width="130" height="21" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text id="z2IrrelTxt" class="z2-svg-t" x="375" y="150" text-anchor="middle">
+            <tspan>无关 </tspan><tspan class="z2-svg-m">p</tspan><tspan id="z2IrrelSub" font-size="9" dy="2">170</tspan><tspan id="z2IrrelNum" dy="-2">≈0 不动</tspan>
+          </text>
+        </g>
+
+        <text class="z2-svg-t" x="36" y="202">0 (−1.00)</text>
+        <text class="z2-svg-t" x="236" y="202" text-anchor="middle">100 (−0.50)</text>
+        <text class="z2-svg-t" x="436" y="202" text-anchor="end">200 (0.00)</text>
+      </svg>
+
+      <div class="z2-row" style="justify-content:space-between;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:5px 8px">
+        <span style="font-size:12px">梯度：<math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math></span>
+        <span style="font-size:12px">更新：<math><msub><mi>z</mi><mi>b</mi></msub><mo>←</mo><msub><mi>z</mi><mi>b</mi></msub><mo>−</mo><mi>η</mi><mo>(</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub><mo>)</mo></math>（<math><mi>η</mi><mo>=</mo><mn id="z2LrVal">0.55</mn></math>）</span>
+      </div>
+
+      <table class="z2-tbl">
+        <thead>
+          <tr>
+            <th>档位类型</th>
+            <th><math><msub><mi>y</mi><mi>b</mi></msub></math></th>
+            <th><math><msub><mi>z</mi><mi>b</mi></msub></math></th>
+            <th><math><msub><mi>p</mi><mi>b</mi></msub></math></th>
+            <th>梯度算式 <math><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math></th>
+            <th>下一步调整</th>
+          </tr>
+        </thead>
+        <tbody id="z2Tbody"></tbody>
+      </table>
+
+      <div class="z2-intuition">
+        <div class="z2-tip is-amber"><strong>1. 答案档（<math><mi>b</mi><mo>=</mo><msup><mi>b</mi><mo>∗</mo></msup></math>）</strong>：没到 <math><mn>100</mn><mo>%</mo></math> 前梯度为负，负负得正把 <math><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 往上拉。</div>
+        <div class="z2-tip is-coral"><strong>2. 错峰（<math><mi>y</mi><mo>=</mo><mn>0</mn></math>）</strong>：只要还占着概率 <math><mi>p</mi><mo>&gt;</mo><mn>0</mn></math>，梯度就为正，每次更新都被压低。</div>
+        <div class="z2-tip"><strong>3. 无关档（<math><mi>p</mi><mo>≈</mo><mn>0</mn></math>）</strong>：分到的概率极小，梯度接近 <math><mn>0</mn></math>，几乎不动。</div>
+        <div class="z2-tip"><strong>4. 全局规律</strong>：所有非答案档都会分摊分母、受到正梯度被压；唯独答案档被拉高。</div>
+      </div>
+    </section>
+
+    <section class="z2-box">
+      <div class="z2-row" style="justify-content:space-between">
+        <strong class="z2-hd">右图：损失 <math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math></strong>
+        <span style="font-size:12.5px;color:var(--c-coral-text)"><math><mi>H</mi><mo>=</mo><mn id="z2HLive">0.33</mn></math></span>
+      </div>
+
+      <svg width="100%" viewBox="0 0 300 172" role="img">
+        <title>损失 H 随答案档概率同步下滑曲线</title>
+        <desc>橙色圆点随着左图答案档概率增大沿负对数曲线向左下方滑落。</desc>
+        <line x1="36" y1="144" x2="284" y2="144" stroke="var(--border-strong)"/>
+        <line x1="36" y1="18" x2="36" y2="144" stroke="var(--border-strong)"/>
+        <line x1="36" y1="90" x2="284" y2="90" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="36" y1="54" x2="284" y2="54" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <text class="z2-svg-t" x="30" y="148" text-anchor="end">0</text>
+        <text class="z2-svg-t" x="30" y="94" text-anchor="end">3</text>
+        <text class="z2-svg-t" x="30" y="58" text-anchor="end">5</text>
+        <path id="z2Curve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.4"/>
+        <line id="z2DotV" x1="215" y1="138" x2="215" y2="144" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <line id="z2DotH" x1="36" y1="138" x2="215" y2="138" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <circle id="z2Dot" cx="215" cy="138" r="5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <rect id="z2DotPill" x="152" y="106" width="126" height="20" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="z2DotTxt" class="z2-svg-t" x="215" y="120" text-anchor="middle" style="fill:var(--c-coral-text)">
+          <tspan class="z2-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan id="z2DotP" style="fill:var(--c-coral-text)">=0.721</tspan><tspan style="fill:var(--c-coral-text)"> → </tspan><tspan class="z2-svg-m" style="fill:var(--c-coral-text)">H</tspan><tspan id="z2DotHNum" style="fill:var(--c-coral-text)">=0.33</tspan>
+        </text>
+        <text class="z2-svg-t" x="36" y="162">0</text>
+        <text class="z2-svg-t" x="160" y="162" text-anchor="middle">0.5</text>
+        <text class="z2-svg-t" x="284" y="162" text-anchor="end">1.0 (<tspan class="z2-svg-m">p</tspan><tspan class="z2-svg-m" font-size="9" dy="2">b</tspan><tspan font-size="9" dy="-4">∗</tspan>)</text>
+      </svg>
+
+      <div class="z2-card is-purple">
+        <div class="z2-hd">1. <math><msub><mi>z</mi><mi>b</mi></msub></math> 是啥？为何要对它求导？</div>
+        <div class="z2-eq"><math><mi>φ</mi><mo>→</mo><msub><mi>z</mi><mi>b</mi></msub><mo>=</mo><msubsup><mi class="z2-vec">w</mi><mi>b</mi><mo>⊤</mo></msubsup><msub><mi class="z2-vec">h</mi><mi>φ</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub><mover><mo>→</mo><mtext>Softmax</mtext></mover><msub><mi>p</mi><mi>b</mi></msub><mo>→</mo><mi>H</mi></math></div>
+        <div class="z2-note"><math><msub><mi>z</mi><mi>b</mi></msub><mo>∈</mo><mi>ℝ</mi></math> 是分类头打出的<strong>原始实数分数</strong>（logits）。<math><msub><mi>p</mi><mi>b</mi></msub></math> 受总和为 <math><mn>1</mn></math> 限制不能直接改；参数 <math><mi>φ</mi></math> 直接产出 <math><msub><mi>z</mi><mi>b</mi></msub></math>，所以梯度必须先对 <math><msub><mi>z</mi><mi>b</mi></msub></math> 求偏导再传回 <math><mi>φ</mi></math>。</div>
+      </div>
+
+      <div class="z2-card is-teal">
+        <div class="z2-hd">2. 导数 <math><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math> 怎么算出来的？</div>
+        <div class="z2-eq"><math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><mfrac><msup><mi>e</mi><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac><mo>=</mo><mo>−</mo><msub><mi>z</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>+</mo><mi>ln</mi><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></math></div>
+        <div class="z2-note">对任意 <math><msub><mi>z</mi><mi>b</mi></msub></math> 求偏导：第二项求导恒得 <math><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>b</mi></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z_j</mi></msub></msup></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub></math>；第一项仅在 <math><mi>b</mi><mo>=</mo><msup><mi>b</mi><mo>∗</mo></msup></math> 时多出一个 <math><mo>−</mo><mn>1</mn></math>，合并即得 <math><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math>。</div>
+      </div>
+
+      <div class="z2-card is-coral">
+        <div class="z2-hd">3. 只更新裁判 <math><mi>φ</mi></math>，不动策略 <math><mi>π</mi></math></div>
+        <div class="z2-note">算出 <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac></math> 后，再按链式法则更新分类头 <math><msub><mi class="z2-vec">w</mi><mi>b</mi></msub></math> 和 Gemma 3 参数 <math><mi>φ</mi></math>；策略参数 <math><mi>θ</mi></math> 全程冻结。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",STEPS=30,NB=41;
+  var mode=0,tarB=20,step=14,playing=false,acc=0,last=0,raf=0,bars=[],traj=[];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<201;i++){
+    var r=el("rect",{x:36+i*(400/201),y:184,width:1.6,height:0,fill:"var(--c-blue)"});
+    id("z2Bars").appendChild(r);bars.push(r);
+  }
+  var pts=[];
+  for(var k=1;k<=120;k++){
+    var pv=k/120,hv=Math.min(7.5,-Math.log(pv));
+    pts.push((k===1?"M":"L")+(36+pv*248).toFixed(1)+" "+(144-(hv/7.5)*126).toFixed(1));
+  }
+  id("z2Curve").setAttribute("d",pts.join(" "));
+
+  var K=[];
+  for(var m=0;m<NB;m++){
+    var row=new Array(201),cm=m*5;
+    for(var b=0;b<=200;b++){var d=b-cm;row[b]=Math.exp(-(d*d)/35.28);}
+    K.push(row);
+  }
+
+  function getInitB(){return tarB>=72?tarB-52:tarB+52;}
+  function getIrrelB(){
+    var ib=getInitB();
+    if(tarB<100)return 170;
+    return ib>65?20:180;
+  }
+
+  function rebuild(){
+    var initB=getInitB(),out=[];
+    if(mode===0){
+      var z=new Array(201),lr=0.55;
+      for(var b=0;b<=200;b++){var d=b-initB;z[b]=5.6*Math.exp(-(d*d)/18)-3.1;}
+      for(var s=0;s<=STEPS;s++){
+        var maxZ=-999,sum=0,w=new Array(201);
+        for(var b=0;b<=200;b++)if(z[b]>maxZ)maxZ=z[b];
+        for(var b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}
+        var p=new Array(201),maxP=0;
+        for(var b=0;b<=200;b++){p[b]=w[b]/sum;if(p[b]>maxP)maxP=p[b];}
+        out.push({z:z.slice(),p:p,maxP:maxP,lr:lr});
+        for(var b=0;b<=200;b++){z[b]-=lr*(p[b]-(b===tarB?1:0));}
+      }
+    }else{
+      var phi=new Array(NB),vel=new Array(NB),lr2=0.14,mom=0.68;
+      for(var m=0;m<NB;m++){var d=m*5-initB;phi[m]=2.8*Math.exp(-(d*d)/72)-0.85;vel[m]=0;}
+      for(var s=0;s<=STEPS;s++){
+        var z2=new Array(201),maxZ2=-999,sum2=0,w2=new Array(201);
+        for(var b=0;b<=200;b++){
+          var val=0;for(var m=0;m<NB;m++)val+=phi[m]*K[m][b];
+          z2[b]=val;if(val>maxZ2)maxZ2=val;
+        }
+        for(var b=0;b<=200;b++){w2[b]=Math.exp(z2[b]-maxZ2);sum2+=w2[b];}
+        var p2=new Array(201),maxP2=0;
+        for(var b=0;b<=200;b++){p2[b]=w2[b]/sum2;if(p2[b]>maxP2)maxP2=p2[b];}
+        out.push({z:z2,p:p2,maxP:maxP2,lr:0.35});
+        for(var m=0;m<NB;m++){
+          var g=0;for(var b=0;b<=200;b++)g+=(p2[b]-(b===tarB?1:0))*K[m][b];
+          vel[m]=mom*vel[m]-lr2*g;phi[m]+=vel[m];
+        }
+      }
+    }
+    traj=out;render();
+  }
+
+  function findBestSnapStep(){
+    var best=0,diff=99;
+    for(var s=0;s<=STEPS;s++){
+      var d=Math.abs(traj[s].p[tarB]-0.72);
+      if(d<diff){diff=d;best=s;}
+    }
+    return best;
+  }
+
+  function fmtS(v,d){return (v>=0?"+":"−")+Math.abs(v).toFixed(d);}
+
+  function render(){
+    step=clamp(step,0,STEPS);
+    var initB=getInitB(),irrelB=getIrrelB();
+    var snap=traj[step],p=snap.p,z=snap.z;
+    var pTar=p[tarB],pInit=p[initB],pIrrel=p[irrelB],loss=-Math.log(Math.max(1e-9,pTar));
+    var vTar=tarB/200-1,vStr=vTar<0?"−"+Math.abs(vTar).toFixed(2):vTar.toFixed(2);
+
+    id("z2TarRange").value=tarB;id("z2TarVal").textContent=tarB;id("z2TarScore").textContent=vStr;
+    id("z2StepRange").value=step;id("z2StepVal").textContent=step+" / "+STEPS;
+    id("z2SetB").textContent=tarB;id("z2SetYB").textContent=tarB;
+    id("z2LrVal").textContent=snap.lr.toFixed(2);
+    id("z2HLive").textContent=loss.toFixed(2);
+
+    var yMax=Math.max(0.10,snap.maxP*1.16),cg=id("z2GridL");cg.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=184-130*f;
+      cg.appendChild(el("line",{x1:36,y1:y,x2:436,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:31,y:y+4,"text-anchor":"end",class:"z2-svg-t"});t.textContent=(yMax*f).toFixed(2);cg.appendChild(t);
+    });
+    for(var b=0;b<=200;b++){
+      var h=clamp((p[b]/yMax)*130,0.5,132);
+      bars[b].setAttribute("y",(184-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===tarB?"var(--c-amber)":(b===initB?"var(--c-coral)":"var(--c-blue)"));
+    }
+
+    var tarX=36+(tarB/200)*400,tpX=clamp(tarX-55,36,440-142);
+    id("z2TarLine").setAttribute("x1",tarX.toFixed(1));id("z2TarLine").setAttribute("x2",tarX.toFixed(1));
+    id("z2TarPill").setAttribute("x",tpX.toFixed(1));id("z2TarTxt").setAttribute("x",(tpX+71).toFixed(1));
+    id("z2TarSub").textContent=tarB;
+    id("z2TarNum").textContent="="+pTar.toFixed(3)+(pTar<0.97?" ↑拉高":" ✓");
+    var upX=(tarX<400)?tarX+9:tarX-9;
+    if(pTar<0.97){
+      id("z2UpArrow").setAttribute("opacity","1");
+      var tarBarTop=184-clamp((pTar/yMax)*130,2,130);
+      var y2=Math.max(34,tarBarTop-28),y1=Math.min(176,y2+34);
+      id("z2UpArrow").setAttribute("x1",upX.toFixed(1));id("z2UpArrow").setAttribute("x2",upX.toFixed(1));
+      id("z2UpArrow").setAttribute("y1",y1.toFixed(1));id("z2UpArrow").setAttribute("y2",y2.toFixed(1));
+    }else id("z2UpArrow").setAttribute("opacity","0");
+
+    var initX=36+(initB/200)*400;
+    if(pInit>0.003){
+      id("z2WrongTag").setAttribute("opacity","1");
+      var wTop=184-clamp((pInit/yMax)*130,4,130);
+      var wpX=clamp(initX-66,36,440-132);
+      var wPillY=clamp(wTop-58,28,126);
+      id("z2WrongPill").setAttribute("x",wpX.toFixed(1));id("z2WrongPill").setAttribute("y",wPillY.toFixed(1));
+      id("z2WrongTxt").setAttribute("x",(wpX+66).toFixed(1));id("z2WrongTxt").setAttribute("y",(wPillY+14).toFixed(1));
+      id("z2WrongSub").textContent=initB;id("z2WrongNum").textContent="="+pInit.toFixed(3)+" ↓压低";
+      id("z2WrongPin").setAttribute("x1",initX.toFixed(1));id("z2WrongPin").setAttribute("x2",initX.toFixed(1));
+      id("z2WrongPin").setAttribute("y1",(wPillY+22).toFixed(1));id("z2WrongPin").setAttribute("y2",Math.max(wPillY+36,wTop-3).toFixed(1));
+    }else id("z2WrongTag").setAttribute("opacity","0");
+
+    var irX=36+(irrelB/200)*400,ipX=clamp(irX-65,36,440-130);
+    id("z2IrrelDot").setAttribute("cx",irX.toFixed(1));
+    id("z2IrrelPin").setAttribute("x1",irX.toFixed(1));id("z2IrrelPin").setAttribute("x2",irX.toFixed(1));
+    id("z2IrrelPill").setAttribute("x",ipX.toFixed(1));id("z2IrrelTxt").setAttribute("x",(ipX+65).toFixed(1));
+    id("z2IrrelSub").textContent=irrelB;
+    id("z2IrrelNum").textContent=pIrrel<0.001?"≈0 不动":("="+pIrrel.toFixed(3));
+
+    var rows=[
+      {b:initB,name:"错峰 "+initB,y:0},
+      {b:irrelB,name:"无关 "+irrelB,y:0},
+      {b:tarB,name:"答案 "+tarB,y:1}
+    ];
+    var tbody=id("z2Tbody");tbody.textContent="";
+    rows.forEach(function(it){
+      var zb=z[it.b],pb=p[it.b],grad=pb-it.y,dz=-snap.lr*grad;
+      var tr=document.createElement("tr");
+      var td1=document.createElement("td");td1.textContent=it.name;if(it.y===1)td1.style.fontWeight="500";tr.appendChild(td1);
+      var td2=document.createElement("td");td2.className="z2-mono";td2.textContent=it.y;tr.appendChild(td2);
+      var td3=document.createElement("td");td3.className="z2-mono";td3.textContent=fmtS(zb,2);tr.appendChild(td3);
+      var td4=document.createElement("td");td4.className="z2-mono";td4.textContent=pb.toFixed(4);tr.appendChild(td4);
+
+      var td5=document.createElement("td");td5.className="z2-mono";
+      td5.textContent=pb.toFixed(3)+"−"+it.y+"="+(Math.abs(grad)<0.001?"≈0":fmtS(grad,3));
+      tr.appendChild(td5);
+
+      var td6=document.createElement("td");
+      var sp=document.createElement("span");
+      if(grad>0.006){sp.className="z2-tag dn";sp.textContent="z 降 "+Math.abs(dz).toFixed(2)+" (压低)";}
+      else if(grad<-0.01){sp.className="z2-tag up";sp.textContent="z 升 "+Math.abs(dz).toFixed(2)+" (拉高)";}
+      else{sp.className="z2-tag zr";sp.textContent="几乎不动";}
+      td6.appendChild(sp);tr.appendChild(td6);
+      tbody.appendChild(tr);
+    });
+
+    var dx=36+pTar*248,dy=144-(clamp(loss,0,7.5)/7.5)*126;
+    id("z2Dot").setAttribute("cx",dx.toFixed(1));id("z2Dot").setAttribute("cy",dy.toFixed(1));
+    id("z2DotV").setAttribute("x1",dx.toFixed(1));id("z2DotV").setAttribute("x2",dx.toFixed(1));id("z2DotV").setAttribute("y1",dy.toFixed(1));
+    id("z2DotH").setAttribute("x2",dx.toFixed(1));id("z2DotH").setAttribute("y1",dy.toFixed(1));id("z2DotH").setAttribute("y2",dy.toFixed(1));
+    var bx=clamp(dx-63,42,154),by=clamp(dy-28,14,114);
+    id("z2DotPill").setAttribute("x",bx.toFixed(1));id("z2DotPill").setAttribute("y",by.toFixed(1));
+    id("z2DotTxt").setAttribute("x",(bx+63).toFixed(1));id("z2DotTxt").setAttribute("y",(by+14).toFixed(1));
+    id("z2DotP").textContent="="+pTar.toFixed(3);
+    id("z2DotHNum").textContent="="+loss.toFixed(2);
+  }
+
+  function setMode(m){mode=m;step=0;id("z2Mode0").classList.toggle("primary",m===0);id("z2Mode1").classList.toggle("primary",m===1);rebuild();}
+  function setPlay(v){playing=v;id("z2Play").textContent=playing?"暂停":"播放";id("z2Play").classList.toggle("primary",playing);}
+  function loop(now){if(!last)last=now;var dt=Math.min(80,now-last);last=now;if(playing){acc+=dt;if(acc>=220){acc-=220;step++;if(step>STEPS+6)step=0;if(step<=STEPS)render();}}raf=requestAnimationFrame(loop);}
+
+  id("z2Mode0").onclick=function(){setPlay(true);setMode(0);};
+  id("z2Mode1").onclick=function(){setPlay(true);setMode(1);};
+  id("z2Snap").onclick=function(){
+    mode=0;tarB=20;
+    id("z2Mode0").classList.add("primary");id("z2Mode1").classList.remove("primary");
+    setPlay(false);rebuild();step=findBestSnapStep();render();
+  };
+  id("z2TarRange").addEventListener("input",function(){tarB=parseInt(id("z2TarRange").value,10);step=0;setPlay(false);rebuild();});
+  id("z2StepRange").addEventListener("input",function(){step=parseInt(id("z2StepRange").value,10);setPlay(false);render();});
+  id("z2Step1").onclick=function(){setPlay(false);step=Math.min(STEPS,step+1);render();};
+  id("z2Play").onclick=function(){if(!playing&&step>=STEPS)step=0;setPlay(!playing);};
+  id("z2Reset").onclick=function(){step=0;acc=0;setPlay(true);render();};
+
+  rebuild();
+  step=findBestSnapStep();
+  render();
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

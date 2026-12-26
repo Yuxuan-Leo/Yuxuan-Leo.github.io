@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2_interactive_v3</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第二步信息隔离抽考交互动图：分三步演示抽取第 k 步单瞬观测、遮蔽未来帧与步数 k、以及仅将观测与指令输入裁判模型 V。</h2>
+<style>
+.p3-wrap{max-width:720px;display:grid;gap:10px}
+.p3-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.p3-row button{cursor:pointer;font-size:12px;padding:6px 11px}
+.p3-status{font-size:13px;font-weight:500;margin-right:auto}
+.p3-math{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.p3-vec{font-family:"Times New Roman",Georgia,serif;font-weight:700;font-style:normal}
+.p3-svg text{font-family:var(--font-sans);fill:var(--text-primary)}
+.p3-svg .th{font-size:14px;font-weight:500}
+.p3-svg .t{font-size:13px;font-weight:400}
+.p3-svg .ts{font-size:12px;font-weight:400;fill:var(--text-secondary)}
+@media (prefers-reduced-motion:no-preference){
+  .p3-tr{transition:transform .38s ease,opacity .38s ease}
+}
+</style>
+<div class="p3-wrap">
+  <div class="p3-row">
+    <span id="p3Title" class="p3-status">当前：第 1 步 · 后台选出第 k 步快照</span>
+    <button id="p3CaseBtn" type="button">案例：成功录像（可切换失败）</button>
+    <button id="p3AutoBtn" type="button">暂停自动播放</button>
+  </div>
+  <div class="p3-row">
+    <button id="p3B1" class="primary" type="button">1 抽取第 <span class="p3-math">k</span> 帧</button>
+    <button id="p3B2" type="button">2 遮蔽未来与步数 <span class="p3-math">k</span></button>
+    <button id="p3B3" type="button">3 仅送入 (<span class="p3-vec">o</span><sub><span class="p3-math">k</span></sub>, <span class="p3-math">ℓ</span>) 给 <span class="p3-math">V</span></button>
+  </div>
+
+  <svg class="p3-svg" width="100%" viewBox="0 0 680 432" role="img">
+    <title>π0.6 第二步信息隔离抽考</title>
+    <desc>展示训练程序在后台保留完整轨迹与标准答案，遮蔽未来步数和当前步数 k，仅把三路相机照片、关节状态和任务指令输入裁判模型 V。</desc>
+
+    <!-- 1. 后台容器 -->
+    <rect x="24" y="14" width="632" height="164" rx="14" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="42" y="39">后台：完整轨迹 <tspan class="p3-math">τ</tspan> 与第 1 步标准答案</text>
+
+    <!-- 标准答案框 -->
+    <g id="p3AnsBox" class="p3-tr">
+      <rect x="424" y="22" width="218" height="36" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="ts" x="533" y="44" text-anchor="middle" fill="var(--c-coral-text)">
+        <tspan class="p3-math" fill="var(--c-coral-text)">R</tspan><tspan class="p3-math" font-size="9" dy="3" fill="var(--c-coral-text)">k</tspan><tspan class="p3-math" font-size="9" dy="-7" dx="-4" fill="var(--c-coral-text)">B</tspan><tspan dy="4" fill="var(--c-coral-text)">(<tspan class="p3-math" fill="var(--c-coral-text)">τ</tspan>) = </tspan><tspan id="p3AnsVal" fill="var(--c-coral-text)">−0.28</tspan><tspan fill="var(--c-coral-text)">（藏在后台）</tspan>
+      </text>
+    </g>
+
+    <!-- 过去帧 -->
+    <g id="p3PastGroup" class="p3-tr" opacity="0.65">
+      <rect x="42" y="72" width="58" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="61" y="96" width="20" height="20" rx="3" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="71" y="156" text-anchor="middle"><tspan class="p3-math">t</tspan>=0</text>
+
+      <text class="ts" x="114" y="110" text-anchor="middle">…</text>
+
+      <rect x="128" y="72" width="58" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="147" y="96" width="20" height="20" rx="3" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="157" y="156" text-anchor="middle"><tspan class="p3-math">k</tspan>−1</text>
+    </g>
+
+    <!-- 当前抽考帧 k -->
+    <g id="p3FrameK" class="p3-tr">
+      <rect x="202" y="68" width="84" height="74" rx="9" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="2.2"/>
+      <line x1="218" y1="128" x2="270" y2="128" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <g id="p3BackCup">
+        <path d="M232 100 L256 100 L252 126 L236 126 Z" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+        <line x1="236" y1="112" x2="252" y2="112" stroke="var(--c-purple)" stroke-width="2"/>
+      </g>
+      <path d="M244 80 L244 96 M236 96 L252 96" stroke="var(--text-secondary)" stroke-width="2"/>
+    </g>
+
+    <!-- 步数 k 标签与遮蔽盖 -->
+    <g id="p3StepLabel">
+      <rect x="202" y="147" width="84" height="22" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text class="ts" x="244" y="162" text-anchor="middle" fill="var(--c-purple-text)">
+        <tspan class="p3-math" fill="var(--c-purple-text)">k</tspan><tspan id="p3KVal" fill="var(--c-purple-text)"> = 722</tspan>
+      </text>
+    </g>
+    <g id="p3StepMask" class="p3-tr" opacity="0">
+      <rect x="200" y="146" width="88" height="24" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="ts" x="244" y="162" text-anchor="middle" fill="var(--c-coral-text)">步数 <tspan class="p3-math" fill="var(--c-coral-text)">k</tspan> 遮住</text>
+    </g>
+
+    <!-- 未来帧 k+1 .. T -->
+    <g id="p3FutureFrames" class="p3-tr">
+      <rect x="304" y="72" width="70" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M328 96 L350 96 L347 120 L331 120 Z" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="339" y="156" text-anchor="middle"><tspan class="p3-math">k</tspan>+1</text>
+
+      <text class="ts" x="389" y="110" text-anchor="middle">…</text>
+
+      <rect x="404" y="72" width="70" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M428 96 L450 96 L447 120 L431 120 Z" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="439" y="156" text-anchor="middle">…</text>
+
+      <rect x="490" y="72" width="150" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path id="p3EndMark" d="M518 106 L526 114 L540 96" fill="none" stroke="var(--c-green)" stroke-width="2.5"/>
+      <text id="p3EndText" class="ts" x="582" y="110" text-anchor="middle">成功 (<tspan class="p3-math">r</tspan><tspan class="p3-math" font-size="9" dy="3">T</tspan><tspan dy="-3">=0</tspan>)</text>
+      <text id="p3TStep" class="ts" x="565" y="156" text-anchor="middle"><tspan class="p3-math">T</tspan> = 1000</text>
+    </g>
+
+    <!-- 未来帧遮蔽幕 -->
+    <g id="p3FutureMask" class="p3-tr" opacity="0">
+      <rect x="298" y="66" width="346" height="104" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-dasharray="6 4"/>
+      <text class="th" x="471" y="112" text-anchor="middle" fill="var(--c-coral-text)">
+        遮蔽 ①：未来 <tspan class="p3-math" fill="var(--c-coral-text)">k</tspan>+1 … <tspan class="p3-math" fill="var(--c-coral-text)">T</tspan> 全部遮住
+      </text>
+      <text class="ts" x="471" y="135" text-anchor="middle" fill="var(--c-coral-text)">不准偷看后续成败</text>
+    </g>
+
+    <!-- 2. 信息隔离线 -->
+    <line x1="24" y1="205" x2="656" y2="205" stroke="var(--border-strong)" stroke-dasharray="6 5"/>
+    <rect x="34" y="192" width="102" height="26" rx="13" fill="var(--surface-0)" stroke="var(--border-strong)"/>
+    <text class="ts" x="85" y="209" text-anchor="middle">信息隔离边界</text>
+
+    <!-- 下行抽取通道 -->
+    <path d="M244 172 L244 232" fill="none" stroke="var(--c-teal)" stroke-width="2.4" marker-end="url(#arrow)"/>
+    <circle id="p3DropDot" cx="244" cy="184" r="5" fill="var(--c-teal)"/>
+    <rect x="172" y="192" width="144" height="26" rx="13" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text class="ts" x="244" y="209" text-anchor="middle" fill="var(--c-teal-text)">
+      只放行 (<tspan class="p3-vec" fill="var(--c-teal-text)">o</tspan><tspan class="p3-math" font-size="9" dy="3" fill="var(--c-teal-text)">k</tspan><tspan dy="-3" fill="var(--c-teal-text)">, </tspan><tspan class="p3-math" fill="var(--c-teal-text)">ℓ</tspan><tspan fill="var(--c-teal-text)">)</tspan>
+    </text>
+
+    <rect x="344" y="192" width="298" height="26" rx="13" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text class="ts" x="493" y="209" text-anchor="middle" fill="var(--c-coral-text)">
+      拦截：未来帧、步数 <tspan class="p3-math" fill="var(--c-coral-text)">k</tspan>、标准答案 <tspan class="p3-math" fill="var(--c-coral-text)">R</tspan><tspan class="p3-math" font-size="9" dy="3" fill="var(--c-coral-text)">k</tspan><tspan class="p3-math" font-size="9" dy="-7" dx="-4" fill="var(--c-coral-text)">B</tspan>
+    </text>
+
+    <!-- 3. 喂给 V 的输入包 -->
+    <g id="p3InputBox" class="p3-tr">
+      <rect x="24" y="236" width="404" height="180" rx="14" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="th" x="42" y="261" fill="var(--c-teal-text)">
+        喂给 <tspan class="p3-math" fill="var(--c-teal-text)">V</tspan> 的输入 = (<tspan class="p3-vec" fill="var(--c-teal-text)">o</tspan><tspan class="p3-math" font-size="9" dy="3" fill="var(--c-teal-text)">k</tspan><tspan dy="-3" fill="var(--c-teal-text)">, </tspan><tspan class="p3-math" fill="var(--c-teal-text)">ℓ</tspan><tspan fill="var(--c-teal-text)">)</tspan>
+      </text>
+      <text class="ts" x="220" y="261">
+        其中 <tspan class="p3-vec">o</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan dy="-3"> = [</tspan><tspan class="p3-vec">X</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan font-size="9" dy="-7" dx="-4">1..3</tspan><tspan dy="4">, </tspan><tspan class="p3-vec">q</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan dy="-3">]</tspan>
+      </text>
+
+      <!-- 相机 1 -->
+      <rect x="42" y="274" width="114" height="76" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <line x1="56" y1="324" x2="142" y2="324" stroke="var(--border-strong)"/>
+      <g id="p3CamCup">
+        <path d="M88 296 L112 296 L108 323 L92 323 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      </g>
+      <text class="ts" x="99" y="342" text-anchor="middle">
+        相机 <tspan class="p3-vec">X</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan font-size="9" dy="-7" dx="-4">1</tspan>
+      </text>
+
+      <!-- 相机 2 -->
+      <rect x="169" y="274" width="114" height="76" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="226" cy="305" r="14" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <path d="M216 305 Q226 312 236 305" fill="none" stroke="var(--c-teal)" stroke-width="2"/>
+      <text class="ts" x="226" y="342" text-anchor="middle">
+        相机 <tspan class="p3-vec">X</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan font-size="9" dy="-7" dx="-4">2</tspan>
+      </text>
+
+      <!-- 相机 3 -->
+      <rect x="296" y="274" width="114" height="76" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M336 294 L370 294 L365 322 L341 322 Z" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="ts" x="353" y="342" text-anchor="middle">
+        相机 <tspan class="p3-vec">X</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan font-size="9" dy="-7" dx="-4">3</tspan>
+      </text>
+
+      <!-- q_k 与 ℓ -->
+      <rect x="42" y="362" width="176" height="40" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="130" y="386" text-anchor="middle">
+        <tspan class="p3-vec">q</tspan><tspan class="p3-math" font-size="9" dy="3">k</tspan><tspan dy="-3">：关节与夹爪状态</tspan>
+      </text>
+
+      <rect x="230" y="362" width="180" height="40" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="320" y="386" text-anchor="middle">
+        <tspan class="p3-math">ℓ</tspan>：任务指令（做咖啡）
+      </text>
+    </g>
+
+    <!-- 输送到 V 的箭头 -->
+    <path d="M430 326 L478 326" fill="none" stroke="var(--c-teal)" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle id="p3FeedDot" cx="436" cy="326" r="5" fill="var(--c-teal)"/>
+
+    <!-- 4. 裁判模型 V -->
+    <g id="p3ModelBox" class="p3-tr">
+      <rect x="484" y="236" width="172" height="180" rx="14" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="th" x="570" y="264" text-anchor="middle">裁判模型 <tspan class="p3-math">V</tspan></text>
+      <text class="ts" x="570" y="282" text-anchor="middle">670M Gemma 3（闭卷）</text>
+
+      <rect x="498" y="294" width="144" height="108" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="570" y="315" text-anchor="middle" fill="var(--text-primary)">被迫看画面猜进度：</text>
+      <text id="p3Think1" class="ts" x="570" y="337" text-anchor="middle">• 咖啡粉压好了吗？</text>
+      <text id="p3Think2" class="ts" x="570" y="357" text-anchor="middle">• 杯子放稳、歪没歪？</text>
+      <text class="ts" x="570" y="381" text-anchor="middle" fill="var(--c-coral-text)">不能靠步数 <tspan class="p3-math" fill="var(--c-coral-text)">k</tspan> 猜分</text>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var step=1,isFail=false,auto=true,timer=null,raf=0,dotT=0,last=0;
+  var titles=[
+    "当前：第 1 步 · 后台选出第 k 步单瞬观测",
+    "当前：第 2 步 · 遮蔽未来帧与步数 k，答案留后台",
+    "当前：第 3 步 · 仅将 (o_k, ℓ) 送入裁判模型 V"
+  ];
+  var btns=[document.getElementById("p3B1"),document.getElementById("p3B2"),document.getElementById("p3B3")];
+  var titleEl=document.getElementById("p3Title");
+  var autoBtn=document.getElementById("p3AutoBtn");
+  var caseBtn=document.getElementById("p3CaseBtn");
+  var frameK=document.getElementById("p3FrameK");
+  var stepMask=document.getElementById("p3StepMask");
+  var futureMask=document.getElementById("p3FutureMask");
+  var inputBox=document.getElementById("p3InputBox");
+  var modelBox=document.getElementById("p3ModelBox");
+  var ansBox=document.getElementById("p3AnsBox");
+  var dropDot=document.getElementById("p3DropDot");
+  var feedDot=document.getElementById("p3FeedDot");
+
+  function renderStep(s){
+    step=s;
+    titleEl.textContent=titles[s-1];
+    for(var i=0;i<3;i++){
+      if(i===s-1)btns[i].classList.add("primary");
+      else btns[i].classList.remove("primary");
+    }
+    frameK.setAttribute("transform",s===1?"translate(0,-5)":"translate(0,0)");
+    stepMask.setAttribute("opacity",s>=2?"1":"0");
+    futureMask.setAttribute("opacity",s>=2?"1":"0");
+    ansBox.setAttribute("opacity",s>=2?"1":"0.78");
+    inputBox.setAttribute("opacity",s===1?"0.72":"1");
+    modelBox.setAttribute("opacity",s===3?"1":"0.45");
+    modelBox.setAttribute("transform",s===3?"translate(0,-3)":"translate(0,0)");
+  }
+
+  function renderCase(){
+    if(isFail){
+      caseBtn.textContent="案例：失败录像（可切换成功）";
+      document.getElementById("p3AnsVal").textContent="≈ −1";
+      document.getElementById("p3KVal").textContent=" = 410";
+      document.getElementById("p3BackCup").setAttribute("transform","rotate(-11 244 114)");
+      document.getElementById("p3CamCup").setAttribute("transform","rotate(-11 100 310)");
+      document.getElementById("p3EndMark").setAttribute("d","M520 98 L536 114 M536 98 L520 114");
+      document.getElementById("p3EndMark").setAttribute("stroke","var(--c-coral)");
+      document.getElementById("p3EndText").textContent="触发失败惩罚";
+      document.getElementById("p3TStep").textContent="T = 860";
+      document.getElementById("p3Think1").textContent="• 画面里杯子开始歪了";
+      document.getElementById("p3Think2").textContent="• 虽还没掉，但有危险苗头";
+    }else{
+      caseBtn.textContent="案例：成功录像（可切换失败）";
+      document.getElementById("p3AnsVal").textContent="−0.28";
+      document.getElementById("p3KVal").textContent=" = 722";
+      document.getElementById("p3BackCup").setAttribute("transform","rotate(0 244 114)");
+      document.getElementById("p3CamCup").setAttribute("transform","rotate(0 100 310)");
+      document.getElementById("p3EndMark").setAttribute("d","M518 106 L526 114 L540 96");
+      document.getElementById("p3EndMark").setAttribute("stroke","var(--c-green)");
+      document.getElementById("p3EndText").textContent="成功 (r_T=0)";
+      document.getElementById("p3TStep").textContent="T = 1000";
+      document.getElementById("p3Think1").textContent="• 咖啡粉压好了吗？";
+      document.getElementById("p3Think2").textContent="• 杯子放稳、歪没歪？";
+    }
+  }
+
+  function startAuto(){
+    auto=true;
+    autoBtn.textContent="暂停自动播放";
+    if(timer)clearInterval(timer);
+    timer=setInterval(function(){
+      renderStep((step%3)+1);
+    },2200);
+  }
+  function stopAuto(){
+    auto=false;
+    autoBtn.textContent="继续自动播放";
+    if(timer){clearInterval(timer);timer=null;}
+  }
+
+  function animDots(now){
+    if(!last)last=now;
+    var dt=now-last;last=now;
+    dotT=(dotT+dt/1400)%1;
+    dropDot.setAttribute("cy",(176+dotT*50).toFixed(1));
+    dropDot.setAttribute("opacity",step>=1?"1":"0.2");
+    feedDot.setAttribute("cx",(432+dotT*40).toFixed(1));
+    feedDot.setAttribute("opacity",step===3?"1":"0.2");
+    raf=requestAnimationFrame(animDots);
+  }
+
+  btns[0].addEventListener("click",function(){stopAuto();renderStep(1);});
+  btns[1].addEventListener("click",function(){stopAuto();renderStep(2);});
+  btns[2].addEventListener("click",function(){stopAuto();renderStep(3);});
+  autoBtn.addEventListener("click",function(){if(auto)stopAuto();else startAuto();});
+  caseBtn.addEventListener("click",function(){isFail=!isFail;renderCase();});
+
+  renderCase();
+  renderStep(1);
+  startAuto();
+  raf=requestAnimationFrame(animDots);
+})();
+</script>
+</body>
+</html>

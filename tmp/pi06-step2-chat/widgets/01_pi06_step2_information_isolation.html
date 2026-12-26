@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2_information_isolation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">第二步的信息隔离动画：从完整轨迹抽取单帧，隐藏未来、步数和标准答案，只把观测与任务指令发送给裁判模型。</h2>
+<style>
+.pi-svg text{font-family:var(--font-sans);fill:var(--text-primary)}
+.pi-svg .th{font-size:14px;font-weight:500}
+.pi-svg .t{font-size:14px;font-weight:400}
+.pi-svg .ts{font-size:12px;font-weight:400;fill:var(--text-secondary)}
+.pi-anim{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.pi-anim{transition:transform .45s ease,opacity .45s ease}}
+</style>
+<div style="max-width:720px;display:grid;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span id="piStage" style="font-size:13px;font-weight:500;margin-right:auto">4 / 4 · 仅发送观测与指令</span>
+    <button id="piPrev" type="button">上一步</button>
+    <button id="piPlay" class="primary" type="button">播放</button>
+    <button id="piNext" type="button">下一步</button>
+  </div>
+  <svg class="pi-svg" width="100%" viewBox="0 0 680 490" role="img">
+    <title>π0.6 第二步的信息隔离抽考</title>
+    <desc>完整轨迹保存在后台，抽取第 k 步单帧后，遮住未来帧、步数 k 和标准答案，仅将三路相机图像、关节夹爪状态及任务指令输入裁判模型。</desc>
+    <rect x="40" y="20" width="600" height="200" rx="18" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="60" y="50">后台：完整录像与标准答案</text>
+    <g>
+      <rect x="430" y="32" width="190" height="36" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="525" y="54" text-anchor="middle">R_k^B(τ)：标准答案</text>
+    </g>
+    <g id="piAnswerMask" class="pi-anim c-coral" style="opacity:1">
+      <rect x="430" y="32" width="190" height="36" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="ts" x="525" y="54" text-anchor="middle" fill="var(--c-coral-text)">标签留在后台，不发送</text>
+    </g>
+    <text class="ts" x="60" y="82">完整轨迹 τ</text>
+    <g>
+      <rect x="60" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="75" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M66 150 L78 134 L90 144 L106 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="88" y="184" text-anchor="middle">0</text>
+      <rect x="140" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="155" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M146 150 L158 134 L170 144 L186 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="168" y="184" text-anchor="middle">1</text>
+      <rect x="220" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="235" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M226 150 L238 134 L250 144 L266 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="248" y="184" text-anchor="middle">…</text>
+      <rect x="300" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="315" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M306 150 L318 134 L330 144 L346 122" fill="none" stroke="var(--border-strong)"/>
+      <text id="piKLabel" class="ts" x="328" y="184" text-anchor="middle">?</text>
+      <rect x="380" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="395" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M386 150 L398 134 L410 144 L426 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="408" y="184" text-anchor="middle">k+1</text>
+      <rect x="460" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="475" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M466 150 L478 134 L490 144 L506 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="488" y="184" text-anchor="middle">…</text>
+      <rect x="540" y="98" width="56" height="64" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="555" cy="115" r="5" fill="var(--border-strong)"/>
+      <path d="M546 150 L558 134 L570 144 L586 122" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="568" y="184" text-anchor="middle">T</text>
+    </g>
+    <g id="piSelected" class="pi-anim c-purple" style="opacity:1">
+      <rect x="294" y="90" width="68" height="84" rx="9" fill="none" stroke="var(--c-purple)" stroke-width="3"/>
+    </g>
+    <text id="piPickLabel" class="ts c-purple" x="328" y="78" text-anchor="middle" style="opacity:1">k 不发送</text>
+    <g id="piFutureMask" class="pi-anim c-coral" style="opacity:1">
+      <rect x="374" y="90" width="228" height="98" rx="9" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-dasharray="6 4"/>
+      <path d="M388 104 L422 154 M438 104 L472 154 M488 104 L522 154 M538 104 L572 154" stroke="var(--c-coral-stroke)" opacity="0.45"/>
+      <text class="th" x="488" y="130" text-anchor="middle" fill="var(--c-coral-text)">未来 k+1 … T</text>
+      <text class="ts" x="488" y="153" text-anchor="middle" fill="var(--c-coral-text)">全部遮住</text>
+    </g>
+    <path id="piExtractArrow" class="arr pi-anim" d="M328 176 L328 224 L240 224 L240 246" marker-end="url(#arrow)" style="opacity:1"/>
+    <g id="piPacket" class="pi-anim" style="opacity:1">
+      <rect x="40" y="250" width="400" height="190" rx="16" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text class="th" x="60" y="278" fill="var(--c-teal-text)">输入包：(o_k, ℓ)</text>
+      <rect x="60" y="298" width="104" height="72" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <line x1="68" y1="349" x2="156" y2="349" stroke="var(--border-strong)"/>
+      <circle cx="112" cy="331" r="11" fill="none" stroke="var(--c-teal-stroke)"/>
+      <path d="M82 313 L96 323 M142 313 L128 323" stroke="var(--border-strong)"/>
+      <text class="ts" x="112" y="388" text-anchor="middle">相机 X_k^1</text>
+      <rect x="188" y="298" width="104" height="72" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M204 350 L224 326 L246 340 L272 312" fill="none" stroke="var(--c-teal-stroke)" stroke-width="3"/>
+      <circle cx="224" cy="326" r="5" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <circle cx="246" cy="340" r="5" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <text class="ts" x="240" y="388" text-anchor="middle">相机 X_k^2</text>
+      <rect x="316" y="298" width="104" height="72" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M350 320 L386 320 L381 352 L355 352 Z" fill="none" stroke="var(--c-teal-stroke)"/>
+      <line x1="334" y1="353" x2="402" y2="353" stroke="var(--border-strong)"/>
+      <path d="M342 310 L350 320 M394 310 L386 320" stroke="var(--border-strong)"/>
+      <text class="ts" x="368" y="388" text-anchor="middle">相机 X_k^3</text>
+      <rect x="60" y="402" width="360" height="24" rx="6" fill="var(--surface-2)"/>
+      <text class="ts" x="240" y="418" text-anchor="middle">q_k：当前关节与夹爪状态　＋　任务指令 ℓ</text>
+    </g>
+    <path id="piSendArrow" class="arr pi-anim" d="M442 345 L496 345" marker-end="url(#arrow)" style="opacity:1"/>
+    <text class="ts" x="470" y="325" text-anchor="middle">(o_k, ℓ)</text>
+    <circle id="piToken" class="pi-anim" cx="450" cy="345" r="6" fill="var(--c-teal)" style="opacity:1;transform:translateX(34px)"/>
+    <g id="piModel" class="pi-anim" style="opacity:1">
+      <rect x="500" y="280" width="140" height="130" rx="16" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text class="th" x="570" y="315" text-anchor="middle">裁判模型</text>
+      <text x="570" y="351" text-anchor="middle" style="font-size:24px;font-weight:500" fill="var(--c-teal-text)">V</text>
+      <text class="ts" x="570" y="383" text-anchor="middle">仅看当前输入</text>
+    </g>
+    <g class="c-purple">
+      <rect x="40" y="454" width="12" height="12" rx="2" fill="var(--c-purple)"/>
+      <text class="ts" x="60" y="465">抽取帧</text>
+    </g>
+    <g class="c-teal">
+      <rect x="180" y="454" width="12" height="12" rx="2" fill="var(--c-teal)"/>
+      <text class="ts" x="200" y="465">允许发送给 V</text>
+    </g>
+    <g class="c-coral">
+      <rect x="380" y="454" width="12" height="12" rx="2" fill="var(--c-coral)"/>
+      <text class="ts" x="400" y="465">被隔离的信息</text>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var titles=["完整轨迹在后台","抽取单步快照","隔离禁止信息","仅发送观测与指令"];
+  var starts=[0,1400,3000,4800],total=6600;
+  var phase=3,elapsed=0,startStamp=0,raf=0,playing=false;
+  var play=document.getElementById("piPlay");
+  var selected=document.getElementById("piSelected");
+  var packet=document.getElementById("piPacket");
+  var future=document.getElementById("piFutureMask");
+  var answer=document.getElementById("piAnswerMask");
+  var model=document.getElementById("piModel");
+  var token=document.getElementById("piToken");
+  var pick=document.getElementById("piPickLabel");
+  var extract=document.getElementById("piExtractArrow");
+  var send=document.getElementById("piSendArrow");
+  function setPhase(p){
+    phase=p;
+    document.getElementById("piStage").textContent=(p+1)+" / 4 · "+titles[p];
+    selected.style.opacity=p>=1?"1":"0";
+    selected.style.transform=p===1?"translateY(-5px)":"translateY(0px)";
+    packet.style.opacity=p>=1?"1":"0";
+    packet.style.transform=p>=1?"translateY(0px)":"translateY(8px)";
+    future.style.opacity=p>=2?"1":"0";
+    answer.style.opacity=p>=2?"1":"0";
+    document.getElementById("piKLabel").textContent=p>=2?"?":"k";
+    pick.textContent=p>=2?"k 不发送":"抽取第 k 步";
+    pick.style.opacity=(p===1||p===2)?"1":"0";
+    extract.style.opacity=p>=1?"1":"0.12";
+    model.style.opacity=p===3?"1":"0.3";
+    send.style.opacity=p===3?"1":"0.15";
+    token.style.opacity=p===3?"1":"0";
+    token.style.transform=p===3?"translateX(34px)":"translateX(0px)";
+  }
+  function tick(now){
+    if(!playing)return;
+    if(!startStamp)startStamp=now-elapsed;
+    elapsed=now-startStamp;
+    var p=elapsed>=starts[3]?3:elapsed>=starts[2]?2:elapsed>=starts[1]?1:0;
+    if(p!==phase)setPhase(p);
+    if(elapsed>=total){playing=false;elapsed=total;setPhase(3);play.textContent="重播";return;}
+    raf=requestAnimationFrame(tick);
+  }
+  function manual(p){
+    playing=false;cancelAnimationFrame(raf);startStamp=0;
+    elapsed=starts[p];setPhase(p);play.textContent="播放";
+  }
+  play.onclick=function(){
+    if(playing){playing=false;cancelAnimationFrame(raf);play.textContent="继续";return;}
+    if(elapsed>=total){elapsed=0;setPhase(0);}
+    playing=true;startStamp=0;play.textContent="暂停";raf=requestAnimationFrame(tick);
+  };
+  document.getElementById("piPrev").onclick=function(){manual((phase+3)%4);};
+  document.getElementById("piNext").onclick=function(){manual((phase+1)%4);};
+  setPhase(0);
+  if(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    playing=true;play.textContent="暂停";raf=requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

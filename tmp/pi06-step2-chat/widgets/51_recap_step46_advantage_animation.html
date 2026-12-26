@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>recap_step46_advantage_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">RECAP 第四步入场动画：展示实际五十步奖励成本、当前价值估计与未来价值估计如何合并为优势值，并进一步通过任务阈值得到二值改进指示。</h2>
+<style>
+.ad4-wrap{max-width:820px;display:grid;gap:10px}.ad4-box,.ad4-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px}.ad4-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ad4-row button{cursor:pointer;font-size:12px;padding:5px 9px}.ad4-row input{flex:1;min-width:130px}.ad4-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.ad4-card{display:grid;gap:5px;align-content:start;background:var(--surface-2)}.ad4-card.hot{outline:2px solid var(--accent)}.ad4-hd{font-size:13px;font-weight:500}.ad4-big{font-size:18px;font-weight:500;text-align:center}.ad4-note{font-size:11.5px;color:var(--text-secondary);line-height:1.4}.ad4-m{font-size:13.5px}.ad4-vec{font-weight:500;font-style:normal}.ad4-eq{text-align:center;margin:3px 0}.ad4-eq math{font-size:15px}math{font-family:"Cambria Math","Times New Roman",Georgia,serif}.ad4-mono{font-family:var(--font-mono);font-size:11.5px}.ad4-rewards{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.ad4-rewards i{display:block;height:8px;border-radius:1px;background:var(--border)}.ad4-rewards i.on{background:var(--c-blue)}.ad4-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}.ad4-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}.ad4-svg-b{font-family:var(--font-sans);fill:var(--text-primary);font-size:12px;font-weight:500}.ad4-ind{display:inline-block;padding:4px 12px;border:1px solid var(--border);border-radius:7px;font-size:14px;font-weight:500}.ad4-ind.yes{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}.ad4-ind.no{background:var(--c-coral-fill);border-color:var(--c-coral-stroke);color:var(--c-coral-text)}@media(max-width:650px){.ad4-grid{grid-template-columns:1fr}}
+</style>
+<div class="ad4-wrap">
+  <div class="ad4-box" style="display:grid;gap:8px">
+    <div class="ad4-row">
+      <strong style="margin-right:auto;font-size:14px">第 4/6 步｜求和求优势 <math><mi>A</mi></math></strong>
+      <button id="ad4Sc0" class="primary" type="button">普通推进</button><button id="ad4Sc1" type="button">省时好动作</button><button id="ad4Sc2" type="button">停顿歪杯</button>
+    </div>
+    <div class="ad4-row">
+      <span style="font-size:12.5px">当前帧 <math><mi>k</mi></math>：</span><input id="ad4K" type="range" min="100" max="900" value="722" aria-label="当前帧 k"><strong class="ad4-mono" id="ad4KRead" style="min-width:62px;text-align:right">k = 722</strong>
+      <button id="ad4Play" class="primary" type="button">暂停</button><button id="ad4Next" type="button">下一阶段</button>
+    </div>
+    <div class="ad4-row">
+      <button class="ad4-stage primary" data-p="0" type="button">1 窗口</button><button class="ad4-stage" data-p="1" type="button">2 成本</button><button class="ad4-stage" data-p="2" type="button">3 当前 V</button><button class="ad4-stage" data-p="3" type="button">4 未来 V</button><button class="ad4-stage" data-p="4" type="button">5 合成 A</button>
+    </div>
+    <div id="ad4StageTitle" class="ad4-hd">① 框出从第 k 帧到第 k+50 帧的 50 步前瞻窗口</div>
+  </div>
+
+  <div class="ad4-box">
+    <svg width="100%" viewBox="0 0 800 150" role="img">
+      <title>第 k 帧与第 k+50 帧之间的实际轨迹窗口</title>
+      <desc>展示从当前帧开始往后五十步的真实机器人轨迹，以及窗口两端的观测状态。</desc>
+      <line x1="40" y1="82" x2="760" y2="82" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+      <line id="ad4WinLine" x1="384" y1="82" x2="640" y2="82" stroke="var(--c-blue)" stroke-width="10" stroke-linecap="round"/>
+      <rect id="ad4WinRect" x="372" y="52" width="280" height="62" rx="9" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-dasharray="5 3" opacity="0.7"/>
+      <g id="ad4Ticks"></g>
+      <g id="ad4CupK"><path d="M366 18 L394 18 L390 52 L370 52 Z" fill="var(--surface-2)" stroke="var(--c-teal-stroke)" stroke-width="1.8"/><rect id="ad4LiqK" x="370" y="32" width="20" height="19" fill="var(--c-amber)"/></g>
+      <g id="ad4CupN"><path d="M622 18 L650 18 L646 52 L626 52 Z" fill="var(--surface-2)" stroke="var(--c-purple-stroke)" stroke-width="1.8"/><rect id="ad4LiqN" x="626" y="29" width="20" height="22" fill="var(--c-amber)"/></g>
+      <text id="ad4KLabel" class="ad4-svg-b" x="380" y="132" text-anchor="middle"><tspan class="ad4-svg-m">k</tspan><tspan id="ad4KNum">=722</tspan></text>
+      <text id="ad4NLabel" class="ad4-svg-b" x="636" y="132" text-anchor="middle"><tspan class="ad4-svg-m">k</tspan><tspan>+50=772</tspan></text>
+      <text class="ad4-svg-t" x="40" y="132">过去</text><text class="ad4-svg-t" x="760" y="132" text-anchor="end">后续</text>
+      <text id="ad4WinText" class="ad4-svg-t" x="510" y="107" text-anchor="middle" style="fill:var(--c-blue-text)">实际执行 a_k，向前走 50 步</text>
+    </svg>
+  </div>
+
+  <div class="ad4-grid">
+    <section id="ad4CardR" class="ad4-card">
+      <div class="ad4-hd">① 实际成本 <math><msub><mi>R</mi><mn>50</mn></msub></math></div>
+      <div class="ad4-big"><math><msub><mi>R</mi><mn>50</mn></msub><mo>=</mo><mn>−50</mn><mtext> 步</mtext></math></div>
+      <div class="ad4-note">成功任务未结束时，每步 <math><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mn>−1</mn></math>；归一化为 <math><mn>−0.050</mn></math>。</div>
+      <div id="ad4RewardCells" class="ad4-rewards"></div>
+      <div class="ad4-note">已累加：<span id="ad4Count" class="ad4-mono">0 / 50</span> 步</div>
+    </section>
+
+    <section id="ad4CardK" class="ad4-card">
+      <div class="ad4-hd">② 当前基准 <math><mi>V</mi><mo>(</mo><msub><mi class="ad4-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math></div>
+      <div class="ad4-big"><math><mn id="ad4VKNorm">−0.278</mn></math></div>
+      <div class="ad4-note">约 <math><mn id="ad4VKRaw">−278</mn><mtext> 步</mtext></math>，表示当前平均还要花这么多成本。</div>
+      <svg id="ad4DistK" width="100%" viewBox="0 0 210 44" role="img"><title>当前帧的价值分布期望</title><desc>将 201 档价值概率分布通过期望折算为当前标量价值。</desc><g id="ad4DistKG"></g><line id="ad4DistKLine" x1="149" y1="4" x2="149" y2="36" stroke="var(--c-amber)" stroke-width="2"/><text class="ad4-svg-t" x="105" y="42" text-anchor="middle">201 档分布取期望</text></svg>
+    </section>
+
+    <section id="ad4CardN" class="ad4-card">
+      <div class="ad4-hd">③ 未来估计 <math><mi>V</mi><mo>(</mo><msub><mi class="ad4-vec">o</mi><mrow><mi>k</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math></div>
+      <div class="ad4-big"><math><mn id="ad4VNNorm">−0.228</mn></math></div>
+      <div class="ad4-note">约 <math><mn id="ad4VNRaw">−228</mn><mtext> 步</mtext></math>，表示执行动作后新的剩余成本。</div>
+      <svg id="ad4DistN" width="100%" viewBox="0 0 210 44" role="img"><title>未来帧的价值分布期望</title><desc>将第 k+50 帧的 201 档价值概率分布通过期望折算为未来标量价值。</desc><g id="ad4DistNG"></g><line id="ad4DistNLine" x1="150" y1="4" x2="150" y2="36" stroke="var(--c-amber)" stroke-width="2"/><text class="ad4-svg-t" x="105" y="42" text-anchor="middle">201 档分布取期望</text></svg>
+    </section>
+  </div>
+
+  <section class="ad4-box" style="display:grid;gap:8px">
+    <div class="ad4-hd">④ 三项合并：实际 50 步回报 − 当前基准</div>
+    <div class="ad4-eq">
+      <math display="block"><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><munder><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>49</mn></munderover><msub><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mi>j</mi></mrow></msub></munder><mo>+</mo><mi>V</mi><mo>(</mo><msub><mi class="ad4-vec">o</mi><mrow><mi>k</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>−</mo><mi>V</mi><mo>(</mo><msub><mi class="ad4-vec">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math>
+    </div>
+    <div class="ad4-eq">
+      <math display="block"><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><mn>−50</mn><mo>+</mo><mo>(</mo><mn id="ad4EqN">−228</mn><mo>)</mo><mo>−</mo><mo>(</mo><mn id="ad4EqK">−278</mn><mo>)</mo><mo>=</mo><mn id="ad4EqA">0</mn><mtext> 步</mtext></math>
+    </div>
+    <svg width="100%" viewBox="0 0 800 112" role="img">
+      <title>优势值刻度尺与改进指示</title><desc>优势值大于任务阈值时标记为改进动作，普通或危险动作不会获得改进标记。</desc>
+      <rect x="50" y="38" width="400" height="22" rx="5" fill="var(--c-coral-fill)"/><rect x="450" y="38" width="200" height="22" rx="5" fill="var(--c-teal-fill)"/>
+      <line x1="450" y1="30" x2="450" y2="70" stroke="var(--text-primary)" stroke-width="1.5"/>
+      <text class="ad4-svg-t" x="450" y="84" text-anchor="middle">0（平均水平）</text>
+      <line x1="517" y1="30" x2="517" y2="70" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text class="ad4-svg-t" x="517" y="24" text-anchor="middle" style="fill:var(--c-amber-text)">阈值 ε=+5 步（演示）</text>
+      <g id="ad4AMarker"><line id="ad4ALine" x1="450" y1="35" x2="450" y2="66" stroke="var(--c-blue)" stroke-width="3"/><circle id="ad4ADot" cx="450" cy="60" r="6" fill="var(--c-blue)"/><text id="ad4ATxt" class="ad4-svg-b" x="450" y="100" text-anchor="middle">A=0 步</text></g>
+      <text class="ad4-svg-t" x="50" y="100">−40（更差）</text><text class="ad4-svg-t" x="650" y="100" text-anchor="end">+20（更好）</text>
+    </svg>
+    <div class="ad4-row" style="justify-content:center;gap:12px">
+      <span class="ad4-note">进入下一步的二值指示 <math><msub><mi>I</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mo>(</mo><mi>A</mi><mo>&gt;</mo><mi>ε</mi><mo>)</mo></math></span>
+      <span id="ad4I" class="ad4-ind no">I_k = 0</span>
+    </div>
+    <div id="ad4Caption" class="ad4-note" style="text-align:center">普通推进：未来估值正好兑现平均成本，A=0，没有额外改进。</div>
+  </section>
+</div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",scenario=0,k=722,phase=0,phaseTime=0,playing=true,last=0,raf=0,rewardCells=[],distBarsK=[],distBarsN=[];
+  var durations=[1500,1800,1500,1500,1900],eps=5;
+  var titles=["① 框出从第 k 帧到第 k+50 帧的 50 步前瞻窗口","② 把窗口内实际发生的 50 步奖励逐格相加","③ 读取当前状态的价值基准 V(o_k)","④ 读取执行动作 50 步后的价值 V(o_{k+50})","⑤ 三项合并得到 A，再用阈值得到 I_k"];
+  function id(x){return document.getElementById(x);}function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+  function fmt(v,d){return v<0?"−"+Math.abs(v).toFixed(d):v.toFixed(d);}
+  for(var i=0;i<50;i++){var cell=document.createElement("i");id("ad4RewardCells").appendChild(cell);rewardCells.push(cell);}
+  for(var b=0;b<=200;b++){
+    var x=5+b*1.0;
+    var rk=el("rect",{x:x,y:34,width:0.75,height:1,fill:"var(--c-purple)"});id("ad4DistKG").appendChild(rk);distBarsK.push(rk);
+    var rn=el("rect",{x:x,y:34,width:0.75,height:1,fill:"var(--c-purple)"});id("ad4DistNG").appendChild(rn);distBarsN.push(rn);
+  }
+  for(var j=0;j<50;j++){var line=el("line",{x1:0,y1:74,x2:0,y2:90,stroke:"var(--c-blue)","stroke-width":"2"});id("ad4Ticks").appendChild(line);}
+  function state(){
+    var T=1000,vk=-(T-k)/T,vn;
+    if(scenario===0)vn=vk+0.05;else if(scenario===1)vn=vk+0.06;else vn=vk+0.02;
+    vn=clamp(vn,-1,0);
+    var rawK=Math.round(vk*T),rawN=Math.round(vn*T),A=-50+rawN-rawK;
+    return{T:T,vk:vk,vn:vn,rawK:rawK,rawN:rawN,A:A,Anorm:A/T};
+  }
+  function updateDist(bars,mean){
+    var sigma=4.5;
+    bars.forEach(function(r,b){var h=2+30*Math.exp(-Math.pow(b-mean,2)/(2*sigma*sigma));r.setAttribute("y",(34-h).toFixed(1));r.setAttribute("height",h.toFixed(1));});
+  }
+  function updateK(){
+    k=parseInt(id("ad4K").value,10;)
+  }
+  function render(){
+    var st=state(),xK=40+(k/1000)*720,xN=40+((k+50)/1000)*720;
+    id("ad4KRead").textContent="k = "+k;id("ad4KNum").textContent="="+k;id("ad4NLabel").textContent="k+50="+(k+50);
+    id("ad4WinRect").setAttribute("x",xK-8);id("ad4WinRect").setAttribute("width",Math.max(10,xN-xK+16));id("ad4WinLine").setAttribute("x1",xK);id("ad4WinLine").setAttribute("x2",xN);
+    id("ad4WinText").setAttribute("x",(xK+xN)/2);
+    id("ad4CupK").setAttribute("transform","translate("+(xK-380)+",0)");id("ad4CupN").setAttribute("transform","translate("+(xN-636)+",0)");
+    id("ad4KLabel").setAttribute("x",xK);id("ad4NLabel").setAttribute("x",xN);
+    var ticks=id("ad4Ticks").children;
+    for(var j=0;j<50;j++){var x=xK+((j+0.5)/50)*(xN-xK);ticks[j].setAttribute("x1",x);ticks[j].setAttribute("x2",x);}
+    id("ad4VKNorm").textContent=fmt(st.vk,3);id("ad4VKRaw").textContent=st.rawK;id("ad4VNNorm").textContent=fmt(st.vn,3);id("ad4VNRaw").textContent=st.rawN;
+    id("ad4EqN").textContent=st.rawN;id("ad4EqK").textContent=st.rawK;id("ad4EqA").textContent=st.A;
+    id("ad4ATxt").textContent="A="+st.A+" 步";
+    var gaugeX=450+(st.A/40)*200;gaugeX=clamp(gaugeX,55,645);
+    id("ad4ALine").setAttribute("x1",gaugeX);id("ad4ALine").setAttribute("x2",gaugeX);id("ad4ADot").setAttribute("cx",gaugeX);id("ad4ATxt").setAttribute("x",clamp(gaugeX,75,625));
+    var improved=st.A>eps;
+    id("ad4I").textContent="I_k = "+(improved?1:0);id("ad4I").className="ad4-ind "+(improved?"yes":"no");
+    id("ad4Caption").textContent=scenario===0?"普通推进：未来估值兑现平均成本，A=0，没有额外改进。":scenario===1?"省时好动作：未来比平均少花 10 步成本，A=+10 步，I_k=1。":"停顿歪杯：未来比平均多花 30 步成本，A=−30 步，I_k=0。";
+    updateDist(distBarsK,(st.vk+1)*200);updateDist(distBarsN,(st.vn+1)*200);
+    id("ad4DistKLine").setAttribute("x1",5+(st.vk+1)*200);id("ad4DistKLine").setAttribute("x2",5+(st.vk+1)*200);
+    id("ad4DistNLine").setAttribute("x1",5+(st.vn+1)*200);id("ad4DistNLine").setAttribute("x2",5+(st.vn+1)*200);
+    id("ad4StageTitle").textContent=titles[phase];
+    document.querySelectorAll(".ad4-stage").forEach(function(btn,i){btn.classList.toggle("primary",i===phase);});
+    id("ad4CardR").classList.toggle("hot",phase===1);id("ad4CardK").classList.toggle("hot",phase===2);id("ad4CardN").classList.toggle("hot",phase===3);
+  }
+  function loop(now){if(!last)last=now;var dt=Math.min(80,now-last);last=now;if(playing){phaseTime+=dt;if(phaseTime>=durations[phase]){phase=(phase+1)%5;phaseTime=0;render();}}
+    var progress=phase===0?0:phase===1?clamp(phaseTime/durations[1],0,1):1;
+    var count=Math.floor(progress*50);id("ad4Count").textContent=count+" / 50";rewardCells.forEach(function(c,i){c.classList.toggle("on",i<count);});
+    raf=requestAnimationFrame(loop);
+  }
+  function setPhase(p){phase=p;phaseTime=0;render();}
+  function setPlay(v){playing=v;id("ad4Play").textContent=playing?"暂停":"播放";id("ad4Play").classList.toggle("primary",playing);}
+  function setScenario(s){scenario=s;id("ad4Sc0").classList.toggle("primary",s===0);id("ad4Sc1").classList.toggle("primary",s===1);id("ad4Sc2").classList.toggle("primary",s===2);setPhase(0);}
+  id("ad4Sc0").onclick=function(){setScenario(0);};id("ad4Sc1").onclick=function(){setScenario(1);};id("ad4Sc2").onclick=function(){setScenario(2);};
+  id("ad4K").addEventListener("input",function(){k=parseInt(id("ad4K").value,10);setPlay(false);setPhase(0);});
+  id("ad4Play").onclick=function(){setPlay(!playing);};id("ad4Next").onclick=function(){setPlay(false);setPhase((phase+1)%5);};
+  document.querySelectorAll(".ad4-stage").forEach(function(btn){btn.onclick=function(){setPlay(false);setPhase(parseInt(btn.getAttribute("data-p"),10));};});
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)setPlay(false);
+  render();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

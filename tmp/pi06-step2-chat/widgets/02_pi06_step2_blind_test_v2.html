@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2_blind_test_v2</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第二步信息隔离抽考动图：展示后台完整录像如何遮蔽未来帧、步数 k 和第 1 步标准答案，仅将单步 3 路相机图像、关节状态和任务指令送给裁判模型 V。</h2>
+<style>
+.p2-wrap{max-width:720px;display:grid;gap:10px}
+.p2-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.p2-bar button{font-size:12px;padding:5px 10px}
+.p2-svg text{font-family:var(--font-sans);fill:var(--text-primary)}
+.p2-svg .th{font-size:14px;font-weight:500}
+.p2-svg .t{font-size:13px;font-weight:400}
+.p2-svg .ts{font-size:12px;font-weight:400;fill:var(--text-secondary)}
+.p2-svg .mono{font-family:var(--font-mono)}
+</style>
+<div class="p2-wrap">
+  <div class="p2-bar">
+    <span id="p2StageLabel" style="font-size:13px;font-weight:500;margin-right:auto">阶段 1/3 · 从后台录像抽一帧</span>
+    <button id="p2ModeBtn" type="button">切换：失败录像例子</button>
+    <button id="p2Step1" type="button">1 抽帧</button>
+    <button id="p2Step2" type="button">2 遮蔽</button>
+    <button id="p2Step3" type="button">3 送入 V</button>
+    <button id="p2Play" class="primary" type="button">暂停</button>
+  </div>
+  <svg class="p2-svg" width="100%" viewBox="0 0 680 510" role="img">
+    <title>π0.6 第二步：信息隔离抽考</title>
+    <desc>训练程序后台保存完整咖啡制作录像与第 1 步计算出的标准答案，但抽考时遮住未来帧与步数 k，只把第 k 步的 3 路相机照片、关节夹爪状态和任务指令发送给裁判模型 V。</desc>
+
+    <!-- 1. 后台区域 -->
+    <rect x="30" y="14" width="620" height="210" rx="16" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="48" y="42">后台（老师视角：完整录像与第 1 步答案都在这）</text>
+
+    <!-- 第 1 步标准答案（锁在后台） -->
+    <g id="p2AnsBox">
+      <rect x="416" y="24" width="218" height="46" rx="8" fill="var(--surface-2)" stroke="var(--c-coral-stroke)"/>
+      <text id="p2AnsText" class="ts" x="525" y="42" text-anchor="middle">第 1 步答案 R_k^B(τ) = -0.28</text>
+      <text id="p2AnsLock" class="ts" x="525" y="59" text-anchor="middle" fill="var(--c-coral-text)">🔒 留在后台，第 4 步才对答案</text>
+    </g>
+
+    <!-- 录像胶片条 -->
+    <!-- 过去帧 0 .. 721 -->
+    <g opacity="0.68">
+      <rect x="48" y="96" width="76" height="70" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="74" y="128" width="24" height="22" rx="3" fill="none" stroke="var(--border-strong)"/>
+      <line x1="62" y1="152" x2="110" y2="152" stroke="var(--border-strong)"/>
+      <text class="ts" x="86" y="183" text-anchor="middle">t = 0</text>
+
+      <text class="ts" x="137" y="135" text-anchor="middle">…</text>
+
+      <rect x="150" y="96" width="76" height="70" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="176" y="126" width="24" height="24" rx="3" fill="none" stroke="var(--border-strong)"/>
+      <line x1="176" y1="118" x2="200" y2="118" stroke="var(--border-strong)" stroke-width="2"/>
+      <text class="ts" x="188" y="183" text-anchor="middle">t = 721</text>
+    </g>
+    <text class="ts" x="137" y="206" text-anchor="middle">过去帧不输入（只看单瞬）</text>
+
+    <!-- 被选中的第 k 步帧 -->
+    <g id="p2FrameK">
+      <rect id="p2FrameKRect" x="246" y="92" width="100" height="76" rx="9" fill="var(--surface-2)" stroke="var(--c-purple)" stroke-width="2.5"/>
+      <!-- 杯子与压粉器简图 -->
+      <line x1="264" y1="156" x2="328" y2="156" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <g id="p2CupBack">
+        <path d="M282 126 L310 126 L306 154 L286 154 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+        <line x1="286" y1="138" x2="306" y2="138" stroke="var(--c-purple)" stroke-width="2"/>
+      </g>
+      <path d="M296 104 L296 122 M286 122 L306 122" stroke="var(--text-secondary)" stroke-width="2"/>
+      <text class="ts" x="296" y="185" text-anchor="middle" fill="var(--c-purple-text)">当前抽考帧 o_k</text>
+    </g>
+
+    <!-- 步数 k 标签与遮蔽层 -->
+    <g id="p2StepBadge">
+      <rect x="246" y="64" width="100" height="22" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text id="p2StepNumText" class="ts" x="296" y="79" text-anchor="middle" fill="var(--c-purple-text)">步数 k = 722</text>
+    </g>
+    <g id="p2StepMask" opacity="0">
+      <rect x="244" y="62" width="104" height="26" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="ts" x="296" y="79" text-anchor="middle" fill="var(--c-coral-text)">步数 k = ？？？</text>
+    </g>
+
+    <!-- 未来帧 k+1 .. T -->
+    <g id="p2FutureFrames">
+      <rect x="366" y="96" width="76" height="70" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M392 126 L416 126 L413 152 L395 152 Z" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="404" y="183" text-anchor="middle">t = 723</text>
+
+      <text class="ts" x="456" y="135" text-anchor="middle">…</text>
+
+      <rect x="470" y="96" width="76" height="70" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M496 126 L520 126 L517 152 L499 152 Z" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="508" y="183" text-anchor="middle">t = 950</text>
+
+      <rect x="562" y="96" width="72" height="70" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text id="p2EndIcon" class="th" x="598" y="130" text-anchor="middle" fill="var(--c-green-text)">✓</text>
+      <text id="p2EndLabel" class="ts" x="598" y="149" text-anchor="middle">完成</text>
+      <text id="p2EndStep" class="ts" x="598" y="183" text-anchor="middle">T = 1000</text>
+    </g>
+
+    <!-- 未来帧遮蔽帘 -->
+    <g id="p2FutureMask" opacity="0.25">
+      <rect x="360" y="88" width="280" height="104" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-dasharray="6 4"/>
+      <text class="th" x="500" y="131" text-anchor="middle" fill="var(--c-coral-text)">遮蔽 ①：未来 k+1 … T 全部遮住</text>
+      <text class="ts" x="500" y="153" text-anchor="middle" fill="var(--c-coral-text)">不准偷看后面成没成功</text>
+    </g>
+
+    <!-- 2. 信息隔离线 -->
+    <line x1="30" y1="250" x2="650" y2="250" stroke="var(--border-strong)" stroke-dasharray="6 5"/>
+    <rect x="44" y="238" width="128" height="24" rx="12" fill="var(--surface-0)" stroke="var(--border-strong)"/>
+    <text class="ts" x="108" y="254" text-anchor="middle">信息隔离边界</text>
+
+    <!-- 从 k 抽取出来的通道 -->
+    <path id="p2DropArrow" d="M296 190 L296 274" fill="none" stroke="var(--c-teal)" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle id="p2DropDot" cx="296" cy="210" r="5.5" fill="var(--c-teal)"/>
+    <rect x="214" y="236" width="164" height="26" rx="13" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text class="ts" x="296" y="253" text-anchor="middle" fill="var(--c-teal-text)">仅放行单瞬快照 (o_k, ℓ)</text>
+
+    <!-- 被隔离墙挡住的标记 -->
+    <rect x="418" y="236" width="208" height="26" rx="13" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text class="ts" x="522" y="253" text-anchor="middle" fill="var(--c-coral-text)">✕ 未来、步数 k、答案均拦截</text>
+
+    <!-- 3. 喂给 V 的输入包 (o_k, ℓ) -->
+    <g id="p2Packet">
+      <rect x="30" y="282" width="386" height="210" rx="14" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="th" x="48" y="308" fill="var(--c-teal-text)">喂给 V 的输入 = (o_k, ℓ)</text>
+      <text class="ts" x="242" y="308">只有当前这一瞬间的画面和状态</text>
+
+      <!-- 相机 1：全局视角 -->
+      <rect x="48" y="322" width="106" height="84" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <line x1="60" y1="382" x2="142" y2="382" stroke="var(--border-strong)"/>
+      <g id="p2Cam1Cup">
+        <path d="M88 352 L114 352 L110 381 L92 381 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      </g>
+      <rect x="66" y="334" width="22" height="16" rx="2" fill="none" stroke="var(--border-strong)"/>
+      <text class="ts" x="101" y="399" text-anchor="middle">相机 1: X_k^1</text>
+
+      <!-- 相机 2：手腕压粉视角 -->
+      <rect x="170" y="322" width="106" height="84" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="223" cy="356" r="16" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <path d="M213 356 Q223 363 233 356" fill="none" stroke="var(--c-teal)" stroke-width="2"/>
+      <line x1="223" y1="330" x2="223" y2="344" stroke="var(--border-strong)" stroke-width="2"/>
+      <text class="ts" x="223" y="399" text-anchor="middle">相机 2: X_k^2</text>
+
+      <!-- 相机 3：对准杯口视角 -->
+      <rect x="292" y="322" width="106" height="84" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <path d="M326 346 L364 346 L359 378 L331 378 Z" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <path d="M320 335 L330 345 M370 335 L360 345" stroke="var(--border-strong)" stroke-width="2"/>
+      <text class="ts" x="345" y="399" text-anchor="middle">相机 3: X_k^3</text>
+
+      <!-- q_k 状态与指令 ℓ -->
+      <rect x="48" y="420" width="170" height="54" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="t" x="133" y="441" text-anchor="middle">q_k 关节与夹爪状态</text>
+      <text class="ts" x="133" y="460" text-anchor="middle">当前机械臂姿态</text>
+
+      <rect x="228" y="420" width="170" height="54" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="t" x="313" y="441" text-anchor="middle">ℓ 任务指令</text>
+      <text class="ts" x="313" y="460" text-anchor="middle">“压好咖啡粉并接咖啡”</text>
+    </g>
+
+    <!-- 输送到 V 的箭头 -->
+    <path id="p2FeedArrow" d="M418 387 L470 387" fill="none" stroke="var(--c-teal)" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle id="p2FeedDot" cx="424" cy="387" r="5.5" fill="var(--c-teal)"/>
+
+    <!-- 4. 裁判模型 V -->
+    <g id="p2ModelBox">
+      <rect x="476" y="282" width="174" height="210" rx="14" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="th" x="563" y="310" text-anchor="middle">裁判模型 V</text>
+      <text class="ts" x="563" y="328" text-anchor="middle">670M Gemma 3（闭卷）</text>
+
+      <rect x="490" y="344" width="146" height="100" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="563" y="366" text-anchor="middle" fill="var(--text-primary)">被迫看懂物理画面：</text>
+      <text id="p2Think1" class="ts" x="563" y="388" text-anchor="middle">• 咖啡粉压平了吗？</text>
+      <text id="p2Think2" class="ts" x="563" y="408" text-anchor="middle">• 杯子放稳、歪没歪？</text>
+      <text class="ts" x="563" y="429" text-anchor="middle" fill="var(--c-coral-text)">不能靠步数 k 猜分</text>
+
+      <text class="ts" x="563" y="472" text-anchor="middle" fill="var(--c-teal-text)">→ 第 3 步输出 201 档分布</text>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var isFail=false;
+  var playing=true,loopMs=6000,elapsed=0,lastStamp=0,raf=0;
+  var stageNames=["阶段 1/3 · 从后台录像抽一帧","阶段 2/3 · 遮蔽未来、步数 k 与答案","阶段 3/3 · 仅把 (o_k, ℓ) 送给 V 闭卷判断"];
+
+  var stageLabel=document.getElementById("p2StageLabel");
+  var playBtn=document.getElementById("p2Play");
+  var modeBtn=document.getElementById("p2ModeBtn");
+  var stepMask=document.getElementById("p2StepMask");
+  var futureMask=document.getElementById("p2FutureMask");
+  var ansBox=document.getElementById("p2AnsBox");
+  var dropDot=document.getElementById("p2DropDot");
+  var feedDot=document.getElementById("p2FeedDot");
+  var packet=document.getElementById("p2Packet");
+  var modelBox=document.getElementById("p2ModelBox");
+  var frameK=document.getElementById("p2FrameK");
+
+  function setMode(){
+    if(isFail){
+      modeBtn.textContent="切换：成功录像例子";
+      document.getElementById("p2AnsText").textContent="第 1 步答案 R_k^B(τ) ≈ -0.95";
+      document.getElementById("p2StepNumText").textContent="步数 k = 410";
+      document.getElementById("p2EndIcon").textContent="✕";
+      document.getElementById("p2EndIcon").setAttribute("fill","var(--c-coral-text)");
+      document.getElementById("p2EndLabel").textContent="杯倒失败";
+      document.getElementById("p2EndStep").textContent="T = 860";
+      document.getElementById("p2CupBack").setAttribute("transform","rotate(-11 296 142)");
+      document.getElementById("p2Cam1Cup").setAttribute("transform","rotate(-11 101 368)");
+      document.getElementById("p2Think1").textContent="• 画面里杯子开始歪了！";
+      document.getElementById("p2Think2").textContent="• 虽还没掉，但有危险苗头";
+    }else{
+      modeBtn.textContent="切换：失败录像例子";
+      document.getElementById("p2AnsText").textContent="第 1 步答案 R_k^B(τ) = -0.28";
+      document.getElementById("p2StepNumText").textContent="步数 k = 722";
+      document.getElementById("p2EndIcon").textContent="✓";
+      document.getElementById("p2EndIcon").setAttribute("fill","var(--c-green-text)");
+      document.getElementById("p2EndLabel").textContent="完成";
+      document.getElementById("p2EndStep").textContent="T = 1000";
+      document.getElementById("p2CupBack").setAttribute("transform","rotate(0 296 142)");
+      document.getElementById("p2Cam1Cup").setAttribute("transform","rotate(0 101 368)");
+      document.getElementById("p2Think1").textContent="• 咖啡粉压平了吗？";
+      document.getElementById("p2Think2").textContent="• 杯子放稳、歪没歪？";
+    }
+  }
+
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+  function renderProgress(p){
+    var idx=p<0.30?0:(p<0.62?1:2);
+    stageLabel.textContent=stageNames[idx];
+
+    // 1) 抽帧期：帧 k 微微上浮强调 + 水滴沿抽出通道下滑
+    var kLift=p<0.30?Math.sin((p/0.30)*Math.PI)*(-4):0;
+    frameK.setAttribute("transform","translate(0,"+kLift.toFixed(1)+")");
+    var dropT=clamp((p-0.05)/0.30,0,1);
+    dropDot.setAttribute("cy",(195+dropT*75).toFixed(1));
+    dropDot.setAttribute("opacity",(p<0.40?1:0.2).toFixed(2));
+
+    // 2) 遮蔽期：遮住步数 k 和未来 k+1..T，标准答案留在后台
+    var maskT=clamp((p-0.28)/0.16,0,1);
+    stepMask.setAttribute("opacity",maskT.toFixed(2));
+    futureMask.setAttribute("opacity",(0.22+0.78*maskT).toFixed(2));
+    futureMask.setAttribute("transform","translate(0,"+((1-maskT)*(-8)).toFixed(1)+")");
+    ansBox.setAttribute("opacity",(1-0.15*maskT).toFixed(2));
+
+    // 3) 发送期：(o_k, ℓ) 颗粒滑向 V，V 亮起思考
+    var sendT=clamp((p-0.60)/0.28,0,1);
+    feedDot.setAttribute("cx",(420+sendT*46).toFixed(1));
+    feedDot.setAttribute("opacity",(p>=0.58&&p<=0.95?1:0.2).toFixed(2));
+    packet.setAttribute("opacity",(p>=0.20?1:0.65).toFixed(2));
+    modelBox.setAttribute("opacity",(p>=0.60?1:0.62).toFixed(2));
+  }
+
+  function tick(now){
+    if(!playing)return;
+    if(!lastStamp)lastStamp=now;
+    var dt=now-lastStamp;lastStamp=now;
+    elapsed=(elapsed+dt)%loopMs;
+    renderProgress(elapsed/loopMs);
+    raf=requestAnimationFrame(tick);
+  }
+
+  function jumpTo(p){
+    playing=false;cancelAnimationFrame(raf);lastStamp=0;
+    playBtn.textContent="继续播放";
+    elapsed=p*loopMs;
+    renderProgress(p);
+  }
+
+  playBtn.onclick=function(){
+    if(playing){
+      playing=false;cancelAnimationFrame(raf);lastStamp=0;
+      playBtn.textContent="继续播放";
+    }else{
+      playing=true;lastStamp=0;
+      playBtn.textContent="暂停";
+      raf=requestAnimationFrame(tick);
+    }
+  };
+  document.getElementById("p2Step1").onclick=function(){jumpTo(0.18);};
+  document.getElementById("p2Step2").onclick=function(){jumpTo(0.48);};
+  document.getElementById("p2Step3").onclick=function(){jumpTo(0.78);};
+  modeBtn.onclick=function(){isFail=!isFail;setMode();renderProgress(elapsed/loopMs);};
+
+  setMode();
+  renderProgress(0.48);
+  raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

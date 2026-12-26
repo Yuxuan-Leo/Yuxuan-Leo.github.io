@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step3_vivid_pipeline</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第三步生动交互动图：展示咖啡现场单帧与指令作为 token 流进入独立 670M Gemma 3 模型，经 201 路分类头输出可正可负的原始 logits，再通过 Softmax 变形为总和为 1 的 201 档概率分布，并对比清晰场景与杯身倾斜不确定场景的分布形态。</h2>
+<style>
+.s3-wrap{max-width:720px;display:grid;gap:10px}
+.s3-bar-box{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1)}
+.s3-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.s3-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.s3-row input{flex:1;min-width:140px;cursor:pointer}
+.s3-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.s3-svg text{font-family:var(--font-sans);fill:var(--text-primary)}
+.s3-svg .th{font-size:13.5px;font-weight:500}
+.s3-svg .t{font-size:12.5px;font-weight:400}
+.s3-svg .ts{font-size:11.5px;font-weight:400;fill:var(--text-secondary)}
+.s3-svg .tn{font-size:10.5px;font-weight:400;fill:var(--text-secondary)}
+.s3-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.s3-v{font-family:"Times New Roman",Georgia,serif;font-weight:700;font-style:normal}
+.s3-mono{font-family:var(--font-mono)}
+.s3-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.s3-card{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);font-size:12.5px;line-height:1.55}
+.s3-eq{text-align:center;margin:6px 0}
+.s3-eq math{font-size:14.5px}
+.s3-tr{transition:opacity .28s ease}
+</style>
+<div class="s3-wrap">
+  <div class="s3-bar-box">
+    <div class="s3-row">
+      <strong id="s3StageTitle" style="font-size:13px;margin-right:auto">1/4 · 单帧观测输入 (o_k, ℓ) 编码为 token 流</strong>
+      <button id="s3Play" class="primary" type="button">暂停动画</button>
+      <button class="s3-st primary" data-s="0" type="button">1 输入</button>
+      <button class="s3-st" data-s="1" type="button">2 670M模型</button>
+      <button class="s3-st" data-s="2" type="button">3 201路Logits</button>
+      <button class="s3-st" data-s="3" type="button">4 Softmax分布</button>
+    </div>
+    <div class="s3-row">
+      <span style="font-size:12.5px;font-weight:500">现场画面场景：</span>
+      <button id="s3Sc0" type="button">刚放空杯（初期）</button>
+      <button id="s3Sc1" class="primary" type="button">正常萃取过半（清晰）</button>
+      <button id="s3Sc2" type="button">杯身倾斜12°（拿不准）</button>
+    </div>
+    <div class="s3-row">
+      <span style="font-size:12.5px;font-weight:500">分布分散度（不确定度）：</span>
+      <input id="s3Spread" type="range" min="1.6" max="12" step="0.2" value="3.2" aria-label="调整模型预测分布的分散度">
+      <span id="s3SpreadTxt" class="s3-mono" style="font-size:12px;min-width:74px;text-align:right">σ = 3.2 格</span>
+    </div>
+  </div>
+
+  <svg class="s3-svg" width="100%" viewBox="0 0 680 478" role="img">
+    <title>π0.6 第三步动态过程图</title>
+    <desc>展示单帧三路相机图像、关节状态和指令进入独立 670M Gemma 3 模型，经 201 路分类头输出原始 logits，并通过 Softmax 变形为 201 档概率直方图。</desc>
+
+    <!-- ① 输入箱 -->
+    <g id="s3Box0" class="s3-tr">
+      <rect x="20" y="14" width="184" height="182" rx="12" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.8"/>
+      <text class="th" x="112" y="34" text-anchor="middle">① 输入 (<tspan class="s3-v">o</tspan><tspan class="s3-m" font-size="10" dy="2">k</tspan><tspan dy="-2">, </tspan><tspan class="s3-m">ℓ</tspan>)</text>
+
+      <!-- 3路相机缩略画面 -->
+      <rect x="30" y="44" width="52" height="44" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <line x1="37" y1="81" x2="75" y2="81" stroke="var(--border-strong)"/>
+      <g id="s3MiniCup">
+        <path d="M47 56 L65 56 L63 80 L49 80 Z" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+        <rect id="s3MiniLiq" x="49" y="68" width="14" height="11" fill="var(--c-amber)"/>
+      </g>
+      <text class="tn" x="56" y="100" text-anchor="middle"><tspan class="s3-v">X</tspan><tspan font-size="8" dy="-4">1</tspan><tspan class="s3-m" font-size="8" dy="6">k</tspan></text>
+
+      <rect x="86" y="44" width="52" height="44" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="112" cy="66" r="11" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+      <path id="s3MiniPow" d="M104 66 L120 66" stroke="var(--c-teal)" stroke-width="2"/>
+      <text class="tn" x="112" y="100" text-anchor="middle"><tspan class="s3-v">X</tspan><tspan font-size="8" dy="-4">2</tspan><tspan class="s3-m" font-size="8" dy="6">k</tspan></text>
+
+      <rect x="142" y="44" width="52" height="44" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <g id="s3MiniCup3">
+        <path d="M158 55 L178 55 L175 79 L161 79 Z" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+        <rect id="s3MiniLiq3" x="161" y="67" width="14" height="11" fill="var(--c-amber)"/>
+      </g>
+      <text class="tn" x="168" y="100" text-anchor="middle"><tspan class="s3-v">X</tspan><tspan font-size="8" dy="-4">3</tspan><tspan class="s3-m" font-size="8" dy="6">k</tspan></text>
+
+      <!-- 关节向量与指令 -->
+      <rect x="30" y="109" width="164" height="32" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text id="s3QText" class="tn s3-mono" x="112" y="129" text-anchor="middle">q_k: [0.18, -0.62, …, 0.90]</text>
+
+      <rect x="30" y="147" width="164" height="36" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="tn s3-mono" x="112" y="162" text-anchor="middle">ℓ: "make espresso"</text>
+      <text id="s3SceneTag" class="tn" x="112" y="177" text-anchor="middle" fill="var(--c-teal-text)">液位55% · 杯稳</text>
+    </g>
+
+    <!-- 连接线 1 -> 2 -->
+    <path d="M206 105 L242 105" fill="none" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+    <circle id="s3Dot1a" cx="212" cy="99" r="3.5" fill="var(--c-teal)"/>
+    <circle id="s3Dot1b" cx="222" cy="111" r="3.5" fill="var(--c-purple)"/>
+
+    <!-- ② 670M Gemma 3 模型 -->
+    <g id="s3Box1" class="s3-tr">
+      <rect x="246" y="14" width="188" height="182" rx="12" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.8"/>
+      <text class="th" x="340" y="36" text-anchor="middle">② 独立裁判模型 <tspan class="s3-m">V</tspan></text>
+      <text class="ts" x="340" y="54" text-anchor="middle">670M 参数 Gemma 3 VLM</text>
+
+      <!-- 神经网络层条 -->
+      <rect id="s3Layer1" x="266" y="65" width="148" height="22" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text class="tn" x="340" y="79" text-anchor="middle">视觉编码器 + 状态对齐</text>
+
+      <rect id="s3Layer2" x="266" y="92" width="148" height="22" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text class="tn" x="340" y="106" text-anchor="middle">多模态 Transformer 层</text>
+
+      <rect id="s3Layer3" x="266" y="119" width="148" height="22" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text class="tn" x="340" y="133" text-anchor="middle">提取隐向量 h_φ(o_k, ℓ)</text>
+
+      <!-- 训练协同标注 -->
+      <rect x="260" y="148" width="160" height="36" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 3"/>
+      <text class="tn" x="340" y="163" text-anchor="middle">仅训练时：混入少量网页图文</text>
+      <text class="tn" x="340" y="177" text-anchor="middle">协同训练防小数据过拟合</text>
+    </g>
+
+    <!-- 连接线 2 -> 3 -->
+    <path d="M436 105 L472 105" fill="none" stroke="var(--c-purple)" stroke-width="2" marker-end="url(#arrow)"/>
+    <circle id="s3Dot2" cx="445" cy="105" r="4" fill="var(--c-purple)"/>
+
+    <!-- ③ 201 路分类头 -->
+    <g id="s3Box2" class="s3-tr">
+      <rect x="476" y="14" width="184" height="182" rx="12" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.8"/>
+      <text class="th" x="568" y="36" text-anchor="middle">③ 201 路分类头</text>
+      <text class="ts" x="568" y="54" text-anchor="middle">输出 201 个原始分数 logits</text>
+
+      <!-- 扇出连线 -->
+      <g id="s3Fan" stroke="var(--c-purple-stroke)" stroke-width="1.3" opacity="0.85">
+        <line x1="494" y1="102" x2="546" y2="68"/>
+        <line x1="494" y1="102" x2="546" y2="79"/>
+        <line x1="494" y1="102" x2="546" y2="90"/>
+        <line x1="494" y1="102" x2="546" y2="101"/>
+        <line x1="494" y1="102" x2="546" y2="112"/>
+        <line x1="494" y1="102" x2="546" y2="123"/>
+        <line x1="494" y1="102" x2="546" y2="134"/>
+      </g>
+      <circle cx="494" cy="102" r="5" fill="var(--c-purple)"/>
+      <g fill="var(--c-purple)">
+        <circle cx="546" cy="68" r="2.5"/><circle cx="546" cy="79" r="2.5"/><circle cx="546" cy="90" r="2.5"/>
+        <circle cx="546" cy="101" r="2.5"/><circle cx="546" cy="112" r="2.5"/><circle cx="546" cy="123" r="2.5"/><circle cx="546" cy="134" r="2.5"/>
+      </g>
+      <text class="t s3-mono" x="600" y="96" text-anchor="middle">z₀ … z₂₀₀</text>
+      <text class="ts" x="600" y="116" text-anchor="middle">∈ ℝ²⁰¹ (非概率)</text>
+
+      <!-- 对比拒绝直接回归 -->
+      <rect x="488" y="148" width="160" height="36" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="tn" x="568" y="163" text-anchor="middle" fill="var(--c-coral-text)">✕ 不直接回归单个小数</text>
+      <text class="tn" x="568" y="177" text-anchor="middle" fill="var(--c-coral-text)">才能表达不确定与多峰</text>
+    </g>
+
+    <!-- 向下导流到分布计算区 -->
+    <path d="M568 196 L568 208 L115 208 L115 220" fill="none" stroke="var(--c-purple)" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <circle id="s3DotDown" cx="340" cy="208" r="4" fill="var(--c-purple)"/>
+
+    <!-- ④-A 左下：原始 logits 曲线/柱 -->
+    <g id="s3BoxLogit" class="s3-tr">
+      <rect x="20" y="224" width="194" height="236" rx="12" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+      <text class="th" x="117" y="246" text-anchor="middle">原始 logits（可正可负）</text>
+      <text class="tn" x="117" y="263" text-anchor="middle">还没归一化，总和 ≠ 1</text>
+
+      <line x1="42" y1="358" x2="202" y2="358" stroke="var(--border-strong)"/>
+      <text class="tn" x="38" y="362" text-anchor="end">0</text>
+      <text class="tn" x="38" y="286" text-anchor="end">+6</text>
+      <text class="tn" x="38" y="408" text-anchor="end">−4</text>
+      <line x1="42" y1="282" x2="202" y2="282" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="42" y1="404" x2="202" y2="404" stroke="var(--border)" stroke-dasharray="3 3"/>
+
+      <path id="s3LogitArea" d="" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.8"/>
+      <line id="s3LogitProbe" x1="156" y1="274" x2="156" y2="410" stroke="var(--c-amber)" stroke-dasharray="3 3"/>
+      <text class="tn" x="42" y="424" text-anchor="start">0</text>
+      <text class="tn" x="122" y="424" text-anchor="middle">100</text>
+      <text class="tn" x="202" y="424" text-anchor="end">200</text>
+      <text id="s3LogitRead" class="tn s3-mono" x="117" y="446" text-anchor="middle">z_144 = +6.00</text>
+    </g>
+
+    <!-- Softmax 转换桥 -->
+    <path d="M216 342 L262 342" fill="none" stroke="var(--c-teal)" stroke-width="2.4" marker-end="url(#arrow)"/>
+    <circle id="s3DotSoft" cx="224" cy="342" r="4.5" fill="var(--c-teal)"/>
+    <rect x="217" y="302" width="46" height="22" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text class="tn" x="240" y="317" text-anchor="middle" fill="var(--c-teal-text)">Softmax</text>
+    <text class="tn" x="240" y="362" text-anchor="middle">e^z / ∑e^z</text>
+
+    <!-- ④-B 右下：201 档 Softmax 概率分布 -->
+    <g id="s3Box3" class="s3-tr">
+      <rect x="266" y="224" width="394" height="236" rx="12" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.8"/>
+      <text class="th" x="282" y="246">④ 201 档概率分布 <tspan class="s3-m">p</tspan><tspan class="s3-m" font-size="10" dy="2">φ</tspan><tspan dy="-2">(</tspan><tspan class="s3-m">V</tspan><tspan> | </tspan><tspan class="s3-v">o</tspan><tspan class="s3-m" font-size="10" dy="2">k</tspan><tspan dy="-2">, </tspan><tspan class="s3-m">ℓ</tspan><tspan>) ∈ Δ₂₀₁</tspan></text>
+      <text id="s3DistNote" class="tn" x="646" y="246" text-anchor="end" fill="var(--c-teal-text)">∑p_b = 1.0000</text>
+
+      <!-- 网格与坐标轴 -->
+      <g id="s3ChartGrid"></g>
+      <line x1="302" y1="406" x2="644" y2="406" stroke="var(--border-strong)"/>
+      <line x1="302" y1="266" x2="302" y2="406" stroke="var(--border-strong)"/>
+
+      <!-- 201 根动态柱子 -->
+      <g id="s3Bars"></g>
+
+      <!-- 期望线与悬停检查线 -->
+      <line id="s3ExpLine" x1="546" y1="266" x2="546" y2="406" stroke="var(--c-coral)" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text id="s3ExpLabel" class="tn" x="546" y="262" text-anchor="middle" fill="var(--c-coral-text)">期望 E[V]=−0.28</text>
+
+      <line id="s3HoverLine" x1="546" y1="266" x2="546" y2="406" stroke="var(--c-amber)" stroke-width="1.5"/>
+      <rect id="s3HoverPill" x="488" y="270" width="116" height="20" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="s3HoverText" class="tn s3-mono" x="546" y="284" text-anchor="middle">b=144 p=0.125</text>
+
+      <text class="tn" x="302" y="422" text-anchor="start">b=0 (−1.00 极差)</text>
+      <text class="tn" x="473" y="422" text-anchor="middle">b=100 (−0.50)</text>
+      <text class="tn" x="644" y="422" text-anchor="end">b=200 (0.00 完成)</text>
+
+      <text id="s3Insight" class="ts" x="456" y="446" text-anchor="middle" fill="var(--text-primary)">悬停柱状图可查看任意一档：当前峰值集中在 b=144 (−0.28)</text>
+
+      <!-- 透明交互探测区 -->
+      <rect id="s3Hit" x="302" y="266" width="342" height="145" fill="transparent" style="cursor:crosshair"/>
+    </g>
+  </svg>
+
+  <div class="s3-cards">
+    <div class="s3-card">
+      <strong>Softmax 如何把得分变成概率（当前选中档 <span id="s3MathBin">144</span>）：</strong>
+      <div class="s3-eq">
+        <math display="block">
+          <msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>=</mo><mn id="s3Mb1">144</mn><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac>
+            <msup><mi>e</mi><mn id="s3Mz1">6.00</mn></msup>
+            <mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow>
+          </mfrac>
+          <mo>=</mo>
+          <mn id="s3Mp1">0.1247</mn>
+        </math>
+      </div>
+      <div class="s3-note">对应归一化进度 <math><mi>v</mi><mo>(</mo><mn id="s3Mb2">144</mn><mo>)</mo><mo>=</mo><mfrac><mn id="s3Mb3">144</mn><mn>200</mn></mfrac><mo>−</mo><mn>1</mn><mo>=</mo><mn id="s3Mv1">−0.280</mn></math>。</div>
+    </div>
+    <div class="s3-card">
+      <strong>为什么不直接回归 1 个小数？</strong>
+      <div id="s3WhyText" class="s3-note" style="margin-top:4px">
+        在“杯身倾斜 12°”等危险苗头下，分布会同时出现<b>左端低分峰（可能打翻）</b>和<b>中间峰（也许救回）</b>；用 201 档概率分布能保留这种风险与不确定性，而单个回归值只会取平均糊成一团。
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var stage=0,scene=1,spread=3.2,playing=true,last=0,acc=0,raf=0;
+  var hoverBin=-1;
+  var curZ=new Array(201),tarZ=new Array(201),curP=new Array(201),tarP=new Array(201);
+  var bars=[],stageBtns=document.querySelectorAll(".s3-st");
+  var stageTitles=[
+    "1/4 · 单帧观测 (o_k, ℓ) 打包成输入流送入模型",
+    "2/4 · 670M Gemma 3 视觉语言模型提取判分表示",
+    "3/4 · 201 路分类头先打出 201 个原始 logits 分数",
+    "4/4 · Softmax 归一化为总和等于 1 的 201 档概率分布"
+  ];
+  var sceneBtns=[document.getElementById("s3Sc0"),document.getElementById("s3Sc1"),document.getElementById("s3Sc2")];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(name,attrs){var n=document.createElementNS(NS,name);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
+
+  for(var i=0;i<201;i++){
+    curZ[i]=0;tarZ[i]=0;curP[i]=1/201;tarP[i]=1/201;
+    var r=el("rect",{x:302+i*(342/201),y:406,width:1.4,height:0,fill:"var(--c-teal)"});
+    id("s3Bars").appendChild(r);
+    bars.push(r);
+  }
+
+  function computeTarget(){
+    var b,maxZ=-999,sum=0,w=new Array(201);
+    for(b=0;b<=200;b++){
+      var z=-3.8;
+      if(scene===0){
+        var d0=b-24;
+        z=5.6-(d0*d0)/(2*spread*spread*1.3)-0.01*b;
+      }else if(scene===1){
+        var d1=b-144;
+        z=6.0-(d1*d1)/(2*spread*spread);
+      }else{
+        var dA=b-92,dB=b-16;
+        var sA=spread*1.45,sB=Math.max(2.2,spread*0.95);
+        var eA=Math.exp(-(dA*dA)/(2*sA*sA));
+        var eB=0.72*Math.exp(-(dB*dB)/(2*sB*sB));
+        z=-3.6+9.1*Math.max(eA,eB)+1.1*Math.min(eA,eB);
+      }
+      tarZ[b]=clamp(z,-4.0,6.2);
+      if(tarZ[b]>maxZ)maxZ=tarZ[b];
+    }
+    for(b=0;b<=200;b++){w[b]=Math.exp(tarZ[b]-maxZ);sum+=w[b];}
+    for(b=0;b<=200;b++){tarP[b]=w[b]/sum;}
+  }
+
+  function updateSceneVisuals(){
+    for(var i=0;i<3;i++)sceneBtns[i].classList.toggle("primary",i===scene);
+    if(scene===0){
+      id("s3MiniLiq").setAttribute("y",79);id("s3MiniLiq").setAttribute("height",0);
+      id("s3MiniLiq3").setAttribute("y",78);id("s3MiniLiq3").setAttribute("height",0);
+      id("s3MiniCup").setAttribute("transform","rotate(0 56 68)");
+      id("s3MiniCup3").setAttribute("transform","rotate(0 168 67)");
+      id("s3MiniPow").setAttribute("d","M104 66 L120 66");
+      id("s3QText").textContent="q_k: [0.05, -0.80, …, 0.25]";
+      id("s3SceneTag").textContent="空杯刚放好 · 初期";
+      id("s3SceneTag").setAttribute("fill","var(--c-teal-text)");
+      id("s3Insight").textContent="刚开局还剩很多步，分布主要落在左侧低分档 (b≈24)";
+    }else if(scene===1){
+      id("s3MiniLiq").setAttribute("y",67);id("s3MiniLiq").setAttribute("height",12);
+      id("s3MiniLiq3").setAttribute("y",66);id("s3MiniLiq3").setAttribute("height",12);
+      id("s3MiniCup").setAttribute("transform","rotate(0 56 68)");
+      id("s3MiniCup3").setAttribute("transform","rotate(0 168 67)");
+      id("s3MiniPow").setAttribute("d","M104 66 L120 66");
+      id("s3QText").textContent="q_k: [0.18, -0.62, …, 0.90]";
+      id("s3SceneTag").textContent="液位55% · 粉平杯稳";
+      id("s3SceneTag").setAttribute("fill","var(--c-teal-text)");
+      id("s3Insight").textContent="画面线索明确，分布尖锐集中在 b=144 (v=−0.28)";
+    }else{
+      id("s3MiniLiq").setAttribute("y",71);id("s3MiniLiq").setAttribute("height",8);
+      id("s3MiniLiq3").setAttribute("y",70);id("s3MiniLiq3").setAttribute("height",8);
+      id("s3MiniCup").setAttribute("transform","rotate(-13 56 68)");
+      id("s3MiniCup3").setAttribute("transform","rotate(-13 168 67)");
+      id("s3MiniPow").setAttribute("d","M104 63 Q112 72 120 64");
+      id("s3QText").textContent="q_k: [0.41, 0.25, …, 0.35]";
+      id("s3SceneTag").textContent="杯倾12° · 有危险苗头";
+      id("s3SceneTag").setAttribute("fill","var(--c-coral-text)");
+      id("s3Insight").textContent="出现双峰风险：可能救回(b≈92)或直接打翻(b≈16)！";
+    }
+  }
+
+  function setStage(s){
+    stage=s;
+    id("s3StageTitle").textContent=stageTitles[s];
+    for(var i=0;i<4;i++)stageBtns[i].classList.toggle("primary",i===s);
+    id("s3Box0").setAttribute("opacity",s===0?"1":"0.68");
+    id("s3Box1").setAttribute("opacity",s===1?"1":"0.68");
+    id("s3Box2").setAttribute("opacity",s===2?"1":"0.68");
+    id("s3BoxLogit").setAttribute("opacity",s>=2?"1":"0.55");
+    id("s3Box3").setAttribute("opacity",s===3?"1":"0.78");
+  }
+
+  function renderCharts(){
+    var maxP=0,peakB=0,expV=0,b;
+    for(b=0;b<=200;b++){
+      if(curP[b]>maxP){maxP=curP[b];peakB=b;}
+      expV+=curP[b]*(b/200-1);
+    }
+    var yMax=Math.max(0.06,maxP*1.16);
+    var grid=id("s3ChartGrid");grid.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=406-132*f;
+      grid.appendChild(el("line",{x1:302,y1:y,x2:644,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:296,y:y+3,"text-anchor":"end",class:"tn"});
+      t.textContent=(yMax*f).toFixed(2);
+      grid.appendChild(t);
+    });
+
+    var inspectB=(hoverBin>=0&&hoverBin<=200)?hoverBin:peakB;
+    for(b=0;b<=200;b++){
+      var h=clamp((curP[b]/yMax)*132,0.4,134);
+      bars[b].setAttribute("y",(406-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===inspectB?"var(--c-amber)":(scene===2&&b<35?"var(--c-coral)":"var(--c-teal)"));
+    }
+
+    // 原始 logits 面积折线 (零线 y=358, +6->y=282, -4->y=404)
+    var pts=["M42 358"];
+    for(b=0;b<=200;b+=2){
+      var lx=42+(b/200)*160;
+      var ly=358-(curZ[b]>=0?(curZ[b]/6)*76:(curZ[b]/4)*46);
+      pts.push("L"+lx.toFixed(1)+" "+ly.toFixed(1));
+    }
+    pts.push("L202 358 Z");
+    id("s3LogitArea").setAttribute("d",pts.join(" "));
+    var probeLX=42+(inspectB/200)*160;
+    id("s3LogitProbe").setAttribute("x1",probeLX.toFixed(1));
+    id("s3LogitProbe").setAttribute("x2",probeLX.toFixed(1));
+    id("s3LogitRead").textContent="z_"+inspectB+" = "+(curZ[inspectB]>=0?"+":"")+curZ[inspectB].toFixed(2);
+
+    // 期望线 E[V]
+    var expBin=(expV+1)*200;
+    var expX=302+(expBin/200)*342;
+    id("s3ExpLine").setAttribute("x1",expX.toFixed(1));
+    id("s3ExpLine").setAttribute("x2",expX.toFixed(1));
+    id("s3ExpLabel").setAttribute("x",clamp(expX,350,596).toFixed(1));
+    id("s3ExpLabel").textContent="期望 E[V]="+(expV<0?"−"+Math.abs(expV).toFixed(2):expV.toFixed(2));
+
+    // 悬停/峰值探针
+    var hx=302+(inspectB/200)*342;
+    id("s3HoverLine").setAttribute("x1",hx.toFixed(1));
+    id("s3HoverLine").setAttribute("x2",hx.toFixed(1));
+    var px=clamp(hx-58,302,644-116);
+    id("s3HoverPill").setAttribute("x",px.toFixed(1));
+    id("s3HoverText").setAttribute("x",(px+58).toFixed(1));
+    id("s3HoverText").textContent="b="+inspectB+" p="+curP[inspectB].toFixed(3);
+
+    // 底部公式动态读数
+    var vVal=inspectB/200-1;
+    id("s3MathBin").textContent=inspectB;
+    id("s3Mb1").textContent=inspectB;
+    id("s3Mb2").textContent=inspectB;
+    id("s3Mb3").textContent=inspectB;
+    id("s3Mz1").textContent=(curZ[inspectB]>=0?"":"−")+Math.abs(curZ[inspectB]).toFixed(2);
+    id("s3Mp1").textContent=curP[inspectB].toFixed(4);
+    id("s3Mv1").textContent=(vVal<0?"−"+Math.abs(vVal).toFixed(3):vVal.toFixed(3));
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);
+    last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=2200){acc=0;setStage((stage+1)%4);}
+    }
+
+    // 粒子流动动画
+    var t1=(now%1100)/1100;
+    id("s3Dot1a").setAttribute("cx",(208+t1*30).toFixed(1));
+    id("s3Dot1b").setAttribute("cx",(208+((t1+0.45)%1)*30).toFixed(1));
+    id("s3Dot2").setAttribute("cx",(438+t1*30).toFixed(1));
+    id("s3DotSoft").setAttribute("cx",(220+t1*38).toFixed(1));
+    var td=(now%1400)/1400;
+    if(td<0.9){
+      id("s3DotDown").setAttribute("cx",(568-td/0.9*453).toFixed(1));
+      id("s3DotDown").setAttribute("cy","208");
+    }
+
+    // 神经网络层呼吸脉冲（Stage 1 激活时更明显）
+    var pulse=stage===1?(0.55+0.45*Math.sin(now/220)):0.75;
+    id("s3Layer1").setAttribute("opacity",pulse.toFixed(2));
+    id("s3Layer2").setAttribute("opacity",(stage===1?(0.55+0.45*Math.sin(now/220+1.1)):0.75).toFixed(2));
+    id("s3Layer3").setAttribute("opacity",(stage===1?(0.55+0.45*Math.sin(now/220+2.2)):0.75).toFixed(2));
+
+    // 平滑插值 201 根柱子
+    var alpha=clamp(dt/95,0.08,0.45);
+    for(var b=0;b<=200;b++){
+      curZ[b]+=(tarZ[b]-curZ[b])*alpha;
+      curP[b]+=(tarP[b]-curP[b])*alpha;
+    }
+    renderCharts();
+    raf=requestAnimationFrame(loop);
+  }
+
+  function pickScene(sc){
+    scene=sc;
+    computeTarget();
+    updateSceneVisuals();
+  }
+
+  stageBtns.forEach(function(btn){
+    btn.onclick=function(){
+      playing=false;
+      id("s3Play").textContent="播放动画";
+      id("s3Play").classList.remove("primary");
+      setStage(parseInt(btn.getAttribute("data-s"),10));
+    };
+  });
+  id("s3Play").onclick=function(){
+    playing=!playing;
+    id("s3Play").textContent=playing?"暂停动画":"播放动画";
+    id("s3Play").classList.toggle("primary",playing);
+  };
+  sceneBtns[0].onclick=function(){pickScene(0);};
+  sceneBtns[1].onclick=function(){pickScene(1);};
+  sceneBtns[2].onclick=function(){pickScene(2);};
+  id("s3Spread").addEventListener("input",function(){
+    spread=parseFloat(id("s3Spread").value);
+    id("s3SpreadTxt").textContent="σ = "+spread.toFixed(1)+" 格";
+    computeTarget();
+  });
+
+  var hit=id("s3Hit");
+  function handleMove(clientX){
+    var rect=hit.getBoundingClientRect();
+    var ratio=clamp((clientX-rect.left)/rect.width,0,1);
+    hoverBin=Math.round(ratio*200);
+  }
+  hit.addEventListener("mousemove",function(e){handleMove(e.clientX);});
+  hit.addEventListener("mouseleave",function(){hoverBin=-1;});
+  hit.addEventListener("touchmove",function(e){if(e.touches[0]){handleMove(e.touches[0].clientX);}},{passive:true});
+
+  computeTarget();
+  for(var j=0;j<=200;j++){curZ[j]=tarZ[j];curP[j]=tarP[j];}
+  updateSceneVisuals();
+  setStage(0);
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    playing=false;id("s3Play").textContent="播放动画";setStage(3);
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

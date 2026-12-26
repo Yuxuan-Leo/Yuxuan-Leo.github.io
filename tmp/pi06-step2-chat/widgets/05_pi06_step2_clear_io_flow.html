@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2_clear_io_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 第二步输入输出与信息隔离交互动图：上方展示后台完整材料（第2步输入），中间展示隔离墙拦截过去、未来、步数与答案，下方展示只放行单瞬观测与指令（第2步输出）进入裁判模型。</h2>
+<style>
+.s2-wrap{max-width:720px;display:grid;gap:10px}
+.s2-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.s2-bar button{cursor:pointer;font-size:12px;padding:6px 10px}
+.s2-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.s2-v{font-family:"Times New Roman",Georgia,serif;font-weight:700;font-style:normal}
+.s2-svg text{font-family:var(--font-sans)}
+.s2-svg .th{font-size:14px;font-weight:500}
+.s2-svg .t{font-size:13px;font-weight:400}
+.s2-svg .ts{font-size:12px;font-weight:400}
+.s2-tr{transition:transform .35s ease,opacity .35s ease}
+</style>
+<div class="s2-wrap">
+  <div class="s2-bar">
+    <span id="s2Msg" style="font-size:13px;font-weight:500;margin-right:auto">1/3 · 第2步输入：后台有完整录像与答案</span>
+    <button id="s2Case" type="button">案例：成功（切到失败）</button>
+    <button id="s2Play" type="button">暂停轮播</button>
+  </div>
+  <div class="s2-bar">
+    <button id="s2B1" class="primary" type="button">1 后台原材料（输入）</button>
+    <button id="s2B2" type="button">2 隔离墙遮蔽（处理）</button>
+    <button id="s2B3" type="button">3 干净考题给 <span class="s2-m">V</span>（输出）</button>
+  </div>
+
+  <svg class="s2-svg" width="100%" viewBox="0 0 680 500" role="img">
+    <title>π0.6 第二步输入输出与信息隔离图解</title>
+    <desc>完整录像、步数 k 和第 1 步标准答案作为第 2 步的原材料输入；经过信息隔离墙遮蔽未来帧、步数和答案后，只输出第 k 步单瞬观测和任务指令给裁判模型 V。</desc>
+
+    <g class="c-gray">
+      <rect x="40" y="16" width="600" height="164" rx="16"/>
+      <text class="th" x="56" y="38">第 2 步输入（后台全部材料）：录像 <tspan class="s2-m">τ</tspan>、步数 <tspan class="s2-m">k</tspan>、指令 <tspan class="s2-m">ℓ</tspan>、答案 <tspan class="s2-m">R</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan class="s2-m" font-size="11" dy="-5" dx="-5">B</tspan></text>
+    </g>
+
+    <g id="s2Past" class="c-gray s2-tr">
+      <rect x="56" y="54" width="96" height="84" rx="8"/>
+      <text class="t" x="104" y="84" text-anchor="middle">过去帧</text>
+      <text id="s2PastT" class="ts" x="104" y="108" text-anchor="middle"><tspan class="s2-m">t</tspan> = 0…721</text>
+    </g>
+    <g id="s2PastMask" class="c-coral s2-tr" opacity="0">
+      <rect x="56" y="54" width="96" height="84" rx="8" stroke-dasharray="5 3"/>
+      <text class="ts" x="104" y="92" text-anchor="middle">不输入过去</text>
+      <text class="ts" x="104" y="110" text-anchor="middle">（只看单瞬）</text>
+    </g>
+
+    <g id="s2Pick" class="c-purple s2-tr">
+      <rect x="166" y="50" width="150" height="88" rx="8" stroke-width="2"/>
+      <line x1="186" y1="98" x2="242" y2="98" stroke="var(--c-purple-stroke)"/>
+      <g id="s2BackCup">
+        <path d="M202 70 L226 70 L222 96 L206 96 Z" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+      </g>
+      <text class="ts" x="276" y="78" text-anchor="middle">快照 <tspan class="s2-v">o</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan></text>
+      <text class="ts" x="276" y="98" text-anchor="middle">指令 <tspan class="s2-m">ℓ</tspan></text>
+      <text class="ts" x="241" y="122" text-anchor="middle">待抽考这一瞬间</text>
+    </g>
+
+    <g id="s2StepTag" class="c-purple s2-tr">
+      <rect x="186" y="144" width="110" height="24" rx="6"/>
+      <text id="s2KText" class="ts" x="241" y="160" text-anchor="middle">步数 <tspan class="s2-m">k</tspan> = 722</text>
+    </g>
+    <g id="s2StepMask" class="c-coral s2-tr" opacity="0">
+      <rect x="184" y="143" width="114" height="26" rx="6"/>
+      <text class="ts" x="241" y="160" text-anchor="middle">步数 <tspan class="s2-m">k</tspan> 遮住 ???</text>
+    </g>
+
+    <g id="s2Future" class="c-gray s2-tr">
+      <rect x="330" y="54" width="156" height="84" rx="8"/>
+      <text class="t" x="408" y="82" text-anchor="middle">未来帧 <tspan class="s2-m">k</tspan>+1…<tspan class="s2-m">T</tspan></text>
+      <text id="s2EndDesc" class="ts" x="408" y="104" text-anchor="middle">结局：接满咖啡成功</text>
+      <text id="s2TStr" class="ts" x="408" y="124" text-anchor="middle"><tspan class="s2-m">T</tspan> = 1000（<tspan class="s2-m">r</tspan><tspan class="s2-m" font-size="11" dy="2">T</tspan><tspan dy="-2"> = 0）</tspan></text>
+    </g>
+    <g id="s2FutureMask" class="c-coral s2-tr" opacity="0">
+      <rect x="330" y="54" width="156" height="84" rx="8" stroke-dasharray="5 3"/>
+      <text class="th" x="408" y="90" text-anchor="middle">遮蔽未来帧</text>
+      <text class="ts" x="408" y="112" text-anchor="middle">不准偷看后面成败</text>
+    </g>
+
+    <g id="s2Ans" class="c-gray s2-tr">
+      <rect x="500" y="54" width="124" height="84" rx="8"/>
+      <text class="ts" x="562" y="78" text-anchor="middle">第1步答案 <tspan class="s2-m">R</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan class="s2-m" font-size="11" dy="-5" dx="-5">B</tspan><tspan dy="3">(<tspan class="s2-m">τ</tspan>)</tspan></text>
+      <text id="s2AnsVal" class="t" x="562" y="102" text-anchor="middle">第145格 (-0.28)</text>
+      <text class="ts" x="562" y="124" text-anchor="middle">用于第4步对答案</text>
+    </g>
+    <g id="s2AnsMask" class="c-coral s2-tr" opacity="0">
+      <rect x="500" y="54" width="124" height="84" rx="8" stroke-dasharray="5 3"/>
+      <text class="th" x="562" y="90" text-anchor="middle">答案锁后台</text>
+      <text class="ts" x="562" y="112" text-anchor="middle">绝不发给裁判 <tspan class="s2-m">V</tspan></text>
+    </g>
+
+    <line x1="40" y1="216" x2="640" y2="216" stroke="var(--border-strong)" stroke-dasharray="6 4"/>
+    <g class="c-gray">
+      <rect x="44" y="202" width="96" height="28" rx="14"/>
+      <text class="ts" x="92" y="220" text-anchor="middle">信息隔离墙</text>
+    </g>
+
+    <path d="M241 170 L241 258" fill="none" stroke="var(--c-teal)" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle id="s2DropDot" cx="241" cy="184" r="5" fill="var(--c-teal)"/>
+    <g class="c-teal">
+      <rect x="160" y="202" width="162" height="28" rx="14"/>
+      <text class="ts" x="241" y="220" text-anchor="middle">只放行 (<tspan class="s2-v">o</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan dy="-2">, </tspan><tspan class="s2-m">ℓ</tspan>)</text>
+    </g>
+
+    <g class="c-coral">
+      <rect x="344" y="202" width="286" height="28" rx="14"/>
+      <text class="ts" x="487" y="220" text-anchor="middle">拦截：过去/未来帧、步数 <tspan class="s2-m">k</tspan>、答案 <tspan class="s2-m">R</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan class="s2-m" font-size="11" dy="-5" dx="-5">B</tspan></text>
+    </g>
+
+    <g id="s2Out" class="s2-tr">
+      <g class="c-teal">
+        <rect x="40" y="264" width="396" height="196" rx="16"/>
+        <text class="th" x="56" y="288">第 2 步输出（= 喂给 <tspan class="s2-m">V</tspan> 的输入）：(<tspan class="s2-v">o</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan dy="-2">, </tspan><tspan class="s2-m">ℓ</tspan>)</text>
+      </g>
+
+      <g class="c-gray">
+        <rect x="56" y="302" width="114" height="84" rx="8"/>
+        <line x1="72" y1="344" x2="154" y2="344" stroke="var(--border-strong)"/>
+        <g id="s2CamCup">
+          <path d="M100 318 L124 318 L120 343 L104 343 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+        </g>
+        <text class="ts" x="113" y="362" text-anchor="middle"><tspan class="s2-v">X</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan font-size="11" dy="-5" dx="-4">1</tspan><tspan dy="3"> 全局图</tspan></text>
+        <text class="ts" x="113" y="378" text-anchor="middle">静态照片</text>
+
+        <rect x="181" y="302" width="114" height="84" rx="8"/>
+        <circle cx="238" cy="330" r="12" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+        <path id="s2Tamp" d="M229 330 L247 330" stroke="var(--c-teal)" stroke-width="2"/>
+        <text class="ts" x="238" y="362" text-anchor="middle"><tspan class="s2-v">X</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan font-size="11" dy="-5" dx="-4">2</tspan><tspan dy="3"> 左腕图</tspan></text>
+        <text id="s2Cam2Txt" class="ts" x="238" y="378" text-anchor="middle">粉压平了吗</text>
+
+        <rect x="306" y="302" width="114" height="84" rx="8"/>
+        <path id="s2Cam3Cup" d="M348 318 L378 318 L374 343 L352 343 Z" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+        <text class="ts" x="363" y="362" text-anchor="middle"><tspan class="s2-v">X</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan font-size="11" dy="-5" dx="-4">3</tspan><tspan dy="3"> 右腕图</tspan></text>
+        <text id="s2Cam3Txt" class="ts" x="363" y="378" text-anchor="middle">杯歪没歪</text>
+
+        <rect x="56" y="396" width="184" height="50" rx="8"/>
+        <text class="ts" x="148" y="416" text-anchor="middle"><tspan class="s2-v">q</tspan><tspan class="s2-m" font-size="11" dy="2">k</tspan><tspan dy="-2"> 关节与夹爪状态</tspan></text>
+        <text id="s2QVal" class="ts" x="148" y="435" text-anchor="middle" style="font-family:var(--font-mono)">[0.18, -0.62, …, 0.90]</text>
+
+        <rect x="250" y="396" width="170" height="50" rx="8"/>
+        <text class="ts" x="335" y="416" text-anchor="middle"><tspan class="s2-m">ℓ</tspan> 任务指令（文本）</text>
+        <text class="ts" x="335" y="435" text-anchor="middle" style="font-family:var(--font-mono)">"make espresso"</text>
+      </g>
+    </g>
+
+    <path d="M438 362 L480 362" fill="none" stroke="var(--c-teal)" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle id="s2FeedDot" cx="446" cy="362" r="5" fill="var(--c-teal)"/>
+
+    <g id="s2Model" class="s2-tr">
+      <g class="c-teal">
+        <rect x="484" y="264" width="156" height="196" rx="16"/>
+        <text class="th" x="562" y="290" text-anchor="middle">裁判模型 <tspan class="s2-m">V</tspan></text>
+        <text class="ts" x="562" y="308" text-anchor="middle">670M Gemma 3</text>
+      </g>
+      <g class="c-gray">
+        <rect x="498" y="322" width="128" height="94" rx="8"/>
+        <text class="ts" x="562" y="344" text-anchor="middle">只凭这 5 样闭卷</text>
+        <text id="s2Judge1" class="ts" x="562" y="366" text-anchor="middle">看图判断物理进度</text>
+        <text id="s2Judge2" class="ts" x="562" y="386" text-anchor="middle">不能靠步数 <tspan class="s2-m">k</tspan> 猜分</text>
+      </g>
+      <text class="ts" x="562" y="440" text-anchor="middle" fill="var(--c-teal-text)">→ 第3步猜201档分</text>
+    </g>
+
+    <g class="c-purple">
+      <rect x="40" y="474" width="12" height="12" rx="2" fill="var(--c-purple)"/>
+      <text class="ts" x="58" y="484">抽考瞬间</text>
+    </g>
+    <g class="c-coral">
+      <rect x="148" y="474" width="12" height="12" rx="2" fill="var(--c-coral)"/>
+      <text class="ts" x="166" y="484">被遮蔽 / 拦截的信息</text>
+    </g>
+    <g class="c-teal">
+      <rect x="330" y="474" width="12" height="12" rx="2" fill="var(--c-teal)"/>
+      <text class="ts" x="348" y="484">第 2 步输出（喂给 <tspan class="s2-m">V</tspan> 的全部输入）</text>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var stage=0,isFail=false,playing=true,acc=0,last=0,raf=0;
+  var msg=document.getElementById("s2Msg");
+  var bPlay=document.getElementById("s2Play");
+  var bCase=document.getElementById("s2Case");
+  var btns=[document.getElementById("s2B1"),document.getElementById("s2B2"),document.getElementById("s2B3")];
+  var pastMask=document.getElementById("s2PastMask");
+  var stepMask=document.getElementById("s2StepMask");
+  var futureMask=document.getElementById("s2FutureMask");
+  var ansMask=document.getElementById("s2AnsMask");
+  var pick=document.getElementById("s2Pick");
+  var outBox=document.getElementById("s2Out");
+  var model=document.getElementById("s2Model");
+  var dropDot=document.getElementById("s2DropDot");
+  var feedDot=document.getElementById("s2FeedDot");
+
+  function updateMsg(){
+    var k=isFail?"410":"722";
+    var labels=[
+      "1/3 · 第2步输入：后台有完整录像 τ、k="+k+" 与答案",
+      "2/3 · 第2步处理：遮蔽过去/未来、k="+k+" 与答案",
+      "3/3 · 第2步输出：只把 (o_k, ℓ) 5样送入 V"
+    ];
+    msg.textContent=labels[stage];
+  }
+
+  function applyStage(s){
+    stage=s;
+    for(var i=0;i<3;i++){
+      if(i===s)btns[i].classList.add("primary");
+      else btns[i].classList.remove("primary");
+    }
+    pick.setAttribute("transform",s===0?"translate(0,-4)":"translate(0,0)");
+    var maskOn=s>=1?"1":"0";
+    pastMask.setAttribute("opacity",maskOn);
+    stepMask.setAttribute("opacity",maskOn);
+    futureMask.setAttribute("opacity",maskOn);
+    ansMask.setAttribute("opacity",maskOn);
+    outBox.setAttribute("opacity",s===0?"0.45":"1");
+    model.setAttribute("opacity",s===2?"1":"0.45");
+    model.setAttribute("transform",s===2?"translate(0,-3)":"translate(0,0)");
+    updateMsg();
+  }
+
+  function applyCase(){
+    if(isFail){
+      bCase.textContent="案例：失败（切到成功）";
+      document.getElementById("s2PastT").textContent="t = 0…409";
+      document.getElementById("s2KText").textContent="步数 k = 410";
+      document.getElementById("s2EndDesc").textContent="结局：杯子打翻失败";
+      document.getElementById("s2TStr").textContent="T = 860（r_T = -800）";
+      document.getElementById("s2AnsVal").textContent="第10格 (≈ -0.95)";
+      document.getElementById("s2BackCup").setAttribute("transform","rotate(-12 214 83)");
+      document.getElementById("s2CamCup").setAttribute("transform","rotate(-12 112 331)");
+      document.getElementById("s2Cam3Cup").setAttribute("transform","rotate(-12 363 331)");
+      document.getElementById("s2Tamp").setAttribute("d","M229 327 Q238 336 247 328");
+      document.getElementById("s2Cam2Txt").textContent="粉面歪斜不平";
+      document.getElementById("s2Cam3Txt").textContent="杯身倾斜 12°";
+      document.getElementById("s2QVal").textContent="[0.41, 0.25, …, 0.35]";
+      document.getElementById("s2Judge1").textContent="看到危险苗头！";
+    }else{
+      bCase.textContent="案例：成功（切到失败）";
+      document.getElementById("s2PastT").textContent="t = 0…721";
+      document.getElementById("s2KText").textContent="步数 k = 722";
+      document.getElementById("s2EndDesc").textContent="结局：接满咖啡成功";
+      document.getElementById("s2TStr").textContent="T = 1000（r_T = 0）";
+      document.getElementById("s2AnsVal").textContent="第145格 (-0.28)";
+      document.getElementById("s2BackCup").setAttribute("transform","rotate(0 214 83)");
+      document.getElementById("s2CamCup").setAttribute("transform","rotate(0 112 331)");
+      document.getElementById("s2Cam3Cup").setAttribute("transform","rotate(0 363 331)");
+      document.getElementById("s2Tamp").setAttribute("d","M229 330 L247 330");
+      document.getElementById("s2Cam2Txt").textContent="粉压平了吗";
+      document.getElementById("s2Cam3Txt").textContent="杯歪没歪";
+      document.getElementById("s2QVal").textContent="[0.18, -0.62, …, 0.90]";
+      document.getElementById("s2Judge1").textContent="看图判断物理进度";
+    }
+    updateMsg();
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(100,now-last);
+    last=now;
+    if(playing){
+      acc+=dt;
+      var target=Math.floor((acc%7200)/2400);
+      if(target!==stage)applyStage(target);
+    }
+    var p=(now%1400)/1400;
+    dropDot.setAttribute("cy",(174+p*78).toFixed(1));
+    dropDot.setAttribute("opacity",stage>=1?"1":"0.2");
+    feedDot.setAttribute("cx",(442+p*34).toFixed(1));
+    feedDot.setAttribute("opacity",stage===2?"1":"0.2");
+    raf=requestAnimationFrame(loop);
+  }
+
+  function pickStage(s){
+    playing=false;
+    bPlay.textContent="继续轮播";
+    applyStage(s);
+  }
+
+  btns[0].onclick=function(){pickStage(0);};
+  btns[1].onclick=function(){pickStage(1);};
+  btns[2].onclick=function(){pickStage(2);};
+  bPlay.onclick=function(){
+    playing=!playing;
+    bPlay.textContent=playing?"暂停轮播":"继续轮播";
+    if(playing)acc=stage*2400;
+  };
+  bCase.onclick=function(){isFail=!isFail;applyCase();};
+
+  applyCase();
+  applyStage(0);
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    playing=false;bPlay.textContent="播放轮播";applyStage(2);
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_cross_entropy_concise</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 交叉熵精简图解：对比单样本单步更新仅拉高目标档与真实网络训练中整条分布滑向目标档的差异，并展示独热过滤、分母压低错峰和特征平滑三步原理。</h2>
+<style>
+.ce2-wrap{max-width:760px;display:grid;gap:10px}
+.ce2-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.ce2-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ce2-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.ce2-row input{flex:1;min-width:120px;cursor:pointer}
+.ce2-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.ce2-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ce2-card{border:1px solid var(--border);border-radius:9px;background:var(--surface-2);padding:9px 10px;display:grid;gap:5px;align-content:start}
+.ce2-card.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+.ce2-card.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.ce2-card.is-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.ce2-hd{font-size:13px;font-weight:500}
+.ce2-eq{text-align:center;margin:2px 0}
+.ce2-eq math{font-size:13.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.ce2-vec{font-weight:500;font-style:normal}
+.ce2-mono{font-family:var(--font-mono);font-size:11.5px}
+.ce2-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.ce2-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:620px){.ce2-three{grid-template-columns:1fr}}
+</style>
+
+<div class="ce2-wrap">
+  <div class="ce2-box">
+    <div class="ce2-row">
+      <button id="ce2Mode0" class="primary" type="button">单步本质：只拉 <math><msup><mi>b</mi><mo>∗</mo></msup></math>，错峰原地下沉</button>
+      <button id="ce2Mode1" type="button">网络训练：特征共享，整峰滑向 <math><msup><mi>b</mi><mo>∗</mo></msup></math></button>
+      <button id="ce2Play" class="primary" type="button" style="margin-left:auto">暂停</button>
+      <button id="ce2Reset" type="button">重置</button>
+    </div>
+    <div class="ce2-row">
+      <span style="font-size:12.5px">标准答案 <math><msup><mi>b</mi><mo>∗</mo></msup></math>：</span>
+      <input id="ce2TarRange" type="range" min="0" max="200" value="144" aria-label="标准答案档位">
+      <strong style="min-width:96px;text-align:right"><math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="ce2TarVal">144</mn></math> (<math><mn id="ce2TarScore">−0.28</mn></math>)</strong>
+    </div>
+    <div class="ce2-row">
+      <span style="font-size:12.5px">梯度更新轮次：</span>
+      <input id="ce2StepRange" type="range" min="0" max="30" value="0" aria-label="梯度更新轮次">
+      <span id="ce2StepVal" class="ce2-mono" style="min-width:66px;text-align:right">第 0 / 30 轮</span>
+    </div>
+  </div>
+
+  <div class="ce2-box">
+    <div class="ce2-row" style="justify-content:space-between">
+      <strong id="ce2ChartTitle" style="font-size:13.5px">单步更新：<math><mi>H</mi></math> 只拉高 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 一格，并通过分母压低错峰</strong>
+      <span><math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>=</mo><mn id="ce2HVal">7.42</mn></math></span>
+    </div>
+
+    <svg width="100%" viewBox="0 0 720 198" role="img">
+      <title>交叉熵梯度更新 201 档分布变化图</title>
+      <desc>展示 201 个离散档位上的蓝色预测概率随交叉熵更新向橙色标准答案档收敛，支持切换单步独立梯度与网络共享特征滑动两种模式。</desc>
+      <g id="ce2Grid"></g>
+      <line x1="40" y1="158" x2="700" y2="158" stroke="var(--border-strong)"/>
+      <line x1="40" y1="28" x2="40" y2="158" stroke="var(--border-strong)"/>
+      <g id="ce2Bars"></g>
+
+      <line id="ce2TarLine" x1="515" y1="24" x2="515" y2="158" stroke="var(--c-amber)" stroke-width="2.5"/>
+      <rect id="ce2TarPill" x="455" y="3" width="120" height="19" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="ce2TarTxt" class="ce2-svg-t" x="515" y="16" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500">
+        <tspan class="ce2-svg-m" style="fill:var(--c-amber-text)">b</tspan><tspan font-size="8.5" dy="-4" style="fill:var(--c-amber-text)">∗</tspan><tspan id="ce2TarPillNum" dy="4" style="fill:var(--c-amber-text)">=144 (−0.28)</tspan>
+      </text>
+
+      <g id="ce2DownGrp">
+        <line id="ce2DownLine" x1="343" y1="70" x2="343" y2="115" stroke="var(--c-coral)" stroke-width="2.4" marker-end="url(#arrow)"/>
+        <rect id="ce2DownPill" x="288" y="47" width="110" height="19" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="ce2DownTxt" class="ce2-svg-t" x="343" y="60" text-anchor="middle" style="fill:var(--c-coral-text)">
+          <tspan style="fill:var(--c-coral-text)">错峰压低 (</tspan><tspan class="ce2-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan style="fill:var(--c-coral-text)">&gt;0)</tspan>
+        </text>
+      </g>
+
+      <g id="ce2UpGrp">
+        <line id="ce2UpLine" x1="515" y1="128" x2="515" y2="78" stroke="var(--c-teal)" stroke-width="2.4" marker-end="url(#arrow)"/>
+        <rect id="ce2UpPill" x="460" y="130" width="110" height="19" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+        <text id="ce2UpTxt" class="ce2-svg-t" x="515" y="143" text-anchor="middle" style="fill:var(--c-teal-text)">
+          <tspan style="fill:var(--c-teal-text)">仅拉 </tspan><tspan class="ce2-svg-m" style="fill:var(--c-teal-text)">b</tspan><tspan font-size="8.5" dy="-4" style="fill:var(--c-teal-text)">∗</tspan><tspan dy="4" style="fill:var(--c-teal-text)"> (p−1&lt;0)</tspan>
+        </text>
+      </g>
+
+      <text class="ce2-svg-t" x="40" y="176">0 (−1.00)</text>
+      <text class="ce2-svg-t" x="205" y="176" text-anchor="middle">50 (−0.75)</text>
+      <text class="ce2-svg-t" x="370" y="176" text-anchor="middle">100 (−0.50)</text>
+      <text class="ce2-svg-t" x="535" y="176" text-anchor="middle">150 (−0.25)</text>
+      <text class="ce2-svg-t" x="700" y="176" text-anchor="end">200 (0.00)</text>
+      <text id="ce2Foot" class="ce2-svg-t" x="370" y="193" text-anchor="middle" style="fill:var(--text-primary)">只对单帧求梯度时，数学上只拉高 b* 这一根柱子，错峰在原地被压低</text>
+    </svg>
+  </div>
+
+  <!-- 3 张极简核心结论卡 -->
+  <div class="ce2-three">
+    <section class="ce2-card is-amber">
+      <div class="ce2-hd">1. 为何只剩一项？</div>
+      <div class="ce2-eq">
+        <math><mi>H</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math>
+      </div>
+      <div class="ce2-note">标签 <math><mi class="ce2-vec">y</mi></math> 仅在 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 处为 <math><mn>1</mn></math>，其余 <math><mn>200</mn></math> 格均为 <math><mn>0</mn></math>；答案概率越小，<math><mo>−</mo><mi>ln</mi><mi>p</mi></math> 惩罚越陡。</div>
+    </section>
+
+    <section class="ce2-card is-coral">
+      <div class="ce2-hd">2. 错峰为何会掉？</div>
+      <div class="ce2-eq">
+        <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math>
+      </div>
+      <div class="ce2-note">所有档概率之和恒为 <math><mn>1</mn></math>：梯度把 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 拉高（<math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>−</mo><mn>1</mn><mo>&lt;</mo><mn>0</mn></math>），同时按 <math><msub><mi>p</mi><mi>b</mi></msub></math> 大小压低所有抢份额的错峰。</div>
+    </section>
+
+    <section class="ce2-card is-blue">
+      <div class="ce2-hd">3. 整峰为何会滑动？</div>
+      <div class="ce2-eq">
+        <math><msub><mi>z</mi><mi>b</mi></msub><mo>=</mo><msubsup><mi class="ce2-vec">w</mi><mi>b</mi><mo>⊤</mo></msubsup><msub><mi class="ce2-vec">h</mi><mi>φ</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub></math>
+      </div>
+      <div class="ce2-note">单步确实只拉 <math><msup><mi>b</mi><mo>∗</mo></msup></math>；但相邻帧标签也挨着 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 且共享特征 <math><msub><mi class="ce2-vec">h</mi><mi>φ</mi></msub></math>，多步训练下整片分布就滑向了 <math><msup><mi>b</mi><mo>∗</mo></msup></math>。</div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",STEPS=30,NB=41;
+  var mode=0,tarB=144,step=0,playing=true,acc=0,last=0,raf=0,bars=[],traj=[];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<201;i++){
+    var r=el("rect",{x:40+i*(660/201),y:158,width:2.65,height:0,fill:"var(--c-blue)"});
+    id("ce2Bars").appendChild(r);bars.push(r);
+  }
+
+  var K=[];
+  for(var m=0;m<NB;m++){
+    var row=new Array(201),cm=m*5;
+    for(var b=0;b<=200;b++){var d=b-cm;row[b]=Math.exp(-(d*d)/35.28);}
+    K.push(row);
+  }
+
+  function getInitB(){return tarB>=72?tarB-52:tarB+52;}
+
+  function rebuild(){
+    var initB=getInitB(),out=[];
+    if(mode===0){
+      // 模式0：真实单步独立 logit 交叉熵（仅拉高 tarB，其余按 p_b 压低）
+      var z=new Array(201),lr=0.72;
+      for(var b=0;b<=200;b++){var d=b-initB;z[b]=5.6*Math.exp(-(d*d)/50)-2.4;}
+      for(var s=0;s<=STEPS;s++){
+        var maxZ=-999,sum=0,w=new Array(201);
+        for(var b=0;b<=200;b++)if(z[b]>maxZ)maxZ=z[b];
+        for(var b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}
+        var p=new Array(201),maxP=0;
+        for(var b=0;b<=200;b++){p[b]=w[b]/sum;if(p[b]>maxP)maxP=p[b];}
+        out.push({p:p,maxP:maxP});
+        for(var b=0;b<=200;b++){z[b]-=lr*(p[b]-(b===tarB?1:0));}
+      }
+    }else{
+      // 模式1：神经网络特征共享 + 邻域样本（整条分布平滑滑动到 tarB）
+      var phi=new Array(NB),vel=new Array(NB),lr2=0.18,mom=0.68;
+      for(var m=0;m<NB;m++){var d=m*5-initB;phi[m]=2.8*Math.exp(-(d*d)/72)-0.85;vel[m]=0;}
+      for(var s=0;s<=STEPS;s++){
+        var z2=new Array(201),maxZ2=-999,sum2=0,w2=new Array(201);
+        for(var b=0;b<=200;b++){
+          var val=0;for(var m=0;m<NB;m++)val+=phi[m]*K[m][b];
+          z2[b]=val;if(val>maxZ2)maxZ2=val;
+        }
+        for(var b=0;b<=200;b++){w2[b]=Math.exp(z2[b]-maxZ2);sum2+=w2[b];}
+        var p2=new Array(201),maxP2=0;
+        for(var b=0;b<=200;b++){p2[b]=w2[b]/sum2;if(p2[b]>maxP2)maxP2=p2[b];}
+        out.push({p:p2,maxP:maxP2});
+        for(var m=0;m<NB;m++){
+          var g=0;for(var b=0;b<=200;b++)g+=(p2[b]-(b===tarB?1:0))*K[m][b];
+          vel[m]=mom*vel[m]-lr2*g;phi[m]+=vel[m];
+        }
+      }
+    }
+    traj=out;
+    render();
+  }
+
+  function render(){
+    step=clamp(step,0,STEPS);
+    var initB=getInitB(),snap=traj[step],p=snap.p,pTar=p[tarB],pInit=p[initB],loss=-Math.log(Math.max(1e-9,pTar));
+    var vTar=tarB/200-1,vStr=vTar<0?"−"+Math.abs(vTar).toFixed(2):vTar.toFixed(2);
+    id("ce2TarRange").value=tarB;id("ce2TarVal").textContent=tarB;id("ce2TarScore").textContent=vStr;
+    id("ce2StepRange").value=step;id("ce2StepVal").textContent="第 "+step+" / "+STEPS+" 轮";
+    id("ce2HVal").textContent=loss.toFixed(2);
+
+    var yMax=Math.max(0.08,snap.maxP*1.15),cg=id("ce2Grid");cg.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=158-120*f;
+      cg.appendChild(el("line",{x1:40,y1:y,x2:700,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:34,y:y+4,"text-anchor":"end",class:"ce2-svg-t"});t.textContent=(yMax*f).toFixed(2);cg.appendChild(t);
+    });
+
+    for(var b=0;b<=200;b++){
+      var h=clamp((p[b]/yMax)*120,0.4,122);
+      bars[b].setAttribute("y",(158-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===tarB?"var(--c-amber)":"var(--c-blue)");
+    }
+
+    var tarX=40+(tarB/200)*660,tpX=clamp(tarX-60,40,580);
+    id("ce2TarLine").setAttribute("x1",tarX.toFixed(1));id("ce2TarLine").setAttribute("x2",tarX.toFixed(1));
+    id("ce2TarPill").setAttribute("x",tpX.toFixed(1));id("ce2TarTxt").setAttribute("x",(tpX+60).toFixed(1));
+    id("ce2TarPillNum").textContent="="+tarB+" ("+vStr+")";
+
+    var initX=40+(initB/200)*660;
+    if(pInit>0.012){
+      id("ce2DownGrp").setAttribute("opacity","1");
+      var topY=158-clamp((pInit/yMax)*120,12,116),dpX=clamp(initX-55,42,588);
+      id("ce2DownPill").setAttribute("x",dpX.toFixed(1));id("ce2DownPill").setAttribute("y",Math.max(26,topY-32).toFixed(1));
+      id("ce2DownTxt").setAttribute("x",(dpX+55).toFixed(1));id("ce2DownTxt").setAttribute("y",Math.max(39,topY-19).toFixed(1));
+      id("ce2DownLine").setAttribute("x1",initX.toFixed(1));id("ce2DownLine").setAttribute("x2",initX.toFixed(1));
+      id("ce2DownLine").setAttribute("y1",Math.max(46,topY-12).toFixed(1));id("ce2DownLine").setAttribute("y2",Math.min(150,Math.max(68,topY+24)).toFixed(1));
+    }else id("ce2DownGrp").setAttribute("opacity","0");
+
+    if(pTar<0.55&&step<STEPS-2){
+      id("ce2UpGrp").setAttribute("opacity","1");
+      var upX=clamp(tarX-55,42,588);
+      id("ce2UpLine").setAttribute("x1",tarX.toFixed(1));id("ce2UpLine").setAttribute("x2",tarX.toFixed(1));
+      id("ce2UpPill").setAttribute("x",upX.toFixed(1));id("ce2UpTxt").setAttribute("x",(upX+55).toFixed(1));
+    }else id("ce2UpGrp").setAttribute("opacity","0");
+
+    id("ce2Foot").textContent=mode===0?
+      "单步梯度真相：错峰在原地被压扁，只有标准答案档 b*="+tarB+" 这一根柱子被单独拉高":
+      "真实训练效果：相邻帧标签相近且共享特征，整片蓝色分布一起向右/左滑向 b*="+tarB;
+  }
+
+  function setMode(m){
+    mode=m;step=0;
+    id("ce2Mode0").classList.toggle("primary",m===0);
+    id("ce2Mode1").classList.toggle("primary",m===1);
+    id("ce2ChartTitle").innerHTML=m===0?
+      '单步更新：<math><mi>H</mi></math> 只拉高 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 一格，并通过分母压低错峰':
+      '网络训练：特征共享使整片分布滑向 <math><msup><mi>b</mi><mo>∗</mo></msup></math>';
+    rebuild();
+  }
+
+  function setPlay(v){
+    playing=v;id("ce2Play").textContent=playing?"暂停":"播放";id("ce2Play").classList.toggle("primary",playing);
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=180){acc-=180;step++;if(step>STEPS+6)step=0;if(step<=STEPS)render();}
+    }
+    raf=requestAnimationFrame(loop);
+  }
+
+  id("ce2Mode0").onclick=function(){setPlay(true);setMode(0);};
+  id("ce2Mode1").onclick=function(){setPlay(true);setMode(1);};
+  id("ce2TarRange").addEventListener("input",function(){tarB=parseInt(id("ce2TarRange").value,10);step=0;setPlay(false);rebuild();});
+  id("ce2StepRange").addEventListener("input",function(){step=parseInt(id("ce2StepRange").value,10);setPlay(false);render();});
+  id("ce2Play").onclick=function(){if(!playing&&step>=STEPS)step=0;setPlay(!playing);};
+  id("ce2Reset").onclick=function(){step=0;acc=0;setPlay(true);render();};
+
+  rebuild();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setPlay(false);step=12;render();}
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

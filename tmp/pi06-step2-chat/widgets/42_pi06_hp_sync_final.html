@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_hp_sync_final</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">交叉熵损失 H 与预测概率 p 的同步联动图：左图展示 201 档概率分布随训练更新，右图同步显示答案档概率与损失沿负对数曲线下滑。</h2>
+<style>
+.hp-wrap{max-width:780px;display:grid;gap:10px}
+.hp-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.hp-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hp-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.hp-row input{flex:1;min-width:120px;cursor:pointer}
+.hp-two{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.hp-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hp-card{border:1px solid var(--border);border-radius:9px;background:var(--surface-2);padding:8px 10px;display:grid;gap:4px;align-content:start}
+.hp-card.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+.hp-card.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.hp-card.is-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.hp-hd{font-size:13px;font-weight:500}
+.hp-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.hp-eq{text-align:center;margin:2px 0}
+.hp-eq math{font-size:13.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.hp-vec{font-weight:500;font-style:normal}
+.hp-mono{font-family:var(--font-mono);font-size:11.5px}
+.hp-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.hp-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.hp-two,.hp-three{grid-template-columns:1fr}}
+</style>
+<div class="hp-wrap">
+  <div class="hp-box">
+    <div class="hp-row">
+      <button id="hpMode0" class="primary" type="button">单步本质：只拉 <math><msup><mi>b</mi><mo>∗</mo></msup></math></button>
+      <button id="hpMode1" type="button">网络训练：整峰滑动</button>
+      <button id="hpPlay" class="primary" type="button" style="margin-left:auto">暂停</button>
+      <button id="hpReset" type="button">重置</button>
+    </div>
+    <div class="hp-row">
+      <span style="font-size:12.5px">答案 <math><msup><mi>b</mi><mo>∗</mo></msup></math>：</span>
+      <input id="hpTarRange" type="range" min="0" max="200" value="144" aria-label="标准答案档位">
+      <span style="min-width:92px;text-align:right;font-size:12.5px"><math><msup><mi>b</mi><mo>∗</mo></msup><mo>=</mo><mn id="hpTarVal">144</mn></math> (<math><mn id="hpTarScore">−0.28</mn></math>)</span>
+      <span style="font-size:12.5px;margin-left:6px">轮次：</span>
+      <input id="hpStepRange" type="range" min="0" max="30" value="0" aria-label="梯度更新轮次">
+      <span id="hpStepVal" class="hp-mono" style="min-width:54px;text-align:right">0 / 30</span>
+    </div>
+  </div>
+
+  <div class="hp-two">
+    <section class="hp-box">
+      <div class="hp-row" style="justify-content:space-between">
+        <strong class="hp-hd">左图：预测概率 <math><msub><mi>p</mi><mi>φ</mi></msub></math>（<math><mn>201</mn></math> 档）</strong>
+        <span style="font-size:12.5px;color:var(--c-amber-text)"><math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub><mo>=</mo><mn id="hpPLive">0.0011</mn></math></span>
+      </div>
+      <svg width="100%" viewBox="0 0 430 190" role="img">
+        <title>201 档概率分布随训练更新</title>
+        <desc>展示 201 个档位上的蓝色概率柱随更新向橙色标准答案档移动或拉高。</desc>
+        <g id="hpGridL"></g>
+        <line x1="34" y1="156" x2="414" y2="156" stroke="var(--border-strong)"/>
+        <line x1="34" y1="24" x2="34" y2="156" stroke="var(--border-strong)"/>
+        <g id="hpBars"></g>
+        <line id="hpTarLine" x1="307" y1="22" x2="307" y2="156" stroke="var(--c-amber)" stroke-width="2.4"/>
+        <rect id="hpTarPill" x="255" y="2" width="104" height="18" rx="4" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="hpTarTxt" class="hp-svg-t" x="307" y="15" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500">
+          <tspan class="hp-svg-m" style="fill:var(--c-amber-text)">b</tspan><tspan font-size="8" dy="-4" style="fill:var(--c-amber-text)">∗</tspan><tspan id="hpTarPillNum" dy="4" style="fill:var(--c-amber-text)">=144</tspan>
+        </text>
+        <text class="hp-svg-t" x="34" y="174">0 (−1.0)</text><text class="hp-svg-t" x="224" y="174" text-anchor="middle">100 (−0.5)</text><text class="hp-svg-t" x="414" y="174" text-anchor="end">200 (0.0)</text>
+      </svg>
+    </section>
+
+    <section class="hp-box">
+      <div class="hp-row" style="justify-content:space-between">
+        <strong class="hp-hd">右图：损失 <math><mi>H</mi><mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math></strong>
+        <span style="font-size:12.5px;color:var(--c-coral-text)"><math><mi>H</mi><mo>=</mo><mn id="hpHLive">6.81</mn></math></span>
+      </div>
+      <svg width="100%" viewBox="0 0 300 190" role="img">
+        <title>交叉熵损失随答案档概率实时下滑曲线</title>
+        <desc>展示负对数损失曲线上的橙色圆点随着左图答案档概率增大而同步向左下方滑落。</desc>
+        <line x1="38" y1="156" x2="284" y2="156" stroke="var(--border-strong)"/>
+        <line x1="38" y1="24" x2="38" y2="156" stroke="var(--border-strong)"/>
+        <line x1="38" y1="90" x2="284" y2="90" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="38" y1="46" x2="284" y2="46" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <text class="hp-svg-t" x="32" y="160" text-anchor="end">0</text><text class="hp-svg-t" x="32" y="94" text-anchor="end">3</text><text class="hp-svg-t" x="32" y="50" text-anchor="end">5</text>
+        <path id="hpCurve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.4"/>
+        <line id="hpDotV" x1="39" y1="30" x2="39" y2="156" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <line id="hpDotH" x1="38" y1="30" x2="39" y2="30" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <circle id="hpDot" cx="39" cy="30" r="5.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <rect id="hpDotPill" x="52" y="22" width="126" height="20" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="hpDotTxt" class="hp-svg-t" x="115" y="36" text-anchor="middle" style="fill:var(--c-coral-text)">
+          <tspan class="hp-svg-m" style="fill:var(--c-coral-text)">p</tspan><tspan id="hpDotP" style="fill:var(--c-coral-text)">=0.001</tspan><tspan style="fill:var(--c-coral-text)"> → </tspan><tspan class="hp-svg-m" style="fill:var(--c-coral-text)">H</tspan><tspan id="hpDotHNum" style="fill:var(--c-coral-text)">=6.81</tspan>
+        </text>
+        <text class="hp-svg-t" x="38" y="174">0</text><text class="hp-svg-t" x="161" y="174" text-anchor="middle">0.5</text>
+        <text class="hp-svg-t" x="284" y="174" text-anchor="end">1.0 (<tspan class="hp-svg-m">p</tspan><tspan class="hp-svg-m" font-size="8" dy="2">b</tspan><tspan font-size="8" dy="-4">∗</tspan>)</text>
+      </svg>
+    </section>
+  </div>
+
+  <div class="hp-box" style="padding:8px 12px">
+    <div class="hp-eq">
+      <math display="block">
+        <mi>H</mi><mo>(</mo><mi class="hp-vec">y</mi><mo>,</mo><msub><mi class="hp-vec">p</mi><mi>φ</mi></msub><mo>)</mo>
+        <mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub>
+        <mo>=</mo><mo>−</mo><mi>ln</mi><mo>(</mo><mn id="hpEqP">0.0011</mn><mo>)</mo><mo>=</mo><mn id="hpEqH">6.81</mn>
+      </math>
+    </div>
+  </div>
+
+  <div class="hp-three">
+    <div class="hp-card is-amber"><div class="hp-hd">1. <math><mi>H</mi></math> 紧跟 <math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 变化</div><div class="hp-note">独热标签过滤后只剩 <math><mo>−</mo><mi>ln</mi><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math>；左图 <math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 每涨一点，右图 <math><mi>H</mi></math> 立刻沿曲线下降。</div></div>
+    <div class="hp-card is-coral"><div class="hp-hd">2. 为何错峰会下降？</div><div class="hp-note">分母总和恒为 <math><mn>1</mn></math>，梯度 <math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math> 在拉高 <math><msup><mi>b</mi><mo>∗</mo></msup></math> 的同时压低错峰。</div></div>
+    <div class="hp-card is-blue"><div class="hp-hd">3. 为何整峰会滑动？</div><div class="hp-note">单步只拉 <math><msup><mi>b</mi><mo>∗</mo></msup></math>；实际训练因特征 <math><msub><mi class="hp-vec">h</mi><mi>φ</mi></msub></math> 共享及邻近帧标签相近，整片峰会平滑移向 <math><msup><mi>b</mi><mo>∗</mo></msup></math>。</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",STEPS=30,NB=41,mode=0,tarB=144,step=0,playing=true,acc=0,last=0,raf=0,bars=[],traj=[];
+  function id(x){return document.getElementById(x);}function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+  for(var i=0;i<201;i++){var r=el("rect",{x:34+i*(380/201),y:156,width:1.55,height:0,fill:"var(--c-blue)"});id("hpBars").appendChild(r);bars.push(r);}
+  var pts=[];for(var k=1;k<=120;k++){var pv=k/120,hv=Math.min(7,-Math.log(pv));pts.push((k===1?"M":"L")+(38+pv*246).toFixed(1)+" "+(156-(hv/7)*132).toFixed(1));}
+  id("hpCurve").setAttribute("d",pts.join(" "));
+  var K=[];for(var m=0;m<NB;m++){var row=new Array(201),cm=m*5;for(var b=0;b<=200;b++){var d=b-cm;row[b]=Math.exp(-(d*d)/35.28);}K.push(row);}
+  function rebuild(){
+    var initB=tarB>=72?tarB-52:tarB+52,out=[];
+    if(mode===0){
+      var z=new Array(201),lr=0.34;for(var b=0;b<=200;b++){var d=b-initB;z[b]=5.2*Math.exp(-(d*d)/50)-2.0;}
+      for(var s=0;s<=STEPS;s++){var maxZ=-999,sum=0,w=new Array(201);for(var b=0;b<=200;b++)if(z[b]>maxZ)maxZ=z[b];for(var b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}var p=new Array(201),maxP=0;for(var b=0;b<=200;b++){p[b]=w[b]/sum;if(p[b]>maxP)maxP=p[b];}out.push({p:p,maxP:maxP});for(var b=0;b<=200;b++)z[b]-=lr*(p[b]-(b===tarB?1:0));}
+    }else{
+      var phi=new Array(NB),vel=new Array(NB),lr2=0.14,mom=0.68;for(var m=0;m<NB;m++){var d=m*5-initB;phi[m]=2.8*Math.exp(-(d*d)/72)-0.85;vel[m]=0;}
+      for(var s=0;s<=STEPS;s++){var z2=new Array(201),maxZ2=-999,sum2=0,w2=new Array(201);for(var b=0;b<=200;b++){var val=0;for(var m=0;m<NB;m++)val+=phi[m]*K[m][b];z2[b]=val;if(val>maxZ2)maxZ2=val;}for(var b=0;b<=200;b++){w2[b]=Math.exp(z2[b]-maxZ2);sum2+=w2[b];}var p2=new Array(201),maxP2=0;for(var b=0;b<=200;b++){p2[b]=w2[b]/sum2;if(p2[b]>maxP2)maxP2=p2[b];}out.push({p:p2,maxP:maxP2});for(var m=0;m<NB;m++){var g=0;for(var b=0;b<=200;b++)g+=(p2[b]-(b===tarB?1:0))*K[m][b];vel[m]=mom*vel[m]-lr2*g;phi[m]+=vel[m];}}
+    }
+    traj=out;render();
+  }
+  function render(){
+    step=clamp(step,0,STEPS);var snap=traj[step],p=snap.p,pTar=p[tarB],loss=-Math.log(Math.max(1e-9,pTar)),vTar=tarB/200-1,vStr=vTar<0?"−"+Math.abs(vTar).toFixed(2):vTar.toFixed(2);
+    id("hpTarRange").value=tarB;id("hpTarVal").textContent=tarB;id("hpTarScore").textContent=vStr;id("hpStepRange").value=step;id("hpStepVal").textContent=step+" / "+STEPS;
+    id("hpPLive").textContent=pTar.toFixed(4);id("hpHLive").textContent=loss.toFixed(2);id("hpEqP").textContent=pTar.toFixed(4);id("hpEqH").textContent=loss.toFixed(2);
+    var yMax=Math.max(0.08,snap.maxP*1.15),cg=id("hpGridL");cg.textContent="";
+    [0.5,1].forEach(function(f){var y=156-120*f;cg.appendChild(el("line",{x1:34,y1:y,x2:414,y2:y,stroke:"var(--border)","stroke-dasharray":"3 3"}));var t=el("text",{x:29,y:y+4,"text-anchor":"end",class:"hp-svg-t"});t.textContent=(yMax*f).toFixed(2);cg.appendChild(t);});
+    for(var b=0;b<=200;b++){var h=clamp((p[b]/yMax)*120,0.4,122);bars[b].setAttribute("y",(156-h).toFixed(1));bars[b].setAttribute("height",h.toFixed(1));bars[b].setAttribute("fill",b===tarB?"var(--c-amber)":"var(--c-blue)");}
+    var tarX=34+(tarB/200)*380,tpX=clamp(tarX-52,34,310);id("hpTarLine").setAttribute("x1",tarX.toFixed(1));id("hpTarLine").setAttribute("x2",tarX.toFixed(1));id("hpTarPill").setAttribute("x",tpX.toFixed(1));id("hpTarTxt").setAttribute("x",(tpX+52).toFixed(1));id("hpTarPillNum").textContent="="+tarB+" ("+vStr+")";
+    var dx=38+pTar*246,dy=156-(clamp(loss,0,7)/7)*132;
+    id("hpDot").setAttribute("cx",dx.toFixed(1));id("hpDot").setAttribute("cy",dy.toFixed(1));id("hpDotV").setAttribute("x1",dx.toFixed(1));id("hpDotV").setAttribute("x2",dx.toFixed(1));id("hpDotV").setAttribute("y1",dy.toFixed(1));
+    id("hpDotH").setAttribute("x2",dx.toFixed(1));id("hpDotH").setAttribute("y1",dy.toFixed(1));id("hpDotH").setAttribute("y2",dy.toFixed(1));
+    var bx=clamp(dx+10,46,154),by=clamp(dy-14,22,126);id("hpDotPill").setAttribute("x",bx.toFixed(1));id("hpDotPill").setAttribute("y",by.toFixed(1));id("hpDotTxt").setAttribute("x",(bx+63).toFixed(1));id("hpDotTxt").setAttribute("y",(by+14).toFixed(1));
+    id("hpDotP").textContent="="+pTar.toFixed(3);id("hpDotHNum").textContent="="+loss.toFixed(2);
+  }
+  function setMode(m){mode=m;step=0;id("hpMode0").classList.toggle("primary",m===0);id("hpMode1").classList.toggle("primary",m===1);rebuild();}
+  function setPlay(v){playing=v;id("hpPlay").textContent=playing?"暂停":"播放";id("hpPlay").classList.toggle("primary",playing);}
+  function loop(now){if(!last)last=now;var dt=Math.min(80,now-last);last=now;if(playing){acc+=dt;if(acc>=180){acc-=180;step++;if(step>STEPS+6)step=0;if(step<=STEPS)render();}}raf=requestAnimationFrame(loop);}
+  id("hpMode0").onclick=function(){setPlay(true);setMode(0);};id("hpMode1").onclick=function(){setPlay(true);setMode(1);};
+  id("hpTarRange").addEventListener("input",function(){tarB=parseInt(id("hpTarRange").value,10);step=0;setPlay(false);rebuild();});
+  id("hpStepRange").addEventListener("input",function(){step=parseInt(id("hpStepRange").value,10);setPlay(false);render();});
+  id("hpPlay").onclick=function(){if(!playing&&step>=STEPS)step=0;setPlay(!playing);};id("hpReset").onclick=function(){step=0;acc=0;setPlay(true);render();};
+  rebuild();if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setPlay(false);step=12;render();}raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

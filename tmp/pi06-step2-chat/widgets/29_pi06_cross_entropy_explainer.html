@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_cross_entropy_explainer</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π0.6 交叉熵损失图解：分三部分展示为什么 201 项交叉熵在独热标签下化简为单一项负对数，为什么概率越接近零惩罚越陡峭，以及为什么只对目标档算损失却能通过 Softmax 分母把错误峰值压低。</h2>
+<style>
+.ce-wrap{max-width:780px;display:grid;gap:10px}
+.ce-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 12px;display:grid;gap:8px}
+.ce-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ce-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.ce-row input{flex:1;min-width:140px;cursor:pointer}
+.ce-hd{font-size:14px;font-weight:500}
+.ce-note{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.ce-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ce-card{border:1.5px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:7px;align-content:start}
+.ce-card.is-coral{border-color:var(--c-coral-stroke)}
+.ce-card.is-teal{border-color:var(--c-teal-stroke)}
+.ce-eq{text-align:center;margin:2px 0}
+.ce-eq math{font-size:14.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.ce-vec{font-weight:500;font-style:normal}
+.ce-mono{font-family:var(--font-mono);font-size:11.5px}
+.ce-pill{border:1px solid var(--border);border-radius:7px;background:var(--surface-2);padding:7px 9px;font-size:12px;line-height:1.45}
+.ce-pill.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+.ce-pill.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.ce-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.ce-svg-b{font-family:var(--font-sans);fill:var(--text-primary);font-size:11.5px;font-weight:500}
+.ce-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.ce-svg-v{font-family:"Times New Roman",Georgia,serif;font-weight:500;font-style:normal}
+@media(max-width:640px){.ce-two{grid-template-columns:1fr}}
+</style>
+
+<div class="ce-wrap">
+  <!-- 控制条 -->
+  <div class="ce-box">
+    <div class="ce-row">
+      <strong class="ce-hd" style="margin-right:auto">拆解交叉熵：到底在惩罚谁、怎么把错峰压下去？</strong>
+      <button id="cePlay" class="primary" type="button">暂停演示</button>
+      <button id="cePre0" type="button">刚猜偏 (0.8%)</button>
+      <button id="cePre1" type="button">拔河中 (35%)</button>
+      <button id="cePre2" type="button">快猜准 (88%)</button>
+    </div>
+    <div class="ce-row">
+      <span style="font-size:12.5px">拖动优化进度（调整参数 <math><mi>φ</mi></math>）：</span>
+      <input id="ceRange" type="range" min="0" max="28" value="0" aria-label="梯度下降优化进度">
+      <strong class="ce-mono" id="ceStepRead" style="min-width:74px;text-align:right">第 0 / 28 轮</strong>
+    </div>
+  </div>
+
+  <!-- 第一块：为什么 201 项求和只剩 -ln p_{b*}？ -->
+  <section class="ce-box">
+    <div class="ce-row" style="justify-content:space-between">
+      <div class="ce-hd">① 为什么 201 项相加，最后只剩下一项？</div>
+      <div class="ce-eq" style="margin:0">
+        <math>
+          <mi>H</mi><mo>(</mo><mi class="ce-vec">y</mi><mo>,</mo><msub><mi class="ce-vec">p</mi><mi>φ</mi></msub><mo>)</mo>
+          <mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover>
+          <msub><mi>y</mi><mi>b</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>b</mi></msub>
+          <mo>=</mo><mo>−</mo><mi>ln</mi><msub><mi>p</mi><mn>144</mn></msub>
+          <mo>=</mo><mn id="ceHTop">4.77</mn>
+        </math>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 132" role="img">
+      <title>独热标签过滤交叉熵求和</title>
+      <desc>第 1 步生成的独热标签只在第 144 档为 1，其余 200 档全部为 0，因此在交叉熵求和中其余 200 项全部归零，只剩下第 144 档的对数损失。</desc>
+
+      <!-- 行标题 -->
+      <text class="ce-svg-b" x="12" y="20">档位</text>
+      <text class="ce-svg-t" x="12" y="48">标签 <tspan class="ce-svg-v">y</tspan><tspan class="ce-svg-m" font-size="9" dy="3">b</tspan></text>
+      <text class="ce-svg-t" x="12" y="80">概率 <tspan class="ce-svg-m">p</tspan><tspan class="ce-svg-m" font-size="9" dy="3">b</tspan></text>
+      <text class="ce-svg-b" x="12" y="114">贡献值</text>
+
+      <!-- 表头 -->
+      <text class="ce-svg-t" x="134" y="20" text-anchor="middle"><tspan class="ce-svg-m">b</tspan> = 0</text>
+      <text class="ce-svg-t" x="198" y="20" text-anchor="middle">…</text>
+      <text class="ce-svg-t" x="283" y="20" text-anchor="middle" style="fill:var(--c-coral-text)">错峰 <tspan class="ce-svg-m" style="fill:var(--c-coral-text)">b</tspan> = 92</text>
+      <text class="ce-svg-t" x="368" y="20" text-anchor="middle">…</text>
+      <text class="ce-svg-b" x="476" y="20" text-anchor="middle" style="fill:var(--c-amber-text)">答案 <tspan class="ce-svg-m" style="fill:var(--c-amber-text)">b</tspan><tspan font-size="9" dy="-4" style="fill:var(--c-amber-text)">∗</tspan><tspan dy="4" style="fill:var(--c-amber-text)"> = 144</tspan></text>
+      <text class="ce-svg-t" x="610" y="20" text-anchor="middle"><tspan class="ce-svg-m">b</tspan> = 200</text>
+
+      <!-- 4 个常规灭失列（y_b = 0） -->
+      <g opacity="0.72">
+        <rect x="96" y="30" width="76" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="134" y="47" text-anchor="middle">0</text>
+        <rect x="96" y="62" width="76" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text id="ceP0" class="ce-svg-t" x="134" y="79" text-anchor="middle">0.1%</text>
+        <rect x="96" y="96" width="76" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="134" y="113" text-anchor="middle">0×(…) = 0</text>
+
+        <rect x="224" y="30" width="118" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="283" y="47" text-anchor="middle">0</text>
+        <rect x="224" y="62" width="118" height="26" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="ceP92" class="ce-svg-t" x="283" y="79" text-anchor="middle" style="fill:var(--c-coral-text)">76.3%</text>
+        <rect x="224" y="96" width="118" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="283" y="113" text-anchor="middle">0 × (−ln p) = 0</text>
+
+        <rect x="566" y="30" width="88" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="610" y="47" text-anchor="middle">0</text>
+        <rect x="566" y="62" width="88" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text id="ceP200" class="ce-svg-t" x="610" y="79" text-anchor="middle">0.1%</text>
+        <rect x="566" y="96" width="88" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text class="ce-svg-t" x="610" y="113" text-anchor="middle">0×(…) = 0</text>
+      </g>
+
+      <!-- 唯一幸存列 b* = 144 -->
+      <rect x="394" y="30" width="164" height="26" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.5"/>
+      <text class="ce-svg-b" x="476" y="47" text-anchor="middle" style="fill:var(--c-amber-text)">1（唯一标准答案）</text>
+      <rect x="394" y="62" width="164" height="26" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.5"/>
+      <text id="ceP144" class="ce-svg-b" x="476" y="79" text-anchor="middle" style="fill:var(--c-amber-text)">0.85% (0.0085)</text>
+      <rect x="394" y="96" width="164" height="26" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.5"/>
+      <text id="ceTerm144" class="ce-svg-b" x="476" y="113" text-anchor="middle" style="fill:var(--c-coral-text)">−1 × ln(0.0085) = 4.77</text>
+    </svg>
+
+    <div class="ce-note">
+      其他 200 个档位在乘上 <math><msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></math> 后直接消失；损失函数其实只盯着一个数看——<strong>模型分给正确答案那一档的概率 <math><msub><mi>p</mi><msup><mi>b</mi><mo>∗</mo></msup></msub></math> 够不够高</strong>。
+    </div>
+  </section>
+
+  <!-- 下排双栏：左边看 -ln(p) 曲线，右边看为什么只看 p_{144} 却能压低错峰 -->
+  <div class="ce-two">
+    <!-- ② -ln(p) 惩罚曲线 -->
+    <section class="ce-card is-coral">
+      <div class="ce-hd">② 为什么要用 <math><mo>−</mo><mi>ln</mi><mi>p</mi></math> 当惩罚？</div>
+
+      <svg width="100%" viewBox="0 0 330 202" role="img">
+        <title>负对数惩罚函数曲线</title>
+        <desc>展示当模型分配给正确答案的概率接近零时，负对数损失会急剧飙升，迫使模型快速修正；当概率接近 1 时损失趋近于零。</desc>
+
+        <!-- 悬崖危险区与收敛安全区 -->
+        <rect x="46" y="20" width="52" height="140" fill="var(--c-coral-fill)" opacity="0.55"/>
+        <rect x="242" y="20" width="66" height="140" fill="var(--c-teal-fill)" opacity="0.45"/>
+        <text class="ce-svg-t" x="72" y="34" text-anchor="middle" style="fill:var(--c-coral-text)">惩罚悬崖</text>
+        <text class="ce-svg-t" x="275" y="152" text-anchor="middle" style="fill:var(--c-teal-text)">收敛区</text>
+
+        <!-- 坐标轴与网格 -->
+        <line x1="46" y1="160" x2="308" y2="160" stroke="var(--border-strong)"/>
+        <line x1="46" y1="20" x2="46" y2="160" stroke="var(--border-strong)"/>
+        <line x1="46" y1="90" x2="308" y2="90" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="46" y1="43" x2="308" y2="43" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <text class="ce-svg-t" x="40" y="164" text-anchor="end">0</text>
+        <text class="ce-svg-t" x="40" y="94" text-anchor="end">3</text>
+        <text class="ce-svg-t" x="40" y="47" text-anchor="end">5</text>
+
+        <!-- 曲线本体 -->
+        <path id="ceCurve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.4"/>
+
+        <!-- 实时投影虚线与圆点 -->
+        <line id="ceDotV" x1="48" y1="48" x2="48" y2="160" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <line id="ceDotH" x1="46" y1="48" x2="48" y2="48" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+        <circle id="ceDot" cx="48" cy="48" r="5.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+
+        <rect id="ceBadge" x="62" y="36" width="132" height="22" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="ceBadgeTxt" class="ce-svg-t" x="128" y="51" text-anchor="middle" style="fill:var(--c-amber-text);font-weight:500">p=0.008 → H=4.77</text>
+
+        <text class="ce-svg-t" x="46" y="177" text-anchor="start">0%</text>
+        <text class="ce-svg-t" x="177" y="177" text-anchor="middle">50%</text>
+        <text class="ce-svg-t" x="308" y="177" text-anchor="end">100%</text>
+        <text class="ce-svg-t" x="177" y="194" text-anchor="middle">给答案档分配的概率 <tspan class="ce-svg-m">p</tspan><tspan class="ce-svg-m" font-size="9" dy="3">b</tspan><tspan font-size="9" dy="-5">∗</tspan></text>
+      </svg>
+
+      <div class="ce-note">
+        如果答案档几乎没分到概率（比如 <math><mn>0.8</mn><mo>%</mo></math>），<math><mo>−</mo><mi>ln</mi><mi>p</mi></math> 会把损失推上“悬崖”；一旦概率升到 <math><mn>80</mn><mo>%</mo></math> 以上，惩罚迅速跌到接近 <math><mn>0</mn></math>。
+      </div>
+    </section>
+
+    <!-- ③ 既然只看 p_{144}，为什么错峰 b=92 也会掉下来？ -->
+    <section class="ce-card is-teal">
+      <div class="ce-hd">③ 既然只看 <math><msub><mi>p</mi><mn>144</mn></msub></math>，错峰 <math><mi>b</mi><mo>=</mo><mn>92</mn></math> 怎么会掉下来？</div>
+
+      <div class="ce-eq">
+        <math display="block">
+          <msub><mi>p</mi><mn>144</mn></msub>
+          <mo>=</mo>
+          <mfrac>
+            <msup><mi>e</mi><msub><mi>z</mi><mn>144</mn></msub></msup>
+            <mrow>
+              <msup><mi>e</mi><msub><mi>z</mi><mn>144</mn></msub></msup>
+              <mo>+</mo><msup><mi>e</mi><msub><mi>z</mi><mn>92</mn></msub></msup>
+              <mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mn>92</mn><mo>,</mo><mn>144</mn></mrow></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup>
+            </mrow>
+          </mfrac>
+        </math>
+      </div>
+
+      <!-- 100% 概率蛋糕拔河条 -->
+      <svg width="100%" viewBox="0 0 330 112" role="img">
+        <title>Softmax 概率总和为 100% 的拔河示意图</title>
+        <desc>所有 201 档的概率之和恒等于 100%，因此拉高标准答案档的概率份额时，错峰在分母中的占比必然被迫压缩。</desc>
+
+        <text class="ce-svg-t" x="10" y="16">所有 201 档概率总和恒为 100%（分蛋糕）：</text>
+        <rect x="10" y="24" width="310" height="28" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+        <rect id="ceBar92" x="10" y="24" width="236" height="28" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <rect id="ceBarOther" x="246" y="24" width="70" height="28" fill="var(--surface-2)" stroke="var(--border)"/>
+        <rect id="ceBar144" x="316" y="24" width="4" height="28" rx="3" fill="var(--c-amber)" stroke="var(--c-amber-stroke)"/>
+
+        <text id="ceBar92Txt" class="ce-svg-t" x="128" y="42" text-anchor="middle" style="fill:var(--c-coral-text)">错峰 b=92: 76%</text>
+        <text id="ceBar144Txt" class="ce-svg-t" x="292" y="68" text-anchor="end" style="fill:var(--c-amber-text);font-weight:500">答案 b*=144: 0.85%</text>
+        <text id="ceBarOtherTxt" class="ce-svg-t" x="10" y="68" text-anchor="start">其余 199 档合计: 22.8%</text>
+
+        <!-- 两向推力图示 -->
+        <rect x="10" y="80" width="148" height="26" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="cePush92" class="ce-svg-t" x="84" y="97" text-anchor="middle" style="fill:var(--c-coral-text)">压低分母：∇ = +0.763</text>
+
+        <rect x="172" y="80" width="148" height="26" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+        <text id="cePush144" class="ce-svg-t" x="246" y="97" text-anchor="middle" style="fill:var(--c-teal-text)">拉高分子：∇ = −0.992</text>
+      </svg>
+
+      <div class="ce-pill">
+        <strong>关键就在分母里的 <math><msub><mi>z</mi><mi>j</mi></msub></math>！</strong><br>
+        想让分数 <math><msub><mi>p</mi><mn>144</mn></msub></math> 变大，数学上有两条路同时生效（<math><mfrac><mrow><mo>∂</mo><mi>H</mi></mrow><mrow><mo>∂</mo><msub><mi>z</mi><mi>b</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub><mo>−</mo><msub><mi>y</mi><mi>b</mi></msub></math>）：<br>
+        1. 把分子 <math><msub><mi>z</mi><mn>144</mn></msub></math> <strong>往上推</strong>（梯度 <math><msub><mi>p</mi><mn>144</mn></msub><mo>−</mo><mn>1</mn><mo>&lt;</mo><mn>0</mn></math>）；<br>
+        2. 把分母里抢份额的错峰 <math><msub><mi>z</mi><mn>92</mn></msub></math> <strong>往下压</strong>（梯度 <math><msub><mi>p</mi><mn>92</mn></msub><mo>−</mo><mn>0</mn><mo>&gt;</mo><mn>0</mn></math>）。
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STEPS=28,lr=0.45,s=0,playing=true,acc=0,last=0,raf=0;
+  var traj=[];
+  var z92=2.5,z144=-2.0,zOther=-4.0;
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+  for(var i=0;i<=STEPS;i++){
+    var e92=Math.exp(z92),e144=Math.exp(z144),eOne=Math.exp(zOther),eSumOther=199*eOne;
+    var Z=e92+e144+eSumOther;
+    var p92=e92/Z,p144=e144/Z,pOne=eOne/Z,pOtherSum=eSumOther/Z;
+    var H=-Math.log(Math.max(1e-9,p144));
+    traj.push({z92:z92,z144:z144,p92:p92,p144:p144,pOne:pOne,pOtherSum:pOtherSum,H:H});
+    var g92=p92-0,g144=p144-1,gOne=pOne-0;
+    z92-=lr*g92;
+    z144-=lr*g144;
+    zOther-=lr*gOne;
+  }
+
+  // 生成 -ln(p) 静态曲线路径 (x: 46..308 -> p: 0..1; y: 160..20 -> H: 0..6)
+  var pts=[];
+  for(var k=1;k<=120;k++){
+    var pv=k/120;
+    var hv=Math.min(6,-Math.log(pv));
+    var px=46+pv*262;
+    var py=160-(hv/6)*140;
+    pts.push((k===1?"M":"L")+px.toFixed(1)+" "+py.toFixed(1));
+  }
+  id("ceCurve").setAttribute("d",pts.join(" "));
+
+  function render(){
+    s=clamp(s,0,STEPS);
+    var st=traj[s];
+    id("ceRange").value=s;
+    id("ceStepRead").textContent="第 "+s+" / "+STEPS+" 轮";
+
+    // ① 独热过滤区
+    id("ceHTop").textContent=st.H.toFixed(2);
+    id("ceP0").textContent=(st.pOne*100).toFixed(2)+"%";
+    id("ceP92").textContent=(st.p92*100).toFixed(1)+"%";
+    id("ceP200").textContent=(st.pOne*100).toFixed(2)+"%";
+    id("ceP144").textContent=(st.p144*100).toFixed(2)+"% ("+st.p144.toFixed(4)+")";
+    id("ceTerm144").textContent="−1 × ln("+st.p144.toFixed(4)+") = "+st.H.toFixed(2);
+
+    // ② -ln(p) 曲线点
+    var hClamped=clamp(st.H,0,6);
+    var dx=46+st.p144*262;
+    var dy=160-(hClamped/6)*140;
+    id("ceDot").setAttribute("cx",dx.toFixed(1));
+    id("ceDot").setAttribute("cy",dy.toFixed(1));
+    id("ceDotV").setAttribute("x1",dx.toFixed(1));id("ceDotV").setAttribute("x2",dx.toFixed(1));id("ceDotV").setAttribute("y1",dy.toFixed(1));
+    id("ceDotH").setAttribute("x2",dx.toFixed(1));id("ceDotH").setAttribute("y1",dy.toFixed(1));id("ceDotH").setAttribute("y2",dy.toFixed(1));
+    var bx=clamp(dx+10,54,170),by=clamp(dy-14,24,126);
+    id("ceBadge").setAttribute("x",bx.toFixed(1));id("ceBadge").setAttribute("y",by.toFixed(1));
+    id("ceBadgeTxt").setAttribute("x",(bx+66).toFixed(1));id("ceBadgeTxt").setAttribute("y",(by+15).toFixed(1));
+    id("ceBadgeTxt").textContent="p="+st.p144.toFixed(3)+" → H="+st.H.toFixed(2);
+
+    // ③ Softmax 拔河条
+    var wTotal=310;
+    var w92=st.p92*wTotal;
+    var wOther=st.pOtherSum*wTotal;
+    var w144=Math.max(2,wTotal-w92-wOther);
+    id("ceBar92").setAttribute("x","10");id("ceBar92").setAttribute("width",w92.toFixed(1));
+    id("ceBarOther").setAttribute("x",(10+w92).toFixed(1));id("ceBarOther").setAttribute("width",wOther.toFixed(1));
+    id("ceBar144").setAttribute("x",(10+w92+wOther).toFixed(1));id("ceBar144").setAttribute("width",w144.toFixed(1));
+
+    id("ceBar92Txt").setAttribute("x",(10+w92/2).toFixed(1));
+    id("ceBar92Txt").textContent=w92>78?("错峰 92: "+(st.p92*100).toFixed(1)+"%"):"";
+    id("ceBarOtherTxt").textContent="其余 199 档合计: "+(st.pOtherSum*100).toFixed(1)+"%";
+    id("ceBar144Txt").textContent="答案 b*=144: "+(st.p144*100).toFixed(1)+"%";
+
+    id("cePush92").textContent="压低分母：∇ = +"+st.p92.toFixed(3);
+    id("cePush144").textContent="拉高分子：∇ = −"+(1-st.p144).toFixed(3);
+  }
+
+  function setPlay(v){
+    playing=v;
+    id("cePlay").textContent=playing?"暂停演示":"继续演示";
+    id("cePlay").classList.toggle("primary",playing);
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);
+    last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=180){
+        acc-=180;
+        s++;
+        if(s>STEPS+7)s=0;
+        if(s<=STEPS)render();
+      }
+    }
+    raf=requestAnimationFrame(loop);
+  }
+
+  id("ceRange").addEventListener("input",function(){setPlay(false);s=parseInt(id("ceRange").value,10);render();});
+  id("cePlay").onclick=function(){if(!playing&&s>=STEPS)s=0;setPlay(!playing);};
+  id("cePre0").onclick=function(){setPlay(false);s=0;render();};
+  id("cePre1").onclick=function(){setPlay(false);s=8;render();};
+  id("cePre2").onclick=function(){setPlay(false);s=24;render();};
+
+  render();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    setPlay(false);s=8;render();
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
