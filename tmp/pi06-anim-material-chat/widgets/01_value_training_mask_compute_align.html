@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>value_training_mask_compute_align</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">裁判模型 V 第 3 步训练流程动画：遮住未来、上帝视角倒推回报、201 选 1 交叉熵对齐</h2>
+<style>
+  .v-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .v-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .v-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .v-ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+  .v-ctrl-top { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .v-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .v-canvas { display: block; width: 100%; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-1); }
+</style>
+<div class="card">
+  <div class="v-bar">
+    <div class="v-grp">
+      <button id="btn-play" class="primary">暂停动画</button>
+      <button id="btn-succ" class="primary">成功录像 (终点 0)</button>
+      <button id="btn-fail">失败录像 (含 -C_fail)</button>
+    </div>
+    <span id="phase-chip" class="chip c-blue">自动演示：采样式对齐中</span>
+  </div>
+  <div class="v-sliders">
+    <label class="v-ctrl">
+      <span class="v-ctrl-top"><span>抽样时间步 k (仅程序后台可见)</span><strong id="lbl-k">k = 220 / 1000</strong></span>
+      <input id="rng-k" type="range" min="40" max="960" value="220">
+    </label>
+    <label class="v-ctrl">
+      <span class="v-ctrl-top"><span>201 选 1 训练对齐进度</span><strong id="lbl-prog">68%</strong></span>
+      <input id="rng-prog" type="range" min="0" max="100" value="68">
+    </label>
+  </div>
+  <canvas id="cv1" class="v-canvas" height="385"></canvas>
+  <div class="v-stats">
+    <span id="stat-rk" class="chip c-amber">标准答案 R_k(τ) = -0.78</span>
+    <span id="stat-v" class="chip c-blue">模型预测期望 V(o_k, l) = -0.62</span>
+    <span id="stat-loss" class="chip c-teal">交叉熵损失 H = 1.42</span>
+  </div>
+</div>
+<script>
+(function () {
+  var cv = document.getElementById("cv1");
+  var ctx = cv.getContext("2d");
+  var btnPlay = document.getElementById("btn-play");
+  var btnSucc = document.getElementById("btn-succ");
+  var btnFail = document.getElementById("btn-fail");
+  var rngK = document.getElementById("rng-k");
+  var rngProg = document.getElementById("rng-prog");
+  var lblK = document.getElementById("lbl-k");
+  var lblProg = document.getElementById("lbl-prog");
+  var phaseChip = document.getElementById("phase-chip");
+  var statRk = document.getElementById("stat-rk");
+  var statV = document.getElementById("stat-v");
+  var statLoss = document.getElementById("stat-loss");
+
+  var playing = true;
+  var mode = "succ";
+  var kSample = 220;
+  var alignProg = 0.68;
+  var samplePreset = [220, 560, 840];
+  var presetIdx = 0;
+  var cycleTime = 0;
+  var lastTs = 0;
+  var pulseT = 0;
+
+  function cvar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888"; }
+
+  function computeRk(k, m) {
+    if (m === "succ") {
+      return -(1000 - k) / 1000;
+    }
+    var base = -(1000 - k) / 1000;
+    var failPenalty = -0.58;
+    return Math.max(-0.985, Math.min(-0.08, base * 0.45 + failPenalty));
+  }
+
+  function gauss(x, mu, sig) {
+    var d = (x - mu) / sig;
+    return Math.exp(-0.5 * d * d);
+  }
+
+  function updateUI() {
+    var rk = computeRk(kSample, mode);
+    var initMu = mode === "succ" ? -0.48 : -0.35;
+    var mu = initMu + (rk - initMu) * Math.pow(alignProg, 0.85);
+    var sig = 0.24 - 0.205 * Math.pow(alignProg, 0.8);
+    var loss = 0.22 + 3.6 * Math.pow(1 - alignProg, 1.5) + Math.abs(rk - initMu) * 1.8 * (1 - alignProg);
+
+    lblK.textContent = "k = " + Math.round(kSample) + " / 1000";
+    lblProg.textContent = Math.round(alignProg * 100) + "%";
+    rngK.value = Math.round(kSample);
+    rngProg.value = Math.round(alignProg * 100);
+
+    statRk.textContent = "标准答案 R_k(τ) = " + rk.toFixed(2);
+    statV.textContent = "模型预测期望 V(o_k, l) = " + mu.toFixed(2);
+    statLoss.textContent = "交叉熵损失 H = " + loss.toFixed(2);
+
+    btnSucc.className = mode === "succ" ? "primary" : "";
+    btnFail.className = mode === "fail" ? "primary" : "";
+    btnPlay.textContent = playing ? "暂停动画" : "播放动画";
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    var ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 7 * Math.cos(ang - 0.42), y2 - 7 * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - 7 * Math.cos(ang + 0.42), y2 - 7 * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 640;
+    var h = 385;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var txt1 = cvar("--text-primary");
+    var txt2 = cvar("--text-secondary");
+    var txtM = cvar("--text-muted");
+    var border = cvar("--border-strong");
+    var surf2 = cvar("--surface-2");
+    var cBlue = cvar("--c-blue");
+    var cBlueFill = cvar("--c-blue-fill");
+    var cBlueTxt = cvar("--c-blue-text");
+    var cAmber = cvar("--c-amber");
+    var cAmberFill = cvar("--c-amber-fill");
+    var cAmberTxt = cvar("--c-amber-text");
+    var cTeal = cvar("--c-teal");
+    var cTealFill = cvar("--c-teal-fill");
+    var cTealTxt = cvar("--c-teal-text");
+    var cRed = cvar("--c-red");
+    var cRedFill = cvar("--c-red-fill");
+    var cRedTxt = cvar("--c-red-text");
+    var cGrayFill = cvar("--c-gray-fill");
+    var cGray = cvar("--c-gray");
+
+    var pad = 18;
+    var tlX = pad;
+    var tlW = w - pad * 2;
+    var tlY = 34;
+    var tlH = 30;
+    var kRatio = kSample / 1000;
+    var kx = tlX + tlW * kRatio;
+
+    ctx.font = "500 12px sans-serif";
+    ctx.fillStyle = txt1;
+    ctx.textAlign = "left";
+    ctx.fillText("1. 离线录像时间轴 (共 T = 1000 步)", pad, 20);
+    ctx.textAlign = "right";
+    ctx.fillStyle = mode === "succ" ? cTealTxt : cRedTxt;
+    ctx.fillText(mode === "succ" ? "结局：任务成功 (终点 r_T = 0)" : "结局：中途砸了 (终点罚金 -C_fail)", w - pad, 20);
+
+    roundRect(tlX, tlY, tlW, tlH, 6);
+    ctx.fillStyle = cGrayFill;
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    roundRect(tlX, tlY, Math.max(8, kx - tlX), tlH, 6);
+    ctx.fillStyle = cBlueFill;
+    ctx.fill();
+
+    ctx.save();
+    roundRect(kx, tlY, Math.max(4, tlX + tlW - kx), tlH, 6);
+    ctx.clip();
+    ctx.fillStyle = cRedFill;
+    ctx.fillRect(kx, tlY, tlX + tlW - kx, tlH);
+    ctx.strokeStyle = cRed;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.5;
+    for (var sx = kx - 30; sx < tlX + tlW + 30; sx += 10) {
+      ctx.beginPath();
+      ctx.moveTo(sx, tlY + tlH);
+      ctx.lineTo(sx + 18, tlY);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    var scanFrac = (pulseT % 1);
+    var scanX = kx + (tlX + tlW - kx) * scanFrac;
+    ctx.save();
+    ctx.strokeStyle = cAmber;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(scanX, tlY - 3);
+    ctx.lineTo(scanX, tlY + tlH + 3);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = cBlue;
+    ctx.fillRect(kx - 2, tlY - 4, 4, tlH + 8);
+
+    ctx.font = "500 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = cBlueTxt;
+    var kLblX = Math.max(pad + 34, Math.min(w - pad - 44, kx));
+    ctx.fillText("抽样 k=" + Math.round(kSample), kLblX, tlY + tlH + 15);
+    ctx.fillStyle = txtM;
+    ctx.textAlign = "right";
+    if (tlX + tlW - kx > 95) {
+      ctx.fillStyle = cRedTxt;
+      ctx.fillText("对 V 遮蔽未来 (且不传 k)", tlX + tlW - 8, tlY + 19);
+    }
+
+    var midY = 96;
+    var boxH = 54;
+    var gap = 14;
+    var colW = (w - pad * 2 - gap) / 2;
+
+    roundRect(pad, midY, colW, boxH, 8);
+    ctx.fillStyle = cBlueFill;
+    ctx.fill();
+    ctx.strokeStyle = cBlue;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = cBlueTxt;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("① 裁判模型 V (670M) 盲测", pad + 10, midY + 20);
+    ctx.fillStyle = txt2;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("仅看 o_k (3路相机+关节 q_k) + 指令 l", pad + 10, midY + 39);
+
+    var rBoxX = pad + colW + gap;
+    roundRect(rBoxX, midY, colW, boxH, 8);
+    ctx.fillStyle = cAmberFill;
+    ctx.fill();
+    ctx.strokeStyle = cAmber;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = cAmberTxt;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("② 程序“开上帝视角”倒推答案", rBoxX + 10, midY + 20);
+    ctx.fillStyle = txt2;
+    ctx.font = "400 11px sans-serif";
+    var rk = computeRk(kSample, mode);
+    var descRk = mode === "succ"
+      ? "累加 k→T 剩余 " + (1000 - Math.round(kSample)) + " 步 → R_k = " + rk.toFixed(2)
+      : "后续碰翻带入 -C_fail → 压低至 " + rk.toFixed(2);
+    ctx.fillText(descRk, rBoxX + 10, midY + 39);
+
+    drawArrow(Math.min(kx, pad + colW - 12), tlY + tlH + 2, pad + colW * 0.45, midY - 3, cBlue);
+    drawArrow(Math.max(kx + 8, rBoxX + 16), tlY + tlH + 2, rBoxX + colW * 0.5, midY - 3, cAmber);
+
+    var dot1 = (pulseT * 1.4) % 1;
+    var p1x = Math.min(kx, pad + colW - 12) + (pad + colW * 0.45 - Math.min(kx, pad + colW - 12)) * dot1;
+    var p1y = (tlY + tlH + 2) + (midY - 3 - (tlY + tlH + 2)) * dot1;
+    ctx.fillStyle = cBlue;
+    ctx.beginPath(); ctx.arc(p1x, p1y, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    var p2x = Math.max(kx + 8, rBoxX + 16) + (rBoxX + colW * 0.5 - Math.max(kx + 8, rBoxX + 16)) * dot1;
+    var p2y = (tlY + tlH + 2) + (midY - 3 - (tlY + tlH + 2)) * dot1;
+    ctx.fillStyle = cAmber;
+    ctx.beginPath(); ctx.arc(p2x, p2y, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    var chartTop = 184;
+    var chartH = 166;
+    var chartX = pad + 10;
+    var chartW = w - (pad + 10) * 2;
+    var axisY = chartTop + chartH - 22;
+
+    roundRect(pad, chartTop - 16, w - pad * 2, chartH + 26, 8);
+    ctx.fillStyle = surf2;
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = txt1;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("3. 做“201 选 1”填空题对齐 (最小化交叉熵损失 H)", chartX, chartTop + 4);
+    ctx.textAlign = "right";
+    ctx.fillStyle = txtM;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("B = 201 个离散档位 ∈ (-1, 0)", chartX + chartW, chartTop + 4);
+
+    drawArrow(pad + colW * 0.5, midY + boxH, pad + colW * 0.5, chartTop - 18, cBlue);
+    drawArrow(rBoxX + colW * 0.5, midY + boxH, rBoxX + colW * 0.5, chartTop - 18, cAmber);
+
+    var nBars = 55;
+    var initMu = mode === "succ" ? -0.48 : -0.35;
+    var mu = initMu + (rk - initMu) * Math.pow(alignProg, 0.85);
+    var sig = 0.24 - 0.205 * Math.pow(alignProg, 0.8);
+
+    var probs = [];
+    var pMax = 0;
+    var pSum = 0;
+    for (var i = 0; i < nBars; i++) {
+      var val = -1 + (i + 0.5) / nBars;
+      var g = gauss(val, mu, sig) + 0.015;
+      probs.push(g);
+      pSum += g;
+    }
+    for (var j = 0; j < nBars; j++) {
+      probs[j] /= pSum;
+      if (probs[j] > pMax) pMax = probs[j];
+    }
+
+    var plotTop = chartTop + 22;
+    var plotH = axisY - plotTop;
+    var bw = chartW / nBars;
+
+    for (var b = 0; b < nBars; b++) {
+      var normH = (probs[b] / Math.max(0.06, pMax)) * (plotH - 6);
+      var bx = chartX + b * bw + 1;
+      var by = axisY - normH;
+      ctx.fillStyle = cBlue;
+      ctx.globalAlpha = 0.72;
+      ctx.fillRect(bx, by, Math.max(2, bw - 2), normH);
+    }
+    ctx.globalAlpha = 1;
+
+    var rx = chartX + (rk + 1) * chartW;
+    ctx.strokeStyle = cAmber;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rx, plotTop - 2);
+    ctx.lineTo(rx, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = cAmberTxt;
+    ctx.font = "500 11px sans-serif";
+    ctx.textAlign = rx > chartX + chartW * 0.72 ? "right" : "left";
+    var rxOff = rx > chartX + chartW * 0.72 ? -6 : 6;
+    ctx.fillText("橙线：标准答案 R_k^B = " + rk.toFixed(2), rx + rxOff, plotTop + 10);
+
+    var vx = chartX + (mu + 1) * chartW;
+    ctx.strokeStyle = cBlueTxt;
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(vx, plotTop + 16);
+    ctx.lineTo(vx, axisY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(chartX, axisY);
+    ctx.lineTo(chartX + chartW, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = txtM;
+    ctx.font = "400 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("-1.0 (远 / 要失败)", chartX, axisY + 14);
+    ctx.textAlign = "center";
+    ctx.fillText("-0.5", chartX + chartW * 0.5, axisY + 14);
+    ctx.textAlign = "right";
+    ctx.fillText("0.0 (即将成功)", chartX + chartW, axisY + 14);
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    pulseT += dt * 0.7;
+
+    if (playing) {
+      cycleTime += dt;
+      var period = 4.5;
+      if (cycleTime >= period) {
+        cycleTime -= period;
+        presetIdx = (presetIdx + 1) % samplePreset.length;
+        kSample = samplePreset[presetIdx];
+      }
+      var p = cycleTime / period;
+      if (p < 0.72) {
+        alignProg = 0.08 + (p / 0.72) * 0.90;
+        phaseChip.textContent = "自动演示：蓝色分布向橙线收敛中";
+      } else {
+        alignProg = 0.98;
+        phaseChip.textContent = "对齐完成：即将切换下一个抽样点 k";
+      }
+      updateUI();
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.onclick = function () {
+    playing = !playing;
+    if (!playing) phaseChip.textContent = "已暂停：可自由拖动 k 与对齐进度";
+    updateUI();
+  };
+  btnSucc.onclick = function () { mode = "succ"; cycleTime = 0; alignProg = 0.1; updateUI(); };
+  btnFail.onclick = function () { mode = "fail"; cycleTime = 0; alignProg = 0.1; updateUI(); };
+  rngK.oninput = function () {
+    playing = false;
+    kSample = Number(rngK.value);
+    phaseChip.textContent = "手动调节：观察 k 变化对橙线的影响";
+    updateUI();
+  };
+  rngProg.oninput = function () {
+    playing = false;
+    alignProg = Number(rngProg.value) / 100;
+    phaseChip.textContent = "手动调节：观察交叉熵对齐过程";
+    updateUI();
+  };
+
+  window.addEventListener("themechange", draw);
+  if (window.ResizeObserver) {
+    new ResizeObserver(draw).observe(cv);
+  }
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

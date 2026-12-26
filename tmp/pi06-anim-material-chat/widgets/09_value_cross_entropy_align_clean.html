@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>value_cross_entropy_align_clean</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">交互动图：裁判模型 V 遮蔽未来与时间步 k 后，如何用 201 档交叉熵向标准答案对齐，并输出唯一分数 V 与第 4 步优势 A</h2>
+<style>
+  .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .vgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .vsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+  .vctrl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-secondary)}
+  .vtop{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+  .vcv{display:block;width:100%;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);margin-bottom:10px}
+  .vbox{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);font-size:13px;line-height:1.85}
+  .vm{font-family:Georgia,"Times New Roman",serif}
+  .vmi{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .vsum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 3px}
+</style>
+<div class="card">
+  <div class="vbar">
+    <div class="vgrp">
+      <button id="v-play" class="primary">暂停演示</button>
+      <button id="v-succ" class="primary">成功录像 (<span class="vmi">R</span><sub><span class="vmi">k</span></sub> = &minus;0.78)</button>
+      <button id="v-fail">失败录像 (含 &minus;<span class="vmi">C</span><sub>fail</sub>)</button>
+    </div>
+    <span id="v-chip" class="chip c-blue">201 选 1 交叉熵对齐中</span>
+  </div>
+  <div class="vsl">
+    <label class="vctrl">
+      <span class="vtop"><span>抽样步 <span class="vmi">k</span>（裁判 <span class="vmi">V</span> 看不到此编号）</span><strong id="v-kv">220 / 1000</strong></span>
+      <input id="v-k" type="range" min="50" max="920" value="220">
+    </label>
+    <label class="vctrl">
+      <span class="vtop"><span>交叉熵训练对齐进度</span><strong id="v-pv">65%</strong></span>
+      <input id="v-p" type="range" min="0" max="100" value="65">
+    </label>
+  </div>
+  <canvas id="cv_align" class="vcv" height="250"></canvas>
+  <div class="vbox">
+    <div id="veq-1"></div>
+    <div id="veq-2"></div>
+    <div id="veq-3"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var cv = document.getElementById("cv_align");
+  var ctx = cv.getContext("2d");
+  var bPlay = document.getElementById("v-play");
+  var bSucc = document.getElementById("v-succ");
+  var bFail = document.getElementById("v-fail");
+  var rK = document.getElementById("v-k");
+  var rP = document.getElementById("v-p");
+  var vK = document.getElementById("v-kv");
+  var vP = document.getElementById("v-pv");
+  var chip = document.getElementById("v-chip");
+  var eq1 = document.getElementById("veq-1");
+  var eq2 = document.getElementById("veq-2");
+  var eq3 = document.getElementById("veq-3");
+
+  var playing = true, mode = "succ", k = 220, prog = 0.65, cyc = 0, lastTs = 0;
+
+  function cvar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888"; }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function calc() {
+    var rkNorm = mode === "succ" ? -(1000 - k) / 1000 : Math.max(-0.985, -(1000 - k) / 1000 * 0.45 - 0.56);
+    var bStar = Math.max(0, Math.min(200, Math.round((rkNorm + 1) * 200)));
+    var initMu = mode === "succ" ? -0.45 : -0.35;
+    var mu = initMu + (rkNorm - initMu) * Math.pow(prog, 0.85);
+    var sig = 0.22 - 0.185 * Math.pow(prog, 0.8);
+    var loss = 0.22 + 3.5 * Math.pow(1 - prog, 1.5);
+
+    vK.textContent = k + " / 1000";
+    vP.textContent = Math.round(prog * 100) + "%";
+    rK.value = k; rP.value = Math.round(prog * 100);
+    bSucc.className = mode === "succ" ? "primary" : "";
+    bFail.className = mode === "fail" ? "primary" : "";
+    bPlay.textContent = playing ? "暂停演示" : "播放动画";
+
+    eq1.innerHTML = '<strong>① 交叉熵目标（第 3 步）：</strong><span class="vm">min<sub>&phi;</sub> E<sub>&tau;&isin;D</sub> [ &Sigma;<sub><span class="vmi">o</span><sub><span class="vmi">k</span></sub>&isin;&tau;</sub> <span class="vmi">H</span>(<span class="vmi">R</span><sub><span class="vmi">k</span></sub><sup><span class="vmi">B</span></sup>(&tau;), <span class="vmi">p</span><sub>&phi;</sub>(<span class="vmi">V</span> | <strong>o</strong><sub><span class="vmi">k</span></sub>, &ell;)) ]</span>' +
+      ' &nbsp;&rarr;&nbsp; <span class="vm"><strong>损失 <span class="vmi">H</span> = ' + loss.toFixed(2) + '</strong></span>（标准答案在第 <strong>' + bStar + '</strong> 档）';
+
+    eq2.innerHTML = '<strong>② 还原唯一打分：</strong><span class="vm"><span class="vmi">V</span><sup>&pi;<sub>ref</sub></sup>(<strong>o</strong><sub><span class="vmi">k</span></sub>, &ell;) = ' +
+      '<span class="vsum"><span style="font-size:10px">200</span><span style="font-size:15px">&sum;</span><span style="font-size:10px"><span class="vmi">b</span>=0</span></span>' +
+      '<span class="vmi">p</span><sub>&phi;</sub>(<span class="vmi">V</span>=<span class="vmi">b</span> | <strong>o</strong><sub><span class="vmi">k</span></sub>, &ell;) &middot; <span class="vmi">v</span>(<span class="vmi">b</span>) = <strong>' + mu.toFixed(2) + '</strong></span>' +
+      '（目标：' + rkNorm.toFixed(2) + '）';
+
+    eq3.innerHTML = '<strong>③ 衔接第 4 步算优势：</strong><span class="vm"><span class="vmi">A</span>(<strong>o</strong><sub><span class="vmi">t</span></sub>, <strong>a</strong><sub><span class="vmi">t</span></sub>, &ell;) = ' +
+      '<span class="vsum"><span style="font-size:10px"><span class="vmi">t</span>+<span class="vmi">N</span>&minus;1</span><span style="font-size:15px">&sum;</span><span style="font-size:10px"><span class="vmi">t&#39;</span>=<span class="vmi">t</span></span></span>' +
+      '<span class="vmi">r</span><sub><span class="vmi">t&#39;</span></sub> + <span class="vmi">V</span>(<strong>o</strong><sub><span class="vmi">t</span>+<span class="vmi">N</span></sub>, &ell;) &minus; <span class="vmi">V</span>(<strong>o</strong><sub><span class="vmi">t</span></sub>, &ell;)</span>' +
+      ' &nbsp;&rarr;&nbsp; 若 <span class="vm"><span class="vmi">A</span> &gt; &epsilon;<sub>&ell;</sub></span> 贴 <span class="vm"><span class="vmi">I</span><sub><span class="vmi">t</span></sub>=1</span>';
+
+    return { rkNorm: rkNorm, bStar: bStar, mu: mu, sig: sig };
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 640;
+    var h = 250;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var st = calc();
+    var pad = 16, fw = w - pad * 2;
+    var cBlu = cvar("--c-blue"), cBluF = cvar("--c-blue-fill"), cBluT = cvar("--c-blue-text");
+    var cAmb = cvar("--c-amber"), cAmbF = cvar("--c-amber-fill"), cAmbT = cvar("--c-amber-text");
+    var cPur = cvar("--c-purple"), cPurT = cvar("--c-purple-text");
+    var cRed = cvar("--c-red"), cRedF = cvar("--c-red-fill"), cRedT = cvar("--c-red-text");
+    var txt1 = cvar("--text-primary"), txt2 = cvar("--text-secondary"), txtM = cvar("--text-muted"), border = cvar("--border-strong");
+
+    // 顶部信息隔离对照条
+    var boxW = (fw - 12) / 2;
+    rr(pad, 12, boxW, 48, 7);
+    ctx.fillStyle = cBluF; ctx.fill(); ctx.strokeStyle = cBlu; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = cBluT; ctx.font = "500 12px sans-serif";
+    ctx.fillText("裁判 V 的输入（一遮）", pad + 10, 30);
+    ctx.fillStyle = txt2; ctx.font = "400 11px sans-serif";
+    ctx.fillText("只看 o_k + ℓ（严格屏蔽未来与步数 k）", pad + 10, 48);
+
+    var rx0 = pad + boxW + 12;
+    rr(rx0, 12, boxW, 48, 7);
+    ctx.fillStyle = mode === "succ" ? cAmbF : cRedF; ctx.fill();
+    ctx.strokeStyle = mode === "succ" ? cAmb : cRed; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = mode === "succ" ? cAmbT : cRedT; ctx.font = "500 12px sans-serif";
+    ctx.fillText("老师标准答案（一算）", rx0 + 10, 30);
+    ctx.fillStyle = txt2; ctx.font = "400 11px sans-serif";
+    ctx.fillText("后台算得第 " + st.bStar + " 档（R̃ = " + st.rkNorm.toFixed(2) + "）", rx0 + 10, 48);
+
+    // 201 档分布直方图
+    var chTop = 84, axisY = 220, pH = axisY - chTop;
+    var nBars = 67;
+    var probs = [], pSum = 0, pMax = 0;
+    for (var i = 0; i < nBars; i++) {
+      var val = -1 + (i + 0.5) / nBars;
+      var d = (val - st.mu) / st.sig;
+      var g = Math.exp(-0.5 * d * d) + 0.012;
+      probs.push(g); pSum += g;
+    }
+    for (var j = 0; j < nBars; j++) {
+      probs[j] /= pSum;
+      if (probs[j] > pMax) pMax = probs[j];
+    }
+    var bw = fw / nBars;
+    for (var b = 0; b < nBars; b++) {
+      var bh = (probs[b] / Math.max(0.06, pMax)) * (pH - 8);
+      ctx.fillStyle = cBlu; ctx.globalAlpha = 0.76;
+      ctx.fillRect(pad + b * bw + 1, axisY - bh, Math.max(2, bw - 2), bh);
+    }
+    ctx.globalAlpha = 1;
+
+    var ox = pad + (st.rkNorm + 1) * fw;
+    ctx.strokeStyle = cAmb; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(ox, chTop - 4); ctx.lineTo(ox, axisY); ctx.stroke();
+    ctx.fillStyle = cAmbT; ctx.font = "500 11px sans-serif";
+    ctx.textAlign = ox > pad + fw * 0.68 ? "right" : "left";
+    ctx.fillText("橙线：标准答案 b*=" + st.bStar, ox + (ox > pad + fw * 0.68 ? -6 : 6), chTop + 8);
+
+    var vx = pad + (st.mu + 1) * fw;
+    ctx.strokeStyle = cPur; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(vx, chTop + 18); ctx.lineTo(vx, axisY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = cPurT; ctx.font = "500 11px sans-serif";
+    ctx.textAlign = vx > pad + fw * 0.68 ? "right" : "left";
+    ctx.fillText("虚线：加权预测 V=" + st.mu.toFixed(2), vx + (vx > pad + fw * 0.68 ? -6 : 6), chTop + 26);
+
+    ctx.strokeStyle = border; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, axisY); ctx.lineTo(pad + fw, axisY); ctx.stroke();
+
+    ctx.fillStyle = txtM; ctx.font = "400 11px sans-serif";
+    ctx.textAlign = "left"; ctx.fillText("-1.0 (远 / 失败)", pad, axisY + 16);
+    ctx.textAlign = "center"; ctx.fillText("-0.5 (第 100 档)", pad + fw * 0.5, axisY + 16);
+    ctx.textAlign = "right"; ctx.fillText("0.0 (即将成功)", pad + fw, axisY + 16);
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      cyc += dt;
+      var P = 4.6;
+      if (cyc >= P) {
+        cyc -= P;
+        k = k === 220 ? 580 : (k === 580 ? 840 : 220);
+      }
+      var f = cyc / P;
+      prog = f < 0.72 ? 0.06 + (f / 0.72) * 0.92 : 0.98;
+      chip.textContent = f < 0.72 ? "蓝柱正在向橙线收敛（交叉熵对齐）" : "对齐完成，切换下一抽样步";
+      calc();
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  bPlay.onclick = function () { playing = !playing; if (!playing) chip.textContent = "已暂停：可拖动进度条观察"; calc(); };
+  bSucc.onclick = function () { mode = "succ"; cyc = 0; prog = 0.08; calc(); };
+  bFail.onclick = function () { mode = "fail"; cyc = 0; prog = 0.08; calc(); };
+  rK.oninput = function () { playing = false; k = Number(rK.value); calc(); };
+  rP.oninput = function () { playing = false; prog = Number(rP.value) / 100; calc(); };
+  window.addEventListener("themechange", draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
+  calc();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

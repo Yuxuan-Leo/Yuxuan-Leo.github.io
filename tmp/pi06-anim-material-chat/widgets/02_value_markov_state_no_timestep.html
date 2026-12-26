@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>value_markov_state_no_timestep</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">裁判模型 V 只看当前画面与物理进度，不看时间步 k 的马尔可夫状态对比动图</h2>
+<style>
+  .m-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .m-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .m-canvas { display: block; width: 100%; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-1); }
+  .m-note { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 12px; }
+</style>
+<div class="card">
+  <div class="m-bar">
+    <div class="m-grp">
+      <button id="m-play" class="primary">暂停对比</button>
+      <button id="m-s1" class="primary">正常做咖啡 (快成功)</button>
+      <button id="m-s2">原地发呆到第 900 步</button>
+      <button id="m-s3">杯子碰倒 (即将失败)</button>
+    </div>
+    <span id="m-badge" class="chip c-teal">马尔可夫输入：仅 o_k + l</span>
+  </div>
+  <canvas id="cv2" class="m-canvas" height="330"></canvas>
+  <div class="m-note">
+    <span id="m-out1" class="chip c-blue">无时间步输入 → 迫使模型读懂物理进度</span>
+    <span id="m-out2" class="chip c-purple">201档加权平均 → 唯一进度分 V(o_k, l)</span>
+  </div>
+</div>
+<script>
+(function () {
+  var cv = document.getElementById("cv2");
+  var ctx = cv.getContext("2d");
+  var btnPlay = document.getElementById("m-play");
+  var btnS1 = document.getElementById("m-s1");
+  var btnS2 = document.getElementById("m-s2");
+  var btnS3 = document.getElementById("m-s3");
+  var badge = document.getElementById("m-badge");
+  var out1 = document.getElementById("m-out1");
+  var out2 = document.getElementById("m-out2");
+
+  var scenarios = [
+    {
+      id: 0,
+      name: "场景 A：正常做咖啡（粉已压实、手柄已拧进、杯子在下方）",
+      kHidden: 900,
+      physProgress: 0.90,
+      trueVal: -0.10,
+      wrongByK: -0.10,
+      cupTipped: false,
+      handleLocked: true,
+      coffeeFlow: true,
+      verdict: "物理进度已达 90% → 裁判看图打出高分 V ≈ -0.10",
+      cheatNote: "（此场景凑巧接近，因为没有磨蹭）"
+    },
+    {
+      id: 1,
+      name: "场景 B：机器人前 899 步在发呆（现第 900 步，杯子还在旁桌未拿）",
+      kHidden: 900,
+      physProgress: 0.12,
+      trueVal: -0.88,
+      wrongByK: -0.10,
+      cupTipped: false,
+      handleLocked: false,
+      coffeeFlow: false,
+      verdict: "不给步数 k → 裁判看穿杯子没拿，果断给低分 V ≈ -0.88（惩罚拖延）",
+      cheatNote: "若告诉它 k=900 → 会偷懒误判为快结束了 (-0.10)！"
+    },
+    {
+      id: 2,
+      name: "场景 C：刚到第 380 步，但咖啡杯已经被手臂碰倒",
+      kHidden: 380,
+      physProgress: 0.05,
+      trueVal: -0.94,
+      wrongByK: -0.62,
+      cupTipped: true,
+      handleLocked: false,
+      coffeeFlow: false,
+      verdict: "不看时钟看状态 → 嗅出危险苗头，直接压低至 V ≈ -0.94",
+      cheatNote: "若按时间步 k=380 猜 → 根本意识不到局面快砸了"
+    }
+  ];
+
+  var curIdx = 0;
+  var playing = true;
+  var timer = 0;
+  var lastTs = 0;
+  var phase = 0;
+
+  function cvar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888"; }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function updateButtons() {
+    btnS1.className = curIdx === 0 ? "primary" : "";
+    btnS2.className = curIdx === 1 ? "primary" : "";
+    btnS3.className = curIdx === 2 ? "primary" : "";
+    btnPlay.textContent = playing ? "暂停对比" : "自动轮播";
+    var sc = scenarios[curIdx];
+    out1.textContent = "后台索引 k = " + sc.kHidden + " (已隔离，不喂给 V)";
+    out2.textContent = "加权平均最终输出 V(o_k, l) = " + sc.trueVal.toFixed(2);
+  }
+
+  function drawSceneIcon(x, y, w, h, sc, t) {
+    var txt1 = cvar("--text-primary");
+    var txt2 = cvar("--text-secondary");
+    var border = cvar("--border-strong");
+    var surf2 = cvar("--surface-2");
+    var cTeal = cvar("--c-teal");
+    var cAmber = cvar("--c-amber");
+    var cRed = cvar("--c-red");
+    var cGray = cvar("--c-gray");
+
+    roundRect(x, y, w, h, 8);
+    ctx.fillStyle = surf2;
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = txt2;
+    ctx.font = "500 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("相机画面 o_k (真实物理状态)", x + 10, y + 18);
+
+    var mx = x + 18;
+    var my = y + 32;
+    roundRect(mx, my, 52, 54, 5);
+    ctx.fillStyle = cGray;
+    ctx.globalAlpha = 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = border;
+    ctx.stroke();
+
+    ctx.fillStyle = txt1;
+    ctx.fillRect(mx + 12, my + 10, 28, 10);
+
+    var hx = sc.handleLocked ? mx + 24 : mx + 6;
+    ctx.strokeStyle = sc.handleLocked ? cTeal : cAmber;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(hx, my + 24);
+    ctx.lineTo(hx + 22, my + 24);
+    ctx.stroke();
+
+    if (sc.coffeeFlow) {
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 2;
+      var dropY = (t * 28) % 14;
+      ctx.beginPath();
+      ctx.moveTo(mx + 26, my + 26);
+      ctx.lineTo(mx + 26, my + 34 + dropY * 0.4);
+      ctx.stroke();
+    }
+
+    var cupX = sc.handleLocked ? mx + 18 : x + w - 48;
+    var cupY = my + 36;
+    ctx.save();
+    ctx.translate(cupX + 9, cupY + 8);
+    if (sc.cupTipped) {
+      ctx.rotate(1.38);
+    }
+    ctx.fillStyle = sc.cupTipped ? cRed : cTeal;
+    ctx.fillRect(-9, -8, 18, 16);
+    ctx.restore();
+
+    if (sc.cupTipped) {
+      ctx.fillStyle = cRed;
+      ctx.font = "500 11px sans-serif";
+      ctx.fillText("已碰倒!", cupX - 6, cupY + 28);
+    } else if (!sc.handleLocked) {
+      ctx.fillStyle = txt2;
+      ctx.font = "400 11px sans-serif";
+      ctx.fillText("杯子还在旁桌", x + w - 82, cupY + 28);
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = txt2;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("+ 关节位置 q_k + 指令 l: \"做咖啡\"", x + 10, y + h - 10);
+  }
+
+  function draw() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 640;
+    var h = 330;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var sc = scenarios[curIdx];
+    var txt1 = cvar("--text-primary");
+    var txt2 = cvar("--text-secondary");
+    var txtM = cvar("--text-muted");
+    var border = cvar("--border-strong");
+    var surf2 = cvar("--surface-2");
+    var cBlue = cvar("--c-blue");
+    var cBlueFill = cvar("--c-blue-fill");
+    var cBlueTxt = cvar("--c-blue-text");
+    var cPurple = cvar("--c-purple");
+    var cPurpleFill = cvar("--c-purple-fill");
+    var cPurpleTxt = cvar("--c-purple-text");
+    var cRed = cvar("--c-red");
+    var cRedFill = cvar("--c-red-fill");
+    var cRedTxt = cvar("--c-red-text");
+    var cTeal = cvar("--c-teal");
+    var cTealTxt = cvar("--c-teal-text");
+
+    var pad = 18;
+    ctx.font = "500 13px sans-serif";
+    ctx.fillStyle = txt1;
+    ctx.textAlign = "left";
+    ctx.fillText(sc.name, pad, 24);
+
+    var topY = 40;
+    var leftW = Math.min(240, (w - pad * 2) * 0.41);
+    var boxH = 114;
+    drawSceneIcon(pad, topY, leftW, boxH, sc, phase);
+
+    var kBoxX = pad;
+    var kBoxY = topY + boxH + 10;
+    roundRect(kBoxX, kBoxY, leftW, 38, 6);
+    ctx.fillStyle = cRedFill;
+    ctx.fill();
+    ctx.strokeStyle = cRed;
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = cRedTxt;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("× 时间步 k = " + sc.kHidden + " (禁止输入给 V)", kBoxX + 10, kBoxY + 23);
+
+    var midX = pad + leftW + 24;
+    var midW = 92;
+    var midY = topY + 22;
+    roundRect(midX, midY, midW, 70, 8);
+    ctx.fillStyle = cBlueFill;
+    ctx.fill();
+    ctx.strokeStyle = cBlue;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = cBlueTxt;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("裁判模型 V", midX + midW / 2, midY + 28);
+    ctx.fillStyle = txt2;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("670M · 无时钟", midX + midW / 2, midY + 48);
+
+    ctx.strokeStyle = cBlue;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(pad + leftW + 2, topY + 57);
+    ctx.lineTo(midX - 4, topY + 57);
+    ctx.stroke();
+    var dotX = pad + leftW + 2 + (midX - 6 - (pad + leftW + 2)) * ((phase * 1.4) % 1);
+    ctx.fillStyle = cBlue;
+    ctx.beginPath(); ctx.arc(dotX, topY + 57, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    var rightX = midX + midW + 22;
+    var rightW = w - pad - rightX;
+    roundRect(rightX, topY, rightW, 114, 8);
+    ctx.fillStyle = surf2;
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = cPurpleTxt;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("输出 1：p_φ(V | o_k, l) 201档概率", rightX + 10, topY + 18);
+
+    var bars = 28;
+    var bx0 = rightX + 10;
+    var bw0 = rightW - 20;
+    var byAxis = topY + 72;
+    for (var i = 0; i < bars; i++) {
+      var val = -1 + (i + 0.5) / bars;
+      var g = Math.exp(-0.5 * Math.pow((val - sc.trueVal) / 0.08, 2));
+      var bh = 4 + g * 38;
+      ctx.fillStyle = cBlue;
+      ctx.globalAlpha = 0.78;
+      ctx.fillRect(bx0 + i * (bw0 / bars), byAxis - bh, Math.max(2, bw0 / bars - 2), bh);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = txt1;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("输出 2 (加权平均)：V(o_k, l) = " + sc.trueVal.toFixed(2), rightX + 10, topY + 98);
+
+    ctx.strokeStyle = cBlue;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(midX + midW + 2, topY + 57);
+    ctx.lineTo(rightX - 4, topY + 57);
+    ctx.stroke();
+
+    var botY = 216;
+    roundRect(pad, botY, w - pad * 2, 94, 8);
+    ctx.fillStyle = cPurpleFill;
+    ctx.fill();
+    ctx.strokeStyle = cPurple;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = txt1;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("为什么不能喂给 V “第 k 步”？", pad + 12, botY + 22);
+
+    ctx.fillStyle = cTealTxt;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("✓ 真正看画面：" + sc.verdict, pad + 12, botY + 46);
+
+    ctx.fillStyle = sc.id === 0 ? txt2 : cRedTxt;
+    ctx.font = "400 12px sans-serif";
+    ctx.fillText("✗ 对比若偷看步数 k：" + sc.cheatNote, pad + 12, botY + 72);
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    phase += dt * 0.8;
+    if (playing) {
+      timer += dt;
+      if (timer >= 4.2) {
+        timer = 0;
+        curIdx = (curIdx + 1) % scenarios.length;
+        updateButtons();
+      }
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.onclick = function () { playing = !playing; updateButtons(); };
+  btnS1.onclick = function () { playing = false; curIdx = 0; updateButtons(); };
+  btnS2.onclick = function () { playing = false; curIdx = 1; updateButtons(); };
+  btnS3.onclick = function () { playing = false; curIdx = 2; updateButtons(); };
+
+  window.addEventListener("themechange", draw);
+  if (window.ResizeObserver) {
+    new ResizeObserver(draw).observe(cv);
+  }
+  updateButtons();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
