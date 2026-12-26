@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_loss_and_backprop</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 交叉熵第 2 视图：负对数损失曲线随概率变化，以及为什么梯度要先对 logits 求偏导再传回裁判参数。</h2>
+<style>
+.p4b-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p4b-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:8px;align-content:start}
+.p4b-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p4b-row input[type=range]{flex:1;min-width:100px}
+.p4b-hd{font-size:13.5px;font-weight:500}
+.p4b-mono{font-family:var(--font-mono);font-size:12px}
+.p4b-pill{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;font-size:12.5px;line-height:1.5}
+.p4b-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+.p4b-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.p4b-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="p4b-grid">
+  <div class="p4b-card">
+    <div class="p4b-row" style="justify-content:space-between">
+      <strong class="p4b-hd">图 2A｜负对数惩罚曲线 H = −ln(p*)</strong>
+      <span id="p4bRead" class="p4b-mono" style="color:var(--c-coral-text)">p*=0.72 → H=0.33</span>
+    </div>
+    <div class="p4b-row">
+      <span style="font-size:12px">拖动答案档概率 p*：</span>
+      <input id="p4bRange" type="range" min="2" max="98" value="72" aria-label="答案档概率百分比">
+    </div>
+    <svg width="100%" viewBox="0 0 330 220" role="img">
+      <title>负对数损失曲线</title>
+      <desc>横轴为标准答案档预测概率，纵轴为交叉熵损失，顶部固定区域显示当前坐标，避免遮挡曲线。</desc>
+      <rect x="44" y="34" width="54" height="148" fill="var(--c-coral-fill)" opacity="0.55"/>
+      <rect x="248" y="34" width="60" height="148" fill="var(--c-teal-fill)" opacity="0.45"/>
+      <text class="p4b-svg-t" x="71" y="48" text-anchor="middle" style="fill:var(--c-coral-text)">猜低重罚区</text>
+      <text class="p4b-svg-t" x="278" y="172" text-anchor="middle" style="fill:var(--c-teal-text)">猜准收敛区</text>
+      <line x1="44" y1="182" x2="308" y2="182" stroke="var(--border-strong)"/>
+      <line x1="44" y1="34" x2="44" y2="182" stroke="var(--border-strong)"/>
+      <line x1="44" y1="123" x2="308" y2="123" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="44" y1="83" x2="308" y2="83" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <text class="p4b-svg-t" x="38" y="186" text-anchor="end">0</text>
+      <text class="p4b-svg-t" x="38" y="127" text-anchor="end">2</text>
+      <text class="p4b-svg-t" x="38" y="87" text-anchor="end">3.3</text>
+      <path id="p4bCurve" d="" fill="none" stroke="var(--c-coral)" stroke-width="2.5"/>
+      <line id="p4bDotV" x1="234" y1="172" x2="234" y2="182" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+      <line id="p4bDotH" x1="44" y1="172" x2="234" y2="172" stroke="var(--c-amber)" stroke-dasharray="3 2"/>
+      <circle id="p4bDot" cx="234" cy="172" r="5.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+      <rect x="130" y="6" width="178" height="22" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text id="p4bBadge" class="p4b-svg-t" x="219" y="17" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-amber-text);font-weight:500">当前：p* = 0.72 → H = 0.33</text>
+      <text class="p4b-svg-t" x="44" y="202">0.0</text>
+      <text class="p4b-svg-t" x="176" y="202" text-anchor="middle">0.5</text>
+      <text class="p4b-svg-t" x="308" y="202" text-anchor="end">1.0 (答案概率 p*)</text>
+    </svg>
+    <div id="p4bTip" class="p4b-pill">概率越接近 0，损失陡增产生巨大推力；概率接近 1 时，损失与梯度平稳归零。</div>
+  </div>
+
+  <div class="p4b-card">
+    <strong class="p4b-hd">图 2B｜前向打分与反向传梯度链路（只更新裁判 φ）</strong>
+    <svg width="100%" viewBox="0 0 330 220" role="img">
+      <title>前向传播与反向传播链式法则图</title>
+      <desc>展示裁判参数 phi 到原始分数 z 再到概率 p 和损失 H 的前向路径，以及冻结策略网络 theta 的反向更新路径。</desc>
+
+      <g class="c-blue">
+        <rect x="14" y="24" width="62" height="44" rx="7"/>
+        <text class="p4b-svg-t" x="45" y="40" text-anchor="middle" dominant-baseline="central" style="font-weight:500">裁判参数</text>
+        <text class="p4b-svg-t" x="45" y="56" text-anchor="middle" dominant-baseline="central">VLM φ</text>
+      </g>
+      <line x1="76" y1="46" x2="94" y2="46" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <g class="c-purple">
+        <rect x="98" y="24" width="66" height="44" rx="7"/>
+        <text class="p4b-svg-t" x="131" y="40" text-anchor="middle" dominant-baseline="central" style="font-weight:500">原始打分</text>
+        <text class="p4b-svg-t" x="131" y="56" text-anchor="middle" dominant-baseline="central">z_b ∈ ℝ</text>
+      </g>
+      <line x1="164" y1="46" x2="182" y2="46" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <g class="c-teal">
+        <rect x="186" y="24" width="66" height="44" rx="7"/>
+        <text class="p4b-svg-t" x="219" y="40" text-anchor="middle" dominant-baseline="central" style="font-weight:500">归一化概率</text>
+        <text class="p4b-svg-t" x="219" y="56" text-anchor="middle" dominant-baseline="central">p_b ∈ Δ</text>
+      </g>
+      <line x1="252" y1="46" x2="270" y2="46" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <g class="c-coral">
+        <rect x="274" y="24" width="44" height="44" rx="7"/>
+        <text class="p4b-svg-t" x="296" y="40" text-anchor="middle" dominant-baseline="central" style="font-weight:500">损失</text>
+        <text class="p4b-svg-t" x="296" y="56" text-anchor="middle" dominant-baseline="central">H</text>
+      </g>
+
+      <path d="M 296 70 L 296 112 L 138 112 L 138 72" fill="none" stroke="var(--c-coral)" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <rect x="150" y="100" width="136" height="22" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="p4b-svg-t" x="218" y="111" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-coral-text);font-weight:500">① ∂H/∂z_b = p_b − y_b</text>
+
+      <path d="M 124 70 L 124 148 L 45 148 L 45 72" fill="none" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <rect x="20" y="136" width="114" height="22" rx="5" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/>
+      <text class="p4b-svg-t" x="77" y="147" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-blue-text);font-weight:500">② 回传只更新 φ</text>
+
+      <g class="c-gray">
+        <rect x="14" y="176" width="304" height="30" rx="6"/>
+        <text class="p4b-svg-t" x="166" y="191" text-anchor="middle" dominant-baseline="central">策略网络 π_θ 全程冻结，本步不参与梯度更新</text>
+      </g>
+    </svg>
+    <div class="p4b-pill">概率 p_b 必须总和为 1 无法直接改；网络参数 φ 直接输出原始打分 z_b，所以梯度先算对 z_b 的偏导，再顺着链式法则回传更新 φ。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var pts=[];
+  for(var k=1;k<=120;k++){
+    var pv=k/120,hv=Math.min(5.0,-Math.log(pv));
+    pts.push((k===1?"M":"L")+(44+pv*264).toFixed(1)+" "+(182-(hv/5.0)*148).toFixed(1));
+  }
+  document.getElementById("p4bCurve").setAttribute("d",pts.join(" "));
+
+  function update(){
+    var pct=parseInt(document.getElementById("p4bRange").value,10);
+    var p=pct/100,h=-Math.log(p);
+    var dx=44+p*264,dy=182-(Math.min(h,5.0)/5.0)*148;
+    document.getElementById("p4bDot").setAttribute("cx",dx.toFixed(1));
+    document.getElementById("p4bDot").setAttribute("cy",dy.toFixed(1));
+    document.getElementById("p4bDotV").setAttribute("x1",dx.toFixed(1));
+    document.getElementById("p4bDotV").setAttribute("x2",dx.toFixed(1));
+    document.getElementById("p4bDotV").setAttribute("y1",dy.toFixed(1));
+    document.getElementById("p4bDotH").setAttribute("x2",dx.toFixed(1));
+    document.getElementById("p4bDotH").setAttribute("y1",dy.toFixed(1));
+    document.getElementById("p4bDotH").setAttribute("y2",dy.toFixed(1));
+    document.getElementById("p4bRead").textContent="p*="+p.toFixed(2)+" → H="+h.toFixed(2);
+    document.getElementById("p4bBadge").textContent="当前：p* = "+p.toFixed(2)+" → H = "+h.toFixed(2);
+    var tip=document.getElementById("p4bTip");
+    if(p<0.2){tip.textContent="处于猜低重罚区：损失 H="+h.toFixed(2)+" 很大，梯度接近 −1，模型会猛烈拉高答案档打分。";}
+    else if(p<0.75){tip.textContent="处于纠偏爬坡区：错峰概率正在被压低，份额不断流向标准答案档。";}
+    else{tip.textContent="进入猜准收敛区：损失降至 "+h.toFixed(2)+"，概率分布已集中在标准答案附近。";}
+  }
+  document.getElementById("p4bRange").addEventListener("input",update);
+  update();
+})();
+</script>
+</body>
+</html>

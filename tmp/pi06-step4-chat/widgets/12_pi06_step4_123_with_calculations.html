@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_123_with_calculations</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">第 4 步完整计算过程动图：把每一步的具体代入算式与求和过程直接写在卡片中，展示 V(o_t)、50 帧奖励求和与优势 A_t 的计算方法。</h2>
+<style>
+.c4-wrap{display:grid;gap:10px}
+.c4-bar{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.c4-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.c4-row button{font-size:12px;padding:5px 10px}
+.c4-mono{font-family:var(--font-mono);font-size:12px}
+.c4-note{font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+
+.c4-stage{border:1.5px solid var(--border);border-radius:10px;background:var(--surface-1);padding:11px 12px;display:grid;gap:9px;transition:opacity .2s}
+.c4-stage.is-active{border-color:var(--accent)}
+.c4-stage.is-dim{opacity:.56}
+.c4-shd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.c4-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--surface-2);border:1px solid var(--border)}
+.c4-tag.is-amber{background:var(--c-amber-fill);border-color:var(--c-amber-stroke);color:var(--c-amber-text)}
+.c4-tag.is-teal{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+.c4-tag.is-coral{background:var(--c-coral-fill);border-color:var(--c-coral-stroke);color:var(--c-coral-text)}
+
+.c4-vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c4-vbox{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;display:grid;gap:6px}
+.c4-calc{border:1px dashed var(--border-strong);border-radius:7px;background:var(--surface-1);padding:7px 9px;font-size:12.5px;line-height:1.65;overflow-x:auto}
+.c4-calc.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.c4-calc.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.c4-calc.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--c-amber-text)}
+.c4-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.c4-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.c4-vgrid{grid-template-columns:1fr}}
+</style>
+
+<div class="c4-wrap">
+  <div class="c4-bar">
+    <div class="c4-row">
+      <button id="c4Sc0" class="primary" type="button">1. 快稳推进</button>
+      <button id="c4Sc1" type="button">2. 慢慢磨蹭</button>
+      <button id="c4Sc2" type="button">3. 原地卡壳</button>
+      <button id="c4Sc3" type="button">4. 碰倒失败</button>
+      <button id="c4Play" type="button" style="margin-left:auto">暂停动画</button>
+      <button id="c4Replay" type="button">重播</button>
+    </div>
+    <div class="c4-row">
+      <span style="font-size:12px;color:var(--text-secondary)">点击聚焦看算式：</span>
+      <button id="c4Ph0" class="primary" type="button">全部连贯播放</button>
+      <button id="c4Ph1" type="button">① 怎么算 <math><mi>V</mi></math></button>
+      <button id="c4Ph2" type="button">② 怎么求 <math><mo>∑</mo><msub><mi>r</mi><mi>k</mi></msub></math></button>
+      <button id="c4Ph3" type="button">③ 怎么算 <math><msub><mi>A</mi><mi>t</mi></msub></math> 和 <math><msub><mi>I</mi><mi>t</mi></msub></math></button>
+    </div>
+  </div>
+
+  <!-- ① 算 V -->
+  <section id="c4Box1" class="c4-stage is-active">
+    <div class="c4-shd">
+      <strong style="font-size:13.5px">① 先算首尾两帧的进度分 <math><mi>V</mi></math>（公式：<math><mi>V</mi><mo>(</mo><mi mathvariant="bold">o</mi><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>200</mn></munderover><msub><mi>p</mi><mi>b</mi></msub><mo>⋅</mo><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo></math>，其中 <math><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>=</mo><mfrac><mi>b</mi><mn>200</mn></mfrac><mo>−</mo><mn>1</mn></math>）</strong>
+      <span id="c4ProgBadge" class="c4-tag is-teal">
+        <math><mi>Δ</mi><mi>V</mi><mo>=</mo><mo id="c4ProgSign">+</mo><mn id="c4ProgNum">0.180</mn></math>
+      </span>
+    </div>
+
+    <div class="c4-vgrid">
+      <div class="c4-vbox">
+        <div class="c4-row" style="justify-content:space-between">
+          <strong style="font-size:12.5px">起点帧 <math><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub></math>（3相机 + 关节夹爪 <math><msub><mi mathvariant="bold">q</mi><mi>t</mi></msub></math>）</strong>
+          <span style="font-size:12.5px;color:var(--c-blue-text);font-weight:500"><math><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mn>0.500</mn></math></span>
+        </div>
+        <svg width="100%" viewBox="0 0 280 74" role="img">
+          <title>起点帧 201 档概率分布</title>
+          <desc>展示起点帧的投票分布与加权均值线。</desc>
+          <line x1="12" y1="50" x2="268" y2="50" stroke="var(--border-strong)"/>
+          <g id="c4Dist0"></g>
+          <line id="c4Mean0" x1="140" y1="6" x2="140" y2="50" stroke="var(--c-blue-stroke)" stroke-width="2" stroke-dasharray="3 2"/>
+          <text class="c4-svg-t" x="12" y="66"><tspan class="c4-svg-m">v</tspan>(0)=−1</text>
+          <text class="c4-svg-t" x="140" y="66" text-anchor="middle"><tspan class="c4-svg-m">v</tspan>(100)=−0.5</text>
+          <text class="c4-svg-t" x="268" y="66" text-anchor="end"><tspan class="c4-svg-m">v</tspan>(200)=0</text>
+        </svg>
+        <div class="c4-calc">
+          <div><strong>怎么算：</strong>以代表档位代入 <math><mo>∑</mo><msub><mi>p</mi><mi>b</mi></msub><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo></math>：</div>
+          <div>
+            <math>
+              <mn>0.20</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.75</mn><mo>)</mo>
+              <mo>+</mo><mn>0.70</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.45</mn><mo>)</mo>
+              <mo>+</mo><mn>0.10</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.35</mn><mo>)</mo>
+              <mo>=</mo><mo>−</mo><mn>0.500</mn>
+            </math>
+          </div>
+        </div>
+      </div>
+
+      <div class="c4-vbox">
+        <div class="c4-row" style="justify-content:space-between">
+          <strong style="font-size:12.5px">1 秒后 <math><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub></math>（3相机 + 关节夹爪 <math><msub><mi mathvariant="bold">q</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub></math>）</strong>
+          <span id="c4V1Wrap" style="font-size:12.5px;color:var(--c-teal-text);font-weight:500"><math><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>)</mo><mo>=</mo><mo>−</mo><mn id="c4V1Num">0.320</mn></math></span>
+        </div>
+        <svg width="100%" viewBox="0 0 280 74" role="img">
+          <title>终点帧 201 档概率分布</title>
+          <desc>展示 50 帧后的投票分布与加权均值线。</desc>
+          <line x1="12" y1="50" x2="268" y2="50" stroke="var(--border-strong)"/>
+          <g id="c4Dist1"></g>
+          <line id="c4Mean1" x1="186" y1="6" x2="186" y2="50" stroke="var(--c-teal-stroke)" stroke-width="2" stroke-dasharray="3 2"/>
+          <text class="c4-svg-t" x="12" y="66"><tspan class="c4-svg-m">v</tspan>(0)=−1</text>
+          <text class="c4-svg-t" x="140" y="66" text-anchor="middle"><tspan class="c4-svg-m">v</tspan>(100)=−0.5</text>
+          <text class="c4-svg-t" x="268" y="66" text-anchor="end"><tspan class="c4-svg-m">v</tspan>(200)=0</text>
+        </svg>
+        <div class="c4-calc">
+          <div><strong>怎么算：</strong>同样按 201 档票数加权求和：</div>
+          <div>
+            <math>
+              <mn id="c4W1a">0.15</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn id="c4X1a">0.44</mn><mo>)</mo>
+              <mo>+</mo><mn id="c4W1b">0.75</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn id="c4X1b">0.31</mn><mo>)</mo>
+              <mo>+</mo><mn id="c4W1c">0.10</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn id="c4X1c">0.215</mn><mo>)</mo>
+              <mo>=</mo><mo>−</mo><mn id="c4V1Sum">0.320</mn>
+            </math>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="c4DeltaBox" class="c4-calc is-teal">
+      <strong>两数相减得净进展：</strong>
+      <math>
+        <mi>Δ</mi><mi>V</mi>
+        <mo>=</mo><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>)</mo><mo>−</mo><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>)</mo>
+        <mo>=</mo><mo>(</mo><mo>−</mo><mn id="c4DV1">0.320</mn><mo>)</mo><mo>−</mo><mo>(</mo><mo>−</mo><mn>0.500</mn><mo>)</mo>
+        <mo>=</mo><mo id="c4DVSign">+</mo><mn id="c4DVNum">0.180</mn>
+      </math>
+    </div>
+  </section>
+
+  <!-- ② 50帧求和 -->
+  <section id="c4Box2" class="c4-stage">
+    <div class="c4-shd">
+      <strong style="font-size:13.5px">② 把中间 <math><mn>50</mn></math> 帧即时奖励 <math><msub><mi>r</mi><mi>k</mi></msub></math> 直接求和（单帧耗时 <math><mo>−</mo><mfrac><mn>1</mn><msub><mi>T</mi><mo>max</mo></msub></mfrac><mo>=</mo><mo>−</mo><mn>0.001</mn></math>，失败罚金 <math><mo>−</mo><msub><mi>C</mi><mtext>fail</mtext></msub><mo>=</mo><mo>−</mo><mn>0.950</mn></math>）</strong>
+      <span id="c4CostBadge" class="c4-tag is-amber">
+        <math><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mo>−</mo><mn id="c4CostNum">0.050</mn></math>
+      </span>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 54" role="img">
+      <title>50 帧即时奖励累加格</title>
+      <desc>展示第 t 帧到第 t+49 帧共 50 个格子如何逐帧累加。</desc>
+      <g id="c4Cells"></g>
+      <text class="c4-svg-t" x="14" y="48">第 <tspan class="c4-svg-m">t</tspan> 帧</text>
+      <text class="c4-svg-t" x="340" y="48" text-anchor="middle">1 格 = 1 帧（20 ms），50 格 = 1 秒</text>
+      <text class="c4-svg-t" x="666" y="48" text-anchor="end">第 <tspan class="c4-svg-m">t</tspan>+49 帧</text>
+    </svg>
+
+    <div class="c4-calc is-amber">
+      <strong>怎么算：</strong>
+      <math>
+        <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub>
+        <mo>=</mo>
+        <mn id="c4RN">50</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.001</mn><mo>)</mo>
+        <mo>+</mo><mo>(</mo><mo>−</mo><mn id="c4RFail">0.000</mn><mo>)</mo>
+        <mo>=</mo><mo>−</mo><mn id="c4RSum">0.050</mn>
+      </math>
+      <span id="c4CostNote" style="margin-left:6px;font-size:12px">（直接把 50 帧相加，不求平均）</span>
+    </div>
+  </section>
+
+  <!-- ③ 算优势 A 与标签 I -->
+  <section id="c4Box3" class="c4-stage">
+    <div class="c4-shd">
+      <strong style="font-size:13.5px">③ 把 ② 和 ① 拼起来算优势 <math><msub><mi>A</mi><mi>t</mi></msub></math>，再对比门槛 <math><msub><mi>ϵ</mi><mi>ℓ</mi></msub><mo>=</mo><mn>0</mn></math> 贴开关标签 <math><msub><mi>I</mi><mi>t</mi></msub></math></strong>
+      <span id="c4IBadge" class="c4-tag is-teal">
+        <math><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn id="c4INum">1</mn></math>（<span id="c4IWord">好动作</span>）
+      </span>
+    </div>
+
+    <div id="c4ACalcBox" class="c4-calc is-teal">
+      <div>
+        <strong>代入算优势：</strong>
+        <math>
+          <msub><mi>A</mi><mi>t</mi></msub>
+          <mo>=</mo>
+          <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub>
+          <mo>+</mo>
+          <mo>(</mo><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>)</mo><mo>−</mo><mi>V</mi><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>)</mo><mo>)</mo>
+          <mo>=</mo>
+          <mo>(</mo><mo>−</mo><mn id="c4ACost">0.050</mn><mo>)</mo>
+          <mo>+</mo>
+          <mo>(</mo><mo id="c4ADvSign">+</mo><mn id="c4ADv">0.180</mn><mo>)</mo>
+          <mo>=</mo>
+          <mo id="c4ASign">+</mo><mn id="c4ANum">0.130</mn>
+        </math>
+      </div>
+      <div>
+        <strong>贴好坏标签：</strong>
+        <math>
+          <msub><mi>I</mi><mi>t</mi></msub>
+          <mo>=</mo><mn>1</mn><mo>(</mo><msub><mi>A</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>ϵ</mi><mi>ℓ</mi></msub><mo>)</mo>
+          <mo>⟹</mo>
+          <mo id="c4CmpSign">+</mo><mn id="c4CmpNum">0.130</mn><mo id="c4CmpOp">&gt;</mo><mn>0</mn>
+          <mo>⟹</mo>
+          <msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn id="c4CmpI">1</mn>
+        </math>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 72" role="img">
+      <title>优势收支对比条</title>
+      <desc>零点居中，对比进展与成本，下方展示最终净优势 A_t。</desc>
+      <line x1="340" y1="6" x2="340" y2="66" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text class="c4-svg-t" x="334" y="13" text-anchor="end">← 成本 / 倒退</text>
+      <text class="c4-svg-t" x="346" y="13">推进进度 →</text>
+      <rect id="c4BarGain" x="340" y="21" width="90" height="15" rx="3" fill="var(--c-teal)"/>
+      <rect id="c4BarCost" x="315" y="21" width="25" height="15" rx="3" fill="var(--c-amber)"/>
+      <rect id="c4BarNet" x="340" y="44" width="65" height="15" rx="3" fill="var(--c-teal)"/>
+      <text id="c4BarNetTxt" class="c4-svg-t" x="412" y="51" dominant-baseline="central" style="font-weight:500;fill:var(--c-teal-text)">净优势 A_t = +0.130 → I_t = 1</text>
+    </svg>
+
+    <div id="c4Summary" class="c4-note">快稳推进：1 秒内让进度分从 −0.500 涨到 −0.320（赚了 +0.180），减去这 1 秒耗时成本 −0.050，还净赚 +0.130 > 0，所以贴上好动作标签 I_t = 1！</div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",N=50;
+  var sc=0,phaseMode=0,tick=0,playing=true,acc=0,last=0;
+  var bars0=[],bars1=[],cells=[];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  var scenarios=[
+    {v0:-0.50,v1:-0.32,cost:-0.050,failAt:99,sd:0.045,
+     w:["0.15","0.75","0.10"],x:["0.44","0.31","0.215"],
+     msg:"快稳推进：1 秒内进度分从 −0.500 升到 −0.320（赚 +0.180），扣除耗时成本 −0.050 后净赚 +0.130 > 0，贴上 I_t = 1！"},
+    {v0:-0.50,v1:-0.48,cost:-0.050,failAt:99,sd:0.045,
+     w:["0.20","0.70","0.10"],x:["0.65","0.45","0.35"],
+     msg:"慢慢磨蹭：虽然前进了一丁点（+0.020），但连这 1 秒 −0.050 的时间成本都没赚回来，总账净亏 −0.030 ≤ 0，打入 I_t = 0 淘汰！"},
+    {v0:-0.50,v1:-0.50,cost:-0.050,failAt:99,sd:0.050,
+     w:["0.20","0.70","0.10"],x:["0.75","0.45","0.35"],
+     msg:"原地卡壳：1 秒过去进度毫无变化（+0.000），白白扣掉 −0.050 时间账，净优势 −0.050 ≤ 0，打入 I_t = 0！"},
+    {v0:-0.50,v1:-0.95,cost:-0.985,failAt:35,sd:0.030,
+     w:["0.80","0.15","0.05"],x:["0.98","0.86","0.74"],
+     msg:"碰倒失败：第 36 帧碰倒杯子直接记罚金 −0.950（成本合计 −0.985），且后续估值跌到 −0.950（倒退 −0.450），总优势暴跌至 −1.435，锁入 I_t = 0 错题本！"}
+  ];
+
+  for(var b=0;b<50;b++){
+    var r0=el("rect",{x:(12+b*(256/50)).toFixed(1),y:50,width:3.8,height:0,fill:"var(--c-blue)"});
+    id("c4Dist0").appendChild(r0);bars0.push(r0);
+    var r1=el("rect",{x:(12+b*(256/50)).toFixed(1),y:50,width:3.8,height:0,fill:"var(--c-teal)"});
+    id("c4Dist1").appendChild(r1);bars1.push(r1);
+  }
+  for(var i=0;i<N;i++){
+    var c=el("rect",{x:(14+i*(652/N)).toFixed(1),y:8,width:9.8,height:24,rx:2,fill:"var(--surface-2)",stroke:"var(--border)"});
+    id("c4Cells").appendChild(c);cells.push(c);
+  }
+
+  function paintDist(bars,meanVal,sd,color){
+    var mu=1+meanVal,arr=[],maxP=0;
+    for(var i=0;i<50;i++){
+      var u=(i+0.5)/50,d=u-mu,v=Math.exp(-(d*d)/(2*sd*sd))+0.01;
+      arr.push(v);if(v>maxP)maxP=v;
+    }
+    for(var i=0;i<50;i++){
+      var h=clamp((arr[i]/maxP)*38,1,38);
+      bars[i].setAttribute("y",(50-h).toFixed(1));
+      bars[i].setAttribute("height",h.toFixed(1));
+      bars[i].setAttribute("fill",color);
+    }
+  }
+
+  function render(){
+    var s=scenarios[sc];
+    var prog=s.v1-s.v0;
+    var A=s.cost+prog;
+    var good=A>0;
+
+    var activePhase=phaseMode,stepCells=50;
+    if(phaseMode===0){
+      if(tick<20){activePhase=1;stepCells=0;}
+      else if(tick<75){activePhase=2;stepCells=Math.min(50,tick-19);}
+      else{activePhase=3;stepCells=50;}
+    }
+    if(phaseMode!==0)stepCells=50;
+
+    id("c4Box1").className="c4-stage "+(activePhase===1?"is-active":"is-dim");
+    id("c4Box2").className="c4-stage "+(activePhase===2?"is-active":"is-dim");
+    id("c4Box3").className="c4-stage "+(activePhase===3?"is-active":"is-dim");
+
+    paintDist(bars0,s.v0,s.sd,"var(--c-blue)");
+    paintDist(bars1,s.v1,s.sd,prog>=0?"var(--c-teal)":"var(--c-coral)");
+    id("c4Mean0").setAttribute("x1",(12+(1+s.v0)*256).toFixed(1));
+    id("c4Mean0").setAttribute("x2",(12+(1+s.v0)*256).toFixed(1));
+    id("c4Mean1").setAttribute("x1",(12+(1+s.v1)*256).toFixed(1));
+    id("c4Mean1").setAttribute("x2",(12+(1+s.v1)*256).toFixed(1));
+    id("c4Mean1").setAttribute("stroke",prog>=0?"var(--c-teal-stroke)":"var(--c-coral-stroke)");
+
+    id("c4W1a").textContent=s.w[0];id("c4W1b").textContent=s.w[1];id("c4W1c").textContent=s.w[2];
+    id("c4X1a").textContent=s.x[0];id("c4X1b").textContent=s.x[1];id("c4X1c").textContent=s.x[2];
+    id("c4V1Num").textContent=Math.abs(s.v1).toFixed(3);
+    id("c4V1Sum").textContent=Math.abs(s.v1).toFixed(3);
+    id("c4V1Wrap").style.color=prog>=0?"var(--c-teal-text)":"var(--c-coral-text)";
+
+    id("c4DV1").textContent=Math.abs(s.v1).toFixed(3);
+    id("c4DVSign").textContent=prog>=0?"+":"−";
+    id("c4DVNum").textContent=Math.abs(prog).toFixed(3);
+    id("c4ProgSign").textContent=prog>=0?"+":"−";
+    id("c4ProgNum").textContent=Math.abs(prog).toFixed(3);
+    id("c4ProgBadge").className="c4-tag "+(prog>=0?"is-teal":"is-coral");
+    id("c4DeltaBox").className="c4-calc "+(prog>=0?"is-teal":"is-coral");
+
+    var activeN=0,failHit=false;
+    for(var i=0;i<N;i++){
+      if(i>=stepCells){
+        cells[i].setAttribute("fill","var(--surface-2)");cells[i].setAttribute("stroke","var(--border)");
+        cells[i].setAttribute("y","12");cells[i].setAttribute("height","18");
+      }else if(i<s.failAt){
+        activeN++;
+        cells[i].setAttribute("fill","var(--c-blue)");cells[i].setAttribute("stroke","var(--c-blue-stroke)");
+        cells[i].setAttribute("y","8");cells[i].setAttribute("height","24");
+      }else if(i===s.failAt){
+        failHit=true;
+        cells[i].setAttribute("fill","var(--c-red)");cells[i].setAttribute("stroke","var(--c-red-stroke)");
+        cells[i].setAttribute("y","4");cells[i].setAttribute("height","30");
+      }else{
+        cells[i].setAttribute("fill","var(--surface-1)");cells[i].setAttribute("stroke","var(--border)");
+        cells[i].setAttribute("y","16");cells[i].setAttribute("height","8");
+      }
+    }
+    var liveCost=activeN*(-0.001)+(failHit?-0.95:0);
+    id("c4RN").textContent=String(activeN);
+    id("c4RFail").textContent=failHit?"0.950":"0.000";
+    id("c4RSum").textContent=Math.abs(liveCost).toFixed(3);
+    id("c4CostNum").textContent=Math.abs(liveCost).toFixed(3);
+    id("c4CostNote").textContent=failHit?"（含第36帧砸杯罚金 −0.950）":"（直接把 50 帧相加，不是求平均）";
+
+    id("c4ACost").textContent=Math.abs(s.cost).toFixed(3);
+    id("c4ADvSign").textContent=prog>=0?"+":"−";
+    id("c4ADv").textContent=Math.abs(prog).toFixed(3);
+    id("c4ASign").textContent=A>=0?"+":"−";
+    id("c4ANum").textContent=Math.abs(A).toFixed(3);
+    id("c4CmpSign").textContent=A>=0?"+":"−";
+    id("c4CmpNum").textContent=Math.abs(A).toFixed(3);
+    id("c4CmpOp").textContent=good?">":"≤";
+    id("c4CmpI").textContent=good?"1":"0";
+    id("c4INum").textContent=good?"1":"0";
+    id("c4IWord").textContent=good?"好动作":"坏动作";
+    id("c4IBadge").className="c4-tag "+(good?"is-teal":"is-coral");
+    id("c4ACalcBox").className="c4-calc "+(good?"is-teal":"is-coral");
+
+    var scale=220;
+    var gW=clamp(Math.abs(prog)*scale,2,260);
+    if(prog>=0){
+      id("c4BarGain").setAttribute("x","340");id("c4BarGain").setAttribute("width",gW.toFixed(1));
+      id("c4BarGain").setAttribute("fill","var(--c-teal)");
+    }else{
+      id("c4BarGain").setAttribute("x",(340-gW).toFixed(1));id("c4BarGain").setAttribute("width",gW.toFixed(1));
+      id("c4BarGain").setAttribute("fill","var(--c-coral)");
+    }
+    var cW=clamp(Math.abs(s.cost)*scale,4,240);
+    id("c4BarCost").setAttribute("x",(340-cW).toFixed(1));id("c4BarCost").setAttribute("width",cW.toFixed(1));
+    id("c4BarCost").setAttribute("opacity",prog<0?"0.55":"1");
+
+    var nW=clamp(Math.abs(A)*scale,2,270);
+    var aText=(A>=0?"+":"−")+Math.abs(A).toFixed(3);
+    id("c4BarNetTxt").textContent="净优势 A_t = "+aText+" → I_t = "+(good?"1":"0");
+    if(A>=0){
+      id("c4BarNet").setAttribute("x","340");id("c4BarNet").setAttribute("width",nW.toFixed(1));
+      id("c4BarNet").setAttribute("fill","var(--c-teal)");
+      id("c4BarNetTxt").setAttribute("x",(346+nW).toFixed(1));
+      id("c4BarNetTxt").setAttribute("text-anchor","start");
+      id("c4BarNetTxt").style.fill="var(--c-teal-text)";
+    }else{
+      id("c4BarNet").setAttribute("x",(340-nW).toFixed(1));id("c4BarNet").setAttribute("width",nW.toFixed(1));
+      id("c4BarNet").setAttribute("fill","var(--c-coral)");
+      id("c4BarNetTxt").setAttribute("x",(334-nW).toFixed(1));
+      id("c4BarNetTxt").setAttribute("text-anchor","end");
+      id("c4BarNetTxt").style.fill="var(--c-coral-text)";
+    }
+    id("c4Summary").textContent=s.msg;
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(playing&&phaseMode===0){
+      acc+=dt;
+      if(acc>=70){acc-=70;tick++;if(tick>115)tick=0;render();}
+    }
+    requestAnimationFrame(loop);
+  }
+
+  [0,1,2,3].forEach(function(k){
+    id("c4Sc"+k).onclick=function(){
+      sc=k;tick=0;phaseMode=0;playing=true;id("c4Play").textContent="暂停动画";
+      [0,1,2,3].forEach(function(j){id("c4Sc"+j).classList.toggle("primary",j===k);});
+      [0,1,2,3].forEach(function(j){id("c4Ph"+j).classList.toggle("primary",j===0);});
+      render();
+    };
+  });
+  [0,1,2,3].forEach(function(k){
+    id("c4Ph"+k).onclick=function(){
+      phaseMode=k;
+      [0,1,2,3].forEach(function(j){id("c4Ph"+j).classList.toggle("primary",j===k);});
+      if(k===0){tick=0;playing=true;id("c4Play").textContent="暂停动画";}
+      render();
+    };
+  });
+  id("c4Play").onclick=function(){
+    if(phaseMode!==0){phaseMode=0;[0,1,2,3].forEach(function(j){id("c4Ph"+j).classList.toggle("primary",j===0);});}
+    playing=!playing;id("c4Play").textContent=playing?"暂停动画":"继续播放";render();
+  };
+  id("c4Replay").onclick=function(){
+    phaseMode=0;tick=0;playing=true;id("c4Play").textContent="暂停动画";
+    [0,1,2,3].forEach(function(j){id("c4Ph"+j).classList.toggle("primary",j===0);});
+    render();
+  };
+
+  render();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){playing=false;id("c4Play").textContent="继续播放";}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

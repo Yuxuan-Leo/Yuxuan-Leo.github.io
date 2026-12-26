@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_dist_and_grad</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 交叉熵第 1 视图：201 档概率分布如何随梯度一步步推向标准答案，以及为什么只有答案档被拉高、其余档都被压低。</h2>
+<style>
+.p4-wrap{display:grid;gap:12px}
+.p4-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.p4-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p4-row input[type=range]{flex:1;min-width:120px}
+.p4-hd{font-size:14px;font-weight:500}
+.p4-note{font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+.p4-mono{font-family:var(--font-mono);font-size:12px}
+.p4-badge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.p4-mini{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2);display:grid;gap:2px}
+.p4-mini.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--c-amber-text)}
+.p4-mini.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.p4-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.p4-tbl th,.p4-tbl td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.p4-tbl th{font-weight:500;color:var(--text-secondary);font-size:12px}
+.p4-tbl td:first-child{text-align:left;white-space:nowrap}
+.p4-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:500}
+.p4-tag.up{background:var(--c-teal-fill);color:var(--c-teal-text)}
+.p4-tag.dn{background:var(--c-coral-fill);color:var(--c-coral-text)}
+.p4-tag.zr{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+.p4-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+.p4-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:600px){.p4-badge-row{grid-template-columns:1fr}}
+</style>
+
+<div class="p4-wrap">
+  <div class="p4-card">
+    <div class="p4-row">
+      <button id="p4Prev" type="button">−1 轮</button>
+      <button id="p4Next" class="primary" type="button">+1 轮</button>
+      <button id="p4Play" type="button">播放</button>
+      <button id="p4Reset" type="button">回到第 0 轮</button>
+      <button id="p4Ex" type="button">典型瞬间 (b*=20)</button>
+      <span id="p4Round" class="p4-mono" style="margin-left:auto">第 10 / 25 轮</span>
+    </div>
+    <div class="p4-row">
+      <span style="font-size:12.5px;min-width:98px">标准答案 b*：</span>
+      <input id="p4TarRange" type="range" min="0" max="200" value="20" aria-label="标准答案档位">
+      <span id="p4TarRead" class="p4-mono" style="min-width:104px;text-align:right">b* = 20 (−0.90)</span>
+    </div>
+    <div class="p4-row">
+      <span style="font-size:12.5px;min-width:98px">训练轮次 t：</span>
+      <input id="p4StepRange" type="range" min="0" max="25" value="10" aria-label="梯度更新轮次">
+      <span id="p4StepRead" class="p4-mono" style="min-width:104px;text-align:right">t = 10 轮</span>
+    </div>
+  </div>
+
+  <div class="p4-card">
+    <div class="p4-row" style="justify-content:space-between">
+      <strong class="p4-hd">图 1｜201 档概率分布：把错猜的峰压下去，把标准答案档拉起来</strong>
+      <span id="p4LossHead" class="p4-mono" style="color:var(--c-coral-text)">∑p = 1.000 · H = 0.33</span>
+    </div>
+
+    <div class="p4-badge-row">
+      <div class="p4-mini is-amber">
+        <span style="font-size:11.5px;opacity:.85">① 答案档（唯一 y=1）</span>
+        <strong id="p4CardTar" class="p4-mono">b*=20 · p=0.721 · ↑拉高</strong>
+      </div>
+      <div class="p4-mini is-coral">
+        <span style="font-size:11.5px;opacity:.85">② 错峰档（初始猜偏处 y=0）</span>
+        <strong id="p4CardWrong" class="p4-mono">b=72 · p=0.036 · ↓压低</strong>
+      </div>
+      <div class="p4-mini">
+        <span style="font-size:11.5px;color:var(--text-secondary)">③ 无关档（几乎没分到概率）</span>
+        <strong id="p4CardIrrel" class="p4-mono">b=170 · p≈0.000 · 不动</strong>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 250" role="img">
+      <title>201 档预测概率分布柱状图</title>
+      <desc>展示 201 档预测概率分布，用固定顶部信息带和错开引线标出答案档、错峰档与无关档，避免任何文字遮挡。</desc>
+      <g id="p4Grid"></g>
+      <line x1="48" y1="212" x2="640" y2="212" stroke="var(--border-strong)"/>
+      <line x1="48" y1="54" x2="48" y2="212" stroke="var(--border-strong)"/>
+      <g id="p4Bars"></g>
+
+      <line id="p4TarGuide" x1="107" y1="44" x2="107" y2="212" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="4 3"/>
+      <g id="p4PinTar">
+        <circle id="p4DotTar" cx="107" cy="96" r="4.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <path id="p4LeadTar" d="" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.4"/>
+        <rect id="p4BoxTar" x="48" y="8" width="132" height="24" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="p4TxtTar" class="p4-svg-t" x="114" y="20" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-amber-text);font-weight:500">答案 b*=20 ↑</text>
+      </g>
+
+      <g id="p4PinWrong">
+        <circle id="p4DotWrong" cx="261" cy="204" r="4.5" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <path id="p4LeadWrong" d="" fill="none" stroke="var(--c-coral-stroke)" stroke-width="1.4"/>
+        <rect id="p4BoxWrong" x="195" y="8" width="132" height="24" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="p4TxtWrong" class="p4-svg-t" x="261" y="20" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-coral-text);font-weight:500">错峰 b=72 ↓</text>
+      </g>
+
+      <g id="p4PinIrrel">
+        <circle id="p4DotIrrel" cx="551" cy="211" r="4" fill="var(--text-secondary)" stroke="var(--surface-1)" stroke-width="1.2"/>
+        <path id="p4LeadIrrel" d="" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <rect id="p4BoxIrrel" x="485" y="8" width="132" height="24" rx="5" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+        <text id="p4TxtIrrel" class="p4-svg-t" x="551" y="20" text-anchor="middle" dominant-baseline="central">无关 b=170 ≈0</text>
+      </g>
+
+      <text class="p4-svg-t" x="48" y="232">0 (−1.00)</text>
+      <text class="p4-svg-t" x="196" y="232" text-anchor="middle">50 (−0.75)</text>
+      <text class="p4-svg-t" x="344" y="232" text-anchor="middle">100 (−0.50)</text>
+      <text class="p4-svg-t" x="492" y="232" text-anchor="middle">150 (−0.25)</text>
+      <text class="p4-svg-t" x="640" y="232" text-anchor="end">200 (0.00)</text>
+    </svg>
+
+    <div style="overflow-x:auto">
+      <table class="p4-tbl">
+        <thead>
+          <tr>
+            <th>代表档位</th>
+            <th>真标签 y_b</th>
+            <th>原始打分 z_b</th>
+            <th>预测概率 p_b</th>
+            <th>梯度 p_b − y_b</th>
+            <th>下一步调分 z_b ← z_b − η(p_b − y_b)</th>
+          </tr>
+        </thead>
+        <tbody id="p4Tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",STEPS=25,LR=0.55;
+  var tarB=20,step=10,playing=false,acc=0,last=0,bars=[],traj=[];
+  var x0=48,wPlot=592,yBase=212,hPlot=150;
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<201;i++){
+    var r=el("rect",{x:(x0+i*(wPlot/201)).toFixed(2),y:yBase,width:(wPlot/201*0.78).toFixed(2),height:0,fill:"var(--c-blue)"});
+    id("p4Bars").appendChild(r);bars.push(r);
+  }
+
+  function getInitB(){return tarB>=72?tarB-52:tarB+52;}
+  function getIrrelB(){var ib=getInitB();if(tarB<100)return 170;return ib>65?20:180;}
+  function fmtS(v,d){return (v>=0?"+":"−")+Math.abs(v).toFixed(d);}
+
+  function rebuild(){
+    var initB=getInitB(),z=new Array(201),out=[];
+    for(var b=0;b<=200;b++){var d=b-initB;z[b]=5.0*Math.exp(-(d*d)/18)-3.11;}
+    z[tarB]=-0.45;
+    for(var s=0;s<=STEPS;s++){
+      var maxZ=-999,sum=0,w=new Array(201);
+      for(var b=0;b<=200;b++)if(z[b]>maxZ)maxZ=z[b];
+      for(var b=0;b<=200;b++){w[b]=Math.exp(z[b]-maxZ);sum+=w[b];}
+      var p=new Array(201),maxP=0;
+      for(var b=0;b<=200;b++){p[b]=w[b]/sum;if(p[b]>maxP)maxP=p[b];}
+      out.push({z:z.slice(),p:p,maxP:maxP});
+      for(var b=0;b<=200;b++)z[b]-=LR*(p[b]-(b===tarB?1:0));
+    }
+    traj=out;
+  }
+
+  function findSnapStep(){
+    var best=0,diff=99;
+    for(var s=0;s<=STEPS;s++){var d=Math.abs(traj[s].p[tarB]-0.72);if(d<diff){diff=d;best=s;}}
+    return best;
+  }
+
+  function placeLabels(items){
+    var boxW=134,minX=48,maxX=640-boxW;
+    items.sort(function(a,b){return a.cx-b.cx;});
+    for(var i=0;i<items.length;i++){items[i].bx=clamp(items[i].cx-boxW/2,minX,maxX);}
+    for(var pass=0;pass<4;pass++){
+      for(var i=1;i<items.length;i++){
+        if(items[i].bx<items[i-1].bx+boxW+8){items[i].bx=items[i-1].bx+boxW+8;}
+      }
+      if(items[items.length-1].bx>maxX){
+        items[items.length-1].bx=maxX;
+        for(var i=items.length-2;i>=0;i--){
+          if(items[i].bx+boxW+8>items[i+1].bx){items[i].bx=items[i+1].bx-boxW-8;}
+        }
+      }
+    }
+    items.forEach(function(it){
+      var box=id(it.boxId),txt=id(it.txtId),dot=id(it.dotId),lead=id(it.leadId);
+      box.setAttribute("x",it.bx.toFixed(1));
+      box.setAttribute("width",boxW);
+      txt.setAttribute("x",(it.bx+boxW/2).toFixed(1));
+      txt.textContent=it.label;
+      dot.setAttribute("cx",it.cx.toFixed(1));
+      dot.setAttribute("cy",it.cy.toFixed(1));
+      var mx=it.bx+boxW/2;
+      lead.setAttribute("d","M "+mx.toFixed(1)+" 32 L "+mx.toFixed(1)+" 44 L "+it.cx.toFixed(1)+" 44 L "+it.cx.toFixed(1)+" "+it.cy.toFixed(1));
+    });
+  }
+
+  function render(){
+    step=clamp(step,0,STEPS);
+    var initB=getInitB(),irrelB=getIrrelB(),snap=traj[step],p=snap.p,z=snap.z;
+    var pTar=p[tarB],pInit=p[initB],pIrrel=p[irrelB],loss=-Math.log(Math.max(1e-9,pTar));
+    var vTar=tarB/200-1,vStr=vTar<0?"−"+Math.abs(vTar).toFixed(2):vTar.toFixed(2);
+
+    id("p4TarRange").value=tarB;id("p4StepRange").value=step;
+    id("p4Round").textContent="第 "+step+" / "+STEPS+" 轮";
+    id("p4TarRead").textContent="b* = "+tarB+" ("+vStr+")";
+    id("p4StepRead").textContent="t = "+step+" 轮";
+    id("p4LossHead").textContent="∑p = 1.000 · 交叉熵 H = "+loss.toFixed(2);
+
+    id("p4CardTar").textContent="b*="+tarB+" · p="+pTar.toFixed(3)+(pTar<0.97?" · ↑拉高":" · ✓已收敛");
+    id("p4CardWrong").textContent="b="+initB+" · p="+pInit.toFixed(3)+(pInit>0.002?" · ↓压低":" · 已压平");
+    id("p4CardIrrel").textContent="b="+irrelB+" · p"+(pIrrel<0.001?"≈0.000":"="+pIrrel.toFixed(3))+" · 不动";
+
+    var yMax=Math.max(0.10,snap.maxP*1.16),cg=id("p4Grid");cg.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=yBase-hPlot*f;
+      cg.appendChild(el("line",{x1:x0,y1:y.toFixed(1),x2:x0+wPlot,y2:y.toFixed(1),stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:x0-6,y:(y+4).toFixed(1),"text-anchor":"end",class:"p4-svg-t"});t.textContent=(yMax*f).toFixed(2);cg.appendChild(t);
+    });
+
+    for(var b=0;b<=200;b++){
+      var h=clamp((p[b]/yMax)*hPlot,0.8,hPlot);
+      bars[b].setAttribute("y",(yBase-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b===tarB?"var(--c-amber)":(b===initB?"var(--c-coral)":"var(--c-blue)"));
+    }
+
+    var xTar=x0+((tarB+0.5)/201)*wPlot;
+    var xInit=x0+((initB+0.5)/201)*wPlot;
+    var xIrrel=x0+((irrelB+0.5)/201)*wPlot;
+    var yTar=yBase-clamp((pTar/yMax)*hPlot,1,hPlot);
+    var yInit=yBase-clamp((pInit/yMax)*hPlot,1,hPlot);
+    var yIrrel=yBase-clamp((pIrrel/yMax)*hPlot,1,hPlot);
+
+    id("p4TarGuide").setAttribute("x1",xTar.toFixed(1));
+    id("p4TarGuide").setAttribute("x2",xTar.toFixed(1));
+
+    placeLabels([
+      {cx:xTar,cy:yTar,boxId:"p4BoxTar",txtId:"p4TxtTar",dotId:"p4DotTar",leadId:"p4LeadTar",label:"答案 b*="+tarB+" (p="+pTar.toFixed(2)+")"},
+      {cx:xInit,cy:yInit,boxId:"p4BoxWrong",txtId:"p4TxtWrong",dotId:"p4DotWrong",leadId:"p4LeadWrong",label:"错峰 b="+initB+" (p="+pInit.toFixed(2)+")"},
+      {cx:xIrrel,cy:yIrrel,boxId:"p4BoxIrrel",txtId:"p4TxtIrrel",dotId:"p4DotIrrel",leadId:"p4LeadIrrel",label:"无关 b="+irrelB+" (≈0)"}
+    ]);
+
+    var rows=[{b:tarB,name:"答案档 "+tarB,y:1},{b:initB,name:"错峰档 "+initB,y:0},{b:irrelB,name:"无关档 "+irrelB,y:0}];
+    var tbody=id("p4Tbody");tbody.textContent="";
+    rows.forEach(function(it){
+      var zb=z[it.b],pb=p[it.b],grad=pb-it.y,dz=-LR*grad,tr=document.createElement("tr");
+      var td1=document.createElement("td");td1.textContent=it.name;if(it.y===1)td1.style.fontWeight="500";tr.appendChild(td1);
+      var td2=document.createElement("td");td2.className="p4-mono";td2.textContent=it.y;tr.appendChild(td2);
+      var td3=document.createElement("td");td3.className="p4-mono";td3.textContent=fmtS(zb,2);tr.appendChild(td3);
+      var td4=document.createElement("td");td4.className="p4-mono";td4.textContent=pb.toFixed(4);tr.appendChild(td4);
+      var td5=document.createElement("td");td5.className="p4-mono";td5.textContent=pb.toFixed(3)+" − "+it.y+" = "+(Math.abs(grad)<0.001?"≈0":fmtS(grad,3));tr.appendChild(td5);
+      var td6=document.createElement("td"),sp=document.createElement("span");
+      if(grad<-0.01){sp.className="p4-tag up";sp.textContent="z ↑ +"+Math.abs(dz).toFixed(2)+"（拉高）";}
+      else if(grad>0.006){sp.className="p4-tag dn";sp.textContent="z ↓ −"+Math.abs(dz).toFixed(2)+"（压低）";}
+      else{sp.className="p4-tag zr";sp.textContent="≈ 0（几乎不动）";}
+      td6.appendChild(sp);tr.appendChild(td6);tbody.appendChild(tr);
+    });
+  }
+
+  function setPlay(v){playing=v;id("p4Play").textContent=playing?"暂停":"播放";id("p4Play").classList.toggle("primary",playing);}
+  function loop(now){if(!last)last=now;var dt=Math.min(80,now-last);last=now;if(playing){acc+=dt;if(acc>=280){acc-=280;step++;if(step>STEPS+4)step=0;if(step<=STEPS)render();}}requestAnimationFrame(loop);}
+
+  id("p4Prev").onclick=function(){setPlay(false);step=(step>0)?step-1:STEPS;render();};
+  id("p4Next").onclick=function(){setPlay(false);step=(step<STEPS)?step+1:0;render();};
+  id("p4Play").onclick=function(){if(!playing&&step>=STEPS)step=0;setPlay(!playing);};
+  id("p4Reset").onclick=function(){setPlay(false);step=0;render();};
+  id("p4Ex").onclick=function(){tarB=20;setPlay(false);rebuild();step=findSnapStep();render();};
+  id("p4TarRange").addEventListener("input",function(){tarB=parseInt(id("p4TarRange").value,10);step=0;setPlay(false);rebuild();render();});
+  id("p4StepRange").addEventListener("input",function(){step=parseInt(id("p4StepRange").value,10);setPlay(false);render();});
+
+  rebuild();step=findSnapStep();render();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

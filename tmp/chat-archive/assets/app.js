@@ -146,6 +146,13 @@
       USE_PROFILES: { html: true, svg: true, mathMl: true }
     });
     restoreMath(box, p);
+    // Wide tables scroll inside their own box instead of stretching the page on phones.
+    $$('table', box).forEach(function (t) {
+      if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('tbl-wrap')) return;
+      var wrap = h('div', 'tbl-wrap');
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    });
     // Keep the page outline at h1 = user, h2 = conversation, h3 = round: answer headings start at h4.
     $$('h1,h2,h3,h4,h5,h6', box).forEach(function (el) {
       var lvl = Math.min(6, +el.tagName.charAt(1) + 3);

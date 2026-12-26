@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>step4_1_why_expectation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">对比图：两个最高峰相同的局面，argmax 分不出好坏，加权期望能把 30% 砸杯风险折进分数里。</h2>
+<style>
+.we-wrap{display:grid;gap:10px}
+.we-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.we-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.we-box{border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.6}
+.we-box.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.we-box.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.we-punch{border:1px dashed var(--border-strong);border-radius:8px;background:var(--surface-2);padding:9px 11px;font-size:12.5px;line-height:1.6}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.we-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+@media(max-width:560px){.we-row{grid-template-columns:1fr}}
+</style>
+
+<div class="we-wrap">
+  <div class="we-card">
+    <svg width="100%" viewBox="0 0 680 210" role="img">
+      <title>两个最高峰相同、风险不同的局面对比</title>
+      <desc>左图无风险单峰，最高峰与加权重心重合于 −0.30；右图带 30% 砸杯风险，最高峰仍是 −0.30，但加权重心被拉低到 −0.48。</desc>
+
+      <text class="we-svg-t" x="175" y="16" text-anchor="middle" style="font-weight:500;fill:var(--text-primary)">状态 A：稳（100% 顺利救回）</text>
+      <rect x="52" y="28" width="246" height="22" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text class="we-svg-t" x="175" y="39" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);font-weight:500">最高峰 = 重心 = −0.30（两者重合）</text>
+      <line x1="229" y1="54" x2="229" y2="168" stroke="var(--c-teal-stroke)" stroke-width="2.6"/>
+      <path d="M 181 168 C 204 88, 254 88, 277 168 Z" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.5"/>
+      <line x1="40" y1="168" x2="310" y2="168" stroke="var(--border-strong)"/>
+      <text class="we-svg-t" x="40" y="184">−1.00</text>
+      <text class="we-svg-t" x="175" y="184" text-anchor="middle">−0.50</text>
+      <text class="we-svg-t" x="310" y="184" text-anchor="end">0.00</text>
+
+      <text class="we-svg-t" x="505" y="16" text-anchor="middle" style="font-weight:500;fill:var(--text-primary)">状态 B：险（70% 救回，30% 砸杯）</text>
+      <text class="we-svg-t" x="559" y="46" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500">最高峰 −0.30</text>
+      <line x1="559" y1="52" x2="559" y2="168" stroke="var(--c-coral-stroke)" stroke-width="2" stroke-dasharray="4 3"/>
+      <line x1="510" y1="52" x2="510" y2="168" stroke="var(--c-teal-stroke)" stroke-width="2.6"/>
+      <path d="M 375 168 C 386 136, 408 136, 419 168 Z" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.5"/>
+      <path d="M 511 168 C 534 88, 584 88, 607 168 Z" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.5"/>
+      <line x1="370" y1="168" x2="640" y2="168" stroke="var(--border-strong)"/>
+      <text class="we-svg-t" x="370" y="184">−1.00</text>
+      <text class="we-svg-t" x="505" y="184" text-anchor="middle">−0.50</text>
+      <text class="we-svg-t" x="640" y="184" text-anchor="end">0.00</text>
+      <polygon points="510,170 502,182 518,182" fill="var(--c-teal)"/>
+      <text class="we-svg-t" x="510" y="198" text-anchor="middle" style="fill:var(--c-teal-text);font-weight:500">重心 V = −0.48</text>
+    </svg>
+
+    <div class="we-row">
+      <div class="we-box is-coral">
+        <strong>若用「只挑最高柱」：</strong>A 读 <math><mo>−</mo><mn>0.30</mn></math>，B 也读 <math><mo>−</mo><mn>0.30</mn></math> —— 两个局面得分完全一样，那 <math><mn>30</mn><mo>%</mo></math> 的砸杯风险根本看不见。
+      </div>
+      <div class="we-box is-teal">
+        <strong>若用加权求和：</strong>A 得 <math><mo>−</mo><mn>0.30</mn></math>；B 得
+        <math><mn>0.70</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.30</mn><mo>)</mo><mo>+</mo><mn>0.30</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>0.90</mn><mo>)</mo><mo>=</mo><mo>−</mo><mn>0.48</mn></math>
+        —— 风险被折成 <math><mn>0.30</mn><mo>×</mo><mo>(</mo><mn>0.90</mn><mo>−</mo><mn>0.30</mn><mo>)</mo><mo>=</mo><mn>0.18</mn></math> 的罚分，B 被诚实判差。
+      </div>
+    </div>
+
+    <div class="we-punch">
+      这个 <math><mn>0.18</mn></math> 的分数差会一路传下去：<math><msub><mi>A</mi><mi>t</mi></msub></math> 更负 → 过不了门槛 <math><msub><mi>ϵ</mi><mi>ℓ</mi></msub></math> → 被标成 <math><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></math> 送进错题本。若用 argmax，这类「险棋」的分数永远和稳棋一样高，第 5 步重训时根本洗不出去。
+    </div>
+  </div>
+</div>
+</body>
+</html>

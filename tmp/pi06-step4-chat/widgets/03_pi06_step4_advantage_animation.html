@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_advantage_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 六步流程第 4 步交互动图：先用 201 档投票加权平均算出起点期望 V(o_t) 与终点期望 V(o_{t+50})，再将中间 50 帧的 r 求和得到 N 步优势 A_t，最后通过阈值对比打出好坏标签 I_t。</h2>
+<style>
+.adv-wrap{display:grid;gap:12px}
+.adv-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.adv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adv-row input[type=range]{flex:1;min-width:120px}
+.adv-hd{font-size:14px;font-weight:500}
+.adv-mono{font-family:var(--font-mono);font-size:12px}
+.adv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.adv-stat{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2);display:grid;gap:2px}
+.adv-stat.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.adv-stat.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.adv-stat.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill);color:var(--c-amber-text)}
+.adv-pill{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;font-size:12.5px;line-height:1.5}
+.adv-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+.adv-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:640px){.adv-grid{grid-template-columns:1fr 1fr}}
+</style>
+
+<div class="adv-wrap">
+  <div class="adv-card">
+    <div class="adv-row">
+      <button id="advSc0" class="primary" type="button">1. 快稳推进 (A&gt;0)</button>
+      <button id="advSc1" type="button">2. 原地磨蹭 (A&lt;0)</button>
+      <button id="advSc2" type="button">3. 双峰悬局 (救回)</button>
+      <button id="advSc3" type="button">4. 碰倒失败 (大罚金)</button>
+      <button id="advPlay" type="button" style="margin-left:auto">暂停动画</button>
+    </div>
+    <div class="adv-row">
+      <span style="font-size:12.5px;min-width:105px">动态推演进度：</span>
+      <input id="advStepRange" type="range" min="0" max="50" value="50" aria-label="N=50步推演进度">
+      <span id="advStepRead" class="adv-mono" style="min-width:98px;text-align:right">第 50 / 50 帧</span>
+    </div>
+  </div>
+
+  <div class="adv-card">
+    <div class="adv-row" style="justify-content:space-between">
+      <strong class="adv-hd">第 4 步动图｜201 档投票算期望 V → 50 帧 r 求和 → 算优势 A_t 与标签 I_t</strong>
+      <span id="advBadge" class="adv-mono" style="font-weight:500">I_t = 1 (好动作)</span>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-stat">
+        <span style="font-size:11.5px;color:var(--text-secondary)">① 起点估值 V(o_t)</span>
+        <strong id="advV0" class="adv-mono">−0.500</strong>
+      </div>
+      <div class="adv-stat is-amber">
+        <span style="font-size:11.5px;opacity:.9">② 50 帧成本 ∑r</span>
+        <strong id="advSumR" class="adv-mono">−0.050</strong>
+      </div>
+      <div class="adv-stat">
+        <span style="font-size:11.5px;color:var(--text-secondary)">③ 1 秒后 V(o_{t+50})</span>
+        <strong id="advV1" class="adv-mono">−0.320</strong>
+      </div>
+      <div id="advACard" class="adv-stat is-teal">
+        <span style="font-size:11.5px;opacity:.9">④ 优势 A_t 与标签</span>
+        <strong id="advARead" class="adv-mono">+0.130 · I_t=1</strong>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 288" role="img">
+      <title>第 4 步算优势 A_t 全流程动图</title>
+      <desc>上部展示 50Hz 录像中从第 t 帧到第 t+50 帧的 50 个 r 累加过程；下部左右并排展示起点和终点的 201 档概率分布与加权期望 V。</desc>
+
+      <rect x="20" y="10" width="640" height="96" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="adv-svg-t" x="32" y="27" style="font-weight:500;fill:var(--text-primary)">① 沿时间轴走 1 秒（50 帧 = 50 个 r_k 求和，不是求平均）</text>
+      <text id="advTopStat" class="adv-svg-t" x="648" y="27" text-anchor="end">累计 ∑r = −0.050</text>
+
+      <line x1="46" y1="68" x2="634" y2="68" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <g id="advFrames"></g>
+      <circle id="advPlayhead" cx="614" cy="68" r="6" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+      <text class="adv-svg-t" x="46" y="94">第 t 帧（起点）</text>
+      <text class="adv-svg-t" x="340" y="94" text-anchor="middle">经过 N = 50 步（50Hz 刚好 1 秒）</text>
+      <text class="adv-svg-t" x="634" y="94" text-anchor="end">第 t+50 帧（1秒后）</text>
+
+      <rect x="20" y="118" width="312" height="156" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="adv-svg-t" x="32" y="135" style="font-weight:500;fill:var(--text-primary)">② 起点画面 o_t：201 档投票加权出 V(o_t)</text>
+      <line x1="36" y1="240" x2="316" y2="240" stroke="var(--border-strong)"/>
+      <g id="advBars0"></g>
+      <line id="advMean0" x1="176" y1="150" x2="176" y2="240" stroke="var(--c-blue-stroke)" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="36" y="144" width="144" height="20" rx="4" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/>
+      <text id="advTxtV0" class="adv-svg-t" x="108" y="154" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-blue-text);font-weight:500">V(o_t) = −0.500</text>
+      <text class="adv-svg-t" x="36" y="258">−1 (败)</text>
+      <text class="adv-svg-t" x="176" y="258" text-anchor="middle">−0.5</text>
+      <text class="adv-svg-t" x="316" y="258" text-anchor="end">0 (成)</text>
+
+      <rect x="348" y="118" width="312" height="156" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="adv-svg-t" x="360" y="135" style="font-weight:500;fill:var(--text-primary)">③ 1 秒后 o_{t+50}：201 档投票加权出 V(o_{t+50})</text>
+      <line x1="364" y1="240" x2="644" y2="240" stroke="var(--border-strong)"/>
+      <g id="advBars1"></g>
+      <line id="advMean1" x1="554" y1="150" x2="554" y2="240" stroke="var(--c-teal-stroke)" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect id="advBoxV1" x="498" y="144" width="146" height="20" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text id="advTxtV1" class="adv-svg-t" x="571" y="154" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);font-weight:500">V(o_{t+50}) = −0.320</text>
+      <text class="adv-svg-t" x="364" y="258">−1 (败)</text>
+      <text class="adv-svg-t" x="504" y="258" text-anchor="middle">−0.5</text>
+      <text class="adv-svg-t" x="644" y="258" text-anchor="end">0 (成)</text>
+    </svg>
+
+    <div id="advExplain" class="adv-pill">快稳推进：原本还差 0.50 进度，花掉 1 秒（−0.05 成本）后，离完成只差 0.32（推进了 0.18 > 0.05），净赚 +0.13，贴标 I_t = 1！</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",N=50,curSc=0,curStep=50,playing=true,acc=0,last=0;
+  var frames=[],bars0=[],bars1=[];
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  var scenarios=[
+    {name:"快稳推进",v0:-0.50,stepR:-0.001,fail:false,peaks1:[{mu:0.68,sd:0.04,w:1.0}],
+     desc:"快稳推进：原本估值 −0.50，花掉 1 秒时间成本 −0.05 后，1 秒后估值升至 −0.32（进步 0.18 > 成本 0.05），净赚 +0.130 > ϵ，贴好动作标签 I_t = 1！"},
+    {name:"原地磨蹭",v0:-0.50,stepR:-0.001,fail:false,peaks1:[{mu:0.50,sd:0.045,w:1.0}],
+     desc:"原地磨蹭：虽然没把杯子碰倒，但 1 秒（50 帧）过去进度还在原地踏步 V(o_{t+50}) = −0.50，白白扣掉 −0.05 时间成本，优势 A_t = −0.050 < 0，打入坏样本 I_t = 0！"},
+    {name:"双峰悬局",v0:-0.50,stepR:-0.001,fail:false,peaks1:[{mu:0.12,sd:0.035,w:0.25},{mu:0.65,sd:0.04,w:0.75}],
+     desc:"双峰悬局（体现 201 档分布的威力）：杯子略歪时裁判给出双峰投票（25% 概率会砸在 −0.88，75% 概率救回在 −0.35），加权期望 V = −0.483；加上 −0.05 成本后 A_t = −0.033，若阈值 ϵ = −0.04 则仍算过关；若后面彻底救回（峰全移到右峰）A_t 立刻转正！"},
+    {name:"碰倒失败",v0:-0.50,stepR:-0.001,fail:true,peaks1:[{mu:0.02,sd:0.025,w:1.0}],
+     desc:"碰倒失败：第 36 帧把杯子碰倒结束回合，最后一帧直接记入大罚金 −C_fail（含在 ∑r 里），且裁判对坏局面估值跌至 −0.98，总优势 A_t 跌破 −1.4，直接打入 I_t = 0 错题本！"}
+  ];
+
+  for(var i=0;i<N;i++){
+    var fx=46+i*(588/(N-1));
+    var c=el("rect",{x:(fx-4).toFixed(1),y:58,width:8,height:20,rx:2,fill:"var(--c-blue-fill)",stroke:"var(--c-blue-stroke)"});
+    id("advFrames").appendChild(c);frames.push(c);
+  }
+  for(var b=0;b<60;b++){
+    var r0=el("rect",{x:(36+b*(280/60)).toFixed(1),y:240,width:3.8,height:0,fill:"var(--c-blue)"});
+    id("advBars0").appendChild(r0);bars0.push(r0);
+    var r1=el("rect",{x:(364+b*(280/60)).toFixed(1),y:240,width:3.8,height:0,fill:"var(--c-teal)"});
+    id("advBars1").appendChild(r1);bars1.push(r1);
+  }
+
+  function buildDist(peaks){
+    var arr=[],sum=0;
+    for(var i=0;i<60;i++){
+      var u=(i+0.5)/60,val=0.002;
+      peaks.forEach(function(pk){var d=u-pk.mu;val+=pk.w*Math.exp(-(d*d)/(2*pk.sd*pk.sd));});
+      arr.push(val);sum+=val;
+    }
+    var maxP=0,meanU=0;
+    for(var i=0;i<60;i++){arr[i]/=sum;if(arr[i]>maxP)maxP=arr[i];meanU+=arr[i]*((i+0.5)/60);}
+    return {p:arr,maxP:maxP,v:meanU-1};
+  }
+
+  function render(){
+    var sc=scenarios[curSc];
+    var d0=buildDist([{mu:1+sc.v0,sd:0.04,w:1.0}]);
+    var d1=buildDist(sc.peaks1);
+    var v0=d0.v,v1=d1.v;
+    var activeN=sc.fail?Math.min(curStep,36):curStep;
+    var sumR=activeN*sc.stepR+(sc.fail&&curStep>=36?-0.95:0);
+    var A=sumR+v1-v0;
+    var good=A>-0.035;
+
+    id("advStepRange").value=curStep;
+    id("advStepRead").textContent="第 "+curStep+" / 50 帧";
+    id("advV0").textContent=v0.toFixed(3);
+    id("advSumR").textContent=sumR.toFixed(3);
+    id("advV1").textContent=v1.toFixed(3);
+    id("advTopStat").textContent="已走 "+activeN+" 帧 · 累计 ∑r = "+sumR.toFixed(3);
+
+    var aStr=(A>=0?"+":"−")+Math.abs(A).toFixed(3);
+    id("advARead").textContent=aStr+" · I_t="+(good?1:0);
+    id("advBadge").textContent=good?"I_t = 1（Advantage: positive 👍）":"I_t = 0（Advantage: negative 👎）";
+    id("advBadge").style.color=good?"var(--c-teal-text)":"var(--c-coral-text)";
+
+    var ac=id("advACard");
+    ac.className="adv-stat "+(good?"is-teal":"is-coral");
+
+    for(var i=0;i<N;i++){
+      if(sc.fail&&i===35&&curStep>=36){
+        frames[i].setAttribute("fill","var(--c-red)");frames[i].setAttribute("stroke","var(--c-red-stroke)");
+        frames[i].setAttribute("y","48");frames[i].setAttribute("height","30");
+      }else if(sc.fail&&i>35){
+        frames[i].setAttribute("fill","var(--surface-2)");frames[i].setAttribute("stroke","var(--border)");
+        frames[i].setAttribute("y","64");frames[i].setAttribute("height","8");
+      }else if(i<curStep){
+        frames[i].setAttribute("fill","var(--c-amber)");frames[i].setAttribute("stroke","var(--c-amber-stroke)");
+        frames[i].setAttribute("y","58");frames[i].setAttribute("height","20");
+      }else{
+        frames[i].setAttribute("fill","var(--surface-1)");frames[i].setAttribute("stroke","var(--border)");
+        frames[i].setAttribute("y","62");frames[i].setAttribute("height","12");
+      }
+    }
+    var phX=46+Math.max(0,curStep-1)*(588/(N-1));
+    id("advPlayhead").setAttribute("cx",phX.toFixed(1));
+
+    for(var i=0;i<60;i++){
+      var h0=clamp((d0.p[i]/d0.maxP)*72,1,72);
+      bars0[i].setAttribute("y",(240-h0).toFixed(1));bars0[i].setAttribute("height",h0.toFixed(1));
+      var h1=clamp((d1.p[i]/d1.maxP)*72,1,72);
+      bars1[i].setAttribute("y",(240-h1).toFixed(1));bars1[i].setAttribute("height",h1.toFixed(1));
+      bars1[i].setAttribute("fill",good?"var(--c-teal)":"var(--c-coral)");
+    }
+
+    var mx0=36+(1+v0)*280;
+    id("advMean0").setAttribute("x1",mx0.toFixed(1));id("advMean0").setAttribute("x2",mx0.toFixed(1));
+    id("advTxtV0").textContent="V(o_t) = "+v0.toFixed(3);
+
+    var mx1=364+(1+v1)*280;
+    id("advMean1").setAttribute("x1",mx1.toFixed(1));id("advMean1").setAttribute("x2",mx1.toFixed(1));
+    id("advMean1").setAttribute("stroke",good?"var(--c-teal-stroke)":"var(--c-coral-stroke)");
+    id("advBoxV1").setAttribute("fill",good?"var(--c-teal-fill)":"var(--c-coral-fill)");
+    id("advBoxV1").setAttribute("stroke",good?"var(--c-teal-stroke)":"var(--c-coral-stroke)");
+    id("advTxtV1").style.fill=good?"var(--c-teal-text)":"var(--c-coral-text)";
+    id("advTxtV1").textContent="V(o_{t+50}) = "+v1.toFixed(3);
+
+    id("advExplain").textContent=sc.desc;
+  }
+
+  function selectSc(idx){
+    curSc=idx;curStep=0;playing=true;
+    id("advPlay").textContent="暂停动画";
+    [0,1,2,3].forEach(function(k){id("advSc"+k).classList.toggle("primary",k===idx);});
+    render();
+  }
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=75){acc-=75;curStep++;if(curStep>66)curStep=0;if(curStep<=50)render();}
+    }
+    requestAnimationFrame(loop);
+  }
+  [0,1,2,3].forEach(function(k){id("advSc"+k).onclick=function(){selectSc(k);};});
+  id("advPlay").onclick=function(){playing=!playing;id("advPlay").textContent=playing?"暂停动画":"继续播放";};
+  id("advStepRange").addEventListener("input",function(){playing=false;id("advPlay").textContent="继续播放";curStep=parseInt(id("advStepRange").value,10);render();});
+
+  render();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){playing=false;id("advPlay").textContent="继续播放";}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

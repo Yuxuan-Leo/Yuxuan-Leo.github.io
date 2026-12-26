@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_1_detailed_walkthrough</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">4.1 步详细拆解：输入观测 o_t 的构成、裁判模型输出 201 档概率分布、格子编号 b 到分数 v(b) 的映射，以及逐项相乘求和算出期望进度分 V(o_t, ℓ) 的完整计算表。</h2>
+<style>
+.d41-wrap{display:grid;gap:12px}
+.d41-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.d41-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.d41-row input[type=range]{flex:1;min-width:120px}
+.d41-hd{font-size:14px;font-weight:500}
+.d41-mono{font-family:var(--font-mono);font-size:12px}
+.d41-note{font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.d41-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d41-stat{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2);display:grid;gap:3px}
+.d41-stat.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.d41-stat.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill);color:var(--c-coral-text)}
+.d41-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.d41-tbl th,.d41-tbl td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.d41-tbl th{font-weight:500;color:var(--text-secondary);font-size:12px;background:var(--surface-2)}
+.d41-tbl td:first-child{text-align:left}
+.d41-sumbox{border:1px solid var(--c-teal-stroke);border-radius:8px;background:var(--c-teal-fill);color:var(--c-teal-text);padding:9px 12px;font-size:13px;line-height:1.6}
+.d41-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+@media(max-width:600px){.d41-two{grid-template-columns:1fr}}
+</style>
+
+<div class="d41-wrap">
+  <div class="d41-card">
+    <div class="d41-hd">一、先看全貌：4.1 的 4 个小步骤</div>
+    <svg width="100%" viewBox="0 0 680 106" role="img">
+      <title>4.1 单帧估值计算流程</title>
+      <desc>展示第 t 帧输入观测如何经裁判模型变成 201 档概率，再经加权平均算出连续估值 V。</desc>
+      <g class="c-gray">
+        <rect x="40" y="18" width="130" height="66" rx="8"/>
+        <text class="th" x="105" y="40" text-anchor="middle" dominant-baseline="central">1. 现场快照</text>
+        <text class="ts" x="105" y="62" text-anchor="middle" dominant-baseline="central">3相机 + q_t + ℓ</text>
+      </g>
+      <line class="arr" x1="170" y1="51" x2="192" y2="51" marker-end="url(#arrow)"/>
+      <g class="c-amber">
+        <rect x="196" y="18" width="130" height="66" rx="8"/>
+        <text class="th" x="261" y="40" text-anchor="middle" dominant-baseline="central">2. 裁判打分</text>
+        <text class="ts" x="261" y="62" text-anchor="middle" dominant-baseline="central">670M 参数 φ</text>
+      </g>
+      <line class="arr" x1="326" y1="51" x2="348" y2="51" marker-end="url(#arrow)"/>
+      <g class="c-blue">
+        <rect x="352" y="18" width="130" height="66" rx="8"/>
+        <text class="th" x="417" y="40" text-anchor="middle" dominant-baseline="central">3. 201 档投票</text>
+        <text class="ts" x="417" y="62" text-anchor="middle" dominant-baseline="central">每格概率 p_b</text>
+      </g>
+      <line class="arr" x1="482" y1="51" x2="504" y2="51" marker-end="url(#arrow)"/>
+      <g class="c-teal">
+        <rect x="508" y="18" width="132" height="66" rx="8"/>
+        <text class="th" x="574" y="40" text-anchor="middle" dominant-baseline="central">4. 加权求期望</text>
+        <text class="ts" x="574" y="62" text-anchor="middle" dominant-baseline="central">算出 1 个数 V</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="d41-card">
+    <div class="d41-row">
+      <button id="d41Sc0" type="button">场景 A：杯子端稳（0% 翻车）</button>
+      <button id="d41Sc1" class="primary" type="button">场景 B：杯子略歪（30% 翻车）</button>
+      <button id="d41Sc2" type="button">场景 C：快砸杯了（80% 翻车）</button>
+    </div>
+    <div class="d41-row">
+      <span style="font-size:12.5px">拖动「可能会砸杯」的概率权重：</span>
+      <input id="d41Slider" type="range" min="0" max="100" value="30" aria-label="砸杯风险概率">
+      <span id="d41Pct" class="d41-mono" style="min-width:74px;text-align:right">30% 翻车</span>
+    </div>
+
+    <div class="d41-two">
+      <div class="d41-stat is-teal">
+        <span style="font-size:11.5px;opacity:.9">正确做法：把 201 档全算进来（加权期望）</span>
+        <strong id="d41MeanCard" class="d41-mono">V(o_t, ℓ) = −0.445</strong>
+      </div>
+      <div class="d41-stat is-coral">
+        <span style="font-size:11.5px;opacity:.9">错误偷懒：只挑最高柱子（argmax）</span>
+        <strong id="d41ModeCard" class="d41-mono">最高峰 = −0.250（完全忽略了 30% 翻车风险）</strong>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 236" role="img">
+      <title>201 档概率分布与加权期望重心详细图</title>
+      <desc>展示 201 个档位的概率分布，上方显示最高峰与加权期望的坐标对比，下方同时标注档位编号 b 与对应进度分 v(b)。</desc>
+
+      <rect x="52" y="8" width="224" height="24" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text id="d41SvgModeTxt" class="d41-svg-t" x="164" y="20" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-coral-text);font-weight:500">最高柱子：b=150 (v=−0.250)</text>
+
+      <rect x="396" y="8" width="232" height="24" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text id="d41SvgMeanTxt" class="d41-svg-t" x="512" y="20" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);font-weight:500">加权期望：V(o_t, ℓ) = −0.445</text>
+
+      <g id="d41Grid"></g>
+      <line x1="52" y1="178" x2="628" y2="178" stroke="var(--border-strong)"/>
+      <line x1="52" y1="46" x2="52" y2="178" stroke="var(--border-strong)"/>
+      <g id="d41Bars"></g>
+
+      <line id="d41LineMode" x1="484" y1="42" x2="484" y2="178" stroke="var(--c-coral-stroke)" stroke-width="2" stroke-dasharray="4 3"/>
+      <line id="d41LineMean" x1="372" y1="42" x2="372" y2="178" stroke="var(--c-teal-stroke)" stroke-width="2.6"/>
+      <polygon id="d41Fulcrum" points="372,179 365,189 379,189" fill="var(--c-teal)"/>
+
+      <text class="d41-svg-t" x="52" y="204">b=0</text>
+      <text class="d41-svg-t" x="196" y="204" text-anchor="middle">b=50</text>
+      <text class="d41-svg-t" x="340" y="204" text-anchor="middle">b=100</text>
+      <text class="d41-svg-t" x="484" y="204" text-anchor="middle">b=150</text>
+      <text class="d41-svg-t" x="628" y="204" text-anchor="end">b=200</text>
+
+      <text class="d41-svg-t" x="52" y="222">v=−1.00(败)</text>
+      <text class="d41-svg-t" x="196" y="222" text-anchor="middle">v=−0.75</text>
+      <text class="d41-svg-t" x="340" y="222" text-anchor="middle">v=−0.50</text>
+      <text class="d41-svg-t" x="484" y="222" text-anchor="middle">v=−0.25</text>
+      <text class="d41-svg-t" x="628" y="222" text-anchor="end">v=0.00(成)</text>
+    </svg>
+
+    <div class="d41-hd" style="font-size:13.5px">二、动手验算：这 201 个柱子是怎么乘出来、加起来的？</div>
+    <div style="overflow-x:auto">
+      <table class="d41-tbl">
+        <thead>
+          <tr>
+            <th>这一类格子代表什么局面</th>
+            <th>格子编号 <math><mi>b</mi></math></th>
+            <th>对应分数 <math><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>=</mo><mfrac><mi>b</mi><mn>200</mn></mfrac><mo>−</mo><mn>1</mn></math></th>
+            <th>裁判投的票 <math><msub><mi>p</mi><mi>b</mi></msub></math></th>
+            <th>这一项的贡献 <math><msub><mi>p</mi><mi>b</mi></msub><mo>×</mo><mi>v</mi><mo>(</mo><mi>b</mi><mo>)</mo></math></th>
+          </tr>
+        </thead>
+        <tbody id="d41Tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="d41Summary" class="d41-sumbox">
+      <strong>汇总结果：</strong>把上面所有格子的贡献值全部加起来，就得到了这一帧唯一的连续估值 <strong>V(o_t, ℓ) = −0.445</strong>。
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",N=201,x0=52,wPlot=576,yBase=178,hPlot=124;
+  var bars=[],riskPct=30;
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<N;i++){
+    var r=el("rect",{x:(x0+i*(wPlot/N)).toFixed(2),y:yBase,width:(wPlot/N*0.78).toFixed(2),height:0,fill:"var(--c-blue)"});
+    id("d41Bars").appendChild(r);bars.push(r);
+  }
+
+  function render(){
+    var wL=riskPct/100,wR=1-wL;
+    var p=new Array(N),sum=0;
+    for(var b=0;b<N;b++){
+      var dL=b-20,dR=b-150;
+      p[b]=wL*Math.exp(-(dL*dL)/20)+wR*Math.exp(-(dR*dR)/20);
+      sum+=p[b];
+    }
+    var maxP=0,maxB=0,meanV=0;
+    var pLeft=0,cLeft=0,pRight=0,cRight=0;
+    for(var b=0;b<N;b++){
+      p[b]/=sum;
+      var vb=b/200-1;
+      meanV+=p[b]*vb;
+      if(p[b]>maxP){maxP=p[b];maxB=b;}
+      if(b<85){pLeft+=p[b];cLeft+=p[b]*vb;}
+      else{pRight+=p[b];cRight+=p[b]*vb;}
+    }
+    var modeV=maxB/200-1;
+
+    id("d41Slider").value=riskPct;
+    id("d41Pct").textContent=riskPct+"% 翻车";
+    id("d41MeanCard").textContent="V(o_t, ℓ) = "+meanV.toFixed(3);
+    if(riskPct===0){
+      id("d41ModeCard").textContent="最高峰 = "+modeV.toFixed(3)+"（没有翻车风险，两者一致）";
+    }else if(riskPct<=50){
+      id("d41ModeCard").textContent="最高峰 = "+modeV.toFixed(3)+"（无视 "+riskPct+"% 翻车风险）";
+    }else{
+      id("d41ModeCard").textContent="最高峰 = "+modeV.toFixed(3)+"（过 50% 突然跳变）";
+    }
+
+    var cg=id("d41Grid");cg.textContent="";
+    [0.5,1].forEach(function(f){
+      var y=yBase-hPlot*f;
+      cg.appendChild(el("line",{x1:x0,y1:y.toFixed(1),x2:x0+wPlot,y2:y.toFixed(1),stroke:"var(--border)","stroke-dasharray":"3 3"}));
+      var t=el("text",{x:x0-6,y:(y+4).toFixed(1),"text-anchor":"end",class:"d41-svg-t"});
+      t.textContent=(maxP*f*100).toFixed(0)+"%";
+      cg.appendChild(t);
+    });
+
+    for(var b=0;b<N;b++){
+      var h=clamp((p[b]/maxP)*hPlot,0.8,hPlot);
+      bars[b].setAttribute("y",(yBase-h).toFixed(1));
+      bars[b].setAttribute("height",h.toFixed(1));
+      bars[b].setAttribute("fill",b<85?"var(--c-coral)":"var(--c-blue)");
+    }
+
+    var xMode=x0+((maxB+0.5)/N)*wPlot;
+    var meanB=(meanV+1)*200;
+    var xMean=x0+((meanB+0.5)/N)*wPlot;
+    id("d41LineMode").setAttribute("x1",xMode.toFixed(1));id("d41LineMode").setAttribute("x2",xMode.toFixed(1));
+    id("d41LineMean").setAttribute("x1",xMean.toFixed(1));id("d41LineMean").setAttribute("x2",xMean.toFixed(1));
+    id("d41Fulcrum").setAttribute("points",xMean.toFixed(1)+",179 "+(xMean-7).toFixed(1)+",189 "+(xMean+7).toFixed(1)+",189");
+
+    id("d41SvgModeTxt").textContent="最高柱子：b="+maxB+" (v="+modeV.toFixed(3)+")";
+    id("d41SvgMeanTxt").textContent="加权期望：V(o_t, ℓ) = "+meanV.toFixed(3);
+
+    var tb=id("d41Tbody");tb.textContent="";
+    var rows=[
+      {name:"左侧红柱群：若砸杯翻车（含失败惩罚）",b:"集中在 b=20 附近",v:"−0.900",p:(pLeft*100).toFixed(1)+"%",c:cLeft.toFixed(3)},
+      {name:"右侧蓝柱群：若稳住推进（剩 250 帧完成）",b:"集中在 b=150 附近",v:"−0.250",p:(pRight*100).toFixed(1)+"%",c:cRight.toFixed(3)},
+      {name:"全部 201 档加起来的总和（即 V(o_t, ℓ)）",b:"b = 0 ~ 200",v:"加权平均",p:"100.0%",c:meanV.toFixed(3),bold:true}
+    ];
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      if(r.bold)tr.style.fontWeight="500";
+      [r.name,r.b,r.v,r.p,r.c].forEach(function(txt,idx){
+        var td=document.createElement("td");
+        if(idx>=1)td.className="d41-mono";
+        td.textContent=txt;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+
+    id("d41Summary").innerHTML="<strong>算式代入：</strong>V(o_t, ℓ) = "+pLeft.toFixed(2)+" × (−0.900) + "+pRight.toFixed(2)+" × (−0.250) = <strong>"+meanV.toFixed(3)+"</strong>。这样既有顺利做的希望，也扣掉了 "+riskPct+"% 翻车风险！";
+
+    id("d41Sc0").classList.toggle("primary",riskPct===0);
+    id("d41Sc1").classList.toggle("primary",riskPct===30);
+    id("d41Sc2").classList.toggle("primary",riskPct===80);
+  }
+
+  id("d41Sc0").onclick=function(){riskPct=0;render();};
+  id("d41Sc1").onclick=function(){riskPct=30;render();};
+  id("d41Sc2").onclick=function(){riskPct=80;render();};
+  id("d41Slider").addEventListener("input",function(){riskPct=parseInt(id("d41Slider").value,10);render();});
+  render();
+})();
+</script>
+</body>
+</html>

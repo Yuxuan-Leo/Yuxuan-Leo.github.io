@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step4_2_sum_rewards</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">② 把中间 50 帧的即时奖励直接求和：展示普通帧记时间成本、成功帧停止、失败帧计入大罚金的累加过程。</h2>
+<style>
+.s2-wrap{display:grid;gap:12px}
+.s2-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:12px 14px;display:grid;gap:10px}
+.s2-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.s2-row input[type=range]{flex:1;min-width:120px}
+.s2-hd{font-size:14px;font-weight:500}
+.s2-mono{font-family:var(--font-mono);font-size:12px}
+.s2-note{font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.s2-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.s2-rule{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;display:grid;gap:3px}
+.s2-rule.is-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill);color:var(--c-blue-text)}
+.s2-rule.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+.s2-rule.is-red{border-color:var(--c-red-stroke);background:var(--c-red-fill);color:var(--c-red-text)}
+.s2-statbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 12px}
+.s2-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11.5px}
+@media(max-width:620px){.s2-rules{grid-template-columns:1fr}}
+</style>
+
+<div class="s2-wrap">
+  <div class="s2-card">
+    <div class="s2-row">
+      <button id="s2Sc0" class="primary" type="button">1. 正常走满 50 帧</button>
+      <button id="s2Sc1" type="button">2. 第 32 帧提前成功</button>
+      <button id="s2Sc2" type="button">3. 第 36 帧碰倒失败</button>
+      <button id="s2Play" type="button" style="margin-left:auto">暂停</button>
+    </div>
+    <div class="s2-row">
+      <span style="font-size:12.5px">逐帧记账进度：</span>
+      <input id="s2Range" type="range" min="1" max="50" value="50" aria-label="第1到50帧进度">
+      <span id="s2StepRead" class="s2-mono" style="min-width:96px;text-align:right">第 50 / 50 帧</span>
+    </div>
+  </div>
+
+  <div class="s2-card">
+    <div class="s2-hd">② 把 <math><mi>t</mi></math> 到 <math><mi>t</mi><mo>+</mo><mn>49</mn></math> 这 <math><mn>50</mn></math> 帧的即时奖励 <math><msub><mi>r</mi><mi>k</mi></msub></math> 直接求和（<math><mn>50</mn><mtext> Hz</mtext><mo>=</mo><mn>1</mn></math> 秒）</div>
+
+    <div class="s2-rules">
+      <div class="s2-rule is-blue">
+        <strong style="font-size:12.5px">普通帧（任务还没完）</strong>
+        <span class="s2-mono"><math><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><msub><mi>T</mi><mo>max</mo></msub></mfrac><mo>=</mo><mo>−</mo><mn>0.001</mn></math></span>
+        <span style="font-size:11.5px;opacity:.9">只要没做完，每过 1 帧就扣 1 份时间账</span>
+      </div>
+      <div class="s2-rule is-teal">
+        <strong style="font-size:12.5px">终点帧且成功（<math><mi>k</mi><mo>=</mo><mi>T</mi></math>）</strong>
+        <span class="s2-mono"><math><msub><mi>r</mi><mi>T</mi></msub><mo>=</mo><mn>0</mn></math></span>
+        <span style="font-size:11.5px;opacity:.9">做完后立刻停表，不再扣后面的时间</span>
+      </div>
+      <div class="s2-rule is-red">
+        <strong style="font-size:12.5px">终点帧且失败（<math><mi>k</mi><mo>=</mo><mi>T</mi></math>）</strong>
+        <span class="s2-mono"><math><msub><mi>r</mi><mi>T</mi></msub><mo>=</mo><mo>−</mo><msub><mi>C</mi><mtext>fail</mtext></msub><mo>=</mo><mo>−</mo><mn>0.95</mn></math></span>
+        <span style="font-size:11.5px;opacity:.9">一旦砸杯，当场记一笔重罚并提前结束</span>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 680 156" role="img">
+      <title>50 帧即时奖励累加时间轴</title>
+      <desc>展示 50 个连续时间帧各自的即时奖励块，并标明未结束扣时间、提前成功停表以及失败重罚的差异。</desc>
+      <text class="s2-svg-t" x="30" y="20">每一格代表 1 帧（20 ms），共 50 格（1 秒）：</text>
+      <text id="s2SvgNote" class="s2-svg-t" x="650" y="20" text-anchor="end">共 50 帧时间成本</text>
+      <g id="s2Boxes"></g>
+      <line x1="30" y1="112" x2="650" y2="112" stroke="var(--border-strong)"/>
+      <text class="s2-svg-t" x="36" y="134">第 t 帧</text>
+      <text class="s2-svg-t" x="188" y="134" text-anchor="middle">t + 12</text>
+      <text class="s2-svg-t" x="340" y="134" text-anchor="middle">t + 25 (0.5秒)</text>
+      <text class="s2-svg-t" x="492" y="134" text-anchor="middle">t + 37</text>
+      <text class="s2-svg-t" x="644" y="134" text-anchor="end">t + 49 帧</text>
+    </svg>
+
+    <div class="s2-statbar">
+      <div style="font-size:13px">
+        <span>求和算式：</span>
+        <span id="s2Formula" class="s2-mono">50 × (−0.001)</span>
+      </div>
+      <div style="font-size:13.5px;font-weight:500">
+        <span>这 1 秒总账 </span>
+        <math><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo></math>
+        <span id="s2Total" class="s2-mono" style="color:var(--c-amber-text)">−0.050</span>
+      </div>
+    </div>
+
+    <div id="s2Explain" class="s2-note">正常走满 50 帧：任务没结束也没砸，每一帧都在消耗时间，50 个 −0.001 直接加起来等于 −0.050（绝不是求平均！求平均就变成 −0.001，反映不出花了 1 秒还是 0.1 秒）。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",N=50,sc=0,cur=50,playing=true,acc=0,last=0,cells=[];
+  function id(x){return document.getElementById(x);}
+  function el(n,a){var node=document.createElementNS(NS,n);Object.keys(a||{}).forEach(function(k){node.setAttribute(k,a[k]);});return node;}
+
+  for(var i=0;i<N;i++){
+    var x=30+i*(620/N);
+    var r=el("rect",{x:x.toFixed(1),y:46,width:9.8,height:48,rx:2,fill:"var(--surface-2)",stroke:"var(--border)"});
+    id("s2Boxes").appendChild(r);
+    cells.push(r);
+  }
+
+  function render(){
+    id("s2Range").value=cur;
+    id("s2StepRead").textContent="第 "+cur+" / 50 帧";
+
+    var endIdx=(sc===0)?99:(sc===1?31:35);
+    var activeCount=0,failHit=false,succHit=false;
+    for(var i=0;i<N;i++){
+      if(i>=cur){
+        cells[i].setAttribute("fill","var(--surface-2)");
+        cells[i].setAttribute("stroke","var(--border)");
+        cells[i].setAttribute("y","54");cells[i].setAttribute("height","34");
+      }else if(i<endIdx){
+        activeCount++;
+        cells[i].setAttribute("fill","var(--c-blue)");
+        cells[i].setAttribute("stroke","var(--c-blue-stroke)");
+        cells[i].setAttribute("y","48");cells[i].setAttribute("height","46");
+      }else if(i===endIdx){
+        if(sc===1){
+          succHit=true;
+          cells[i].setAttribute("fill","var(--c-teal)");
+          cells[i].setAttribute("stroke","var(--c-teal-stroke)");
+          cells[i].setAttribute("y","36");cells[i].setAttribute("height","58");
+        }else{
+          failHit=true;
+          cells[i].setAttribute("fill","var(--c-red)");
+          cells[i].setAttribute("stroke","var(--c-red-stroke)");
+          cells[i].setAttribute("y","34");cells[i].setAttribute("height","60");
+        }
+      }else{
+        cells[i].setAttribute("fill","var(--surface-1)");
+        cells[i].setAttribute("stroke","var(--border)");
+        cells[i].setAttribute("stroke-dasharray","2 2");
+        cells[i].setAttribute("y","66");cells[i].setAttribute("height","14");
+      }
+      if(i<=endIdx||i>=cur)cells[i].removeAttribute("stroke-dasharray");
+    }
+
+    var total=activeCount*(-0.001)+(failHit?-0.95:0);
+    if(sc===0){
+      id("s2Formula").textContent=activeCount+" × (−0.001)";
+      id("s2SvgNote").textContent="蓝色格子：每走 1 帧扣 −0.001";
+      id("s2Explain").textContent="正常走满 50 帧：任务还没结束也没翻车，每一帧都在流逝时间，50 个 −0.001 直接相加等于 −0.050（这里必须“求和”而不是“求平均”，才能代表整整 1 秒的时间成本）。";
+    }else if(sc===1){
+      id("s2Formula").textContent=activeCount+" × (−0.001)"+(succHit?" + 0.000 (提前完成)":"");
+      id("s2SvgNote").textContent="绿格：第 32 帧成功停表，后面不扣分";
+      id("s2Explain").textContent="第 32 帧提前成功：绿格记 r = 0 并直接结束任务，后面的格子虚线置空不再扣分！越快完成，扣掉的时间成本就越少（只扣了 −0.031）。";
+    }else{
+      id("s2Formula").textContent=activeCount+" × (−0.001)"+(failHit?" + (−0.950 失败大罚金)":"");
+      id("s2SvgNote").textContent="红格：第 36 帧砸杯重罚 −C_fail";
+      id("s2Explain").textContent="第 36 帧碰倒失败：前面走了 35 帧正常耗时 −0.035，第 36 帧摔坏杯子直接加上一笔大罚金 −0.950，总账瞬间暴跌到 −0.985，强迫后面算出的优势变负。";
+    }
+    id("s2Total").textContent=total.toFixed(3);
+    id("s2Total").style.color=failHit?"var(--c-red-text)":"var(--c-amber-text)";
+  }
+
+  function setSc(idx){
+    sc=idx;cur=1;playing=true;id("s2Play").textContent="暂停";
+    [0,1,2].forEach(function(k){id("s2Sc"+k).classList.toggle("primary",k===idx);});
+    render();
+  }
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=75){acc-=75;cur++;if(cur>66)cur=1;if(cur<=50)render();}
+    }
+    requestAnimationFrame(loop);
+  }
+  [0,1,2].forEach(function(k){id("s2Sc"+k).onclick=function(){setSc(k);};});
+  id("s2Play").onclick=function(){playing=!playing;id("s2Play").textContent=playing?"暂停":"播放";};
+  id("s2Range").addEventListener("input",function(){playing=false;id("s2Play").textContent="播放";cur=parseInt(id("s2Range").value,10);render();});
+  render();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){playing=false;id("s2Play").textContent="播放";}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
