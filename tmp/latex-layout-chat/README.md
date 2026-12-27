@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`1f1320f6-4b30-4127-8337-eed4fba84257`
-- 导出时间：2026-12-27 09:26（北京时间）
-- 规模：25 轮提问、31 次回答、24 个交互图、22 个附件
+- 导出时间：2026-12-27 10:02（北京时间）
+- 规模：27 轮提问、33 次回答、27 个交互图、24 个附件
 - 使用过的模型：kimi-k3.1-pro、qwen3.8-27b、gemini-3.8-flash、gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
@@ -44,6 +44,9 @@
 | `22_pi06_mid_to_out_expanded.html` | pi06_mid_to_out_expanded | gemini-4-hydrogen |
 | `23_pi06_coffee_vivid_expanded.html` | pi06_coffee_vivid_expanded | gemini-4-hydrogen |
 | `24_pi06_coffee_vivid_with_bounds.html` | pi06_coffee_vivid_with_bounds | gemini-4-hydrogen |
+| `25_pi06_coffee_vivid_fixed_flow.html` | pi06_coffee_vivid_fixed_flow | glm-5.3-flash |
+| `26_pi06_step5_retrain_animated.html` | pi06_step5_retrain_animated | gemini-4-hydrogen |
+| `27_pi06_step5_latex_symbols.html` | pi06_step5_latex_symbols | glm-5.3-flash |
 
 ## 查看方式
 

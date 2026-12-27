@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step5_retrain_animated</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第 5 步离线条件重训与红叉阻断梯度完整动画演示</h2>
+<style>
+.s5-w{display:flex;flex-direction:column;gap:10px}
+.s5-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.s5-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.s5-btn{padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.s5-btn.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.s5-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.s5-tab{padding:6px 4px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);text-align:center;font-size:11px;cursor:pointer;color:var(--text-secondary)}
+.s5-tab.on{border-color:var(--accent);color:var(--accent);background:var(--bg-accent);font-weight:500}
+.s5-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px}
+.s5-card{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+.s5-eq{padding:7px 9px;border-radius:6px;background:var(--surface-1);border:1px solid var(--border);font-size:12px;line-height:1.58}
+.mi{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.math{font-family:Georgia,'Times New Roman',serif}
+.mi sub,.math sub,.mi sup,.math sup{font-size:74%;line-height:0}
+@media (max-width:620px){.s5-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="s5-w">
+  <div class="card">
+    <div class="s5-bar">
+      <div class="s5-grp">
+        <button id="s5-play" class="primary" style="font-size:12px;padding:5px 12px">播放 5 步重训</button>
+        <button id="s5-prev" class="s5-btn">上一步</button>
+        <button id="s5-next" class="s5-btn">下一步</button>
+      </div>
+      <div class="s5-grp">
+        <button id="md-pos" class="s5-btn on">👍 好样本 (<span class="mi">I<sub>t</sub></span>=1)</button>
+        <button id="md-neg" class="s5-btn">👎 差样本 (<span class="mi">I<sub>t</sub></span>=0)</button>
+        <button id="md-drop" class="s5-btn">🎲 30% 无条件丢弃</button>
+      </div>
+    </div>
+    <div class="s5-tabs" id="s5-tabs">
+      <div class="s5-tab on" data-i="0">1. 取带标签样本</div>
+      <div class="s5-tab" data-i="1">2. 4B 大脑前向</div>
+      <div class="s5-tab" data-i="2">3. 860M 流匹配去噪</div>
+      <div class="s5-tab" data-i="3">4. 算流匹配 Loss</div>
+      <div class="s5-tab" data-i="4">5. 红叉挡梯度更新</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:10px">
+    <svg width="100%" viewBox="0 0 680 436" role="img">
+      <title>第 5 步离线条件重训与红叉阻断梯度完整流水线</title>
+      <desc>展示真机停机后从录像样本池取出带标签四元组，经冻结的 4B 大脑提取前向特征并拼接开关标签 I_t，送入 860M 小脑动作专家计算 Flow Matching 误差，反向梯度只更新 860M 小脑而被红叉阻断在 4B 大脑之外</desc>
+
+      <rect id="s5-hl" x="12" y="14" width="150" height="220" rx="10" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- 1. 样本池与录像快照 -->
+      <g class="c-amber">
+        <rect x="16" y="20" width="142" height="208" rx="8"/>
+        <text class="th" x="87" y="37" text-anchor="middle" dominant-baseline="central">1. 离线录像样本池</text>
+        <text class="ts" x="87" y="55" text-anchor="middle" dominant-baseline="central">(<tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>, <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t:t+H</tspan><tspan dy="-3">)</tspan></text>
+      </g>
+      <rect x="26" y="68" width="122" height="84" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <!-- 小咖啡机与动作轨迹缩略 -->
+      <rect x="108" y="76" width="28" height="32" rx="3" fill="var(--c-gray-fill)" stroke="var(--c-gray-stroke)"/>
+      <rect x="114" y="108" width="12" height="5" fill="var(--c-gray)"/>
+      <path d="M36 138 L56 138 L53 120 L39 120 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+      <path id="mini-traj-good" d="M46 120 Q80 86 118 118" fill="none" stroke="var(--c-green)" stroke-width="2.2"/>
+      <path id="mini-traj-bad" d="M46 120 Q72 138 92 126 T116 134" fill="none" stroke="var(--c-red)" stroke-width="1.8" stroke-dasharray="3 2"/>
+      <circle id="mini-arm-dot" cx="80" cy="103" r="4" fill="var(--c-green)"/>
+      <text id="pool-badge" class="th" x="87" y="172" text-anchor="middle" dominant-baseline="central">👍 I_t = 1 好样本</text>
+      <text id="pool-sub" class="ts" x="87" y="193" text-anchor="middle" dominant-baseline="central">快稳推进 / 人工救场</text>
+      <text class="ts" x="87" y="212" text-anchor="middle" dominant-baseline="central">真机停机 · 全在后台跑</text>
+
+      <line class="arr" x1="158" y1="84" x2="176" y2="84" marker-end="url(#arrow)"/>
+      <line class="arr" x1="158" y1="190" x2="176" y2="190" marker-end="url(#arrow)"/>
+
+      <!-- 2. 4B 大脑 VLM (冻结) & 拨片 -->
+      <g class="c-gray">
+        <rect x="180" y="20" width="146" height="122" rx="8"/>
+        <text class="th" x="253" y="38" text-anchor="middle" dominant-baseline="central">2. 4B 大脑 VLM</text>
+        <text class="ts" x="253" y="56" text-anchor="middle" dominant-baseline="central">Gemma 3 · <tspan font-weight="600">参数冻结</tspan></text>
+        <rect x="190" y="68" width="126" height="36" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text class="ts" x="253" y="81" text-anchor="middle" dominant-baseline="central">看懂现场 + 规划子任务</text>
+        <text class="ts" x="253" y="96" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>̂ = "移杯到出口"</text>
+        <text class="ts" x="253" y="124" text-anchor="middle" dominant-baseline="central">输出激活 / KV 缓存 <tspan font-family="Georgia, serif" font-style="italic">h</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+      </g>
+
+      <g id="switch-box" class="c-green">
+        <rect x="180" y="156" width="146" height="72" rx="8"/>
+        <text class="th" x="253" y="174" text-anchor="middle" dominant-baseline="central">条件拨片 <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">（接在 </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>̂ 后）</text>
+        <text id="sw-txt" class="ts" x="253" y="196" text-anchor="middle" dominant-baseline="central">"Advantage: positive"</text>
+        <text id="sw-sub" class="ts" x="253" y="214" text-anchor="middle" dominant-baseline="central">只影响动作概率，不改规划</text>
+      </g>
+
+      <!-- 前向特征箭头 + 红叉阻断梯度箭头 -->
+      <line class="arr" x1="326" y1="68" x2="378" y2="68" marker-end="url(#arrow)"/>
+      <text class="ts" x="353" y="53" text-anchor="middle" dominant-baseline="central">前向特征</text>
+
+      <line x1="380" y1="112" x2="357" y2="112" stroke="var(--c-red)" stroke-width="2" stroke-dasharray="4 3"/>
+      <line x1="351" y1="112" x2="330" y2="112" stroke="var(--c-red)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.3"/>
+      <path d="M348 104 L362 120 M362 104 L348 120" stroke="var(--c-red)" stroke-width="2.8" stroke-linecap="round"/>
+      <text class="ts" x="354" y="134" text-anchor="middle" dominant-baseline="central" fill="var(--c-red-text)">红叉阻断梯度</text>
+
+      <line class="arr" x1="326" y1="192" x2="378" y2="192" marker-end="url(#arrow)"/>
+      <text class="ts" x="353" y="177" text-anchor="middle" dominant-baseline="central">条件开关</text>
+
+      <!-- 3. 860M 小脑动作专家 -->
+      <g id="expert-box" class="c-teal">
+        <rect x="382" y="20" width="152" height="208" rx="8"/>
+        <text class="th" x="458" y="37" text-anchor="middle" dominant-baseline="central">3. 860M 小脑专家</text>
+        <text class="ts" x="458" y="55" text-anchor="middle" dominant-baseline="central">Flow Matching · 50 Hz</text>
+      </g>
+      <rect x="392" y="68" width="132" height="82" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="458" y="83" text-anchor="middle" dominant-baseline="central">带噪动作 <tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="-4">η,ω</tspan><tspan dy="4"> → 速度场 </tspan><tspan font-family="Georgia, serif" font-style="italic">f</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan></text>
+      <path id="fm-noise" d="M402 124 Q422 98 440 132 T480 112 T514 128" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="2 2"/>
+      <path id="fm-pred" d="M402 132 Q458 96 514 114" fill="none" stroke="var(--c-teal)" stroke-width="2.4"/>
+      <text class="ts" x="458" y="170" text-anchor="middle" dominant-baseline="central">只把这里权重 <tspan font-family="Georgia, serif" font-style="italic">θ</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">exp</tspan><tspan dy="-3"> 放开</tspan></text>
+      <text id="exp-status" class="th" x="458" y="196" text-anchor="middle" dominant-baseline="central">仅更新这 860M 参数</text>
+      <text class="ts" x="458" y="214" text-anchor="middle" dominant-baseline="central">学会按 <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 切换动作风格</tspan></text>
+
+      <!-- 前向预测 f_theta & 反向梯度回传 -->
+      <line class="arr" x1="534" y1="84" x2="554" y2="84" marker-end="url(#arrow)"/>
+      <text class="ts" x="544" y="70" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">f</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan></text>
+
+      <line class="arr" x1="556" y1="176" x2="536" y2="176" stroke="var(--c-red)" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+      <text class="ts" x="545" y="196" text-anchor="middle" dominant-baseline="central" fill="var(--c-red-text)">∇<tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan></text>
+
+      <!-- 4. 流匹配 Loss -->
+      <g class="c-red">
+        <rect x="558" y="20" width="106" height="208" rx="8"/>
+        <text class="th" x="611" y="38" text-anchor="middle" dominant-baseline="central">4. 流匹配 Loss</text>
+        <text class="ts" x="611" y="58" text-anchor="middle" dominant-baseline="central">(监督改错误差)</text>
+      </g>
+      <rect x="566" y="74" width="90" height="72" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="611" y="92" text-anchor="middle" dominant-baseline="central">目标速度 <tspan font-family="Georgia, serif" font-style="italic">ω</tspan> − <tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+      <text class="ts" x="611" y="114" text-anchor="middle" dominant-baseline="central">‖(<tspan font-family="Georgia, serif" font-style="italic">ω</tspan>−<tspan font-family="Georgia, serif" font-style="italic">a</tspan>) − <tspan font-family="Georgia, serif" font-style="italic">f</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan><tspan dy="-3">‖</tspan><tspan font-family="Georgia, serif" font-size="9" dy="-4">2</tspan></text>
+      <text id="loss-num" class="th" x="611" y="134" text-anchor="middle" dominant-baseline="central">ℒ = 0.042</text>
+      <text class="ts" x="611" y="170" text-anchor="middle" dominant-baseline="central">不乘优势 <tspan font-family="Georgia, serif" font-style="italic">A</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+      <text class="ts" x="611" y="192" text-anchor="middle" dominant-baseline="central">好坏样本等权重</text>
+      <text class="ts" x="611" y="212" text-anchor="middle" dominant-baseline="central">产生改错梯度</text>
+
+      <!-- 下半区：为什么好坏一起喂 + 红叉挡梯度有效 -->
+      <g class="c-gray">
+        <rect x="16" y="244" width="648" height="178" rx="10"/>
+      </g>
+      <text class="th" x="30" y="264" text-anchor="start" dominant-baseline="central">同一现场 <tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 下：小脑如何学会“按 </tspan><tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 切换动作”与“各层梯度账本”</tspan></text>
+
+      <!-- 左小图：双模式对比 -->
+      <rect x="28" y="280" width="308" height="130" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="40" y="298" text-anchor="start" dominant-baseline="central">不删坏数据也不混桶 → 明确拉开动作差距：</text>
+      <!-- 取杯处 & 咖啡机 -->
+      <rect x="44" y="378" width="44" height="14" rx="3" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ts" x="66" y="385" text-anchor="middle" dominant-baseline="central">取杯处</text>
+      <rect x="256" y="330" width="56" height="62" rx="5" fill="var(--c-gray-fill)" stroke="var(--c-gray-stroke)"/>
+      <text class="ts" x="284" y="361" text-anchor="middle" dominant-baseline="central">咖啡机</text>
+      <!-- 好坏两道真实轨迹 -->
+      <path d="M66 376 Q160 300 256 356" fill="none" stroke="var(--c-green)" stroke-width="2.6"/>
+      <text class="ts" x="158" y="320" text-anchor="middle" fill="var(--c-green-text)">👍 I=1：快稳推进 / 救场</text>
+      <path d="M66 376 Q128 408 175 376 T248 392" fill="none" stroke="var(--c-red)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text class="ts" x="158" y="400" text-anchor="middle" fill="var(--c-red-text)">👎 I=0：磨蹭晃洒对照</text>
+      <circle id="demo-cup" cx="160" cy="336" r="5" fill="var(--c-green)"/>
+
+      <!-- 右小图：各模块梯度账本 -->
+      <rect x="348" y="280" width="304" height="130" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="360" y="298" text-anchor="start" dominant-baseline="central">本步梯度账本（谁更新？谁被保护？）：</text>
+      <rect x="360" y="312" width="280" height="26" rx="5" fill="var(--c-gray-fill)" stroke="var(--c-gray-stroke)"/>
+      <text class="ts" x="370" y="325" text-anchor="start" dominant-baseline="central">4B 大脑 VLM：∇ = 0（红叉拦截，防噪声破坏语义）</text>
+      <rect x="360" y="344" width="280" height="26" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text class="ts" x="370" y="357" text-anchor="start" dominant-baseline="central">860M 小脑专家：∇θ 正常更新（专注精进 50Hz 动作）</text>
+      <rect x="360" y="376" width="280" height="26" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text class="ts" x="370" y="389" text-anchor="start" dominant-baseline="central">670M 裁判 V：离线冻结不参训（第 4 步已贴完标签）</text>
+
+      <!-- 流动小球：前向绿球 & 反向红球 -->
+      <circle id="pkt-fwd1" cx="167" cy="84" r="4.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1"/>
+      <circle id="pkt-fwd2" cx="352" cy="68" r="4.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1"/>
+      <circle id="pkt-sw" cx="352" cy="192" r="4.5" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1"/>
+      <circle id="pkt-pred" cx="544" cy="84" r="4.5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1"/>
+      <circle id="pkt-grad-exp" cx="546" cy="176" r="4.8" fill="var(--c-red)" stroke="var(--surface-1)" stroke-width="1"/>
+      <circle id="pkt-grad-block" cx="370" cy="112" r="4.8" fill="var(--c-red)" stroke="var(--surface-1)" stroke-width="1"/>
+    </svg>
+
+    <div class="s5-cards" style="margin-top:8px">
+      <div class="s5-card" style="border-color:var(--c-teal-stroke)">
+        <div style="font-size:12px;font-weight:500" id="c-fwd-t"></div>
+        <div class="s5-eq math" id="c-fwd-b"></div>
+      </div>
+      <div class="s5-card" style="border-color:var(--c-red-stroke)">
+        <div style="font-size:12px;font-weight:500" id="c-bwd-t"></div>
+        <div class="s5-eq math" id="c-bwd-b"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var step = 0;
+  var mode = "pos";
+  var playing = false;
+  var stepTimer = null;
+
+  var modes = {
+    pos: {
+      badge: "👍 I_t = 1 好样本",
+      sub: "快稳推进 / 人工救场",
+      swTxt: '"Advantage: positive"',
+      swSub: "只影响动作概率，不改规划",
+      swCls: "c-green",
+      predCol: "--c-green",
+      predPath: "M402 132 Q458 94 514 114",
+      loss: "ℒ = 0.042",
+      descFwd: "取出贴了 <b>I<sub>t</sub>=1</b> 的好动作片段（快稳推进或专家接管救场），文本拼入 <b>\"Advantage: positive\"</b>。",
+      descBwd: "误差梯度教 860M 小脑记住：“看到 positive 开关时，必须果断走那条稳准快的弧线！”"
+    },
+    neg: {
+      badge: "👎 I_t = 0 差样本",
+      sub: "磨蹭与失误对照",
+      swTxt: '"Advantage: negative"',
+      swSub: "保留反面教材，不删数据",
+      swCls: "c-red",
+      predCol: "--c-red",
+      predPath: "M402 126 Q442 142 478 122 T514 134",
+      loss: "ℒ = 0.058",
+      descFwd: "取出贴了 <b>I<sub>t</sub>=0</b> 的差动作片段（原地磨蹭或杯倾晃洒），文本拼入 <b>\"Advantage: negative\"</b>。",
+      descBwd: "虽然是错题，但 <b>不丢弃也不降权</b>！梯度教小脑：“这就是 negative 开关对应的坏轨迹，别把它混进 positive 里！”"
+    },
+    drop: {
+      badge: "🎲 30% 无条件丢弃",
+      sub: "同时学 π(a|o,ℓ) 基线",
+      swTxt: '(省略 I_t 开关文本)',
+      swSub: "实现 Eq.3 无条件对照项",
+      swCls: "c-amber",
+      predCol: "--c-amber",
+      predPath: "M402 129 Q458 116 514 124",
+      loss: "ℒ = 0.051",
+      descFwd: "训练时以 <b>30% 概率随机摘掉 I<sub>t</sub></b>，让同一个网络兼顾无条件分布 π<sub>θ</sub>(a<sub>t</sub>|o<sub>t</sub>, ℓ)（对应 Eq. 3 第一项）。",
+      descBwd: "这样部署时既可以直接锁死 I=1（β=1），也支持用 CFG 推理（β∈[1.5, 2.5]）进一步锐化好动作。"
+    }
+  };
+
+  var hlPos = [
+    { x: 12, y: 14, w: 150, h: 220 },
+    { x: 174, y: 14, w: 158, h: 220 },
+    { x: 376, y: 14, w: 164, h: 220 },
+    { x: 552, y: 14, w: 118, h: 220 },
+    { x: 174, y: 14, w: 496, h: 220 }
+  ];
+
+  function render() {
+    var m = modes[mode];
+    document.getElementById("pool-badge").textContent = m.badge;
+    document.getElementById("pool-sub").textContent = m.sub;
+    document.getElementById("sw-txt").textContent = m.swTxt;
+    document.getElementById("sw-sub").textContent = m.swSub;
+    document.getElementById("switch-box").setAttribute("class", m.swCls);
+    document.getElementById("fm-pred").setAttribute("d", m.predPath);
+    document.getElementById("fm-pred").setAttribute("stroke", "var(" + m.predCol + ")");
+    document.getElementById("loss-num").textContent = m.loss;
+
+    document.getElementById("mini-traj-good").setAttribute("opacity", mode === "neg" ? "0.25" : "1");
+    document.getElementById("mini-traj-bad").setAttribute("opacity", mode === "pos" ? "0.25" : "1");
+
+    var hl = document.getElementById("s5-hl");
+    var r = hlPos[step];
+    hl.setAttribute("x", r.x); hl.setAttribute("y", r.y);
+    hl.setAttribute("width", r.w); hl.setAttribute("height", r.h);
+
+    document.querySelectorAll("#s5-tabs .s5-tab").forEach(function (t, i) {
+      t.className = i === step ? "s5-tab on" : "s5-tab";
+    });
+
+    var ft = document.getElementById("c-fwd-t");
+    var fb = document.getElementById("c-fwd-b");
+    var bt = document.getElementById("c-bwd-t");
+    var bb = document.getElementById("c-bwd-b");
+
+    if (step === 0) {
+      ft.innerHTML = "第 1 步 · 输入：带标签的录像四元组";
+      fb.innerHTML = m.descFwd + "<br>（此时真机停机，所有数据——示范、自主跑、人工纠正——混池抽样。）";
+      bt.innerHTML = "第 1 步 · 为什么要“好坏一起喂”？";
+      bb.innerHTML = "传统 AWR 会把差样本权重压到接近 0，相当于删题；<span class='mi'>π</span>*<sub>0.6</sub> 保留全部好坏样本并显式贴上 <span class='mi'>I<sub>t</sub></span>，让小脑看清“什么是对、什么是错”。";
+    } else if (step === 1) {
+      ft.innerHTML = "第 2 步 · 4B 大脑前向：看图 + 规划 + 拨开关";
+      fb.innerHTML = "1. 4B Gemma 3 看三路相机画面 <span class='mi'>o<sub>t</sub></span> 与指令 <span class='mi'>ℓ</span>，预测子任务 <span class='mi'>ℓ̂</span>；<br>2. 把开关 <span class='mi'>I<sub>t</sub></span> 插在 <b><span class='mi'>ℓ̂</span> 之后、动作之前</b>，只控制动作分布，不污染语义规划；<br>3. 通过注意力 KV 缓存把 <b>前向特征 <span class='mi'>h<sub>t</sub></span></b> 送给小脑。";
+      bt.innerHTML = "第 2 步 · 为什么 4B 大脑参数要冻结 / 保护？";
+      bb.innerHTML = "4B 大脑凝聚了海量图文与物理常识。如果让底层高频 50 Hz 的连续动作噪声梯度顺着前向特征倒灌回来，会把大模型原本的视觉理解与规划能力训坏（Knowledge Insulation）。";
+    } else if (step === 2) {
+      ft.innerHTML = "第 3 步 · 860M 小脑：Flow Matching 去噪";
+      fb.innerHTML = "小脑同时接收三样输入：① 大脑特征 sg[<span class='mi'>h<sub>t</sub></span>]、② 开关 <span class='mi'>I<sub>t</sub></span>、③ 随机加噪动作 <span class='mi'>a</span><sub><span class='mi'>t:t+H</span></sub><sup><span class='mi'>η,ω</span></sup> = <span class='mi'>ηa</span> + (1−<span class='mi'>η</span>)<span class='mi'>ω</span>（<span class='mi'>ω</span>~𝒩(0,<b>I</b>)），预测去噪速度场 <span class='mi'>f<sub>θ</sub></span>。";
+      bt.innerHTML = "第 3 步 · 条件切换效果";
+      bb.innerHTML = m.descBwd;
+    } else if (step === 3) {
+      ft.innerHTML = "第 4 步 · 计算 Flow Matching 监督误差";
+      fb.innerHTML = "用纯模仿学习误差算 Loss：<br>ℒ<sub>FM</sub> = <span class='mi'>α<sub>η</sub></span> ‖(<span class='mi'>ω</span> − <span class='mi'>a</span><sub><span class='mi'>t:t+H</span></sub>) − <span class='mi'>f<sub>θ</sub></span>(<span class='mi'>a</span><sup><span class='mi'>η,ω</span></sup>, <span class='mi'>I<sub>t</sub></span>, <span class='mi'>o<sub>t</sub></span>, <span class='mi'>ℓ</span>, <span class='mi'>ℓ̂</span>)‖<sup>2</sup>（目前 " + m.loss + "）。";
+      bt.innerHTML = "第 4 步 · 注意：优势 A_t 绝对不进这个 Loss！";
+      bb.innerHTML = "这个式子里 <b>完全没有乘以 A<sub>t</sub></b>。好样本和差样本用的是同一套 MSE 监督公式，训练极其稳定，不会像 PPO 那样在大模型上训崩。";
+    } else {
+      ft.innerHTML = "第 5 步 · 红叉阻断梯度（Stop-Gradient 生效）";
+      fb.innerHTML = "反向传播 ∇ℒ<sub>FM</sub> 从 Loss 节点往回走：<br>• <b>一路畅通进入 860M 小脑</b>：更新小脑权重 <span class='mi'>θ</span><sub>exp</sub>，精进 50 Hz 动作；<br>• <b>另一路试图顺着前向特征倒灌 4B 大脑 → 在红叉 ✕ 处被强行截断归零</b>！";
+      bt.innerHTML = "第 5 步 · 重训结束后的闭环结果";
+      bb.innerHTML = "重训完成后：4B 大脑“依然看得很准”，860M 小脑学会了“按开关 <span class='mi'>I<sub>t</sub></span> 切换动作”。到了第 6 步真机部署时，只要把输入锁死为 <b>I=1 (positive)</b>，小脑就会 50 Hz 全力输出高优势动作！";
+    }
+  }
+
+  function animate(ts) {
+    var u = (ts % 1400) / 1400;
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    var d = document.getElementById("demo-cup");
+    if (mode === "neg") {
+      var bx = lerp(66, 248, u);
+      var by = 376 + Math.sin(u * Math.PI * 3) * 16;
+      d.setAttribute("cx", bx.toFixed(1));
+      d.setAttribute("cy", by.toFixed(1));
+      d.setAttribute("fill", "var(--c-red)");
+    } else {
+      var gx = (1 - u) * (1 - u) * 66 + 2 * (1 - u) * u * 160 + u * u * 256;
+      var gy = (1 - u) * (1 - u) * 376 + 2 * (1 - u) * u * 300 + u * u * 356;
+      d.setAttribute("cx", gx.toFixed(1));
+      d.setAttribute("cy", gy.toFixed(1));
+      d.setAttribute("fill", mode === "drop" ? "var(--c-amber)" : "var(--c-green)");
+    }
+
+    var md = document.getElementById("mini-arm-dot");
+    if (mode === "neg") {
+      md.setAttribute("cx", lerp(46, 116, u).toFixed(1));
+      md.setAttribute("cy", (126 + Math.sin(u * 9) * 8).toFixed(1));
+      md.setAttribute("fill", "var(--c-red)");
+    } else {
+      var mx = (1 - u) * (1 - u) * 46 + 2 * (1 - u) * u * 80 + u * u * 118;
+      var my = (1 - u) * (1 - u) * 120 + 2 * (1 - u) * u * 86 + u * u * 118;
+      md.setAttribute("cx", mx.toFixed(1));
+      md.setAttribute("cy", my.toFixed(1));
+      md.setAttribute("fill", mode === "drop" ? "var(--c-amber)" : "var(--c-green)");
+    }
+
+    document.getElementById("pkt-fwd1").setAttribute("cx", lerp(158, 178, u).toFixed(1));
+    document.getElementById("pkt-fwd2").setAttribute("cx", lerp(326, 378, u).toFixed(1));
+    document.getElementById("pkt-sw").setAttribute("cx", lerp(326, 378, u).toFixed(1));
+    document.getElementById("pkt-pred").setAttribute("cx", lerp(534, 554, u).toFixed(1));
+
+    document.getElementById("pkt-grad-exp").setAttribute("cx", lerp(556, 536, u).toFixed(1));
+    var blkU = Math.min(1, u * 1.4);
+    document.getElementById("pkt-grad-block").setAttribute("cx", lerp(380, 357, blkU).toFixed(1));
+    document.getElementById("pkt-grad-block").setAttribute("opacity", u > 0.72 ? (1 - (u - 0.72) / 0.28).toFixed(2) : "1");
+
+    var isBwd = step === 4;
+    document.getElementById("pkt-grad-exp").setAttribute("r", isBwd ? "5.5" : "4.0");
+    document.getElementById("pkt-grad-block").setAttribute("r", isBwd ? "5.5" : "4.0");
+
+    requestAnimationFrame(animate);
+  }
+
+  function stopPlay() {
+    playing = false;
+    if (stepTimer) clearInterval(stepTimer);
+    stepTimer = null;
+    document.getElementById("s5-play").textContent = "播放 5 步重训";
+  }
+
+  document.getElementById("s5-play").onclick = function () {
+    if (playing) { stopPlay(); return; }
+    playing = true;
+    document.getElementById("s5-play").textContent = "暂停";
+    if (step >= 4) step = 0;
+    render();
+    stepTimer = setInterval(function () {
+      step++;
+      if (step > 4) { step = 4; stopPlay(); }
+      render();
+    }, 2600);
+  };
+  document.getElementById("s5-prev").onclick = function () { stopPlay(); step = (step + 4) % 5; render(); };
+  document.getElementById("s5-next").onclick = function () { stopPlay(); step = (step + 1) % 5; render(); };
+
+  document.querySelectorAll("#s5-tabs .s5-tab").forEach(function (t) {
+    t.onclick = function () { stopPlay(); step = Number(t.getAttribute("data-i")); render(); };
+  });
+
+  function setMode(m) {
+    mode = m;
+    ["pos", "neg", "drop"].forEach(function (k) {
+      document.getElementById("md-" + k).className = k === m ? "s5-btn on" : "s5-btn";
+    });
+    render();
+  }
+  document.getElementById("md-pos").onclick = function () { setMode("pos"); };
+  document.getElementById("md-neg").onclick = function () { setMode("neg"); };
+  document.getElementById("md-drop").onclick = function () { setMode("drop"); };
+
+  render();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
