@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_complete_flow_with_2048</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">严格对应用户代码的完整PPO流程动画，从采样一步、完整回合GAE、至少2048步总闸门，到256小批量十轮训练、二十万步终止与贪心评估</h2>
+<style>
+.flow-wrap{display:flex;flex-direction:column;gap:10px}.flow-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.flow-node{transition:opacity .15s}.flow-node rect,.flow-node polygon{transition:stroke-width .15s}.flow-active rect,.flow-active polygon{stroke:var(--accent)!important;stroke-width:4!important}.flow-path-active{stroke:var(--accent)!important;stroke-width:3!important}.flow-caption{border-left:3px solid var(--accent);padding:9px 12px;background:var(--surface-2);border-radius:4px}.flow-caption p{margin:0 0 4px;font-weight:500}.flow-caption div{font-size:13px;line-height:1.6;color:var(--text-secondary)}.flow-svg{width:100%;height:auto}.flow-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}@media(prefers-reduced-motion:no-preference){.flow-active{animation:flowPulse 1.2s ease-in-out infinite alternate}}@keyframes flowPulse{from{opacity:.72}to{opacity:1}}
+</style>
+<div class="card flow-wrap">
+  <div class="flow-toolbar">
+    <span class="chip">采样门槛 2048</span><span class="chip">minibatch ≤256</span><span class="chip">10 epochs</span><span class="chip">总计 200000 步</span>
+  </div>
+  <div class="flow-legend"><span class="c-teal">青绿：采样、GAE 与总 batch</span><span class="c-coral">珊瑚：2048 总闸门</span><span class="c-purple">紫色：PPO 梯度更新</span></div>
+  <svg class="flow-svg" viewBox="0 0 680 1190" role="img">
+    <title>包含2048采样总闸门的PPO完整流程</title>
+    <desc>从初始化开始，逐步采样并在每局结束后计算GAE，累计至少2048步后组成批次，用256小批量训练十轮，丢弃旧数据并循环，最终贪心评估</desc>
+    <g id="flow-init" class="flow-node c-gray">
+      <rect x="150" y="20" width="380" height="56" rx="8"/>
+      <text class="th" x="340" y="39" text-anchor="middle" dominant-baseline="central">初始化网络、优化器与环境</text>
+      <text class="ts" x="340" y="58" text-anchor="middle" dominant-baseline="central">obs = reset(seed=42)；global_step = 0</text>
+    </g>
+    <line class="arr" x1="340" y1="76" x2="340" y2="104" marker-end="url(#arrow)"/>
+    <g id="flow-step" class="flow-node c-teal">
+      <rect x="120" y="108" width="440" height="96" rx="8"/>
+      <text class="th" x="340" y="127" text-anchor="middle" dominant-baseline="central">当前策略 π_old 采样 1 个环境步</text>
+      <text class="ts" x="340" y="150" text-anchor="middle" dominant-baseline="central">Actor → logits；Critic → V(s)；sample 得动作 a</text>
+      <text class="ts" x="340" y="171" text-anchor="middle" dominant-baseline="central">env.step(a) → r、s′、terminated、truncated</text>
+      <text class="ts" x="340" y="191" text-anchor="middle" dominant-baseline="central">临时保存 o、a、logπ、r、V；global_step += 1</text>
+    </g>
+    <line class="arr" x1="340" y1="204" x2="340" y2="234" marker-end="url(#arrow)"/>
+    <g id="flow-episode-check" class="flow-node c-teal">
+      <polygon points="340,238 510,292 340,346 170,292"/>
+      <text class="th" x="340" y="278" text-anchor="middle" dominant-baseline="central">本局结束了吗？</text>
+      <text class="ts" x="340" y="305" text-anchor="middle" dominant-baseline="central">terminated or truncated</text>
+    </g>
+    <path id="flow-path-episode" class="arr" d="M170 292 L80 292 L80 156 L116 156" marker-end="url(#arrow)"/>
+    <text class="th" x="96" y="272" text-anchor="middle" dominant-baseline="central">否</text>
+    <text class="ts" x="42" y="318" dominant-baseline="central">继续本局</text>
+    <text class="th" x="353" y="363" dominant-baseline="central">是</text>
+    <line class="arr" x1="340" y1="346" x2="340" y2="378" marker-end="url(#arrow)"/>
+    <g id="flow-gae" class="flow-node c-teal">
+      <rect x="120" y="382" width="440" height="120" rx="8"/>
+      <text class="th" x="340" y="402" text-anchor="middle" dominant-baseline="central">完整回合结算：本局 GAE → 总 batch</text>
+      <text class="ts" x="340" y="427" text-anchor="middle" dominant-baseline="central">terminated：bootstrap = 0</text>
+      <text class="ts" x="340" y="449" text-anchor="middle" dominant-baseline="central">truncated：bootstrap = V(final_obs)</text>
+      <text class="ts" x="340" y="471" text-anchor="middle" dominant-baseline="central">倒序计算 GAE；Return = A + V</text>
+      <text class="ts" x="340" y="492" text-anchor="middle" dominant-baseline="central">整局 extend；collected_steps += episode_length</text>
+    </g>
+    <line class="arr" x1="340" y1="502" x2="340" y2="532" marker-end="url(#arrow)"/>
+    <g id="flow-gate" class="flow-node c-coral">
+      <polygon points="340,536 520,594 340,652 160,594"/>
+      <text class="th" x="340" y="577" text-anchor="middle" dominant-baseline="central">collected_steps ≥ 2048？</text>
+      <text class="ts" x="340" y="605" text-anchor="middle" dominant-baseline="central">至少 2048，而非强行等于</text>
+    </g>
+    <path id="flow-path-more" class="arr" d="M520 594 L600 594 L600 176 L564 176" marker-end="url(#arrow)"/>
+    <text class="th" x="540" y="574" text-anchor="middle" dominant-baseline="central">否</text>
+    <text class="ts" x="530" y="622" dominant-baseline="central">否：reset</text>
+    <text class="ts" x="530" y="640" dominant-baseline="central">开下一局</text>
+    <text class="th" x="356" y="669" dominant-baseline="central">是，停止采样</text>
+    <line class="arr" x1="340" y1="652" x2="340" y2="680" marker-end="url(#arrow)"/>
+    <g id="flow-tensor" class="flow-node c-teal">
+      <rect x="120" y="684" width="440" height="82" rx="8"/>
+      <text class="th" x="340" y="704" text-anchor="middle" dominant-baseline="central">组成总 batch：B = collected_steps ≥ 2048</text>
+      <text class="ts" x="340" y="730" text-anchor="middle" dominant-baseline="central">obs[B,4]、actions[B]、old_log_probs[B]</text>
+      <text class="ts" x="340" y="751" text-anchor="middle" dominant-baseline="central">A、Return[B]；A 用整批 mean/std 标准化</text>
+    </g>
+    <line class="arr" x1="340" y1="766" x2="340" y2="794" marker-end="url(#arrow)"/>
+    <g id="flow-update" class="flow-node c-purple">
+      <rect x="100" y="798" width="480" height="130" rx="8"/>
+      <text class="th" x="340" y="819" text-anchor="middle" dominant-baseline="central">PPO：10 epochs × ⌈B/256⌉ minibatches</text>
+      <text class="ts" x="340" y="844" text-anchor="middle" dominant-baseline="central">shuffle(B)；每次取 ≤256 条，重新 forward</text>
+      <text class="ts" x="340" y="868" text-anchor="middle" dominant-baseline="central">ratio = exp(new_log_prob − old_log_prob)</text>
+      <text class="ts" x="340" y="892" text-anchor="middle" dominant-baseline="central">loss = actor + 0.5·value − 0.01·entropy</text>
+      <text class="ts" x="340" y="916" text-anchor="middle" dominant-baseline="central">backward → clip_grad_norm(0.5) → optimizer.step()</text>
+    </g>
+    <line class="arr" x1="340" y1="928" x2="340" y2="958" marker-end="url(#arrow)"/>
+    <g id="flow-loop" class="flow-node c-gray">
+      <polygon points="340,962 520,1016 340,1070 160,1016"/>
+      <text class="th" x="340" y="999" text-anchor="middle" dominant-baseline="central">丢弃旧 batch，再检查</text>
+      <text class="ts" x="340" y="1027" text-anchor="middle" dominant-baseline="central">global_step &lt; 200000？</text>
+    </g>
+    <path id="flow-path-next" class="arr" d="M520 1016 L625 1016 L625 188 L564 188" marker-end="url(#arrow)"/>
+    <text class="ts" x="532" y="992" dominant-baseline="central">是：新 Rollout</text>
+    <text class="th" x="354" y="1087" dominant-baseline="central">否</text>
+    <line class="arr" x1="340" y1="1070" x2="340" y2="1100" marker-end="url(#arrow)"/>
+    <g id="flow-eval" class="flow-node c-gray">
+      <rect x="150" y="1104" width="380" height="62" rx="8"/>
+      <text class="th" x="340" y="1125" text-anchor="middle" dominant-baseline="central">结束训练，贪心评估 5 局</text>
+      <text class="ts" x="340" y="1149" text-anchor="middle" dominant-baseline="central">argmax(logits)，不再 sample；输出测试回报</text>
+    </g>
+  </svg>
+  <div class="flow-caption" aria-live="polite">
+    <p id="flow-title">1 / 10 · 初始化</p>
+    <div id="flow-detail">创建 Actor、Critic 和 Adam，重置环境。此时还没有收集样本，也没有更新网络。</div>
+  </div>
+  <div class="flow-toolbar">
+    <button id="flow-prev">上一帧</button><button id="flow-play" class="primary">自动播放</button><button id="flow-next">下一帧</button><button id="flow-reset">回到首帧</button>
+  </div>
+</div>
+<script>
+(function(){
+var frames=[
+  ['flow-init',null,'初始化','创建 Actor、Critic 和 Adam，重置环境。此时还没有收集样本，也没有更新网络。'],
+  ['flow-step',null,'逐步采样','采样阶段使用 torch.no_grad()。网络参数保持不变，所以这一整批数据都来自采样时的旧策略 π_old。'],
+  ['flow-episode-check','flow-path-episode','回合未结束就继续走','每执行一次 env.step，global_step 加 1；但完整回合尚未结束，collected_steps 还没有把本局长度记入账。'],
+  ['flow-gae',null,'回合结束才计算 GAE 并结算','先确定 bootstrap，再倒序计算本局优势与回报。整局 extend 到 batch 后，collected_steps 一次增加整个 episode_length。'],
+  ['flow-gate','flow-path-more','2048 总闸门：不够就再开一局','例如四局各 500 步后只有 2000：2000＜2048，所以必须 reset，再用同一策略跑第五局。'],
+  ['flow-gate',null,'2048 总闸门：达到后停止采样','第五局完整跑完后 B=2500。虽然只欠 48 步，也不会砍断第五局，因此出口是 B≥2048，而不是 B=2048。'],
+  ['flow-tensor',null,'生成训练张量','若 B=2048，obs 形状是 [2048,4]；若 B=2500，则是 [2500,4]。old_log_probs 始终保存采样时的数值。'],
+  ['flow-update',null,'小批量、多轮 PPO 更新','B=2048：8 批×10 轮=80 次 optimizer.step；B=2500：10 批×10 轮=100 次。Actor、Critic 和熵在同一个 loss 中联合反传。'],
+  ['flow-loop','flow-path-next','丢弃旧数据并开始下一批','旧 batch 用完即丢。回到 while 顶部，如果 global_step 仍小于 200000，就用已经更新的新策略收集下一批至少 2048 步。'],
+  ['flow-eval',null,'训练结束后才评估','关闭训练环境，另建评估环境；用 logits.argmax 选动作，测试 5 局并输出回报。']
+];
+var cur=0,playing=false,last=0,raf=0;
+function $(id){return document.getElementById(id)}
+function render(){
+  document.querySelectorAll('.flow-node').forEach(function(n){n.classList.remove('flow-active')});
+  document.querySelectorAll('.arr').forEach(function(n){n.classList.remove('flow-path-active')});
+  var f=frames[cur];$(f[0]).classList.add('flow-active');if(f[1])$(f[1]).classList.add('flow-path-active');
+  $('flow-title').textContent=(cur+1)+' / '+frames.length+' · '+f[2];$('flow-detail').textContent=f[3];
+  $('flow-prev').disabled=cur===0;$('flow-next').disabled=cur===frames.length-1;
+}
+function stop(){playing=false;$('flow-play').textContent='自动播放';if(raf)cancelAnimationFrame(raf)}
+function next(){if(cur<frames.length-1){cur++;render()}else{stop()}}
+function loop(ts){if(!playing)return;if(!last)last=ts;if(ts-last>=1700){next();last=ts}if(playing)raf=requestAnimationFrame(loop)}
+$('flow-next').onclick=function(){stop();next()};
+$('flow-prev').onclick=function(){stop();if(cur>0){cur--;render()}};
+$('flow-reset').onclick=function(){stop();cur=0;render()};
+$('flow-play').onclick=function(){if(playing){stop();return}if(cur===frames.length-1){cur=0}playing=true;last=0;$('flow-play').textContent='暂停';render();raf=requestAnimationFrame(loop)};
+render();
+})();
+</script>
+</body>
+</html>

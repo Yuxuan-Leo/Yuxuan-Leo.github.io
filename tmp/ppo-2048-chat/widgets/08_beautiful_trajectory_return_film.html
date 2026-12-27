@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>beautiful_trajectory_return_film</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">一条五步CartPole轨迹胶片，五个一步奖励沿曲线汇入同一个轨迹回报收集器，可切换折扣率</h2>
+<style>
+.rt-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.rt-controls{display:flex;gap:6px;flex-wrap:wrap}.rt-controls button{font-size:12px;padding:6px 10px}.rt-svg{display:block;width:100%;height:auto}.rt-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}.rt-token{pointer-events:none}.rt-weight{font-variant-numeric:tabular-nums}
+</style>
+<div class="card">
+  <div class="rt-head">
+    <div class="rt-controls"><span class="chip">CartPole · 一局 5 步</span><span class="chip">每步 rₜ = +1</span></div>
+    <div class="rt-controls" aria-label="选择折扣率"><button data-gamma="1" class="primary">γ = 1 · 不折扣</button><button data-gamma="0.99">γ = 0.99 · 你的代码</button><button data-gamma="0.9">γ = 0.90</button><button id="rt-replay">播放汇总</button></div>
+  </div>
+  <svg class="rt-svg" viewBox="0 0 680 540" role="img">
+    <title>轨迹回报的视觉汇总过程</title>
+    <desc>五个时间步分别产生奖励一，奖励沿曲线汇入收集器，不折扣总回报为五，折扣回报随 gamma 改变</desc>
+    <text class="th" x="40" y="36" font-size="19">一条轨迹，最后汇成一个回报</text>
+    <text class="ts" x="40" y="60">胶片记录过程；奖励票记录得分；收集器只输出一个整场汇总值。</text>
+    <line class="arr" x1="52" y1="82" x2="624" y2="82" marker-end="url(#arrow)"/>
+    <text class="ts" x="40" y="86" text-anchor="end">时间</text>
+    <g transform="translate(52 104)"><rect class="box" width="104" height="100" rx="12"/><text class="ts" x="12" y="20">t = 1</text><line x1="14" y1="79" x2="90" y2="79" stroke="var(--border-strong)"/><g transform="translate(52 0)"><rect x="-18" y="64" width="36" height="13" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><g transform="rotate(-18 0 64)"><line x1="0" y1="64" x2="0" y2="29" stroke="var(--c-purple)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+    <g transform="translate(170 104)"><rect class="box" width="104" height="100" rx="12"/><text class="ts" x="12" y="20">t = 2</text><line x1="14" y1="79" x2="90" y2="79" stroke="var(--border-strong)"/><g transform="translate(52 0)"><rect x="-18" y="64" width="36" height="13" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><g transform="rotate(-7 0 64)"><line x1="0" y1="64" x2="0" y2="29" stroke="var(--c-purple)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+    <g transform="translate(288 104)"><rect class="box" width="104" height="100" rx="12"/><text class="ts" x="12" y="20">t = 3</text><line x1="14" y1="79" x2="90" y2="79" stroke="var(--border-strong)"/><g transform="translate(52 0)"><rect x="-18" y="64" width="36" height="13" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><g transform="rotate(5 0 64)"><line x1="0" y1="64" x2="0" y2="29" stroke="var(--c-purple)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+    <g transform="translate(406 104)"><rect class="box" width="104" height="100" rx="12"/><text class="ts" x="12" y="20">t = 4</text><line x1="14" y1="79" x2="90" y2="79" stroke="var(--border-strong)"/><g transform="translate(52 0)"><rect x="-18" y="64" width="36" height="13" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><g transform="rotate(18 0 64)"><line x1="0" y1="64" x2="0" y2="29" stroke="var(--c-purple)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+    <g transform="translate(524 104)"><rect class="box" width="104" height="100" rx="12"/><text class="ts" x="12" y="20">t = 5 · 结束</text><line x1="14" y1="79" x2="90" y2="79" stroke="var(--border-strong)"/><g transform="translate(52 0)"><rect x="-18" y="64" width="36" height="13" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><g transform="rotate(34 0 64)"><line x1="0" y1="64" x2="0" y2="29" stroke="var(--c-purple)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+    <g class="c-teal"><rect x="69" y="218" width="70" height="26" rx="13"/><text class="th" x="104" y="231" text-anchor="middle" dominant-baseline="central">r₁ = +1</text><rect x="187" y="218" width="70" height="26" rx="13"/><text class="th" x="222" y="231" text-anchor="middle" dominant-baseline="central">r₂ = +1</text><rect x="305" y="218" width="70" height="26" rx="13"/><text class="th" x="340" y="231" text-anchor="middle" dominant-baseline="central">r₃ = +1</text><rect x="423" y="218" width="70" height="26" rx="13"/><text class="th" x="458" y="231" text-anchor="middle" dominant-baseline="central">r₄ = +1</text><rect x="541" y="218" width="70" height="26" rx="13"/><text class="th" x="576" y="231" text-anchor="middle" dominant-baseline="central">r₅ = +1</text></g>
+    <g class="rt-weight"><text class="ts" id="rt-w0" x="104" y="265" text-anchor="middle">权重 1.0000</text><text class="ts" id="rt-w1" x="222" y="265" text-anchor="middle">权重 1.0000</text><text class="ts" id="rt-w2" x="340" y="265" text-anchor="middle">权重 1.0000</text><text class="ts" id="rt-w3" x="458" y="265" text-anchor="middle">权重 1.0000</text><text class="ts" id="rt-w4" x="576" y="265" text-anchor="middle">权重 1.0000</text></g>
+    <path id="rt-p0" d="M104 278 C104 316 278 284 340 326" fill="none" stroke="var(--border)" stroke-dasharray="3 6"/><path id="rt-p1" d="M222 278 C222 314 292 288 340 326" fill="none" stroke="var(--border)" stroke-dasharray="3 6"/><path id="rt-p2" d="M340 278 C340 294 340 306 340 326" fill="none" stroke="var(--border)" stroke-dasharray="3 6"/><path id="rt-p3" d="M458 278 C458 314 388 288 340 326" fill="none" stroke="var(--border)" stroke-dasharray="3 6"/><path id="rt-p4" d="M576 278 C576 316 402 284 340 326" fill="none" stroke="var(--border)" stroke-dasharray="3 6"/>
+    <text class="ts" x="142" y="350" text-anchor="middle">不折扣的整场总分</text><text x="142" y="386" text-anchor="middle" font-size="23" fill="var(--accent)">R(τ) = 5</text><text class="ts" x="142" y="410" text-anchor="middle">1 + 1 + 1 + 1 + 1</text>
+    <text class="ts" x="538" y="350" text-anchor="middle">当前折扣率</text><text id="rt-gamma-label" x="538" y="386" text-anchor="middle" font-size="23" fill="var(--accent)">γ = 1</text><text class="ts" x="538" y="410" text-anchor="middle">越远，权重越小</text>
+    <path d="M278 316 H402 L382 342 H298 Z" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+    <rect x="278" y="340" width="124" height="106" rx="18" fill="var(--surface-1)" stroke="var(--accent)" stroke-width="2"/>
+    <text class="ts" x="340" y="364" text-anchor="middle">从轨迹起点看 · G₀</text><text id="rt-total" x="340" y="405" text-anchor="middle" font-size="30" fill="var(--accent)">0.0000</text><text id="rt-status" class="ts" x="340" y="430" text-anchor="middle">等待奖励汇入</text>
+    <rect class="box" x="60" y="474" width="560" height="46" rx="10"/><text id="rt-formula" class="th" x="340" y="497" text-anchor="middle" dominant-baseline="central" font-size="13">G₀ = 1 + 1 + 1 + 1 + 1 = 5</text>
+    <g id="rt-t0" class="rt-token" opacity="0"><circle r="8" fill="var(--accent)"/></g><g id="rt-t1" class="rt-token" opacity="0"><circle r="8" fill="var(--accent)"/></g><g id="rt-t2" class="rt-token" opacity="0"><circle r="8" fill="var(--accent)"/></g><g id="rt-t3" class="rt-token" opacity="0"><circle r="8" fill="var(--accent)"/></g><g id="rt-t4" class="rt-token" opacity="0"><circle r="8" fill="var(--accent)"/></g>
+  </svg>
+  <div class="rt-foot"><span>不折扣：R(τ) 就是本局存活步数。</span><span>折扣：G₀ 是“从起点看”的加权总分。</span></div>
+</div>
+<script>
+(function(){
+var gamma=1,xs=[104,222,340,458,576],start=0,raf=0,running=false;
+function $(id){return document.getElementById(id)}
+function fmt(x){return x.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')}
+function point(i,u){var sx=xs[i],sy=278,c1x=sx,c1y=i===2?294:316,c2x=i===0?278:i===1?292:i===2?340:i===3?388:402,c2y=i===2?306:i===0||i===4?284:288,tx=340,ty=326,v=1-u;return {x:v*v*v*sx+3*v*v*u*c1x+3*v*u*u*c2x+u*u*u*tx,y:v*v*v*sy+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*ty}}
+function weights(){var a=[];for(var i=0;i<5;i++)a.push(Math.pow(gamma,i));return a}
+function setup(){var w=weights(),sum=0,terms=[];for(var i=0;i<5;i++){$('rt-w'+i).textContent='权重 '+w[i].toFixed(4);sum+=w[i];terms.push(fmt(w[i]))}$('rt-gamma-label').textContent='γ = '+gamma;$('rt-formula').textContent='G₀ = '+terms.join(' + ')+' = '+fmt(sum)}
+function frame(ts){if(!start)start=ts;var elapsed=(ts-start)/1000,total=0,arrived=0,w=weights();for(var i=0;i<5;i++){var local=(elapsed-i*.42)/.9,g=$('rt-t'+i);if(local<0){g.setAttribute('opacity','0')}else if(local<1){var p=point(i,local);g.setAttribute('opacity','1');g.setAttribute('transform','translate('+p.x+' '+p.y+')')}else{g.setAttribute('opacity','0');total+=w[i];arrived++}}$('rt-total').textContent=(arrived===5?weights().reduce(function(a,b){return a+b},0):total).toFixed(4);$('rt-status').textContent=arrived===5?'汇总完成':(arrived+' / 5 张奖励已汇入');if(elapsed<3.2&&running){raf=requestAnimationFrame(frame)}else{running=false;var full=w.reduce(function(a,b){return a+b},0);$('rt-total').textContent=full.toFixed(4);$('rt-status').textContent='汇总完成'}}
+function play(){if(raf)cancelAnimationFrame(raf);for(var i=0;i<5;i++){$('rt-t'+i).setAttribute('opacity','0');$('rt-t'+i).removeAttribute('transform')}start=0;running=true;$('rt-total').textContent='0.0000';$('rt-status').textContent='等待奖励汇入';raf=requestAnimationFrame(frame)}
+var buttons=document.querySelectorAll('[data-gamma]');buttons.forEach(function(b){b.onclick=function(){gamma=+b.getAttribute('data-gamma');buttons.forEach(function(x){x.className=x===b?'primary':''});setup();play()}});$('rt-replay').onclick=play;setup();if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){var sum=weights().reduce(function(a,b){return a+b},0);$('rt-total').textContent=sum.toFixed(4);$('rt-status').textContent='汇总完成'}else{play()}
+})();
+</script>
+</body>
+</html>

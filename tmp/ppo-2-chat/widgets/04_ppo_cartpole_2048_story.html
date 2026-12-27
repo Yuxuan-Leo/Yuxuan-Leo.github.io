@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_cartpole_2048_story</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">CartPole 小车实时采样 2048 条经验，逐局倒推 GAE，再洗牌为 256 条小批量并更新 Actor 与 Critic 的 PPO 动画</h2>
+<style>
+#ppo-cart{display:grid;gap:12px;max-width:740px;font-family:var(--font-sans)}#ppo-cart .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ppo-cart .tabs button{font-size:12px;padding:8px 4px}#ppo-cart .panel{display:grid;gap:12px}#ppo-cart .panel[hidden]{display:none}#ppo-cart .row{display:flex;gap:10px;flex-wrap:wrap}#ppo-cart .grow{flex:1;min-width:220px}#ppo-cart .half{flex:1;min-width:180px}#ppo-cart .purple{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}#ppo-cart .teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}#ppo-cart .coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}#ppo-cart .cap{font-size:12px;color:var(--text-secondary);line-height:1.6}#ppo-cart .title{font-size:16px;font-weight:500;color:var(--text-primary)}#ppo-cart .num{font-family:var(--font-mono);font-size:18px;color:var(--text-primary)}#ppo-cart .mono{font-family:var(--font-mono);font-size:12px;color:var(--text-primary);line-height:1.7}#ppo-cart .center{text-align:center}#ppo-cart .flow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}#ppo-cart .pill{padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);font-size:12px;color:var(--text-primary)}#ppo-cart .bar{height:12px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface-1)}#ppo-cart .fill{height:100%;background:var(--c-purple);transform-origin:left;transform:scaleX(0)}#ppo-cart .enter{animation:pc-enter .5s ease-out}#ppo-cart .pulse{animation:pc-pulse 1.6s ease-in-out infinite}#ppo-cart .mix{animation:pc-mix 1.8s ease-in-out infinite}#ppo-cart .learn{animation:pc-learn 1.8s ease-in-out infinite}#ppo-cart table{width:100%;border-collapse:collapse;font-size:12px}#ppo-cart td,#ppo-cart th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:center}#ppo-cart .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}#ppo-cart .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}#ppo-cart .tiles{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#ppo-cart .tile{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--c-purple-stroke);border-radius:6px;background:var(--surface-1);font-family:var(--font-mono);font-size:11px}#ppo-cart .epochs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#ppo-cart .epochs span{padding:6px 2px;text-align:center;border:1px solid var(--c-coral-stroke);border-radius:5px;font-size:11px;background:var(--surface-1)}@keyframes pc-enter{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes pc-pulse{0%,100%{opacity:.35;transform:translateX(5px)}50%{opacity:1;transform:translateX(-5px)}}@keyframes pc-mix{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-7px)}}@keyframes pc-learn{0%,100%{transform:translateY(12px);opacity:.5}50%{transform:translateY(-12px);opacity:1}}@media(max-width:560px){#ppo-cart .tabs{grid-template-columns:repeat(2,1fr)}#ppo-cart .grow,#ppo-cart .half{min-width:150px}}@media(prefers-reduced-motion:reduce){#ppo-cart .enter,#ppo-cart .pulse,#ppo-cart .mix,#ppo-cart .learn{animation:none}}
+</style>
+<div id="ppo-cart">
+  <div class="legend"><span><i class="dot" style="background:var(--c-purple)"></i>采样与录像</span><span><i class="dot" style="background:var(--c-teal)"></i>GAE 与训练标签</span><span><i class="dot" style="background:var(--c-coral)"></i>损失与参数更新</span><span class="chip">加速演示</span></div>
+  <div class="tabs"><button class="primary" data-pc-step="0">1 边推边记录</button><button data-pc-step="1">2 倒推 GAE</button><button data-pc-step="2">3 洗牌分小批</button><button data-pc-step="3">4 更新双头</button></div>
+  <div class="flow"><button id="pc-prev">上一步</button><button id="pc-play">暂停自动播放</button><button id="pc-next" class="primary">下一步</button><span id="pc-status" class="cap">第 1 / 4 幕</span></div>
+
+  <section class="panel enter" data-pc-panel="0">
+    <div class="row">
+      <div class="card grow" style="padding:8px">
+        <svg viewBox="0 0 360 190" width="100%" aria-label="小车每步推杆的物理动画">
+          <line x1="20" y1="150" x2="340" y2="150" stroke="var(--border-strong)" stroke-width="2"/>
+          <line x1="45" y1="145" x2="45" y2="155" stroke="var(--border)"/><line x1="180" y1="145" x2="180" y2="155" stroke="var(--border)"/><line x1="315" y1="145" x2="315" y2="155" stroke="var(--border)"/>
+          <g id="pc-cart-body" transform="translate(180 120)">
+            <g id="pc-pole" transform="rotate(4.6 0 0)"><line x1="0" y1="0" x2="0" y2="-82" stroke="var(--c-coral)" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-82" r="5" fill="var(--c-coral)"/></g>
+            <rect x="-34" y="0" width="68" height="22" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="2"/><circle cx="-20" cy="27" r="7" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="2"/><circle cx="20" cy="27" r="7" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="2"/>
+          </g>
+          <text x="180" y="180" text-anchor="middle" fill="var(--text-secondary)" font-size="12">每次 env.step(action) 都真实推一下；倒下就 reset</text>
+        </svg>
+      </div>
+      <div class="card grow purple">
+        <div class="title">同一个冻结旧大脑 πold</div>
+        <div class="cap">本帧观测：杆右倾 4.6°，且有向右倒的角速度</div>
+        <div class="mono">obs = [x, ẋ, θ, θ̇]</div>
+        <div style="height:6px"></div>
+        <div class="mono">Actor logits = [−0.40, +1.20]</div>
+        <div class="flow" style="justify-content:flex-start"><span class="pill">左推 16.8%</span><span class="pill" style="border-color:var(--c-purple-stroke)">右推 83.2%</span><span class="pill">抽中：右推</span></div>
+        <div class="mono">Critic：V(sₜ)=18.40</div>
+      </div>
+    </div>
+    <div class="flow"><span class="pill">env.step(右推)</span><span>→</span><span class="pill">rₜ=+1</span><span>→</span><span class="pill">next_obs</span><span>→</span><span class="pill">V(sₜ₊₁)=19.20</span></div>
+    <div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>步</th><th>obs</th><th>action</th><th>old_log_prob</th><th>r</th><th>V(s)</th></tr></thead><tbody><tr><td>0001</td><td>本帧 4 维状态</td><td>右</td><td>log 0.832 = −0.184</td><td>+1</td><td>18.40</td></tr></tbody></table></div>
+    <div class="card purple">
+      <div class="flow" style="justify-content:space-between"><span class="title">边推边存录像</span><span class="num" id="pc-count">0 / 2048</span></div>
+      <div class="bar"><div class="fill" id="pc-buffer-fill"></div></div>
+      <div class="cap">采样期间不改网络；攒满 2048 条才进入 GAE 与训练阶段</div>
+    </div>
+  </section>
+
+  <section class="panel" data-pc-panel="1" hidden>
+    <div class="row">
+      <div class="card half teal center">
+        <div class="title">① 单步“惊喜” δₜ</div>
+        <div class="mono">δₜ = rₜ + γV(sₜ₊₁) − V(sₜ)</div>
+        <div style="height:8px"></div>
+        <div class="num">1 + 0.99×19.20 − 18.40</div>
+        <div class="num" style="color:var(--c-teal-text)">= +1.608</div>
+        <div class="cap">实际结果比 Critic 原先预期更好</div>
+      </div>
+      <div class="card half" style="padding:8px">
+        <svg viewBox="0 0 330 180" width="100%" aria-label="GAE 从后往前累积的曲线">
+          <line x1="30" y1="145" x2="310" y2="145" stroke="var(--border-strong)"/><line x1="30" y1="20" x2="30" y2="145" stroke="var(--border-strong)"/>
+          <path d="M45 120 L95 105 L145 112 L195 76 L245 62 L295 34" fill="none" stroke="var(--c-teal)" stroke-width="3"/>
+          <path d="M45 132 L95 126 L145 112 L195 99 L245 85 L295 72" fill="none" stroke="var(--c-purple)" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="195" y1="99" x2="195" y2="76" stroke="var(--c-coral)" stroke-width="3"/>
+          <circle cx="195" cy="76" r="5" fill="var(--c-teal)"/><circle cx="195" cy="99" r="5" fill="var(--c-purple)"/>
+          <text x="207" y="87" fill="var(--c-coral-text)" font-size="12">δₜ</text><text x="42" y="28" fill="var(--c-teal-text)" font-size="12">GAE 优势</text><text x="42" y="44" fill="var(--c-purple-text)" font-size="12">Critic 估分</text>
+          <text x="280" y="165" fill="var(--text-secondary)" font-size="12">时间 t</text>
+        </svg>
+      </div>
+    </div>
+    <div class="card teal">
+      <div class="title center">② 每一局内部，从后往前“传染功劳”</div>
+      <div class="flow" style="margin-top:10px"><span class="pill pulse">Aₜ₊₂</span><span>←</span><span class="pill pulse" style="animation-delay:.2s">Aₜ₊₁=1.00</span><span>←</span><span class="pill pulse" style="animation-delay:.4s">δₜ + γλAₜ₊₁</span><span>←</span><span class="pill">Aₜ</span></div>
+      <div class="mono center" style="margin-top:10px">Aₜ = 1.608 + (0.99×0.95)×1.00 = +2.549</div>
+    </div>
+    <div class="row">
+      <div class="card half teal center"><div class="title">③ 给 Critic 做标准答案</div><div class="num">Rₜ = Aₜ + Vold(sₜ)</div><div class="num">= 2.549 + 18.40 = 20.949</div></div>
+      <div class="card half center"><div class="title">局尾兜底 bootstrap</div><div class="mono">terminated=True → 0</div><div class="mono">truncated=True → V(s_last)</div><div class="cap">不同局不能互相倒推</div></div>
+    </div>
+    <div class="flow"><span class="pill">参与算账：r、V、Vnext、bootstrap</span><span class="pill">不直接进公式：obs、action</span><span class="pill">新产出：A、R</span></div>
+  </section>
+
+  <section class="panel" data-pc-panel="2" hidden>
+    <div class="row">
+      <div class="card grow purple">
+        <div class="title">五份等长数组：每份 2048 条</div>
+        <table><tbody><tr><td><code>obs</code></td><td>重新前向，算新 logits 与新 V</td></tr><tr><td><code>actions</code></td><td>找到当时动作的新概率</td></tr><tr><td><code>old_log_probs</code></td><td>与 new_log_probs 算 ratio</td></tr><tr><td><code>advantages</code></td><td>标准化为 Â，指挥 Actor</td></tr><tr><td><code>returns</code></td><td>作为 Critic 的回归目标</td></tr></tbody></table>
+      </div>
+      <div class="card grow center">
+        <div class="title">每个 epoch 重新洗牌</div>
+        <div class="tiles" style="margin:12px 0"><span class="tile mix">17</span><span class="tile mix" style="animation-delay:.1s">903</span><span class="tile mix" style="animation-delay:.2s">128</span><span class="tile mix" style="animation-delay:.3s">2041</span><span class="tile mix" style="animation-delay:.4s">566</span><span class="tile mix" style="animation-delay:.5s">42</span><span class="tile mix" style="animation-delay:.6s">1108</span><span class="tile mix" style="animation-delay:.7s">731</span></div>
+        <div class="flow"><span class="pill">2048 条</span><span>→</span><span class="pill coral">随机抽 256 条</span><span>→</span><span class="pill">前向 + Loss</span></div>
+      </div>
+    </div>
+    <div class="card coral">
+      <div class="flow" style="justify-content:space-between"><span class="title">1 个 epoch：8 个 mini-batch</span><span class="num">2048 ÷ 256 = 8</span></div>
+      <div class="epochs" style="margin:10px 0"><span>批 1</span><span>批 2</span><span>批 3</span><span>批 4</span><span>批 5</span><span>批 6</span><span>批 7</span><span>批 8</span></div>
+      <div class="bar"><div class="fill pulse" style="background:var(--c-coral);transform:scaleX(.72)"></div></div>
+      <div class="flow" style="margin-top:10px"><span class="pill">重复 10 epochs</span><span>×</span><span class="pill">8 批</span><span>=</span><span class="pill">每轮 80 次 optimizer.step()</span></div>
+    </div>
+    <div class="cap center">不是把 2048 个奖励取平均后只学一次；每条样本都有自己的 obs、action、old_log_prob、Â、R</div>
+  </section>
+
+  <section class="panel" data-pc-panel="3" hidden>
+    <div class="row">
+      <div class="card half coral center">
+        <div class="title">Actor：调整当时动作的概率</div>
+        <div class="mono">old π=0.832　new π=0.846</div>
+        <div class="num">ratio = 0.846 / 0.832 = 1.017</div>
+        <div style="position:relative;height:60px;margin:14px 8px 0;border-bottom:2px solid var(--border-strong)">
+          <div style="position:absolute;left:33.33%;width:33.34%;bottom:0;height:14px;background:var(--c-teal-fill);border:1px solid var(--c-teal-stroke)"></div>
+          <div style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px">1.0<div style="width:1px;height:24px;background:var(--border-strong);margin:auto"></div></div>
+          <div class="learn" style="position:absolute;left:52%;bottom:14px;font-size:12px;color:var(--c-coral-text)">1.017<div style="width:3px;height:32px;background:var(--c-coral);margin:auto"></div></div>
+        </div>
+        <div class="cap">安全护栏 [0.8, 1.2]：本次在安全区内</div>
+        <div class="mono">Â&gt;0 → 提高概率　Â&lt;0 → 降低概率</div>
+      </div>
+      <div class="card half teal center">
+        <div class="title">Critic：把估分曲线拉向 R</div>
+        <svg viewBox="0 0 320 155" width="100%" aria-label="价值曲线向目标回报拟合">
+          <line x1="25" y1="125" x2="300" y2="125" stroke="var(--border-strong)"/><line x1="25" y1="20" x2="25" y2="125" stroke="var(--border-strong)"/>
+          <path d="M35 110 C90 100 110 72 155 78 S235 92 290 48" fill="none" stroke="var(--c-purple)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M35 110 C90 94 110 55 155 58 S235 66 290 32" fill="none" stroke="var(--c-teal)" stroke-width="3"/>
+          <line x1="155" y1="78" x2="155" y2="58" stroke="var(--c-coral)" stroke-width="2"/>
+          <circle class="learn" cx="155" cy="69" r="6" fill="var(--c-coral)"/><circle cx="155" cy="58" r="5" fill="var(--c-teal)"/>
+          <text x="170" y="56" fill="var(--c-teal-text)" font-size="12">目标 R=20.949</text><text x="170" y="88" fill="var(--c-purple-text)" font-size="12">旧 V=18.40</text>
+        </svg>
+        <div class="mono">value_loss = mean[(Vnew(s) − R)²]</div>
+      </div>
+    </div>
+    <div class="card coral">
+      <div class="title center">一个 mini-batch 的完整 Loss</div>
+      <div class="mono center">L = −PPOClip(ρ, Â) + cᵥ·MSE(Vnew, R) − cₑ·Entropy</div>
+      <div class="flow" style="margin-top:8px"><span class="pill">Clip 防改猛</span><span class="pill">MSE 校准估分</span><span class="pill">Entropy 保留探索</span></div>
+    </div>
+    <div class="flow"><span class="pill purple">πold 采样</span><span>→</span><span class="pill teal">GAE 得 A、R</span><span>→</span><span class="pill coral">80 次梯度步</span><span>→</span><span class="pill">清空旧录像</span><span>→</span><span class="pill">πold ← πθ</span></div>
+    <div class="cap center">TOTAL_TIMESTEPS=200,000：约 97 个完整的 2048 步训练批次</div>
+  </section>
+</div>
+<script>
+(function(){var root=document.getElementById('ppo-cart'),panels=Array.from(root.querySelectorAll('[data-pc-panel]')),tabs=Array.from(root.querySelectorAll('[data-pc-step]')),current=0,timer=null,playing=false,stageStart=performance.now(),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,play=document.getElementById('pc-play'),status=document.getElementById('pc-status');function show(i){current=(i+panels.length)%panels.length;if(current===0)stageStart=performance.now();panels.forEach(function(p,j){p.hidden=j!==current;p.classList.toggle('enter',j===current)});tabs.forEach(function(b,j){b.classList.toggle('primary',j===current);b.setAttribute('aria-current',j===current?'step':'false')});status.textContent='第 '+(current+1)+' / '+panels.length+' 幕'}function stop(){playing=false;if(timer){clearInterval(timer);timer=null}play.textContent='自动播放'}function start(){if(timer)clearInterval(timer);playing=true;play.textContent='暂停自动播放';stageStart=performance.now();timer=setInterval(function(){show(current+1)},8500)}document.getElementById('pc-next').onclick=function(){stop();show(current+1)};document.getElementById('pc-prev').onclick=function(){stop();show(current-1)};play.onclick=function(){if(playing)stop();else start()};tabs.forEach(function(b){b.onclick=function(){stop();show(Number(b.getAttribute('data-pc-step')))}});var cart=document.getElementById('pc-cart-body'),pole=document.getElementById('pc-pole'),count=document.getElementById('pc-count'),fill=document.getElementById('pc-buffer-fill');function frame(ts){if(current===0){if(!reduced){var sec=ts/1000,x=180+22*Math.sin(sec*.75),angle=4.6+7*Math.sin(sec*1.05);cart.setAttribute('transform','translate('+x.toFixed(2)+' 120)');pole.setAttribute('transform','rotate('+angle.toFixed(2)+' 0 0)')}var n=Math.max(0,Math.min(2048,Math.floor((ts-stageStart)/6500*2048)));count.textContent=n+' / 2048';fill.style.transform='scaleX('+(n/2048)+')'}requestAnimationFrame(frame)}requestAnimationFrame(frame);if(reduced){stop()}else{start()}})();
+</script>
+</body>
+</html>

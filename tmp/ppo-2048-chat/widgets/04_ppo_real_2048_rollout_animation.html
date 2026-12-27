@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_real_2048_rollout_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">动画比较训练初期短回合和训练后期五百步回合如何达到至少二千零四十八步并形成小批量</h2>
+<style>
+.roll-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.roll-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.roll-metric{padding:8px;border:1px solid var(--border);border-radius:var(--radius);text-align:center}.roll-metric b{display:block;font-size:19px;font-weight:500;color:var(--accent)}.roll-metric span{font-size:11px;color:var(--text-secondary)}.roll-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.roll-mb{height:30px;min-width:38px;flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:5px;font-size:11px;color:var(--text-secondary)}.roll-mb.on{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}.roll-status{font-size:13px;color:var(--text-secondary);min-height:42px;line-height:1.55;margin:8px 0}.roll-canvas{width:100%;height:auto;display:block}@media(max-width:560px){.roll-metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="card">
+  <div class="roll-modes"><button id="roll-early" class="primary">训练初期：每局约 16～28 步</button><button id="roll-late">训练后期：每局恰好 500 步</button><button id="roll-play">播放</button></div>
+  <div class="muted" id="roll-assumption" style="font-size:12px">演示假设：每局长度在 16～28 步间变化；每格代表 16 步，整块区域代表 2048 步。</div>
+  <canvas class="roll-canvas" id="roll-canvas" width="680" height="170" aria-label="二千零四十八步样本网格"></canvas>
+  <div class="roll-metrics">
+    <div class="roll-metric"><b id="roll-eps">0</b><span>完整回合数</span></div>
+    <div class="roll-metric"><b id="roll-steps">0</b><span>实际收集样本数</span></div>
+    <div class="roll-metric"><b id="roll-mbs">—</b><span>每轮 minibatch 数</span></div>
+    <div class="roll-metric"><b id="roll-opt">—</b><span>10 轮梯度更新数</span></div>
+  </div>
+  <p class="roll-status" id="roll-status">点击播放。每结束一局，就把整局样本入账；达到或超过 2048 后停止采样。</p>
+  <div class="muted" style="font-size:12px">采样结束后，按每 256 条切分（最后一批可以不足 256）：</div>
+  <div class="roll-bar" id="roll-bar"><span class="muted" style="font-size:12px">尚未形成 minibatch</span></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip" id="roll-epoch">训练轮次 0 / 10</span><span class="muted" id="roll-formula" style="font-size:12px">等待采样</span></div>
+</div>
+<script>
+(function(){
+var canvas=document.getElementById('roll-canvas'),ctx=canvas.getContext('2d');
+var mode='early',running=false,phase='idle',eps=[],total=0,epoch=0,last=0,acc=0,raf=0,mbActive=-1,seed=7;
+function $(id){return document.getElementById(id)}
+function nextLength(){if(mode==='late')return 500;seed=(seed*1103515245+12345)%2147483648;return 16+(seed%13)}
+function colors(){return {border:cssVar('--border'),strong:cssVar('--border-strong'),muted:cssVar('--text-muted'),text:cssVar('--text-secondary'),teal:cssVar('--c-teal-fill'),tealStroke:cssVar('--c-teal-stroke'),coral:cssVar('--c-coral-fill'),coralStroke:cssVar('--c-coral-stroke'),surface:cssVar('--surface-1'),accent:cssVar('--accent')}}
+function draw(){
+  var c=colors();ctx.clearRect(0,0,680,170);ctx.font='12px '+cssVar('--font-sans');ctx.fillStyle=c.text;
+  ctx.fillText('0',36,30);ctx.fillText('2048 步阈值',568,30);
+  var x0=40,y0=40,cols=32,cw=18,ch=25,gap=2;
+  for(var i=0;i<128;i++){
+    var x=x0+(i%cols)*cw,y=y0+Math.floor(i/cols)*ch;
+    var units=Math.max(0,Math.min(16,total-i*16));
+    ctx.fillStyle=c.surface;ctx.strokeStyle=c.border;ctx.lineWidth=1;ctx.fillRect(x,y,cw-gap,ch-6);ctx.strokeRect(x,y,cw-gap,ch-6);
+    if(units>0){ctx.fillStyle=(total>2048&&i===127)?c.coral:c.teal;ctx.fillRect(x+1,y+1,(cw-gap-2)*(units/16),ch-8)}
+  }
+  ctx.strokeStyle=c.strong;ctx.beginPath();ctx.moveTo(36,36);ctx.lineTo(36,137);ctx.stroke();
+  ctx.fillStyle=c.text;ctx.fillText('已入账 '+Math.min(total,2048)+' / 2048',40,158);
+  if(total>2048){ctx.fillStyle=c.accent;ctx.fillText('最后多出的 '+(total-2048)+' 步也保留',360,158)}
+}
+function setText(id,text){$(id).textContent=text}
+function metrics(){
+  setText('roll-eps',eps.length);setText('roll-steps',total);
+  if(phase==='train'||phase==='done'){
+    var m=Math.ceil(total/256);setText('roll-mbs',m);setText('roll-opt',m*10);
+  }else{setText('roll-mbs','—');setText('roll-opt','—')}
+}
+function makeBatches(){
+  var bar=$('roll-bar');bar.innerHTML='';var m=Math.ceil(total/256);
+  for(var i=0;i<m;i++){
+    var d=document.createElement('span');d.className='roll-mb';var size=Math.min(256,total-i*256);d.textContent=(i+1)+'：'+size+'条';bar.appendChild(d)
+  }
+}
+function setMode(m){stop();mode=m;seed=7;eps=[];total=0;epoch=0;phase='idle';mbActive=-1;
+  $('roll-early').className=m==='early'?'primary':'';$('roll-late').className=m==='late'?'primary':'';
+  setText('roll-assumption',m==='early'?'演示假设：每局长度在 16～28 步间变化；每格代表 16 步，整块区域代表 2048 步。':'CartPole-v1 的时间上限是 500；假设策略已学得很好，每局都因 truncated 在 500 步结束。');
+  setText('roll-status',m==='early'?'点击播放。初期杆子很快倒下，因此要攒很多个完整回合，才能达到 2048 步。':'点击播放。注意前四局只有 2000 步，仍不够，所以必须再跑第五局。');
+  setText('roll-epoch','训练轮次 0 / 10');setText('roll-formula','等待采样');$('roll-bar').innerHTML='<span class="muted" style="font-size:12px">尚未形成 minibatch</span>';metrics();draw();
+}
+function startTrain(){phase='train';epoch=0;makeBatches();metrics();setText('roll-status','采样完成：'+eps.length+' 个完整回合，共 '+total+' 条样本。接下来打乱样本，并开始 10 轮训练。')}
+function tick(){
+  if(phase==='collect'){
+    var len=nextLength();eps.push(len);total+=len;
+    setText('roll-status','第 '+eps.length+' 局结束：+'+len+' 步，累计 '+total+' 步。'+(total<2048?'仍小于 2048，继续下一局。':'已达到阈值，停止采样。'));
+    if(total>=2048)startTrain();metrics();draw();
+  }else if(phase==='train'){
+    var m=Math.ceil(total/256);
+    if(mbActive<m-1){mbActive++;var nodes=$('roll-bar').children;for(var i=0;i<nodes.length;i++){nodes[i].classList.toggle('on',i===mbActive)}setText('roll-formula','第 '+(epoch+1)+' 轮 · minibatch '+(mbActive+1)+' / '+m+' · optimizer.step()')}
+    else{epoch++;mbActive=-1;setText('roll-epoch','训练轮次 '+epoch+' / 10');if(epoch>=10){phase='done';setText('roll-status','训练完成：'+m+' 批/轮 × 10 轮 = '+(m*10)+' 次梯度更新。随后丢弃这批旧数据，用新策略重新采样。');setText('roll-formula','旧 batch 丢弃 → 下一次 rollout');stop();return}}
+  }
+}
+function loop(ts){if(!running)return;if(!last)last=ts;var dt=ts-last;last=ts;acc+=dt;var interval=phase==='collect'?(mode==='early'?70:430):180;
+  if(acc>=interval){acc=0;tick()}if(running)raf=requestAnimationFrame(loop)
+}
+function stop(){running=false;$('roll-play').textContent='播放';if(raf)cancelAnimationFrame(raf)}
+$('roll-play').onclick=function(){if(running){stop();return}if(phase==='done'){setMode(mode)}phase=total>=2048?'train':'collect';running=true;last=0;acc=0;$('roll-play').textContent='暂停';raf=requestAnimationFrame(loop)};
+$('roll-early').onclick=function(){setMode('early')};$('roll-late').onclick=function(){setMode('late')};
+window.addEventListener('themechange',draw);setMode('early');
+})();
+</script>
+</body>
+</html>

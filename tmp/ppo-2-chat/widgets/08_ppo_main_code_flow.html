@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_main_code_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">最小 PPO main 函数的张量流程，上半部分为旧策略采样和逐序列 GAE，下半部分为当前策略重复前向、计算损失和反向传播</h2>
+<style>
+#pm-flow{max-width:740px;font-family:var(--font-sans)}#pm-flow .tools{display:flex;gap:8px;align-items:center;margin-bottom:8px}#pm-flow .th{font-size:14px;font-weight:500;fill:var(--text-primary)}#pm-flow .t{font-size:12px;fill:var(--text-primary)}#pm-flow .ts{font-size:11px;fill:var(--text-secondary)}#pm-flow .mono{font-family:var(--font-mono);font-size:11px;fill:var(--text-primary)}#pm-flow .wire{fill:none;stroke:var(--border-strong);stroke-width:1.5}#pm-flow .box{fill:var(--surface-1);stroke:var(--border);stroke-width:1.2}
+</style>
+<div id="pm-flow">
+  <div class="tools"><button id="pm-play">暂停动画</button><span class="chip" id="pm-status">① 旧策略采样</span></div>
+  <svg viewBox="0 0 680 475" width="100%" role="img" aria-label="PPO main 函数从旧策略采样到当前策略更新的完整流程">
+    <text x="20" y="25" class="th" style="font-size:16px">main()：先固定一批旧数据，再让当前网络学习</text>
+    <rect x="20" y="45" width="640" height="175" rx="12" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text x="36" y="69" class="th">① 外层循环：old_model 采样 + GAE，只做一次</text>
+    <rect x="36" y="88" width="120" height="91" rx="8" class="box"/><text x="96" y="112" text-anchor="middle" class="th">构造输入</text><text x="96" y="137" text-anchor="middle" class="mono">obs [B,T,D]</text><text x="96" y="158" text-anchor="middle" class="mono">lengths / mask</text>
+    <path d="M156 133 L181 133 M174 127 L181 133 L174 139" class="wire"/>
+    <rect x="187" y="88" width="125" height="91" rx="8" class="box"/><text x="249" y="112" text-anchor="middle" class="th">旧模型前向</text><text x="249" y="137" text-anchor="middle" class="mono">old_logits</text><text x="249" y="158" text-anchor="middle" class="mono">old_values</text>
+    <path d="M312 133 L337 133 M330 127 L337 133 L330 139" class="wire"/>
+    <rect x="343" y="88" width="135" height="91" rx="8" class="box"/><text x="410" y="108" text-anchor="middle" class="th">sample 并记账</text><text x="410" y="131" text-anchor="middle" class="mono">actions</text><text x="410" y="150" text-anchor="middle" class="mono">old_log_probs</text><text x="410" y="169" text-anchor="middle" class="mono">rewards</text>
+    <path d="M478 133 L503 133 M496 127 L503 133 L496 139" class="wire"/>
+    <rect x="509" y="88" width="135" height="91" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text x="576" y="108" text-anchor="middle" class="th">逐序列倒推</text><text x="576" y="132" text-anchor="middle" class="mono">GAE(rewards,V)</text><text x="576" y="153" text-anchor="middle" class="mono">advantages</text><text x="576" y="172" text-anchor="middle" class="mono">returns</text>
+    <text x="340" y="204" text-anchor="middle" class="ts">有效位置标准化 Â；obs、a、old_log_probs、Â、R、mask 全部 detach 固定</text>
+
+    <rect x="20" y="245" width="640" height="174" rx="12" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="36" y="269" class="th">② 内层循环：同一批旧数据，当前 model 更新 ppo_epochs 次</text>
+    <rect x="36" y="288" width="128" height="88" rx="8" class="box"/><text x="100" y="312" text-anchor="middle" class="th">当前网络前向</text><text x="100" y="336" text-anchor="middle" class="mono">new_logits</text><text x="100" y="357" text-anchor="middle" class="mono">new_values</text>
+    <path d="M164 332 L189 332 M182 326 L189 332 L182 338" class="wire"/>
+    <rect x="195" y="288" width="125" height="88" rx="8" class="box"/><text x="257" y="310" text-anchor="middle" class="th">查当时动作</text><text x="257" y="334" text-anchor="middle" class="mono">new_log_probs</text><text x="257" y="355" text-anchor="middle" class="mono">entropy</text>
+    <path d="M320 332 L345 332 M338 326 L345 332 L338 338" class="wire"/>
+    <rect x="351" y="288" width="128" height="88" rx="8" class="box"/><text x="415" y="307" text-anchor="middle" class="th">三项损失</text><text x="415" y="330" text-anchor="middle" class="mono">policy_loss</text><text x="415" y="349" text-anchor="middle" class="mono">value_loss</text><text x="415" y="368" text-anchor="middle" class="mono">entropy</text>
+    <path d="M479 332 L504 332 M497 326 L504 332 L497 338" class="wire"/>
+    <rect x="510" y="288" width="134" height="88" rx="8" class="box"/><text x="577" y="311" text-anchor="middle" class="th">更新当前模型</text><text x="577" y="337" text-anchor="middle" class="mono">backward()</text><text x="577" y="359" text-anchor="middle" class="mono">optimizer.step()</text>
+    <path d="M577 376 L577 400 L100 400 L100 376 M94 385 L100 376 L106 385" fill="none" stroke="var(--c-coral)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="340" y="394" text-anchor="middle" class="ts">还有 epoch：旧数据不变，重新前向当前网络</text>
+    <text x="340" y="447" text-anchor="middle" class="mono">total = actor + 0.5×critic − 0.01×entropy</text><text x="340" y="466" text-anchor="middle" class="ts">内层结束 → 下一次外层：old_model.load_state_dict(model.state_dict())，重新采样</text>
+    <path id="pm-path-top" d="M96 133 L249 133 L410 133 L576 133" fill="none" stroke="none"/><path id="pm-path-bottom" d="M576 179 L576 229 L100 229 L100 332 L257 332 L415 332 L577 332" fill="none" stroke="none"/><circle id="pm-dot" cx="96" cy="133" r="5" fill="var(--c-coral)"/>
+  </svg>
+</div>
+<script>
+(function(){var playing=true,start=performance.now(),elapsed=0,dot=document.getElementById('pm-dot'),top=document.getElementById('pm-path-top'),bottom=document.getElementById('pm-path-bottom'),status=document.getElementById('pm-status'),play=document.getElementById('pm-play');function frame(ts){if(playing)elapsed=ts-start;var t=(elapsed/1000)%12;if(t<5){var p=t/5,pt=top.getPointAtLength(top.getTotalLength()*p);status.textContent='① 旧策略采样 + GAE'}else{var q=(t-5)/7,pt=bottom.getPointAtLength(bottom.getTotalLength()*q);status.textContent='② 当前策略前向 + Loss + 更新'}dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);requestAnimationFrame(frame)}play.onclick=function(){if(playing){elapsed=performance.now()-start;playing=false;play.textContent='继续动画'}else{start=performance.now()-elapsed;playing=true;play.textContent='暂停动画'}};requestAnimationFrame(frame)})();
+</script>
+</body>
+</html>

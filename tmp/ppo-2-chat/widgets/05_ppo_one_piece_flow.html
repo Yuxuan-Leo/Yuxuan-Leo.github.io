@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_one_piece_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">一张完整的 PPO CartPole 流程总图，动画依次展示实时采样、2048 条经验、GAE 倒推、小批量更新和下一批循环</h2>
+<style>
+#ppo-one{max-width:740px;font-family:var(--font-sans)}#ppo-one .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}#ppo-one .legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-left:auto}#ppo-one .key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}#ppo-one .th{font-size:15px;font-weight:500;fill:var(--text-primary)}#ppo-one .t{font-size:12px;fill:var(--text-primary)}#ppo-one .ts{font-size:11px;fill:var(--text-secondary)}#ppo-one .mono{font-family:var(--font-mono);font-size:12px;fill:var(--text-primary)}#ppo-one .base{fill:var(--surface-1);stroke:var(--border);stroke-width:1}#ppo-one .hl{stroke-width:2;fill-opacity:.12}#ppo-one .detail{fill:var(--surface-1);stroke:var(--border)}#ppo-one .arrow{fill:none;stroke:var(--border-strong);stroke-width:1.5}#ppo-one .soft{fill:var(--surface-2);stroke:var(--border)}
+</style>
+<div id="ppo-one">
+  <div class="controls"><button id="po-play">暂停动画</button><button id="po-restart">从头播放</button><div class="legend"><span><i class="key" style="background:var(--c-purple)"></i>采样</span><span><i class="key" style="background:var(--c-teal)"></i>GAE</span><span><i class="key" style="background:var(--c-coral)"></i>更新</span></div></div>
+  <svg viewBox="0 0 680 640" width="100%" role="img" aria-label="PPO 小车采样到网络更新的完整闭环">
+    <text x="20" y="26" class="th" style="font-size:17px">PPO：小车边玩边记录，攒满一批再学习</text>
+    <text id="po-stage" x="660" y="26" text-anchor="end" class="ts">实时采样：旧大脑保持不变</text>
+
+    <rect class="base" x="20" y="50" width="140" height="240" rx="12"/><rect id="po-h0" class="hl" x="20" y="50" width="140" height="240" rx="12" fill="var(--c-purple)" stroke="var(--c-purple)"/>
+    <text x="90" y="76" text-anchor="middle" class="th">1　实时推车</text><text x="90" y="96" text-anchor="middle" class="ts">πold 冻结</text>
+    <text x="90" y="119" text-anchor="middle" class="ts">杆右倾 4.6°</text>
+    <line x1="42" y1="202" x2="138" y2="202" class="arrow"/>
+    <g id="po-cart" transform="translate(90 180)"><g id="po-pole" transform="rotate(4.6)"><line x1="0" y1="0" x2="0" y2="-53" stroke="var(--c-coral)" stroke-width="5" stroke-linecap="round"/></g><rect x="-23" y="0" width="46" height="15" rx="4" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="1.5"/><circle cx="-14" cy="19" r="5" fill="var(--surface-1)" stroke="var(--border-strong)"/><circle cx="14" cy="19" r="5" fill="var(--surface-1)" stroke="var(--border-strong)"/></g>
+    <text x="90" y="225" text-anchor="middle" class="t">右推 83.2%　r=+1</text><text x="90" y="247" text-anchor="middle" class="mono">V(sₜ)=18.40</text><text x="90" y="270" text-anchor="middle" class="ts">obs=[x,ẋ,θ,θ̇]</text>
+
+    <path d="M164 170 L184 170 M177 164 L184 170 L177 176" class="arrow"/>
+    <rect class="base" x="190" y="50" width="140" height="240" rx="12"/><rect id="po-h1" class="hl" x="190" y="50" width="140" height="240" rx="12" fill="var(--c-purple)" stroke="var(--c-purple)" opacity="0"/>
+    <text x="260" y="76" text-anchor="middle" class="th">2　录像入库</text><text x="260" y="96" text-anchor="middle" class="ts">每步都存，不倒推</text>
+    <g><rect x="213" y="119" width="94" height="22" rx="5" class="soft"/><rect x="208" y="128" width="104" height="22" rx="5" class="soft"/><rect x="203" y="137" width="114" height="22" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><circle cx="216" cy="148" r="3" fill="var(--c-purple)"/><line x1="227" y1="148" x2="300" y2="148" stroke="var(--c-purple-stroke)"/></g>
+    <text id="po-count" x="260" y="190" text-anchor="middle" class="th" style="font-size:21px">0 / 2048</text>
+    <rect x="210" y="204" width="100" height="8" rx="4" fill="var(--surface-2)" stroke="var(--border)"/><rect id="po-fill" x="210" y="204" width="100" height="8" rx="4" fill="var(--c-purple)" transform="scale(0 1)" style="transform-origin:210px 204px"/>
+    <text x="260" y="237" text-anchor="middle" class="ts">obs · action · old_logp</text><text x="260" y="256" text-anchor="middle" class="ts">reward · V(s)</text><text x="260" y="276" text-anchor="middle" class="ts">攒满后才算账</text>
+
+    <path d="M334 170 L354 170 M347 164 L354 170 L347 176" class="arrow"/>
+    <rect class="base" x="360" y="50" width="140" height="240" rx="12"/><rect id="po-h2" class="hl" x="360" y="50" width="140" height="240" rx="12" fill="var(--c-teal)" stroke="var(--c-teal)" opacity="0"/>
+    <text x="430" y="76" text-anchor="middle" class="th">3　GAE 倒推</text><text x="430" y="96" text-anchor="middle" class="ts">每一局单独结算</text>
+    <line x1="378" y1="185" x2="486" y2="185" stroke="var(--border)"/><line x1="378" y1="112" x2="378" y2="185" stroke="var(--border)"/>
+    <path id="po-gae-path" d="M382 177 C402 164 412 171 427 151 C444 130 458 144 484 116" fill="none" stroke="var(--c-teal)" stroke-width="2.5"/>
+    <path d="M481 105 L389 105 M396 99 L389 105 L396 111" stroke="var(--c-teal)" fill="none" stroke-width="1.5"/>
+    <circle id="po-gae-dot" cx="484" cy="116" r="5" fill="var(--c-coral)" opacity="0"/>
+    <text x="430" y="211" text-anchor="middle" class="mono">δₜ=+1.608</text><text x="430" y="234" text-anchor="middle" class="mono">Aₜ=+2.549</text><text x="430" y="257" text-anchor="middle" class="mono">Rₜ=20.949</text><text x="430" y="278" text-anchor="middle" class="ts">r、V → 优势 A、回报 R</text>
+
+    <path d="M504 170 L524 170 M517 164 L524 170 L517 176" class="arrow"/>
+    <rect class="base" x="530" y="50" width="130" height="240" rx="12"/><rect id="po-h3" class="hl" x="530" y="50" width="130" height="240" rx="12" fill="var(--c-coral)" stroke="var(--c-coral)" opacity="0"/>
+    <text x="595" y="76" text-anchor="middle" class="th">4　PPO 学习</text><text x="595" y="96" text-anchor="middle" class="ts">Actor + Critic</text>
+    <rect x="560" y="112" width="70" height="28" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="595" y="131" text-anchor="middle" class="t">256 条</text>
+    <path d="M595 140 L595 151 M595 151 L563 163 M595 151 L627 163" class="arrow"/>
+    <circle cx="562" cy="181" r="22" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><circle cx="628" cy="181" r="22" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text x="562" y="186" text-anchor="middle" class="th">π</text><text x="628" y="186" text-anchor="middle" class="th">V</text>
+    <text x="562" y="218" text-anchor="middle" class="ts">Clip</text><text x="628" y="218" text-anchor="middle" class="ts">MSE</text><text x="595" y="241" text-anchor="middle" class="ts">Entropy 保探索</text><text id="po-update" x="595" y="269" text-anchor="middle" class="ts">等待 mini-batch</text>
+
+    <rect class="detail" x="20" y="320" width="310" height="130" rx="10"/>
+    <text x="36" y="345" class="th">GAE：只负责“算账”</text><text x="36" y="373" class="mono">Aₜ = δₜ + γλAₜ₊₁</text><text x="36" y="397" class="mono">Rₜ = Aₜ + Vold(sₜ)</text><text x="36" y="421" class="ts">真倒下→0；时间截断→V(s_last)</text><text x="36" y="439" class="ts">obs、action 不直接出现在 GAE 公式里</text>
+
+    <rect class="detail" x="350" y="320" width="310" height="130" rx="10"/>
+    <text x="366" y="345" class="th">更新：五份数据一起上场</text><text x="366" y="373" class="mono">obs · a · old_logp · Â · R</text><text x="366" y="397" class="t">2048 → 洗牌 → 8 批 × 256</text><text x="366" y="421" class="t">重复 10 epochs = 80 次梯度步</text><text x="366" y="439" class="ts">Â 指挥 Actor；R 校准 Critic</text>
+
+    <rect x="20" y="475" width="640" height="60" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="340" y="500" text-anchor="middle" class="mono">Loss = −PPOClip(ρ,Â) + cᵥ·MSE(Vnew,R) − cₑ·Entropy</text><text x="340" y="522" text-anchor="middle" class="ts">不是把 2048 个奖励平均后直接更新，而是逐条前向、按 mini-batch 求平均</text>
+
+    <path d="M590 570 L90 570 M98 563 L90 570 L98 577" fill="none" stroke="var(--c-coral)" stroke-width="2" stroke-dasharray="6 5"/><circle id="po-return-dot" cx="590" cy="570" r="5" fill="var(--c-coral)" opacity="0"/><text x="340" y="559" text-anchor="middle" class="t">清空旧录像　·　πold ← πθ　·　开始下一批 2048 步</text>
+    <text x="340" y="610" text-anchor="middle" class="ts">总训练 200,000 步 ≈ 97 个完整的“采样—算账—更新”批次</text>
+  </svg>
+</div>
+<script>
+(function(){var playing=true,elapsed=0,start=performance.now(),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,play=document.getElementById('po-play'),stage=document.getElementById('po-stage'),count=document.getElementById('po-count'),fill=document.getElementById('po-fill'),update=document.getElementById('po-update'),cart=document.getElementById('po-cart'),pole=document.getElementById('po-pole'),gdot=document.getElementById('po-gae-dot'),rdot=document.getElementById('po-return-dot'),gpath=document.getElementById('po-gae-path'),h=[0,1,2,3].map(function(i){return document.getElementById('po-h'+i)}),messages=['实时采样：每一步都推车，旧大脑不变','2048 条已齐：按每一局倒推 GAE','洗牌分批：Actor 与 Critic 同时学习','本轮结束：清空录像，换下一轮旧大脑'];function render(ms){var cycle=(ms/1000)%20,phase=phaseFor(cycle);function phaseFor(t){return t<6?0:t<10?1:t<16?2:3}h.forEach(function(x){x.setAttribute('opacity','0')});if(phase===0){h[0].setAttribute('opacity','1');h[1].setAttribute('opacity','1')}else if(phase===1){h[2].setAttribute('opacity','1')}else if(phase===2){h[3].setAttribute('opacity','1')}stage.textContent=messages[phase];var n=phase===0?Math.min(2048,Math.floor(cycle/6*2048)):phase===3?0:2048;count.textContent=n+' / 2048';fill.setAttribute('transform','scale('+(n/2048)+' 1)');if(!reduced){var sec=ms/1000,x=90+10*Math.sin(sec*.9),a=4.6+8*Math.sin(sec*1.1);cart.setAttribute('transform','translate('+x+' 180)');pole.setAttribute('transform','rotate('+a+')')}if(phase===1){var p=(cycle-6)/4,pt=gpath.getPointAtLength(gpath.getTotalLength()*(1-p));gdot.setAttribute('cx',pt.x);gdot.setAttribute('cy',pt.y);gdot.setAttribute('opacity','1')}else{gdot.setAttribute('opacity','0')}if(phase===2){var q=(cycle-10)/6,epoch=Math.min(10,Math.floor(q*10)+1),batch=Math.min(8,Math.floor((q*10%1)*8)+1);update.textContent='epoch '+epoch+'/10 · batch '+batch+'/8'}else{update.textContent=phase===3?'本轮完成':'等待 mini-batch'}if(phase===3){var u=(cycle-16)/4;rdot.setAttribute('cx',590-500*u);rdot.setAttribute('opacity','1')}else{rdot.setAttribute('opacity','0')}}function frame(ts){if(playing)elapsed=ts-start;render(elapsed);requestAnimationFrame(frame)}play.onclick=function(){if(playing){elapsed=performance.now()-start;playing=false;play.textContent='继续动画'}else{start=performance.now()-elapsed;playing=true;play.textContent='暂停动画'}};document.getElementById('po-restart').onclick=function(){elapsed=0;start=performance.now();playing=true;play.textContent='暂停动画';render(0)};if(reduced){playing=false;play.textContent='播放动画';render(9000)}requestAnimationFrame(frame)})();
+</script>
+</body>
+</html>

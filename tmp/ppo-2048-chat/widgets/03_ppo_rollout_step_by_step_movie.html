@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_rollout_step_by_step_movie</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用三局分别为三、二、四步的缩小示例，动画演示PPO如何收集九步后再训练</h2>
+<style>
+.ppo-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ppo-metric{border:1px solid var(--border);border-radius:var(--radius);padding:8px;text-align:center}.ppo-metric b{display:block;font-size:20px;font-weight:500;color:var(--accent)}.ppo-metric span{font-size:12px;color:var(--text-secondary)}.ppo-code{font-family:var(--font-mono);font-size:12px;line-height:1.6;border-left:3px solid var(--accent);padding:8px 10px;background:var(--surface-2);border-radius:4px;overflow-wrap:anywhere}.ppo-episodes{display:grid;gap:8px;margin:12px 0}.ppo-eprow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}.ppo-eplabel{width:76px;color:var(--text-secondary)}.ppo-cell{display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;border:1px solid var(--border-strong);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}.ppo-cell.temp{background:var(--c-purple-fill);border-color:var(--c-purple-stroke);color:var(--c-purple-text)}.ppo-cell.saved{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}.ppo-cell.active{outline:2px solid var(--danger);outline-offset:2px}.ppo-note{min-height:44px;margin:10px 0;color:var(--text-secondary);font-size:13px;line-height:1.6}.ppo-stage{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.ppo-stage .chip{opacity:.45}.ppo-stage .chip.on{opacity:1;background:var(--bg-accent);color:var(--accent)}@media(max-width:520px){.ppo-metrics{grid-template-columns:1fr}.ppo-eplabel{width:64px}}
+</style>
+<div class="card">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="chip">缩小演示：收集阈值 = 8 步</span>
+    <span class="chip">三局长度：3、2、4</span>
+  </div>
+  <div class="ppo-metrics">
+    <div class="ppo-metric"><b id="ppo-global">0</b><span>global_step：真正走过的步数</span></div>
+    <div class="ppo-metric"><b id="ppo-collected">0</b><span>collected_steps：已结算完整回合</span></div>
+    <div class="ppo-metric"><b id="ppo-current">第 1 局 · 0 步</b><span>当前正在跑的回合</span></div>
+  </div>
+  <svg viewBox="0 0 640 130" width="100%" role="img" aria-label="购物车与杆子的采样示意">
+    <line x1="70" y1="102" x2="570" y2="102" stroke="var(--border-strong)" stroke-width="2"/>
+    <line x1="70" y1="108" x2="70" y2="116" stroke="var(--border-strong)"/><line x1="570" y1="108" x2="570" y2="116" stroke="var(--border-strong)"/>
+    <g id="ppo-cart" transform="translate(320 0)">
+      <rect x="-34" y="75" width="68" height="22" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <circle cx="-20" cy="102" r="6" fill="var(--surface-1)" stroke="var(--text-secondary)"/><circle cx="20" cy="102" r="6" fill="var(--surface-1)" stroke="var(--text-secondary)"/>
+      <g id="ppo-pole" transform="rotate(0 0 75)"><line x1="0" y1="75" x2="0" y2="12" stroke="var(--c-purple)" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="75" r="5" fill="var(--c-purple)"/></g>
+    </g>
+    <text id="ppo-action" x="320" y="124" text-anchor="middle" font-size="12" fill="var(--text-secondary)">等待开始</text>
+    <text id="ppo-reward" x="530" y="38" text-anchor="middle" font-size="14" fill="var(--success)"></text>
+  </svg>
+  <div class="ppo-code" id="ppo-code">obs, _ = env.reset(seed=SEED)</div>
+  <div class="ppo-episodes" id="ppo-episodes">
+    <div class="ppo-eprow"><span class="ppo-eplabel">第 1 局</span><span class="ppo-cell" data-ep="0" data-k="0">1</span><span class="ppo-cell" data-ep="0" data-k="1">2</span><span class="ppo-cell" data-ep="0" data-k="2">3</span><span class="muted">← 倒下</span></div>
+    <div class="ppo-eprow"><span class="ppo-eplabel">第 2 局</span><span class="ppo-cell" data-ep="1" data-k="0">1</span><span class="ppo-cell" data-ep="1" data-k="1">2</span><span class="muted">← 倒下</span></div>
+    <div class="ppo-eprow"><span class="ppo-eplabel">第 3 局</span><span class="ppo-cell" data-ep="2" data-k="0">1</span><span class="ppo-cell" data-ep="2" data-k="1">2</span><span class="ppo-cell" data-ep="2" data-k="2">3</span><span class="ppo-cell" data-ep="2" data-k="3">4</span><span class="muted">← 倒下</span></div>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px" class="muted">
+    <span><i style="display:inline-block;width:11px;height:11px;background:var(--c-purple-fill);border:1px solid var(--c-purple-stroke);margin-right:5px"></i>当前回合临时列表</span>
+    <span><i style="display:inline-block;width:11px;height:11px;background:var(--c-teal-fill);border:1px solid var(--c-teal-stroke);margin-right:5px"></i>已算 GAE 并放入总 batch</span>
+  </div>
+  <p class="ppo-note" id="ppo-note">点击“下一步”或“播放”。紫色表示还在当前回合的 ep_obs 等临时列表里；这时还没有执行外层 collected_steps += episode_length。</p>
+  <div class="ppo-stage" id="ppo-stages"><span class="chip on">1 采样</span><span class="chip">2 回合并批</span><span class="chip">3 转张量</span><span class="chip">4 小批量训练</span><span class="chip">5 丢弃旧数据</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button id="ppo-prev">上一步</button><button id="ppo-play" class="primary">播放</button><button id="ppo-next">下一步</button><button id="ppo-reset">重置</button><span class="muted" id="ppo-frame" style="font-size:12px">0 / 17</span>
+  </div>
+</div>
+<script>
+(function(){
+var lengths=[3,2,4], frames=[{type:'start',g:0,c:0,ep:0,k:0,done:0,stage:0,code:'obs, _ = env.reset(seed=SEED)',note:'一开始还没有任何样本。注意：每一局内部先把数据放进 ep_obs、ep_rewards、ep_values 等临时列表。'}],g=0,c=0;
+for(var e=0;e<lengths.length;e++){
+  for(var k=0;k<lengths[e];k++){
+    g++;
+    frames.push({type:'step',g:g,c:c,ep:e,k:k+1,done:e,stage:0,code:'env.step(action)  →  global_step += 1  # 现在是 '+g,note:'刚走第 '+g+' 步：临时列表多一条样本，但 collected_steps 仍是 '+c+'。只有这一局彻底结束后，外层代码才结算它的长度。'});
+  }
+  var before=c;c+=lengths[e];
+  frames.push({type:'gae',g:g,c:c,ep:e,k:lengths[e],done:e+1,stage:1,code:'GAE(本局) → batch.extend(...) → collected_steps += '+lengths[e]+'  # '+before+' + '+lengths[e]+' = '+c,note:'第 '+(e+1)+' 局结束：倒序算完本局 GAE，再把整局并入总 batch。现在检查 while 条件：'+c+' < 8 吗？'+(c<8?' 是，所以继续开下一局。':' 否，所以停止采样。')});
+}
+frames.push({type:'tensor',g:g,c:c,ep:2,k:4,done:3,stage:2,code:'batch_obs: 9 条  →  obs_tensor.shape = [9, 4]',note:'虽然阈值写的是 8，实际却得到 9 条，因为第三局必须完整跑完。你的 2048 同样是“至少 2048”，不是强行等于 2048。'});
+frames.push({type:'tensor',g:g,c:c,ep:2,k:4,done:3,stage:2,code:'advantages: [9]  →  用这 9 个数计算 mean 和 std',note:'优势标准化是在整个 batch 上做。如果整个 batch 只有 1 个数，你代码里的 PyTorch 默认 std() 会得到 NaN。'});
+frames.push({type:'minibatch',g:g,c:c,ep:2,k:4,done:3,stage:3,code:'batch_size = 9，MINIBATCH_SIZE = 256  →  每轮只有 1 个小批量',note:'这里不是每一步都更新网络。采样全部结束后，才把 9 条数据打乱并送入训练。因为 9 小于 256，所以每轮只有一批。'});
+frames.push({type:'train',g:g,c:c,ep:2,k:4,done:3,stage:3,code:'UPDATE_EPOCHS = 10  →  10 轮 × 1 批 = 10 次 optimizer.step()',note:'同一批数据反复学习 10 轮。换成恰好 2048 条时：每轮 2048 ÷ 256 = 8 批，10 轮就是 80 次梯度更新。'});
+frames.push({type:'discard',g:g,c:c,ep:2,k:4,done:3,stage:4,code:'旧 batch 丢弃  →  用更新后的新策略重新收集下一批',note:'PPO 是 on-policy：这 9 条是旧策略产生的，学完就扔。下一轮重新采样，而不是永远反复使用。'});
+var cur=0,playing=false,last=0,raf=0;
+var angles=[[-7,5,30],[-10,32],[-6,4,15,34]];
+function byId(id){return document.getElementById(id)}
+function render(){
+  var f=frames[cur], post=f.type==='tensor'||f.type==='minibatch'||f.type==='train'||f.type==='discard';
+  byId('ppo-global').textContent=f.g;byId('ppo-collected').textContent=f.c;
+  byId('ppo-current').textContent=post?'采样结束':('第 '+(f.ep+1)+' 局 · '+f.k+' 步');
+  byId('ppo-code').textContent=f.code;byId('ppo-note').textContent=f.note;byId('ppo-frame').textContent=cur+' / '+(frames.length-1);
+  var cells=document.querySelectorAll('.ppo-cell');
+  cells.forEach(function(cell){var e=+cell.getAttribute('data-ep'),k=+cell.getAttribute('data-k');cell.className='ppo-cell';if(e<f.done){cell.classList.add('saved')}else if(e===f.ep&&k<f.k){cell.classList.add(f.type==='gae'||post?'saved':'temp')}if(f.type==='step'&&e===f.ep&&k===f.k-1){cell.classList.add('active')}});
+  var chips=byId('ppo-stages').children;for(var i=0;i<chips.length;i++){chips[i].classList.toggle('on',i===f.stage)}
+  var ep=f.ep,k=Math.max(0,f.k-1),ang=f.type==='start'?0:(angles[ep][Math.min(k,angles[ep].length-1)]||0);
+  if(f.type==='gae'&&ep<2){ang=0}
+  byId('ppo-pole').setAttribute('transform','rotate('+ang+' 0 75)');
+  byId('ppo-cart').setAttribute('transform','translate('+(300+f.ep*28+f.k*7)+' 0)');
+  byId('ppo-action').textContent=f.type==='step'?('动作：'+(f.k%2?'向左':'向右')+'  ·  本步 reward = +1'):(f.type==='gae'?'本局结束，计算 GAE':(post?'进入训练阶段':'等待开始'));
+  byId('ppo-reward').textContent=f.type==='step'?'+1':'';
+  byId('ppo-next').disabled=cur===frames.length-1;byId('ppo-prev').disabled=cur===0;
+}
+function stop(){playing=false;byId('ppo-play').textContent='播放';if(raf)cancelAnimationFrame(raf)}
+function next(){if(cur<frames.length-1){cur++;render()}else{stop()}}
+function loop(ts){if(!playing)return;if(!last)last=ts;if(ts-last>=950){next();last=ts}if(playing)raf=requestAnimationFrame(loop)}
+byId('ppo-next').onclick=function(){stop();next()};
+byId('ppo-prev').onclick=function(){stop();if(cur>0){cur--;render()}};
+byId('ppo-reset').onclick=function(){stop();cur=0;render()};
+byId('ppo-play').onclick=function(){if(playing){stop();return}if(cur===frames.length-1){cur=0;render()}playing=true;last=0;byId('ppo-play').textContent='暂停';raf=requestAnimationFrame(loop)};
+render();
+})();
+</script>
+</body>
+</html>

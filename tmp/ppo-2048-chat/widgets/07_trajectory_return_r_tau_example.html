@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trajectory_return_r_tau_example</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用一条四步轨迹和CartPole五步轨迹演示整条轨迹回报如何由每步奖励求和以及折扣求和</h2>
+<style>
+.tr-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tr-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:10px 0}.tr-step{border:1px solid var(--border);border-radius:var(--radius);padding:9px;background:var(--surface-1)}.tr-step b{display:block;font-weight:500}.tr-step span{font-size:12px;color:var(--text-secondary)}.tr-reward{font-size:22px!important;color:var(--accent)!important;margin:4px 0}.tr-formula{font-family:var(--font-mono);font-size:13px;line-height:1.75;background:var(--surface-2);border-left:3px solid var(--accent);padding:10px 12px;border-radius:4px;overflow-wrap:anywhere}.tr-total{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.tr-total>div{flex:1;min-width:150px;border:1px solid var(--border);border-radius:var(--radius);padding:10px}.tr-num{font-size:25px;color:var(--accent);font-weight:500}.tr-weights{display:flex;gap:6px;align-items:end;height:86px;margin:10px 0}.tr-weight{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;font-size:11px;color:var(--text-secondary)}.tr-bar{width:70%;min-height:3px;background:var(--c-teal-fill);border:1px solid var(--c-teal-stroke);border-radius:3px 3px 0 0;transform-origin:bottom}.tr-note{font-size:13px;line-height:1.6;color:var(--text-secondary)}
+</style>
+<div class="card">
+  <div class="tr-controls"><button id="tr-game" class="primary">例 1：四步小游戏</button><button id="tr-cart">例 2：CartPole 存活五步</button></div>
+  <div class="tr-controls"><label for="tr-gamma">折扣率 γ = <b id="tr-gamma-text">0.90</b></label><input id="tr-gamma" type="range" min="0" max="1" step="0.01" value="0.9" style="flex:1;min-width:160px"><button id="tr-no-discount">设为 γ=1：不折扣</button></div>
+  <div class="tr-steps" id="tr-steps"></div>
+  <div class="tr-note">折扣权重依次为 1、γ、γ²、γ³……：同一个奖励发生得越晚，对“从轨迹起点看”的回报影响通常越小。</div>
+  <div class="tr-weights" id="tr-weights"></div>
+  <div class="tr-formula" id="tr-formula"></div>
+  <div class="tr-total">
+    <div><span class="tr-note">不折扣的整场总分</span><div class="tr-num" id="tr-raw">2</div><span class="tr-note">R(τ) = Σ rₜ</span></div>
+    <div><span class="tr-note">当前 γ 下，从起点看的折扣回报</span><div class="tr-num" id="tr-discounted">1.891</div><span class="tr-note">G₀ = Σ γ<sup>t−1</sup>rₜ</span></div>
+  </div>
+  <div class="tr-note" id="tr-conclusion">这条四步轨迹走完后，只得到一个整场总分 R(τ)=2；若课件采用 γ=0.9 的折扣定义，则对应的起点回报 G₀=1.891。</div>
+</div>
+<script>
+(function(){
+var examples={game:{rewards:[1,0,2,-1],names:['开局','中段','接近成功','最后失误'],actions:['向左','向右','向右','向左']},cart:{rewards:[1,1,1,1,1],names:['第 1 步','第 2 步','第 3 步','第 4 步','第 5 步倒下'],actions:['左','右','右','左','右']}};
+var current='game',gamma=.9;
+function $(id){return document.getElementById(id)}
+function fmt(x){return Math.abs(x)<1e-10?'0':(+x.toFixed(4)).toString()}
+function render(){
+  var ex=examples[current],rs=ex.rewards,raw=rs.reduce(function(a,b){return a+b},0),disc=0,terms=[];
+  $('tr-game').className=current==='game'?'primary':'';$('tr-cart').className=current==='cart'?'primary':'';
+  $('tr-gamma-text').textContent=gamma.toFixed(2);$('tr-gamma').value=gamma;
+  var steps=$('tr-steps');steps.innerHTML='';var weights=$('tr-weights');weights.innerHTML='';
+  rs.forEach(function(r,i){var w=Math.pow(gamma,i),contribution=w*r;disc+=contribution;terms.push('('+fmt(r)+' × '+fmt(w)+')');
+    var d=document.createElement('div');d.className='tr-step';d.innerHTML='<b>t = '+(i+1)+' · '+ex.names[i]+'</b><span>动作 a<sub>'+(i+1)+'</sub>：'+ex.actions[i]+'</span><div class="tr-reward">r<sub>'+(i+1)+'</sub> = '+r+'</div><span>折扣权重 γ<sup>'+i+'</sup> = '+fmt(w)+'</span>';steps.appendChild(d);
+    var wd=document.createElement('div');wd.className='tr-weight';var h=Math.max(3,Math.abs(contribution)*22);wd.innerHTML='<span>'+fmt(contribution)+'</span><div class="tr-bar" style="height:'+h+'px;transform:scaleY(1)"></div><span>t='+(i+1)+'</span>';weights.appendChild(wd)
+  });
+  $('tr-formula').textContent='G₀ = '+terms.join(' + ')+' = '+fmt(disc);
+  $('tr-raw').textContent=fmt(raw);$('tr-discounted').textContent=fmt(disc);
+  $('tr-conclusion').textContent=current==='game'?'这条四步轨迹走完后，不折扣总分 R(τ)=1+0+2−1=2；若采用当前折扣定义，起点回报 G₀='+fmt(disc)+'。':'CartPole 每生存一步通常得到 +1，所以不折扣总分就是存活步数：R(τ)=5；若采用当前折扣定义，起点回报 G₀='+fmt(disc)+'。';
+}
+$('tr-game').onclick=function(){current='game';render()};$('tr-cart').onclick=function(){current='cart';render()};
+$('tr-gamma').oninput=function(){gamma=+$('tr-gamma').value;render()};$('tr-no-discount').onclick=function(){gamma=1;render()};render();
+})();
+</script>
+</body>
+</html>

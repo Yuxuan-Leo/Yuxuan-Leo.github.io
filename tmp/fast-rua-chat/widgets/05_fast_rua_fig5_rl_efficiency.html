@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_fig5_rl_efficiency</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 280" role="img">
+  <title>Figure 5：LIBERO 强化学习性能与效率对比</title>
+  <desc>包含四部分：(a) LIBERO 训练成功率曲线；(b) 对数坐标下的平均回复 token 长度；(c) 四种配置的 GPU 小时预算；(d) 单轮推理延迟。</desc>
+
+  <text class="th" x="148" y="20" text-anchor="middle" dominant-baseline="central">(a) LIBERO RL 训练曲线</text>
+  <text class="ts" x="18" y="38" text-anchor="start" dominant-baseline="central">成功率 (%)</text>
+  <line class="arr" x1="48" y1="50" x2="48" y2="180"/>
+  <line class="arr" x1="48" y1="180" x2="258" y2="180"/>
+  <text class="ts" x="44" y="50" text-anchor="end" dominant-baseline="central">100</text>
+  <text class="ts" x="44" y="82.5" text-anchor="end" dominant-baseline="central">75</text>
+  <text class="ts" x="44" y="115" text-anchor="end" dominant-baseline="central">50</text>
+  <text class="ts" x="44" y="147.5" text-anchor="end" dominant-baseline="central">25</text>
+  <text class="ts" x="44" y="180" text-anchor="end" dominant-baseline="central">0</text>
+
+  <text class="ts" x="48" y="194" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="ts" x="76" y="194" text-anchor="middle" dominant-baseline="central">30</text>
+  <text class="ts" x="95" y="194" text-anchor="middle" dominant-baseline="central">50</text>
+  <text class="ts" x="123" y="194" text-anchor="middle" dominant-baseline="central">80</text>
+  <text class="ts" x="188" y="194" text-anchor="middle" dominant-baseline="central">150</text>
+  <text class="ts" x="258" y="194" text-anchor="middle" dominant-baseline="central">225</text>
+  <text class="ts" x="153" y="210" text-anchor="middle" dominant-baseline="central">RL 更新步数</text>
+
+  <line class="leader" x1="48" y1="75.2" x2="258" y2="75.2" style="stroke:var(--c-red)"/>
+  <text class="ts c-red" x="166" y="65" text-anchor="middle" dominant-baseline="central">GPT-astra 80.6%</text>
+
+  <line class="leader" x1="76" y1="50" x2="76" y2="180" style="stroke:var(--border)"/>
+  <line class="leader" x1="95" y1="50" x2="95" y2="180" style="stroke:var(--border)"/>
+  <line class="leader" x1="123" y1="50" x2="123" y2="180" style="stroke:var(--border)"/>
+
+  <polyline class="arr" style="stroke:var(--c-gray);stroke-width:1.5" points="48,176 62,172 76,162 95,148 110,140 123,130 140,122 158,118 174,104 188,89 205,97 220,96 238,91 258,83"/>
+  <text class="ts" x="256" y="99" text-anchor="end" dominant-baseline="central">74.4%</text>
+
+  <polyline class="arr" style="stroke:var(--c-blue);stroke-width:1.5" points="48,154 58,136 68,110 78,96 86,88 95,82"/>
+  <polyline class="arr" style="stroke:var(--c-teal);stroke-width:1.5" points="48,150 60,122 72,102 84,96 98,86 110,82 123,78"/>
+  <polyline class="arr" style="stroke:var(--c-amber);stroke-width:2.2" points="48,125 56,96 64,78 71,71 76,64.6"/>
+  <circle cx="76" cy="64.6" r="3" style="fill:var(--c-amber)"/>
+  <text class="ts c-amber" x="82" y="55" text-anchor="start" dominant-baseline="central">88.76%</text>
+
+  <text class="th" x="386" y="20" text-anchor="middle" dominant-baseline="central">(b) 平均回复长度 (对数轴)</text>
+  <text class="ts" x="278" y="38" text-anchor="start" dominant-baseline="central">Token 数</text>
+  <line class="arr" x1="308" y1="50" x2="308" y2="180"/>
+  <line class="arr" x1="308" y1="180" x2="492" y2="180"/>
+  <text class="ts" x="304" y="52" text-anchor="end" dominant-baseline="central">5000</text>
+  <text class="ts" x="304" y="80" text-anchor="end" dominant-baseline="central">2000</text>
+  <text class="ts" x="304" y="102" text-anchor="end" dominant-baseline="central">1000</text>
+  <text class="ts" x="304" y="124" text-anchor="end" dominant-baseline="central">500</text>
+  <text class="ts" x="304" y="154" text-anchor="end" dominant-baseline="central">200</text>
+  <text class="ts" x="304" y="177" text-anchor="end" dominant-baseline="central">100</text>
+
+  <text class="ts" x="308" y="194" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="ts" x="342" y="194" text-anchor="middle" dominant-baseline="central">15</text>
+  <text class="ts" x="377" y="194" text-anchor="middle" dominant-baseline="central">30</text>
+  <text class="ts" x="423" y="194" text-anchor="middle" dominant-baseline="central">50</text>
+  <text class="ts" x="458" y="194" text-anchor="middle" dominant-baseline="central">65</text>
+  <text class="ts" x="492" y="194" text-anchor="middle" dominant-baseline="central">80</text>
+  <text class="ts" x="400" y="210" text-anchor="middle" dominant-baseline="central">RL 更新步数</text>
+
+  <line class="leader" x1="308" y1="54" x2="492" y2="54" style="stroke:var(--c-gray)"/>
+  <text class="ts" x="490" y="45" text-anchor="end" dominant-baseline="central">PEAR: 4,670</text>
+
+  <polyline class="arr" style="stroke:var(--c-blue);stroke-width:1.6" points="308,82 325,74 342,66 360,61 377,58 400,56 423,55"/>
+  <text class="ts c-blue" x="423" y="68" text-anchor="middle" dominant-baseline="central">4,574</text>
+
+  <polyline class="arr" style="stroke:var(--c-teal);stroke-width:1.6" points="308,148 330,145 352,150 377,156 400,159 423,157 446,161 469,158 492,162"/>
+  <text class="ts c-teal" x="490" y="172" text-anchor="end" dominant-baseline="central">164</text>
+
+  <polyline class="arr" style="stroke:var(--c-amber);stroke-width:2.2" points="308,176 325,175 342,175 360,175 377,175"/>
+  <text class="ts c-amber" x="377" y="165" text-anchor="middle" dominant-baseline="central">106</text>
+
+  <text class="th" x="586" y="20" text-anchor="middle" dominant-baseline="central">(c) 训练 GPU 时长</text>
+  <rect class="c-gray" x="520" y="34" width="110" height="10" rx="2"/>
+  <text class="ts" x="634" y="39" text-anchor="start" dominant-baseline="central">≈20k</text>
+  <rect class="c-blue" x="520" y="49" width="18" height="10" rx="2"/>
+  <text class="ts" x="542" y="54" text-anchor="start" dominant-baseline="central">≈3,200</text>
+  <rect class="c-teal" x="520" y="64" width="10" height="10" rx="2"/>
+  <text class="ts" x="534" y="69" text-anchor="start" dominant-baseline="central">≈1,700</text>
+  <rect class="c-amber" x="520" y="79" width="5" height="10" rx="2"/>
+  <text class="ts c-amber" x="529" y="84" text-anchor="start" dominant-baseline="central">≈650</text>
+  <line class="arr" x1="520" y1="95" x2="632" y2="95"/>
+  <text class="ts" x="520" y="106" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="ts" x="575" y="106" text-anchor="middle" dominant-baseline="central">10k</text>
+  <text class="ts" x="630" y="106" text-anchor="middle" dominant-baseline="central">20k</text>
+
+  <text class="th" x="586" y="130" text-anchor="middle" dominant-baseline="central">(d) 推理延迟 (s)</text>
+  <rect class="c-gray" x="520" y="144" width="96" height="10" rx="2"/>
+  <text class="ts" x="620" y="149" text-anchor="start" dominant-baseline="central">≈14.6</text>
+  <rect class="c-blue" x="520" y="159" width="92" height="10" rx="2"/>
+  <text class="ts" x="616" y="164" text-anchor="start" dominant-baseline="central">≈14.0</text>
+  <rect class="c-teal" x="520" y="174" width="8" height="10" rx="2"/>
+  <text class="ts" x="532" y="179" text-anchor="start" dominant-baseline="central">≈1</text>
+  <rect class="c-amber" x="520" y="189" width="7" height="10" rx="2"/>
+  <text class="ts c-amber" x="531" y="194" text-anchor="start" dominant-baseline="central">&lt;1</text>
+  <line class="arr" x1="520" y1="205" x2="626" y2="205"/>
+  <text class="ts" x="520" y="216" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="ts" x="553" y="216" text-anchor="middle" dominant-baseline="central">5</text>
+  <text class="ts" x="586" y="216" text-anchor="middle" dominant-baseline="central">10</text>
+  <text class="ts" x="619" y="216" text-anchor="middle" dominant-baseline="central">15</text>
+
+  <rect class="box" x="24" y="232" width="632" height="32" rx="6"/>
+  <line class="arr" x1="42" y1="248" x2="62" y2="248" style="stroke:var(--c-gray);stroke-width:2"/>
+  <text class="ts" x="68" y="248" text-anchor="start" dominant-baseline="central">PEAR (超高推理)</text>
+  <line class="arr" x1="184" y1="248" x2="204" y2="248" style="stroke:var(--c-blue);stroke-width:2"/>
+  <text class="ts" x="210" y="248" text-anchor="start" dominant-baseline="central">PEAR + 工具框架</text>
+  <line class="arr" x1="336" y1="248" x2="356" y2="248" style="stroke:var(--c-teal);stroke-width:2"/>
+  <text class="ts" x="362" y="248" text-anchor="start" dominant-baseline="central">PEAR + 工具 + 长度惩罚</text>
+  <line class="arr" x1="538" y1="248" x2="558" y2="248" style="stroke:var(--c-amber);stroke-width:2.5"/>
+  <text class="ts c-amber" x="564" y="248" text-anchor="start" dominant-baseline="central">Fast-RUA (本文)</text>
+</svg>
+</body>
+</html>
