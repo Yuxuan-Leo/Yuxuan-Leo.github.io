@@ -1317,19 +1317,43 @@
   });
 
   /* ---------- composer: continue asking with DeepSeek (key/settings stay in this browser) ---------- */
-  var DS_KEY = 'chat-archive-deepseek-key';
-  var DEFAULT_API_KEY = 'REDACTED_API_KEY';
-  var DS_MODEL = 'chat-archive-deepseek-model';
-  var DS_EFFORT = 'chat-archive-deepseek-effort';
-  var DS_PROVIDER = 'deepseek';
-  var MODEL_INFO = {
-    'deepseek-flash': { label: 'DeepSeek-V4.1-Flash' },
-    'deepseek-v4-pro': { label: 'DeepSeek-V4-Pro' }
+  var PROV_KEY = 'chat-archive-provider';
+  var EFFORT_KEY = 'chat-archive-deepseek-effort';
+  var PROVIDERS = {
+    deepseek: {
+      label: 'DeepSeek',
+      keyName: 'chat-archive-deepseek-key',
+      defaultKey: 'REDACTED_API_KEY',
+      modelName: 'chat-archive-deepseek-model',
+      defaultModel: 'deepseek-flash',
+      url: 'https://api.deepseek.com/chat/completions',
+      effort: true,
+      models: {
+        'deepseek-flash': 'DeepSeek-V4.1-Flash',
+        'deepseek-v4-pro': 'DeepSeek-V4-Pro'
+      }
+    },
+    minimax: {
+      label: 'MiniMax',
+      keyName: 'chat-archive-minimax-key',
+      defaultKey: 'REDACTED_API_KEY',
+      modelName: 'chat-archive-minimax-model',
+      defaultModel: 'MiniMax-M4',
+      url: 'https://api.minimaxi.com/v1/chat/completions',
+      effort: false,
+      models: {
+        'MiniMax-M4': 'MiniMax-M4',
+        'MiniMax-M3.1-Flash': 'MiniMax-M3.1-Flash',
+        'MiniMax-M2.7': 'MiniMax-M2.7',
+        'MiniMax-M2.7-highspeed': 'MiniMax-M2.7-HighSpeed'
+      }
+    }
   };
   var EFFORT_LABEL = { low: '低', high: '高', max: '最高' };
   var ds = { busy: false, ctrl: null };
   var cWrap = $('#composerWrap'), cForm = $('#composer'), cInput = $('#composerInput'),
       cSend = $('#composerSend'), cModel = $('#composerModel'), cEffort = $('#composerEffort'),
+      cProv = $('.composer-prov'),
       settingsBtn = $('#settingsBtn'), settingsDialog = $('#settingsDialog'),
       settingsForm = $('#settingsForm'), settingsKey = $('#settingsKey'),
       settingsProvider = $('#settingsProvider'), settingsModel = $('#settingsModel'),
@@ -1338,25 +1362,55 @@
 
   function lsGet(k, fallback) { try { return localStorage.getItem(k) || fallback || ''; } catch (e) { return fallback || ''; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode */ } }
-  function getApiKey() { return lsGet(DS_KEY, '') || DEFAULT_API_KEY; }
-  function setApiKey(v) { lsSet(DS_KEY, v); }
-  function getModel() { var v = lsGet(DS_MODEL, 'deepseek-flash'); return MODEL_INFO[v] ? v : 'deepseek-flash'; }
-  function setModel(v) { if (MODEL_INFO[v]) { lsSet(DS_MODEL, v); syncComposerOpts(); } }
-  function getEffort() { var v = lsGet(DS_EFFORT, 'high'); return EFFORT_LABEL[v] ? v : 'high'; }
-  function setEffort(v) { if (EFFORT_LABEL[v]) { lsSet(DS_EFFORT, v); syncComposerOpts(); } }
+  function getProvider() { var v = lsGet(PROV_KEY, 'deepseek'); return PROVIDERS[v] ? v : 'deepseek'; }
+  function setProvider(v) { if (PROVIDERS[v]) { lsSet(PROV_KEY, v); syncComposerOpts(); } }
+  function getApiKey(p) { p = p || getProvider(); return lsGet(PROVIDERS[p].keyName, '') || PROVIDERS[p].defaultKey; }
+  function setApiKey(v, p) { p = p || getProvider(); lsSet(PROVIDERS[p].keyName, v); }
+  function getModel(p) {
+    p = p || getProvider();
+    var v = lsGet(PROVIDERS[p].modelName, PROVIDERS[p].defaultModel);
+    return PROVIDERS[p].models[v] ? v : PROVIDERS[p].defaultModel;
+  }
+  function setModel(v, p) { p = p || getProvider(); if (PROVIDERS[p].models[v]) { lsSet(PROVIDERS[p].modelName, v); syncComposerOpts(); } }
+  function getEffort() { var v = lsGet(EFFORT_KEY, 'high'); return EFFORT_LABEL[v] ? v : 'high'; }
+  function setEffort(v) { if (EFFORT_LABEL[v]) { lsSet(EFFORT_KEY, v); syncComposerOpts(); } }
 
+  function fillModelOptions(select, p) {
+    if (!select) return;
+    var cur = getModel(p);
+    select.innerHTML = '';
+    Object.keys(PROVIDERS[p].models).forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id;
+      o.textContent = PROVIDERS[p].models[id];
+      select.appendChild(o);
+    });
+    select.value = cur;
+  }
   function syncComposerOpts() {
-    if (cModel) cModel.value = getModel();
-    if (cEffort) cEffort.value = getEffort();
+    var p = getProvider();
+    if (cProv) cProv.textContent = PROVIDERS[p].label;
+    fillModelOptions(cModel, p);
+    if (cEffort) {
+      cEffort.style.display = PROVIDERS[p].effort ? '' : 'none';
+      cEffort.value = getEffort();
+    }
+  }
+  function syncSettingsProvider() {
+    var p = settingsProvider ? (PROVIDERS[settingsProvider.value] ? settingsProvider.value : getProvider()) : getProvider();
+    if (settingsKey) settingsKey.value = getApiKey(p);
+    if (settingsModel) fillModelOptions(settingsModel, p);
+    if (settingsEffort) settingsEffort.style.display = PROVIDERS[p].effort ? '' : 'none';
+    if (settingsKey) settingsKey.placeholder = PROVIDERS[p].label + ' API Key';
   }
 
   function openSettings() {
     if (!settingsDialog) return;
-    if (settingsKey) settingsKey.value = getApiKey();
-    if (settingsProvider) settingsProvider.value = DS_PROVIDER;
+    if (settingsProvider) settingsProvider.value = getProvider();
+    if (settingsKey) { settingsKey.value = getApiKey(); settingsKey.placeholder = PROVIDERS[getProvider()].label + ' API Key'; }
+    if (settingsModel) fillModelOptions(settingsModel, getProvider());
+    if (settingsEffort) { settingsEffort.style.display = PROVIDERS[getProvider()].effort ? '' : 'none'; settingsEffort.value = getEffort(); }
     syncComposerOpts();
-    if (settingsModel) settingsModel.value = getModel();
-    if (settingsEffort) settingsEffort.value = getEffort();
     if (settingsDialog.showModal) settingsDialog.showModal();
     else settingsDialog.setAttribute('open', '');
     if (settingsKey) setTimeout(function () { try { settingsKey.focus(); } catch (e) { /* ignore */ } }, 30);
@@ -1433,10 +1487,11 @@
     state.chat = state.chat || [];
     state.chat.push({ role: 'user', content: text });
 
-    var model = getModel(), effort = getEffort();
+    var providerId = getProvider(), P = PROVIDERS[providerId];
+    var model = getModel(providerId), effort = P.effort ? getEffort() : null;
     var ans = h('div', 'answer');
     var head = h('div', 'answer-head');
-    head.appendChild(h('span', 'model', 'DeepSeek · ' + MODEL_INFO[model].label + ' · 推理' + EFFORT_LABEL[effort]));
+    head.appendChild(h('span', 'model', P.label + ' · ' + P.models[model] + (effort ? ' · 推理' + EFFORT_LABEL[effort] : '')));
     var status = h('span', 'status', '回答中…');
     head.appendChild(status);
     ans.appendChild(head);
@@ -1498,10 +1553,12 @@
       if (sec.parentNode) scrollToBottom();
     }
 
-    fetch('https://api.deepseek.com/chat/completions', {
+    var payload = { model: model, stream: true, messages: messages };
+    if (effort) payload.reasoning_effort = effort;
+    fetch(P.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getApiKey() },
-      body: JSON.stringify({ model: model, stream: true, messages: messages, reasoning_effort: effort }),
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getApiKey(providerId) },
+      body: JSON.stringify(payload),
       signal: ctrl.signal
     }).then(function (res) {
       if (!res.ok) {
@@ -1552,11 +1609,13 @@
   if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
   if (settingsClose) settingsClose.addEventListener('click', closeSettings);
   if (settingsDialog) settingsDialog.addEventListener('click', function (e) { if (e.target === settingsDialog) closeSettings(); });
+  if (settingsProvider) settingsProvider.addEventListener('change', syncSettingsProvider);
   if (settingsForm) settingsForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (settingsKey) setApiKey(settingsKey.value.trim());
-    if (settingsProvider) settingsProvider.value = DS_PROVIDER;
-    if (settingsModel) setModel(settingsModel.value);
+    var p = settingsProvider ? (PROVIDERS[settingsProvider.value] ? settingsProvider.value : getProvider()) : getProvider();
+    setProvider(p);
+    if (settingsKey) setApiKey(settingsKey.value.trim(), p);
+    if (settingsModel) setModel(settingsModel.value, p);
     if (settingsEffort) setEffort(settingsEffort.value);
     closeSettings();
     showToast('已保存设置（API Key 只保存在本机浏览器）');
