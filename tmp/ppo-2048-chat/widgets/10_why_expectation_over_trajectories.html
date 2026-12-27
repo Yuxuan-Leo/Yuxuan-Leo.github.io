@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>why_expectation_over_trajectories</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">演示为什么同一策略会随机走出不同轨迹，以及如何用概率加权求期望回报</h2>
+<style>
+.eq-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.eq-bar button{font-size:12px;padding:6px 11px}.eq-svg{display:block;width:100%;height:auto}.eq-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-top:6px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1)}.eq-stat{font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+</style>
+<div class="eq-bar">
+  <button id="eq-theta0" class="primary">训练前：随机策略 θ₀</button>
+  <button id="eq-theta1">训练后：成熟策略 θ₁</button>
+  <button id="eq-sample">实玩 1 局（按 P_θ 采样）</button>
+  <button id="eq-sample10">连玩 20 局</button>
+  <button id="eq-reset">清空实玩统计</button>
+</div>
+<svg class="eq-svg" viewBox="0 0 680 330" role="img">
+  <title>同一策略生成多条随机轨迹并求期望</title>
+  <desc>策略参数theta固定时，会以不同概率生成三条不同轨迹tau，期望回报等于每条轨迹得分乘以其出现概率再求和</desc>
+  <text class="th" x="20" y="22">同一个策略 θ，每次玩都会随机走出不同轨迹 τ</text>
+  <text class="ts" x="20" y="42">调参数 θ 改变不了某条路径的得分 R(τ)，只能把高分路径的出现概率 P_θ(τ) 调大</text>
+  <g class="c-purple">
+    <rect x="20" y="132" width="126" height="64" rx="10"/>
+    <text class="th" x="83" y="154" text-anchor="middle" dominant-baseline="central">策略 π_θ</text>
+    <text class="ts" id="eq-theta-sub" x="83" y="176" text-anchor="middle" dominant-baseline="central">随机选动作（θ₀）</text>
+  </g>
+  <path id="eq-c0" class="arr" d="M146 164 C178 164, 176 86, 206 86" marker-end="url(#arrow)"/>
+  <path id="eq-c1" class="arr" d="M146 164 L206 164" marker-end="url(#arrow)"/>
+  <path id="eq-c2" class="arr" d="M146 164 C178 164, 176 242, 206 242" marker-end="url(#arrow)"/>
+  <g id="eq-b0" class="c-teal">
+    <rect x="210" y="56" width="146" height="60" rx="8"/>
+    <text class="th" x="283" y="76" text-anchor="middle" dominant-baseline="central">τ₁ · 稳到终点</text>
+    <text class="ts" x="283" y="98" text-anchor="middle" dominant-baseline="central">得分 R(τ₁) = 500</text>
+  </g>
+  <g id="eq-b1" class="c-gray">
+    <rect x="210" y="134" width="146" height="60" rx="8"/>
+    <text class="th" x="283" y="154" text-anchor="middle" dominant-baseline="central">τ₂ · 摇晃半局</text>
+    <text class="ts" x="283" y="176" text-anchor="middle" dominant-baseline="central">得分 R(τ₂) = 120</text>
+  </g>
+  <g id="eq-b2" class="c-coral">
+    <rect x="210" y="212" width="146" height="60" rx="8"/>
+    <text class="th" x="283" y="232" text-anchor="middle" dominant-baseline="central">τ₃ · 开局就倒</text>
+    <text class="ts" x="283" y="254" text-anchor="middle" dominant-baseline="central">得分 R(τ₃) = 15</text>
+  </g>
+  <text class="th" x="367" y="86" text-anchor="middle" dominant-baseline="central">×</text>
+  <text class="th" x="367" y="164" text-anchor="middle" dominant-baseline="central">×</text>
+  <text class="th" x="367" y="242" text-anchor="middle" dominant-baseline="central">×</text>
+  <g class="c-purple">
+    <rect x="378" y="56" width="126" height="60" rx="8"/>
+    <text class="th" id="eq-p0" x="441" y="76" text-anchor="middle" dominant-baseline="central">P_θ = 0.10</text>
+    <text class="ts" id="eq-k0" x="441" y="98" text-anchor="middle" dominant-baseline="central">贡献 +50.0</text>
+    <rect x="378" y="134" width="126" height="60" rx="8"/>
+    <text class="th" id="eq-p1" x="441" y="154" text-anchor="middle" dominant-baseline="central">P_θ = 0.30</text>
+    <text class="ts" id="eq-k1" x="441" y="176" text-anchor="middle" dominant-baseline="central">贡献 +36.0</text>
+    <rect x="378" y="212" width="126" height="60" rx="8"/>
+    <text class="th" id="eq-p2" x="441" y="232" text-anchor="middle" dominant-baseline="central">P_θ = 0.60</text>
+    <text class="ts" id="eq-k2" x="441" y="254" text-anchor="middle" dominant-baseline="central">贡献 +9.0</text>
+  </g>
+  <path class="arr" d="M504 86 C524 86, 524 146, 540 146" marker-end="url(#arrow)"/>
+  <path class="arr" d="M504 164 L540 164" marker-end="url(#arrow)"/>
+  <path class="arr" d="M504 242 C524 242, 524 182, 540 182" marker-end="url(#arrow)"/>
+  <g class="c-teal">
+    <rect x="544" y="106" width="116" height="116" rx="14"/>
+    <text class="ts" x="602" y="132" text-anchor="middle" dominant-baseline="central">期望 E[R(τ)]</text>
+    <text id="eq-total" x="602" y="166" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="500">95.0</text>
+    <text class="ts" x="602" y="198" text-anchor="middle" dominant-baseline="central">Σ R(τ)·P_θ(τ)</text>
+  </g>
+  <rect class="box" x="20" y="286" width="640" height="34" rx="8"/>
+  <text id="eq-formula" class="ts" x="340" y="303" text-anchor="middle" dominant-baseline="central">E[R(τ)] = 500×0.10 + 120×0.30 + 15×0.60 = 95.0</text>
+  <circle id="eq-dot" r="6" fill="var(--accent)" opacity="0"/>
+</svg>
+<div class="eq-foot">
+  <span>理论期望（穷举所有 τ）：<b class="eq-stat" id="eq-theory">95.0</b></span>
+  <span>实玩采样均值（<span id="eq-n">0</span> 局）：<b class="eq-stat" id="eq-emp">—</b></span>
+  <span id="eq-last">点击“实玩 1 局”，看样本均值如何逼近理论期望</span>
+</div>
+<script>
+(function(){
+var presets={t0:{label:'随机选动作（θ₀）',probs:[.10,.30,.60]},t1:{label:'学会平衡（θ₁）',probs:[.75,.20,.05]}};
+var returns=[500,120,15],names=['τ₁（500分）','τ₂（120分）','τ₃（15分）'];
+var cur='t0',plays=0,sumR=0,raf=0,animStart=0,animIdx=0;
+function $(id){return document.getElementById(id)}
+function updateStats(){
+  var p=presets[cur].probs,tot=0,parts=[];
+  for(var i=0;i<3;i++){var c=returns[i]*p[i];tot+=c;$('eq-p'+i).textContent='P_θ = '+p[i].toFixed(2);$('eq-k'+i).textContent='贡献 +'+c.toFixed(1);parts.push(returns[i]+'×'+p[i].toFixed(2))}
+  $('eq-theta-sub').textContent=presets[cur].label;$('eq-total').textContent=tot.toFixed(1);$('eq-theory').textContent=tot.toFixed(1);
+  $('eq-formula').textContent='E[R(τ)] = '+parts.join(' + ')+' = '+tot.toFixed(1);
+  $('eq-n').textContent=plays;$('eq-emp').textContent=plays?(sumR/plays).toFixed(1):'—';
+}
+function pickBranch(){var r=Math.random(),p=presets[cur].probs;if(r<p[0])return 0;if(r<p[0]+p[1])return 1;return 2}
+function pointOnBranch(i,u){
+  var y=i===0?86:i===1?164:242;
+  if(u<.42){var t=u/.42;return {x:146+t*64,y:164+(y-164)*(t*t*(3-2*t))}}
+  if(u<.78){var t=(u-.42)/.36;return {x:210+t*294,y:y}}
+  var t=(u-.78)/.22,ty=i===0?146:i===1?164:182;return {x:504+t*40,y:y+(ty-y)*t}
+}
+function stepAnim(ts){
+  if(!animStart)animStart=ts;
+  var u=Math.min(1,(ts-animStart)/680),pt=pointOnBranch(animIdx,u);
+  $('eq-dot').setAttribute('cx',pt.x);$('eq-dot').setAttribute('cy',pt.y);$('eq-dot').setAttribute('opacity','1');
+  if(u<1){raf=requestAnimationFrame(stepAnim)}else{$('eq-dot').setAttribute('opacity','0');plays++;sumR+=returns[animIdx];$('eq-last').textContent='刚才抽到 '+names[animIdx]+'，实玩均值接近理论期望';updateStats()}
+}
+function setPreset(k){if(raf)cancelAnimationFrame(raf);$('eq-dot').setAttribute('opacity','0');cur=k;plays=0;sumR=0;$('eq-theta0').className=k==='t0'?'primary':'';$('eq-theta1').className=k==='t1'?'primary':'';$('eq-last').textContent='切换了策略 θ，统计已重置';updateStats()}
+$('eq-theta0').onclick=function(){setPreset('t0')};$('eq-theta1').onclick=function(){setPreset('t1')};
+$('eq-sample').onclick=function(){if(raf)cancelAnimationFrame(raf);animIdx=pickBranch();animStart=0;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){plays++;sumR+=returns[animIdx];updateStats()}else{raf=requestAnimationFrame(stepAnim)}};
+$('eq-sample10').onclick=function(){if(raf)cancelAnimationFrame(raf);$('eq-dot').setAttribute('opacity','0');var last=0;for(var i=0;i<20;i++){last=pickBranch();plays++;sumR+=returns[last]}$('eq-last').textContent='连玩 20 局完成，样本均值正在逼近理论期望';updateStats()};
+$('eq-reset').onclick=function(){plays=0;sumR=0;$('eq-last').textContent='实玩统计已清空';updateStats()};
+updateStats();
+})();
+</script>
+</body>
+</html>
