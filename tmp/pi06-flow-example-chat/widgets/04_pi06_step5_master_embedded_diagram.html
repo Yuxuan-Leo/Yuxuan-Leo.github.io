@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step5_master_embedded_diagram</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第五步条件流匹配重训与第六步部署的完整细节内嵌交互图</h2>
+<style>
+  .wrap{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans)}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .btn-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .tab{padding:7px 4px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;text-align:center;cursor:pointer;line-height:1.25}
+  .tab.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  @media(max-width:640px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tex{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:italic}
+  .tex-r{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:normal}
+  .tex sub,.tex sup,.tex-r sub,.tex-r sup{font-size:.73em;line-height:0}
+  .svg-tex{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:italic}
+  .svg-tex-r{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:normal}
+  .dim{opacity:.38}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="btn-row">
+      <button id="play-btn" class="primary">自动播放 6 步</button>
+      <button id="prev-btn">上一步</button>
+      <button id="next-btn">下一步</button>
+    </div>
+    <div class="btn-row">
+      <button id="sc-good" class="primary">① 好样本 (<span class="tex">I<sub>t</sub></span> = 1)</button>
+      <button id="sc-bad">② 差样本 (<span class="tex">I<sub>t</sub></span> = 0)</button>
+      <button id="sc-drop">③ 30% 丢弃 (<span class="tex">∅</span>)</button>
+      <button id="sc-cfg">④ 第 6 步上机 / CFG</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-s="0">1. 取带标签样本</button>
+    <button class="tab" data-s="1">2. 4B 大脑与因果序</button>
+    <button class="tab" data-s="2">3. 860M 小脑加噪</button>
+    <button class="tab" data-s="3">4. 流匹配与离散 Loss</button>
+    <button class="tab" data-s="4">5. 红叉拦截与分账</button>
+    <button class="tab" data-s="5">6. 同画面对比 &amp; 上机</button>
+  </div>
+
+  <svg width="100%" viewBox="0 0 680 650" role="img">
+    <title>π*0.6 第五步条件重训全流程内嵌图解（含具体算例、大脑小脑机制、张量与 LaTeX 公式）</title>
+    <desc>将张量维度、咖啡机真实轨迹、大脑自回归顺序、流匹配加噪公式、Knowledge Insulation 梯度隔离与第 6 步部署闭环全部嵌在同一视图内。</desc>
+
+    <!-- 1. 离线样本池 -->
+    <g id="box-1" class="c-blue">
+      <rect x="12" y="12" width="150" height="214" rx="10" stroke-width="1.8"/>
+      <text class="th" x="87" y="30" text-anchor="middle">1. 离线混池抽样</text>
+      <text class="ts svg-tex" x="87" y="45" text-anchor="middle">(<tspan font-weight="600">o</tspan><tspan dy="3" font-size="9">t</tspan><tspan dy="-3">, ℓ, I</tspan><tspan dy="3" font-size="9">t</tspan><tspan dy="-3">, </tspan><tspan font-weight="600">a</tspan><tspan dy="3" font-size="9">t:t+50</tspan><tspan dy="-3">)</tspan></text>
+
+      <!-- 小场景动画框 -->
+      <rect x="22" y="54" width="130" height="68" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <polygon points="30,113 44,113 42,98 32,98" class="c-teal"/>
+      <rect x="120" y="62" width="24" height="30" rx="4" class="c-gray"/>
+      <rect x="126" y="92" width="12" height="5" rx="1" fill="var(--text-secondary)"/>
+      <path d="M 38 98 Q 84 62 132 97" fill="none" stroke="var(--c-green)" stroke-width="2.2"/>
+      <path d="M 38 104 C 60 122 86 92 106 113 C 118 119 125 106 132 106" fill="none" stroke="var(--c-red)" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <circle id="dot-scene" cx="84" cy="78" r="4" fill="var(--c-green)"/>
+      <text id="pool-cap" class="ts" x="87" y="135" text-anchor="middle">t=722 · A<tspan class="svg-tex" dy="2" font-size="9">722</tspan><tspan dy="-2">=+0.23 &gt; ε</tspan><tspan class="svg-tex" dy="2" font-size="9">ℓ</tspan></text>
+
+      <rect x="22" y="143" width="130" height="74" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="p-line1" class="ts" x="28" y="158">• 3图 224² + 14维 <tspan class="svg-tex">q</tspan><tspan class="svg-tex" dy="2" font-size="9">t</tspan></text>
+      <text id="p-line2" class="ts" x="28" y="175">• <tspan class="svg-tex">ℓ</tspan>="make espresso"</text>
+      <text id="p-line3" class="ts" x="28" y="192">• <tspan class="svg-tex">I</tspan><tspan class="svg-tex" dy="2" font-size="9">t</tspan><tspan dy="-2">=1 (含救场强制)</tspan></text>
+      <text id="p-line4" class="ts" x="28" y="209">• <tspan class="svg-tex">a</tspan><tspan dy="2" font-size="9">0</tspan><tspan dy="-2">=[+0.08, −0.12, …]</tspan></text>
+    </g>
+
+    <line class="arr" x1="162" y1="86" x2="180" y2="86" marker-end="url(#arrow)"/>
+    <circle id="pkt-12" cx="171" cy="86" r="3.2" fill="var(--c-blue)"/>
+
+    <!-- 2. 4B 大脑 VLM -->
+    <g id="box-2" class="c-gray">
+      <rect x="184" y="12" width="154" height="214" rx="10" stroke-width="1.6"/>
+      <!-- 大脑图标 -->
+      <g transform="translate(194,20) scale(0.88)">
+        <path d="M14 26 C8 26 5 21 6 16 C4 13 6 7 11 6 C14 2 21 3 23 7 C28 7 31 12 29 17 C31 22 27 26 21 26 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.6"/>
+        <path d="M17 6 C17 12 17 20 17 26 M10 13 C13 13 14 16 12 18 M24 12 C21 13 21 17 24 19" fill="none" stroke="var(--c-purple-stroke)" stroke-width="1.3"/>
+      </g>
+      <text class="th" x="272" y="31" text-anchor="middle">2. 4B 大脑 VLM</text>
+      <text class="ts" x="272" y="47" text-anchor="middle">Gemma 3 · 认知规划</text>
+
+      <!-- 因果序列条 -->
+      <rect x="193" y="56" width="136" height="62" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="261" y="70" text-anchor="middle">因果掩码严格排序：</text>
+      <text class="ts svg-tex" x="261" y="87" text-anchor="middle">[<tspan font-weight="600">o</tspan><tspan dy="2" font-size="9">t</tspan><tspan dy="-2">, ℓ] → ℓ̂ → I</tspan><tspan dy="2" font-size="9">t</tspan><tspan dy="-2"> → 动作</tspan></text>
+      <text class="ts" x="261" y="106" text-anchor="middle" fill="var(--c-purple)">I<tspan class="svg-tex" dy="2" font-size="9">t</tspan><tspan dy="-2"> 排在 ℓ̂ 后·只改动作不改规划</tspan></text>
+
+      <!-- 条件拨片框 -->
+      <rect x="193" y="124" width="136" height="44" rx="6" class="c-teal"/>
+      <text id="b2-lhat" class="ts" x="261" y="139" text-anchor="middle">ℓ̂ = "移杯到萃取口"</text>
+      <text id="b2-switch" class="ts" x="261" y="157" text-anchor="middle">"Advantage: positive"</text>
+
+      <rect x="193" y="174" width="136" height="44" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="261" y="191" text-anchor="middle">① 离散头算 FAST a<tspan class="svg-tex" dy="-3" font-size="9">ℓ</tspan></text>
+      <text class="ts" x="261" y="208" text-anchor="middle">② 导出只读 KV 缓存 <tspan class="svg-tex">h<tspan dy="2" font-size="9">t</tspan></tspan></text>
+    </g>
+
+    <!-- 大脑到小脑的前向与红叉 -->
+    <line class="arr" x1="338" y1="68" x2="378" y2="68" marker-end="url(#arrow)"/>
+    <text class="ts" x="358" y="58" text-anchor="middle">KV <tspan class="svg-tex">h<tspan dy="2" font-size="9">t</tspan></tspan></text>
+    <circle id="pkt-23" cx="358" cy="68" r="3.2" fill="var(--c-teal)"/>
+
+    <line class="arr" x1="380" y1="142" x2="342" y2="142" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <circle cx="360" cy="142" r="11" fill="var(--c-red-fill)" stroke="var(--c-red)" stroke-width="1.6"/>
+    <path d="M354 136 L366 148 M366 136 L354 148" stroke="var(--c-red)" stroke-width="2" fill="none"/>
+    <text class="ts" x="360" y="164" text-anchor="middle" fill="var(--c-red)">Stop-Grad</text>
+    <text class="ts" x="360" y="179" text-anchor="middle" fill="var(--c-red)">防噪洗脑</text>
+
+    <!-- 3. 860M 小脑专家 -->
+    <g id="box-3" class="c-teal">
+      <rect x="382" y="12" width="154" height="214" rx="10" stroke-width="1.6"/>
+      <!-- 小脑齿轮+波形图标 -->
+      <g transform="translate(390,19) scale(0.84)">
+        <circle cx="14" cy="14" r="9" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.6"/>
+        <circle cx="14" cy="14" r="3.5" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.4"/>
+        <path d="M14 2 L14 5 M14 23 L14 26 M2 14 L5 14 M23 14 L26 14 M6 6 L8 8 M20 20 L22 22 M22 6 L20 8 M8 20 L6 22" stroke="var(--c-teal-stroke)" stroke-width="1.6"/>
+      </g>
+      <text class="th" x="470" y="31" text-anchor="middle">3. 860M 小脑</text>
+      <text class="ts" x="470" y="47" text-anchor="middle">Flow Matching · 50 Hz</text>
+
+      <rect x="392" y="55" width="134" height="58" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <path d="M402 103 C424 68 450 62 478 82 C492 90 503 72 514 66" fill="none" stroke="var(--c-teal)" stroke-width="2"/>
+      <path d="M402 72 C432 95 466 105 514 91" fill="none" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <circle id="dot-fm" cx="456" cy="74" r="3.8" fill="var(--c-teal)"/>
+      <text class="ts svg-tex" x="459" y="106" text-anchor="middle">a<tspan dy="-3" font-size="9">η,ω</tspan><tspan dy="3"> = ηa + (1−η)ω</tspan></text>
+
+      <rect x="392" y="119" width="134" height="99" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="b3-l1" class="ts" x="398" y="135">取 <tspan class="svg-tex">η</tspan>=0.40, <tspan class="svg-tex">ω</tspan><tspan dy="2" font-size="9">0</tspan><tspan dy="-2">=+0.150</tspan></text>
+      <text id="b3-l2" class="ts" x="398" y="153">加噪 <tspan class="svg-tex">a</tspan><tspan dy="-3" font-size="9">0.4,ω</tspan><tspan dy="3"> = +0.122</tspan></text>
+      <text id="b3-l3" class="ts" x="398" y="171">真值速度 <tspan class="svg-tex">ω−a</tspan> = +0.070</text>
+      <text id="b3-l4" class="ts" x="398" y="189">小脑预测 <tspan class="svg-tex">f</tspan><tspan class="svg-tex" dy="2" font-size="9">θ</tspan><tspan dy="-2"> = +0.072</tspan></text>
+      <text class="ts" x="398" y="207" fill="var(--c-teal)">不读离散 token <tspan class="svg-tex">a</tspan><tspan class="svg-tex" dy="-3" font-size="9">ℓ</tspan></text>
+    </g>
+
+    <line class="arr" x1="536" y1="78" x2="554" y2="78" marker-end="url(#arrow)"/>
+    <text class="ts svg-tex" x="545" y="68" text-anchor="middle">f<tspan dy="2" font-size="9">θ</tspan></text>
+    <line class="arr" x1="556" y1="158" x2="538" y2="158" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <text class="ts svg-tex" x="547" y="174" text-anchor="middle">∇<tspan dy="2" font-size="9">θ</tspan></text>
+    <circle id="pkt-grad" cx="547" cy="158" r="3.2" fill="var(--c-coral)"/>
+
+    <!-- 4. Loss 模块 -->
+    <g id="box-4" class="c-coral">
+      <rect x="558" y="12" width="112" height="214" rx="10" stroke-width="1.6"/>
+      <text class="th" x="614" y="31" text-anchor="middle">4. 纯监督误差</text>
+      <text class="ts" x="614" y="47" text-anchor="middle">Eq.(3) &amp; Eq.(4)</text>
+
+      <rect x="565" y="56" width="98" height="72" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts svg-tex" x="614" y="72" text-anchor="middle">‖(ω−<tspan font-weight="600">a</tspan>) − f<tspan dy="2" font-size="9">θ</tspan><tspan dy="-2">‖</tspan><tspan dy="-4" font-size="9">2</tspan></text>
+      <text id="b4-calc" class="ts" x="614" y="91" text-anchor="middle">(0.070−0.072)²…</text>
+      <text id="b4-val" class="th svg-tex" x="614" y="114" text-anchor="middle">ℒ<tspan dy="2" font-size="9">FM</tspan><tspan dy="-2"> = 0.0412</tspan></text>
+
+      <rect x="565" y="134" width="98" height="84" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="ts" x="614" y="150" text-anchor="middle" fill="var(--c-red)">绝不乘以 <tspan class="svg-tex">A<tspan dy="2" font-size="9">t</tspan></tspan></text>
+      <text class="ts" x="614" y="168" text-anchor="middle">好坏样本等权</text>
+      <text class="ts" x="614" y="185" text-anchor="middle">另加离散项：</text>
+      <text class="ts svg-tex" x="614" y="203" text-anchor="middle">−log p<tspan dy="2" font-size="9">θ</tspan><tspan dy="-2">(a</tspan><tspan dy="-3" font-size="9">ℓ</tspan><tspan dy="3">|I</tspan><tspan dy="2" font-size="9">t</tspan><tspan dy="-2">,…)</tspan></text>
+    </g>
+
+    <!-- 中区：同一现场下 I=1 vs I=0 对照 + 为什么 30% 丢弃 & 梯度账本 -->
+    <rect x="12" y="240" width="658" height="196" rx="12" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="26" y="261">5. 为什么好坏样本要一起喂、30% 随机丢弃 <tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2"> 与三模块梯度账本？</tspan></text>
+
+    <!-- 左面板：对照轨迹 -->
+    <rect x="24" y="272" width="318" height="152" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text class="ts" x="183" y="289" text-anchor="middle">同一画面 <tspan class="svg-tex">o</tspan><tspan class="svg-tex" dy="2" font-size="9">t</tspan><tspan dy="-2">：不删坏样本 (对比 AWR 权重归零)</tspan></text>
+    <rect x="36" y="388" width="44" height="16" rx="3" class="c-gray"/>
+    <text class="ts" x="58" y="396" text-anchor="middle" dominant-baseline="central">取杯处</text>
+    <rect x="264" y="308" width="66" height="44" rx="6" class="c-gray"/>
+    <text class="ts" x="297" y="330" text-anchor="middle" dominant-baseline="central">咖啡机</text>
+    <rect x="282" y="352" width="22" height="8" rx="2" fill="var(--text-secondary)"/>
+
+    <path d="M 58 386 Q 176 296 292 362" fill="none" stroke="var(--c-green)" stroke-width="2.6"/>
+    <text class="ts" x="166" y="314" text-anchor="middle" fill="var(--c-green)"><tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2">=1: 快稳直达 (a=[+0.08,−0.12])</tspan></text>
+
+    <path d="M 58 390 C 110 416 158 360 212 396 C 244 412 272 372 292 374" fill="none" stroke="var(--c-red)" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text class="ts" x="176" y="413" text-anchor="middle" fill="var(--c-red)"><tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2">=0: 原地磨蹭归档 (a=[+0.01,+0.02])</tspan></text>
+    <g id="cup-mid" transform="translate(176,336)">
+      <polygon points="-7,6 7,6 5,-6 -5,-6" fill="var(--c-green)" stroke="var(--surface-1)" stroke-width="1.2"/>
+    </g>
+
+    <!-- 右面板：三模块梯度账本 + 30% 丢弃解释 -->
+    <rect x="352" y="272" width="306" height="152" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text class="ts" x="505" y="289" text-anchor="middle">反向传播梯度账本与 30% 无条件丢弃</text>
+
+    <g class="c-gray">
+      <rect x="362" y="298" width="286" height="26" rx="5"/>
+      <text class="ts" x="370" y="311" dominant-baseline="central">4B 大脑：<tspan class="svg-tex">∇<tspan dy="2" font-size="9">FM</tspan></tspan><tspan dy="-2">=0（红叉拦截）· 仅靠离散 </tspan><tspan class="svg-tex">ℓ̂, a<tspan dy="-3" font-size="9">ℓ</tspan></tspan><tspan dy="3"> 微调</tspan></text>
+    </g>
+    <g class="c-teal">
+      <rect x="362" y="330" width="286" height="26" rx="5"/>
+      <text class="ts" x="370" y="343" dominant-baseline="central">860M 小脑：<tspan class="svg-tex">∇<tspan dy="2" font-size="9">θ</tspan></tspan><tspan dy="-2"> 正常更新 · 隔离出 </tspan><tspan class="svg-tex">I</tspan><tspan>=1 / </tspan><tspan class="svg-tex">I</tspan><tspan>=0 / </tspan><tspan class="svg-tex">∅</tspan><tspan> 三分布</tspan></text>
+    </g>
+    <g class="c-amber">
+      <rect x="362" y="362" width="286" height="26" rx="5"/>
+      <text class="ts" x="370" y="375" dominant-baseline="central">670M 裁判 <tspan class="svg-tex">V</tspan>：第 4 步标完已冻结退场（不反传）</text>
+    </g>
+    <text class="ts" x="505" y="408" text-anchor="middle">30% 丢弃 <tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2"> ⇒ 学出平均策略 </tspan><tspan class="svg-tex">f<tspan dy="2" font-size="9">uncond</tspan></tspan><tspan dy="-2">，支撑推理 CFG</tspan></text>
+
+    <!-- 底区：第 6 步真机部署 + 多轮迭代闭环 -->
+    <rect x="12" y="450" width="658" height="186" rx="12" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="26" y="471">6. 真机部署（锁死 <tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2"> ≡ 1 · 裁判彻底退场）与下一轮防漂移自举闭环</tspan></text>
+
+    <!-- 左：部署与 CFG -->
+    <g class="c-green">
+      <rect x="24" y="484" width="318" height="138" rx="8"/>
+      <text class="th" x="36" y="504">第 6 步：真机 50 Hz 推理（约 10 步 ODE 去噪）</text>
+      <text class="ts" x="36" y="525">• 强制喂入 <tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2"> ≡ "Advantage: positive" (β=1 默认直采)</tspan></text>
+      <text class="ts" x="36" y="546">• 可选 CFG 锐化 (β&gt;1)：</text>
+      <text class="ts svg-tex" x="48" y="566">f<tspan dy="2" font-size="9">CFG</tspan><tspan dy="-2"> = f<tspan dy="2" font-size="9">uncond</tspan><tspan dy="-2"> + β · (f<tspan dy="2" font-size="9">pos</tspan><tspan dy="-2"> − f<tspan dy="2" font-size="9">uncond</tspan><tspan dy="-2">)</tspan></tspan></tspan></tspan></text>
+      <text class="ts" x="36" y="587">• 实测：调好门槛 <tspan class="svg-tex">ε<tspan dy="2" font-size="9">ℓ</tspan></tspan><tspan dy="-2"> (30% 分位) 配 β=1 最稳不激进</tspan></text>
+      <text class="ts" x="36" y="608">• 效果：吞吐量翻倍 (2×+)，失败率减半 (13h 连续咖啡)</text>
+    </g>
+
+    <line class="arr" x1="342" y1="552" x2="366" y2="552" marker-end="url(#arrow)"/>
+
+    <!-- 右：下一轮回预训练起点 -->
+    <g class="c-purple">
+      <rect x="370" y="484" width="288" height="138" rx="8"/>
+      <text class="th" x="382" y="504">下一轮迭代：为何回 (V<tspan class="svg-tex" dy="2" font-size="9">pre</tspan><tspan dy="-2">, π</tspan><tspan class="svg-tex" dy="2" font-size="9">pre</tspan><tspan dy="-2">) 重训？</tspan></text>
+      <text class="ts" x="382" y="525">1. 真机跑出新轨迹 + 人类接管纠错 → 并入池 <tspan class="svg-tex">𝒟<tspan dy="2" font-size="9">ℓ</tspan></tspan></text>
+      <text class="ts" x="382" y="546">2. 停机重训 670M 裁判 <tspan class="svg-tex">V<tspan dy="2" font-size="9">ℓ</tspan><tspan dy="-5" font-size="9">k</tspan></tspan><tspan dy="3">（从 </tspan><tspan class="svg-tex">V<tspan dy="2" font-size="9">pre</tspan></tspan><tspan dy="-2"> 微调，不接上一轮）</tspan></text>
+      <text class="ts" x="382" y="567">3. 重算全池优势 <tspan class="svg-tex">A<tspan dy="2" font-size="9">t</tspan></tspan><tspan dy="-2"> → 刷新全量样本的开关 </tspan><tspan class="svg-tex">I<tspan dy="2" font-size="9">t</tspan></tspan></text>
+      <text class="ts" x="382" y="588">4. 策略同样从通用预训练 <tspan class="svg-tex">π<tspan dy="2" font-size="9">pre</tspan></tspan><tspan dy="-2"> 重新微调到 </tspan><tspan class="svg-tex">π<tspan dy="2" font-size="9">ℓ</tspan><tspan dy="-5" font-size="9">k</tspan></tspan></text>
+      <text class="ts" x="382" y="608">★ 核心原因：防止多轮自举产生能力遗忘与分布漂移</text>
+    </g>
+  </svg>
+</div>
+
+<script>
+var scenario = "good";
+var step = 0;
+var autoPlay = false;
+var lastT = 0;
+
+var DATA = {
+  good: {
+    cap: 't=722 · A₇₂₂=+0.230 > ε_ℓ',
+    p3: '• I₇₂₂ = 1 (正优势/救场)',
+    p4: '• a₀ = [+0.080, −0.120]',
+    sw: '"Advantage: positive"',
+    b3_1: '取 η=0.40, ω₀=+0.150',
+    b3_2: '加噪 a⁰·⁴ = +0.122',
+    b3_3: '真值速度 ω−a = +0.070',
+    b3_4: '小脑预测 f_θ = +0.072',
+    b4_c: '(0.070−0.072)²…',
+    b4_v: 'ℒ_FM = 0.0412'
+  },
+  bad: {
+    cap: 't=510 · A₅₁₀=−0.130 ≤ ε_ℓ',
+    p3: '• I₅₁₀ = 0 (差样本对照)',
+    p4: '• a₀ = [+0.010, +0.020]',
+    sw: '"Advantage: negative"',
+    b3_1: '取 η=0.40, ω₀=+0.150',
+    b3_2: '加噪 a⁰·⁴ = +0.094',
+    b3_3: '真值速度 ω−a = +0.140',
+    b3_4: '小脑预测 f_θ = +0.138',
+    b4_c: '(0.140−0.138)²…',
+    b4_v: 'ℒ_FM = 0.0580'
+  },
+  drop: {
+    cap: '30% dropout · 剥离标签',
+    p3: '• I_t = ∅ (无条件训练)',
+    p4: '• a₀ = [+0.080, −0.120]',
+    sw: '(不输入 Advantage 文本)',
+    b3_1: '取 η=0.40, ω₀=+0.150',
+    b3_2: '加噪 a⁰·⁴ = +0.122',
+    b3_3: '学习混合平均速度场',
+    b3_4: '输出基准 f_uncond',
+    b4_c: 'Eq.(3) 第一项先验',
+    b4_v: 'ℒ_uncond = 0.0490'
+  },
+  cfg: {
+    cap: '第 6 步真机实采 · 50 Hz',
+    p3: '• 强制锁死 I_t ≡ 1',
+    p4: '• 从 ω~𝒩(0,I) 10步去噪',
+    sw: '"Advantage: positive" (恒1)',
+    b3_1: '并行算 f_pos 与 f_uncond',
+    b3_2: 'CFG: f_u + β(f_p−f_u)',
+    b3_3: '默认 β=1 稳健快稳输出',
+    b3_4: 'θ_exp 冻结 · 裁判退场',
+    b4_c: '推理无 Loss 计算',
+    b4_v: '吞吐 ×2+ · 失败减半'
+  }
+};
+
+function render() {
+  var d = DATA[scenario];
+  document.getElementById("pool-cap").textContent = d.cap;
+  document.getElementById("p-line3").textContent = d.p3;
+  document.getElementById("p-line4").textContent = d.p4;
+  document.getElementById("switch-txt") && (document.getElementById("switch-txt").textContent = d.sw);
+  document.getElementById("b2-switch").textContent = d.sw;
+  document.getElementById("b3-l1").textContent = d.b3_1;
+  document.getElementById("b3-l2").textContent = d.b3_2;
+  document.getElementById("b3-l3").textContent = d.b3_3;
+  document.getElementById("b3-l4").textContent = d.b3_4;
+  document.getElementById("b4-calc").textContent = d.b4_c;
+  document.getElementById("b4-val").textContent = d.b4_v;
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i === step);
+
+  var boxes = ["box-1", "box-2", "box-3", "box-4"];
+  var mapActive = [
+    ["box-1"],
+    ["box-2"],
+    ["box-3"],
+    ["box-4"],
+    ["box-2", "box-3", "box-4"],
+    ["box-1", "box-2", "box-3", "box-4"]
+  ];
+  for (var j = 0; j < boxes.length; j++) {
+    var el = document.getElementById(boxes[j]);
+    el.classList.toggle("dim", mapActive[step].indexOf(boxes[j]) === -1);
+  }
+
+  document.getElementById("sc-good").classList.toggle("primary", scenario === "good");
+  document.getElementById("sc-bad").classList.toggle("primary", scenario === "bad");
+  document.getElementById("sc-drop").classList.toggle("primary", scenario === "drop");
+  document.getElementById("sc-cfg").classList.toggle("primary", scenario === "cfg");
+}
+
+function quad(t, p0, p1, p2) {
+  var u = 1 - t;
+  return { x: u*u*p0.x + 2*u*t*p1.x + t*t*p2.x, y: u*u*p0.y + 2*u*t*p1.y + t*t*p2.y };
+}
+function cubic(t, p0, p1, p2, p3) {
+  var u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+  };
+}
+
+function tick(ts) {
+  if (autoPlay) {
+    if (!lastT) lastT = ts;
+    if (ts - lastT > 2500) { step = (step + 1) % 6; lastT = ts; render(); }
+  }
+  var p = (ts % 2200) / 2200;
+
+  var sPt = scenario === "bad"
+    ? cubic(p, {x:38,y:104}, {x:60,y:122}, {x:86,y:92}, {x:132,y:106})
+    : quad(p, {x:38,y:98}, {x:84,y:62}, {x:132,y:97});
+  var ds = document.getElementById("dot-scene");
+  ds.setAttribute("cx", sPt.x.toFixed(1));
+  ds.setAttribute("cy", sPt.y.toFixed(1));
+  ds.setAttribute("fill", scenario === "bad" ? "var(--c-red)" : (scenario === "drop" ? "var(--c-amber)" : "var(--c-green)"));
+
+  var cPt;
+  var cupPoly = document.querySelector("#cup-mid polygon");
+  if (scenario === "bad") {
+    cPt = p < 0.55
+      ? cubic(p/0.55, {x:58,y:390}, {x:110,y:416}, {x:158,y:360}, {x:212,y:396})
+      : quad((p-0.55)/0.45, {x:212,y:396}, {x:244,y:412}, {x:292,y:374});
+    cupPoly.setAttribute("fill", "var(--c-red)");
+  } else {
+    cPt = quad(p, {x:58,y:386}, {x:176,y:296}, {x:292,y:362});
+    cupPoly.setAttribute("fill", scenario === "drop" ? "var(--c-amber)" : "var(--c-green)");
+  }
+  document.getElementById("cup-mid").setAttribute("transform", "translate(" + cPt.x.toFixed(1) + "," + cPt.y.toFixed(1) + ")");
+
+  var fmPt = quad(p, {x:402,y:103}, {x:450,y:58}, {x:514,y:66});
+  document.getElementById("dot-fm").setAttribute("cx", fmPt.x.toFixed(1));
+  document.getElementById("dot-fm").setAttribute("cy", fmPt.y.toFixed(1));
+
+  document.getElementById("pkt-12").setAttribute("cx", (163 + p * 16).toFixed(1));
+  document.getElementById("pkt-23").setAttribute("cx", (340 + p * 36).toFixed(1));
+  document.getElementById("pkt-grad").setAttribute("cx", (555 - p * 16).toFixed(1));
+
+  requestAnimationFrame(tick);
+}
+
+var playBtn = document.getElementById("play-btn");
+playBtn.onclick = function () { autoPlay = !autoPlay; lastT = 0; playBtn.textContent = autoPlay ? "暂停播放" : "自动播放 6 步"; };
+document.getElementById("prev-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = (step + 5) % 6; render(); };
+document.getElementById("next-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = (step + 1) % 6; render(); };
+var tabEls = document.querySelectorAll(".tab");
+for (var k = 0; k < tabEls.length; k++) {
+  tabEls[k].onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = Number(this.getAttribute("data-s")); render(); };
+}
+document.getElementById("sc-good").onclick = function () { scenario = "good"; render(); };
+document.getElementById("sc-bad").onclick = function () { scenario = "bad"; render(); };
+document.getElementById("sc-drop").onclick = function () { scenario = "drop"; render(); };
+document.getElementById("sc-cfg").onclick = function () { scenario = "cfg"; step = 5; render(); };
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -5,9 +5,10 @@
 | 侧栏显示名 | `user-id` | 平台姓名 | 平台侧已导入 / 未导入会话 |
 |---|---|---|---|
 | Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 6 / 0 |
-| Wang | `wang-mengran` | Mengran Wang（王梦然） | 3 / 0 |
+| Meng | `wang-mengran` | Mengran Wang（王梦然） | 3 / 0 |
 | Fan | `peiyuan-fan` | Peiyuan Fan | 1 / 7 |
 | Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 1 / 0 |
+| Wang | `siyue-wang` | Siyue Wang | 1 / 0 |
 
 > 账号的学号与密码不在此公开仓库中记录。
 

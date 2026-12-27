@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step5_concrete_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第五步条件流匹配重训与梯度阻断的完整数值交互演练</h2>
+<style>
+  .wrap{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans)}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .btn-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .tab{padding:7px 6px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;text-align:center;cursor:pointer;line-height:1.25}
+  .tab.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  .pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media(max-width:620px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .node-card{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);padding:9px;display:flex;flex-direction:column;gap:5px;transition:transform .2s,opacity .2s}
+  .node-card.dim{opacity:.48}
+  .node-card.hi{border-width:2px}
+  .n-title{font-size:12px;font-weight:500;margin:0}
+  .n-sub{font-size:11px;color:var(--text-secondary);margin:0;line-height:1.35}
+  .mono{font-family:var(--font-mono);font-size:11px;background:var(--surface-2);padding:4px 6px;border-radius:6px;word-break:break-all;line-height:1.35}
+  .io-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  @media(max-width:620px){.io-grid{grid-template-columns:1fr}}
+  .io-box{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:10px}
+  .io-hd{font-size:12px;font-weight:500;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+  .tag{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:500}
+  .kv{font-size:12px;line-height:1.5;margin:0;color:var(--text-primary)}
+  .grad-bar{display:flex;flex-wrap:wrap;gap:8px}
+  .grad-pill{flex:1 1 180px;border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:12px}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="btn-row">
+      <button id="play-btn" class="primary">自动播放 5 步</button>
+      <button id="prev-btn">上一步</button>
+      <button id="next-btn">下一步</button>
+    </div>
+    <div class="btn-row">
+      <button id="sc-good" class="primary">好样本 (I=1)</button>
+      <button id="sc-bad">差样本 (I=0)</button>
+      <button id="sc-uncond">30% 丢弃 (无条件)</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-s="0">1. 样本四元组</button>
+    <button class="tab" data-s="1">2. 4B 大脑前向</button>
+    <button class="tab" data-s="2">3. 860M 流匹配</button>
+    <button class="tab" data-s="3">4. Loss 算误差</button>
+    <button class="tab" data-s="4">5. 梯度分账更新</button>
+  </div>
+
+  <div class="pipe">
+    <div class="node-card c-blue hi" id="n0">
+      <p class="n-title">① 离线样本池</p>
+      <p class="n-sub" id="n0-sub">抽出第 722 帧四元组</p>
+      <div class="mono" id="n0-val">o_722 + l + I=1 + a_722:772</div>
+    </div>
+    <div class="node-card c-gray" id="n1">
+      <p class="n-title">② 4B 大脑 VLM</p>
+      <p class="n-sub" id="n1-sub">规划子任务 + 写 KV 缓存</p>
+      <div class="mono" id="n1-val">l_hat: "移杯到萃取口"</div>
+    </div>
+    <div class="node-card c-teal" id="n2">
+      <p class="n-title">③ 860M 小脑专家</p>
+      <p class="n-sub" id="n2-sub">50Hz 流匹配去噪 η=0.40</p>
+      <div class="mono" id="n2-val">f_theta = [-0.148, +0.392, ...]</div>
+    </div>
+    <div class="node-card c-coral" id="n3">
+      <p class="n-title">④ Loss 与梯度</p>
+      <p class="n-sub" id="n3-sub">不乘 A_t，等权算均方误差</p>
+      <div class="mono" id="n3-val">L_FM = 0.0412 (仅更新 θ_exp)</div>
+    </div>
+  </div>
+
+  <div class="io-grid">
+    <div class="io-box">
+      <p class="io-hd"><span class="tag c-blue">输入 Input</span><span id="in-title">四元组切片</span></p>
+      <p class="kv" id="in-body">画面 o_722（3张224×224图+14维关节 [0.18, -0.62, ..., 0.90]）；指令 "make espresso"；第4步贴上的标签 "Advantage: positive" (I=1)；真实未来50步轨迹块 a_722:772（如左肩+0.08 rad、右腕直移）。</p>
+    </div>
+    <div class="io-box">
+      <p class="io-hd"><span class="tag c-teal">中间过程 Process</span><span id="pr-title">拼装条件并对齐标签</span></p>
+      <p class="kv" id="pr-body">真机停机，所有数据（人类示范+自主试错+人工救场）混在一个池子里随机抽样。此处抽到的是 A=+0.23 > 0.02 的快稳动作样本，系统直接把文本标签 "Advantage: positive" 挂在子任务规划之后。</p>
+    </div>
+    <div class="io-box">
+      <p class="io-hd"><span class="tag c-purple">输出 Output</span><span id="out-title">送入双路模型</span></p>
+      <p class="kv" id="out-body">产生两条并行原料：(1) 语义上下文送给 4B 大脑做自回归；(2) 真实动作块 a_722:772 (50×14维) 送给第3步用来加噪构造流匹配监督真值。</p>
+    </div>
+  </div>
+
+  <div class="grad-bar">
+    <div class="grad-pill c-gray" id="g-vlm">4B 大脑 VLM：待命（本步不更新动作梯度）</div>
+    <div class="grad-pill c-teal" id="g-exp">860M 小脑专家：待命（将在第 5 步更新 θ_exp）</div>
+    <div class="grad-pill c-amber" id="g-vf">670M 裁判 V：已冻结退场（仅第 4 步打标签用）</div>
+  </div>
+</div>
+
+<script>
+var scenario = "good";
+var step = 0;
+var timer = null;
+
+var DATA = {
+  good: {
+    label: 'I=1 ("Advantage: positive")',
+    n0s: "抽出好样本第 722 帧 (A=+0.23)",
+    n0v: "I=1 | a[0]=[+0.08, -0.12, 0.90]",
+    n1s: "先输出 l_hat，再接条件 I=1",
+    n1v: 'l_hat="移杯到萃取口" + I=1',
+    n2s: "读取 KV 缓存，预测快稳速度场",
+    n2v: "f_theta[0]=[+0.072, -0.340, ...]",
+    n3s: "等权算流匹配误差 (不乘 A=+0.23)",
+    n3v: "L_FM = 0.0412 | 仅更新 860M",
+    steps: [
+      {
+        inT: "四元组数据切片",
+        inB: '画面 o_722（3视角224×224图 + 14维关节 [0.18,-0.62,…,0.90]）；指令 "make espresso"；第4步贴上的条件串 "Advantage: positive" (I=1)；真值动作块 a_722:772（50步×14维，例第1步增量 [+0.08,-0.12,…,0]）。',
+        prT: "混池采样 + 保留双标签",
+        prB: "真机停机，在离线数据池随机抽样。该片段在第4步算得 A=+0.23 > 0.02（或属于人类救场），故带上 I=1 标签；与传统 AWR 把差样本权重压成 0 不同，这里好坏样本等权进批。",
+        outT: "分发至大脑与加噪器",
+        outB: "输出 (o_722, l, I=1) 送入第2步 4B 大脑；同时把真值动作矩阵 a_722:772 (50×14) 留给第3步加噪使用。",
+        gV: "4B 大脑 VLM：等待接收画面与指令",
+        gE: "860M 小脑专家：等待接收 KV 缓存与带噪动作",
+        gF: "670M 裁判 V：第 4 步已标完 I=1，本阶段完全冻结不参与"
+      },
+      {
+        inT: "图像 + 关节 + 指令 + 标签",
+        inB: '把 3 张图切成 patch，拼上状态 q_722 与任务指令 "make espresso"，送入 4B Gemma 3 主干。',
+        prT: "先规划 l_hat，再插条件拨片 I=1",
+        prB: '注意序列位置：模型先自回归预测子任务 l_hat="移杯到萃取口"，然后才把 "Advantage: positive" 拼在 l_hat 后面。这样设计确保条件拨片只调节后续动作分布，不会反过来篡改高层任务规划。',
+        outT: "冻结的 KV 缓存 + FAST 离散动作",
+        outB: "输出 4B 大脑各层的 Key/Value 注意力激活缓存 h_722（含视觉+子任务+I=1标记）；同时大模型头另行预测离散 FAST 动作 token 的交叉熵损失 -log p_theta(a^l | I=1, o, l, l_hat)。",
+        gV: "4B 大脑 VLM：仅前向计算激活 h_722（含离散 token 监督）",
+        gE: "860M 小脑专家：准备读取 h_722 的 KV 缓存",
+        gF: "670M 裁判 V：不参与前向"
+      },
+      {
+        inT: "带噪动作 a^(0.4,ω) + KV 缓存",
+        inB: "随机采样 η=0.40 与高斯噪声 ω=[+0.15, -0.45, …]；按插值公式 a^(η,ω) = 0.40·a + 0.60·ω 生成带噪动作（第0维=0.4×0.08+0.6×0.15=+0.122）；再跨层 Attend 到大脑 KV 缓存中的 I=1 条件。",
+        prT: "速度场预测（50Hz 运动皮层）",
+        prB: '860M 流匹配专家看着带噪动作 a^(0.4,ω) 和大脑给出的“当前环境 + 要移杯 + 要求正优势 I=1”上下文，预测应当往哪个方向去噪才能复现快稳的真值动作：目标速度 v_target = ω - a = [0.15-0.08, -0.45-(-0.12), …] = [+0.070, -0.330, …]。',
+        outT: "预测速度场向量 f_theta (50×14)",
+        outB: "专家吐出速度场 f_theta = [+0.072, -0.340, …]，与目标速度 [+0.070, -0.330, …] 非常接近，准备送入第4步算误差。",
+        gV: "4B 大脑 VLM：提供只读 KV 缓存",
+        gE: "860M 小脑专家：前向产出速度场 f_theta",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "目标速度 (ω - a) 与预测速度 f_theta",
+        inB: "目标速度 [+0.070, -0.330, …]，模型预测 [+0.072, -0.340, …]，时间权重 α_η=1.0。",
+        prT: "纯流匹配 MSE（绝不乘以 A=+0.23）",
+        prB: "计算逐元素平方误差：(0.070-0.072)^2 + (-0.330+0.340)^2 + …，求平均得 L_FM = 0.0412。重点：公式里没有出现优势值 A=+0.23！A 的使命在第4步贴完 I=1 后就结束了，这里就是纯监督学习，数值极其稳定。",
+        outT: "总损失标量 L = L_discrete + L_FM",
+        outB: "产出清晰稳定的去噪梯度 ∂L_FM/∂f_theta，指示 θ_exp 把在 I=1 条件下的动作轨线再收紧一点。",
+        gV: "4B 大脑 VLM：尚未收到反向传播",
+        gE: "860M 小脑专家：准备接收 ∇_θ L_FM",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "连续专家梯度 ∇_θ L_FM",
+        inB: "第4步传回的连续流匹配损失梯度（L_FM = 0.0412）。",
+        prT: "红叉 Knowledge Insulation 梯度拦截",
+        prB: "反向传播沿箭头刚走出 860M 小脑专家，准备穿回 4B 大脑 KV 缓存时，被 Stop-Gradient 红叉彻底截断！原因：早期动作专家带噪梯度很脏，直接反传会洗坏 Gemma 3 的图文理解与子任务推理能力。",
+        outT: "仅更新 θ_exp (860M 参数)",
+        outB: "θ_exp 按梯度微调，记住“在杯子还没对齐 + I=1 时，走这条快稳轨迹”。大脑 4B 不受流匹配噪声污染，仅由离散任务 token 温和协同。",
+        gV: "4B 大脑 VLM：∇_FM = 0（红叉阻断，语义完好保留）",
+        gE: "860M 小脑专家：∇_θ 正常更新（专注精进 50Hz 动作）",
+        gF: "670M 裁判 V：全程冻结未动"
+      }
+    ]
+  },
+  bad: {
+    label: 'I=0 ("Advantage: negative")',
+    n0s: "抽出差样本第 510 帧 (A=-0.13)",
+    n0v: "I=0 | a[0]=[+0.01, +0.02, 0.90]",
+    n1s: "同场景画面，条件拨片换为 I=0",
+    n1v: 'l_hat="移杯到萃取口" + I=0',
+    n2s: "在 I=0 下拟合磨蹭/晃洒动作",
+    n2v: "f_theta[0]=[+0.140, -0.460, ...]",
+    n3s: "同样等权算误差！不丢掉坏样本",
+    n3v: "L_FM = 0.0580 | 拉开 I=1 与 I=0 边界",
+    steps: [
+      {
+        inT: "差样本四元组切片",
+        inB: '画面 o_510（机械臂悬停犹豫、杯口偏移）；指令 "make espresso"；第4步贴上的条件串 "Advantage: negative" (I=0)；真值动作块 a_510:560（原地磨蹭抖动 [+0.01,+0.02,…,0]）。',
+        prT: "为什么不直接删掉差样本？",
+        prB: "如果只留好样本（像 filtered BC 或 AWR），小脑只知道好动作长啥样，却不知道哪些动作属于“磨蹭/失误”。保留差样本并贴上 I=0，就是为了在相同画面 o 下，显式画出好动作与坏动作的对比边界。",
+        outT: "带着 I=0 标签进网络",
+        outB: "将 (o_510, l, I=0) 送入第2步，将磨蹭轨迹 a_510:560 留给第3步构造目标速度。",
+        gV: "4B 大脑 VLM：等待接收画面与 I=0",
+        gE: "860M 小脑专家：准备学习 I=0 对应的反面模式",
+        gF: "670M 裁判 V：第 4 步已标完 I=0，本阶段冻结"
+      },
+      {
+        inT: "相同现场 + 条件拨片 I=0",
+        inB: '输入第 510 帧画面、任务指令，并在子任务 l_hat="移杯到萃取口" 之后拼接 "Advantage: negative"。',
+        prT: "大脑规划不变，仅动作开关拨向 0",
+        prB: '4B 大脑依然正确识别出子任务是“移杯到萃取口”，并不会因为 I=0 就糊涂；但 KV 缓存里多了一个明确的文本锚点 "negative"，告诉小脑当前样本处于负优势模式。',
+        outT: "带有 I=0 标记的 KV 缓存",
+        outB: "输出 h_510 给 860M 专家读取。",
+        gV: "4B 大脑 VLM：前向产出 KV 缓存（规划语义不受 I=0 干扰）",
+        gE: "860M 小脑专家：读取 I=0 条件开关",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "带噪动作 + I=0 条件上下文",
+        inB: "采样 η=0.40 与 ω=[+0.15, -0.45, …]，对磨蹭动作 a[0]=+0.01 加噪得 a^(η,ω)=0.4×0.01+0.6×0.15=+0.094。",
+        prT: "学会“I=0 就对应这种磨蹭轨迹”",
+        prB: "目标速度 ω - a = [+0.140, -0.470, …]。模型在 I=0 的条件下预测出 f_theta = [+0.138, -0.460, …]，故意把“磨蹭和抓偏”的分布全收纳进 I=0 桶里，避免污染 I=1 桶。",
+        outT: "预测速度场 f_theta (针对 I=0)",
+        outB: "输出 f_theta，准备与磨蹭目标速度计算 MSE。",
+        gV: "4B 大脑 VLM：KV 缓存只读",
+        gE: "860M 小脑专家：拟合 I=0 下的速度场",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "目标速度 (ω - a_bad) 与 f_theta",
+        inB: "差样本与好样本一样，损失权重完全相等（不会乘以负数或 0）。",
+        prT: "等权监督把坏动作“隔离归档”",
+        prB: "算出 L_FM = 0.0580。因为坏动作都由 I=0 分支接管并拟合，训练时梯度稳定；而且一旦部署时我们把开关锁死为 I=1（甚至配合 CFG 远离 I=0），小脑就会主动避开这些磨蹭动作。",
+        outT: "干净的对比学习梯度",
+        outB: "把 ∇_θ L_FM 传给 860M 专家，强化 I=1 与 I=0 两个条件分支之间的动作区分度。",
+        gV: "4B 大脑 VLM：准备拦截梯度",
+        gE: "860M 小脑专家：准备更新 θ_exp",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "差样本流匹配梯度",
+        inB: "来自 I=0 分支的 ∇_θ L_FM。",
+        prT: "同样被红叉挡在 4B 大脑门外",
+        prB: "Stop-Gradient 阻断流匹配梯度进入 Gemma 3 大脑，防止坏样本的动作噪声破坏视觉-语言对齐；只有 860M 小脑专家更新参数，清晰记住“I=0 是磨蹭、I=1 是快稳”。",
+        outT: "完成好坏双分支隔离更新",
+        outB: "真机部署阶段（第6步）彻底撤掉裁判，输入锁死 I=1，就能只采样到快稳动作。",
+        gV: "4B 大脑 VLM：∇_FM = 0（红叉阻断，不受差样本噪声影响）",
+        gE: "860M 小脑专家：∇_θ 正常更新（拉开 I=1 vs I=0 动作差距）",
+        gF: "670M 裁判 V：全程冻结未动"
+      }
+    ]
+  },
+  uncond: {
+    label: "无条件分支 (丢弃 I_t)",
+    n0s: "以约 30% 概率丢弃 I_t 标签",
+    n0v: "I_t = ∅ (空缺) | 仅保留 (o, l, a)",
+    n1s: "大脑不拼 Advantage 文本",
+    n1v: 'l_hat="移杯到萃取口" (无拨片)',
+    n2s: "学习混合平均策略 π_ref(a|o,l)",
+    n2v: "f_uncond = 平均参考速度场",
+    n3s: "算出无条件基础动作梯度",
+    n3v: "L_uncond = 0.0490 | 支撑 CFG",
+    steps: [
+      {
+        inT: "丢弃标签的无条件样本",
+        inB: "训练采样时触发随机 dropout（约 30% 概率），把原本贴好的 I=1 或 I=0 字符串直接删掉，只留 (o_722, l, a_722:772)。",
+        prT: "为什么要故意丢掉 30% 标签？",
+        prB: "来自论文 Eq.(2) 和 Eq.(3)：RECAP 要让同一个网络同时学会“总平均策略 π_ref(a|o,l)”和“条件策略 π_ref(a|I,o,l)”。有了无条件分支，推理时才能做 Classifier-Free Guidance (CFG)！",
+        outT: "无条件三元组 (o, l, a)",
+        outB: "不带任何 Advantage 文本送入第2步。",
+        gV: "4B 大脑 VLM：准备无条件前向",
+        gE: "860M 小脑专家：准备拟合参考行为 π_ref",
+        gF: "670M 裁判 V：已冻结退场"
+      },
+      {
+        inT: "仅图像 + 关节 + 指令",
+        inB: '只输入画面 o_722、关节状态与任务指令 "make espresso"，序列中不出现任何 Advantage token。',
+        prT: "退化为标准 π_0.6 模仿前向",
+        prB: "4B 大脑像普通的 π_0.6 一样看懂场景并输出子任务 l_hat，只是 KV 缓存里没有正/负优势开关。",
+        outT: "无条件 KV 缓存 h_uncond",
+        outB: "传给 860M 专家。",
+        gV: "4B 大脑 VLM：产出无条件上下文",
+        gE: "860M 小脑专家：准备预测平均速度场",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "带噪动作 + 无条件 KV 缓存",
+        inB: "给定 η=0.40 的带噪动作，但此时专家看不到当前动作是好还是坏。",
+        prT: "同时兜底“好动作与坏动作的平均分布”",
+        prB: "专家输出的 f_uncond 本质上代表了整个离线混合数据集（含人类+旧策略+救场）的平均速度场方向 π_ref(a|o,l)。",
+        outT: "无条件速度场 f_uncond",
+        outB: "传往第4步算误差；未来真机推理开 CFG (β>1) 时，会用 f_uncond + β·(f_pos - f_uncond) 把动作进一步推离平庸平均值！",
+        gV: "4B 大脑 VLM：KV 缓存只读",
+        gE: "860M 小脑专家：输出平均速度场 f_uncond",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "目标速度与无条件预测 f_uncond",
+        inB: "对比目标速度 ω - a 与 f_uncond。",
+        prT: "与条件分支共享权重、联合优化",
+        prB: "对应论文 Eq.(3) 第一项 -log π_θ(a|o,l)，算出无条件流匹配损失 L_uncond = 0.0490，保证无条件分支不被遗忘。",
+        outT: "无条件梯度 ∇_θ L_uncond",
+        outB: "送往第5步更新小脑专家。",
+        gV: "4B 大脑 VLM：准备拦截梯度",
+        gE: "860M 小脑专家：准备更新无条件基线能力",
+        gF: "670M 裁判 V：不参与"
+      },
+      {
+        inT: "无条件分支梯度",
+        inB: "∇_θ L_uncond。",
+        prT: "红叉照样阻断流匹配梯度",
+        prB: "同样经过 Knowledge Insulation 红叉阻断，只更新 860M 专家参数 θ_exp。于是同一个 860M 网络既懂“平均怎么动 (∅)”，又懂“往高优势怎么动 (I=1)”，部署时直接生效。",
+        outT: "支持 β=1 直采或 β>1 CFG 锐化",
+        outB: "默认直接锁死 I=1 (β=1) 即可；若任务需要更果断动作，可调 CFG 放大系数 β>1（过高会变激进）。",
+        gV: "4B 大脑 VLM：∇_FM = 0（红叉阻断）",
+        gE: "860M 小脑专家：∇_θ 正常更新（同步校准 CFG 基准）",
+        gF: "670M 裁判 V：全程冻结"
+      }
+    ]
+  }
+};
+
+function render() {
+  var d = DATA[scenario];
+  var s = d.steps[step];
+  document.getElementById("n0-sub").textContent = d.n0s;
+  document.getElementById("n0-val").textContent = d.n0v;
+  document.getElementById("n1-sub").textContent = d.n1s;
+  document.getElementById("n1-val").textContent = d.n1v;
+  document.getElementById("n2-sub").textContent = d.n2s;
+  document.getElementById("n2-val").textContent = d.n2v;
+  document.getElementById("n3-sub").textContent = d.n3s;
+  document.getElementById("n3-val").textContent = d.n3v;
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i === step);
+
+  var mapNode = [0, 1, 2, 3, 2];
+  for (var j = 0; j < 4; j++) {
+    var el = document.getElementById("n" + j);
+    var active = (step === 4 && (j === 1 || j === 2)) || (step < 4 && mapNode[step] === j);
+    el.classList.toggle("hi", active);
+    el.classList.toggle("dim", !active);
+  }
+
+  document.getElementById("in-title").textContent = s.inT;
+  document.getElementById("in-body").textContent = s.inB;
+  document.getElementById("pr-title").textContent = s.prT;
+  document.getElementById("pr-body").textContent = s.prB;
+  document.getElementById("out-title").textContent = s.outT;
+  document.getElementById("out-body").textContent = s.outB;
+
+  document.getElementById("g-vlm").textContent = s.gV;
+  document.getElementById("g-exp").textContent = s.gE;
+  document.getElementById("g-vf").textContent = s.gF;
+
+  document.getElementById("sc-good").classList.toggle("primary", scenario === "good");
+  document.getElementById("sc-bad").classList.toggle("primary", scenario === "bad");
+  document.getElementById("sc-uncond").classList.toggle("primary", scenario === "uncond");
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("play-btn").textContent = "自动播放 5 步";
+}
+
+document.getElementById("play-btn").onclick = function () {
+  if (timer) { stopPlay(); return; }
+  document.getElementById("play-btn").textContent = "暂停播放";
+  timer = setInterval(function () {
+    step = (step + 1) % 5;
+    render();
+  }, 2200);
+};
+document.getElementById("prev-btn").onclick = function () { stopPlay(); step = (step + 4) % 5; render(); };
+document.getElementById("next-btn").onclick = function () { stopPlay(); step = (step + 1) % 5; render(); };
+
+var tabEls = document.querySelectorAll(".tab");
+for (var k = 0; k < tabEls.length; k++) {
+  tabEls[k].onclick = function () { stopPlay(); step = Number(this.getAttribute("data-s")); render(); };
+}
+document.getElementById("sc-good").onclick = function () { scenario = "good"; render(); };
+document.getElementById("sc-bad").onclick = function () { scenario = "bad"; render(); };
+document.getElementById("sc-uncond").onclick = function () { scenario = "uncond"; render(); };
+
+render();
+</script>
+</body>
+</html>
