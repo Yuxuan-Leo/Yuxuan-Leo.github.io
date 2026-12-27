@@ -1318,6 +1318,7 @@
 
   /* ---------- composer: continue asking with DeepSeek (key/settings stay in this browser) ---------- */
   var DS_KEY = 'chat-archive-deepseek-key';
+  var DEFAULT_API_KEY = 'REDACTED_API_KEY';
   var DS_MODEL = 'chat-archive-deepseek-model';
   var DS_EFFORT = 'chat-archive-deepseek-effort';
   var DS_PROVIDER = 'deepseek';
@@ -1337,7 +1338,7 @@
 
   function lsGet(k, fallback) { try { return localStorage.getItem(k) || fallback || ''; } catch (e) { return fallback || ''; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode */ } }
-  function getApiKey() { return lsGet(DS_KEY, ''); }
+  function getApiKey() { return lsGet(DS_KEY, '') || DEFAULT_API_KEY; }
   function setApiKey(v) { lsSet(DS_KEY, v); }
   function getModel() { var v = lsGet(DS_MODEL, 'deepseek-flash'); return MODEL_INFO[v] ? v : 'deepseek-flash'; }
   function setModel(v) { if (MODEL_INFO[v]) { lsSet(DS_MODEL, v); syncComposerOpts(); } }
