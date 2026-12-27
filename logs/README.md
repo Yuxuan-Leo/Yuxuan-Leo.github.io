@@ -18,6 +18,11 @@
 - `5问题/BB课件下载/` · bb1 + bb2 的 Blackboard 课件下载日志
   · 附件清单（含 MD5 与线上复核），逐课 markdown + 同步历史；bb2 为王梦然账号，仅下载查看
 
+
+- `pi0.6/2026-12-27/` · slug `pi06-study-memory`
+  · π*0.6（RECAP）学习记忆档案、6 份团队存档核对纠偏与 5 模块跨模型解读 Prompt 包（含脱敏会话摘要 zstd）
+  · 详见 [handoff_pi06-study-memory_2026-12-27.md](pi0.6/2026-12-27/handoff_pi06-study-memory_2026-12-27.md)
+
 解压：
 ```bash
 zstd -d session_5wenti-site-lecture-notes_2026-12-12.v4.jsonl.zstd -o session.jsonl
