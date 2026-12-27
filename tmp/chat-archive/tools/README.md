@@ -1,5 +1,16 @@
 # 会话存档工具
 
+## 用户 id 与显示名对照（公开信息）
+
+| 侧栏显示名 | `user-id` | 平台姓名 | 平台侧已导入 / 未导入会话 |
+|---|---|---|---|
+| Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 6 / 0 |
+| Wang | `wang-mengran` | Mengran Wang（王梦然） | 3 / 0 |
+| Fan | `peiyuan-fan` | Peiyuan Fan | 1 / 7 |
+| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 1 / 0 |
+
+> 账号的学号与密码不在此公开仓库中记录。
+
 ## 时间戳约定（供后续读取/更新记录）
 
 所有时间都是北京时间（UTC+8），机器可读格式为 ISO 8601（`2026-12-25T09:32:12+08:00`），
