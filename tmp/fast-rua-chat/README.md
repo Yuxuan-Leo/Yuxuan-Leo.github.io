@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`56ab93ec-a9a0-4211-8109-3a55570ecd32`
-- 导出时间：2026-12-27 22:10（北京时间）
-- 规模：1 轮提问、1 次回答、6 个交互图、0 个附件
+- 导出时间：2026-12-27 22:23（北京时间）
+- 规模：3 轮提问、3 次回答、16 个交互图、0 个附件
 - 使用过的模型：gemini-4-hydrogen
 
 ## 文件
@@ -26,6 +26,16 @@
 | `04_fast_rua_fig4_performance.html` | fast_rua_fig4_performance | gemini-4-hydrogen |
 | `05_fast_rua_fig5_rl_efficiency.html` | fast_rua_fig5_rl_efficiency | gemini-4-hydrogen |
 | `06_fast_rua_fig6_real_robot.html` | fast_rua_fig6_real_robot | gemini-4-hydrogen |
+| `07_fast_rua_fig5_charts.html` | fast_rua_fig5_charts | gemini-4-hydrogen |
+| `08_fast_rua_fig1_charts.html` | fast_rua_fig1_charts | gemini-4-hydrogen |
+| `09_fast_rua_fig2_faithful.html` | fast_rua_fig2_faithful | gemini-4-hydrogen |
+| `10_fast_rua_fig4_charts.html` | fast_rua_fig4_charts | gemini-4-hydrogen |
+| `11_fast_rua_fig1_top_faithful.html` | fast_rua_fig1_top_faithful | gemini-4-hydrogen |
+| `12_fast_rua_fig3_faithful.html` | fast_rua_fig3_faithful | gemini-4-hydrogen |
+| `13_fast_rua_fig6_faithful.html` | fast_rua_fig6_faithful | gemini-4-hydrogen |
+| `14_fast_rua_fig3_3d.html` | fast_rua_fig3_3d | gemini-4-hydrogen |
+| `15_fast_rua_fig1_3d.html` | fast_rua_fig1_3d | gemini-4-hydrogen |
+| `16_fast_rua_fig6_3d.html` | fast_rua_fig6_3d | gemini-4-hydrogen |
 
 ## 查看方式
 
