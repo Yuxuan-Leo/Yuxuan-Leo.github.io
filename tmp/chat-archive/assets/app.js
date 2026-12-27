@@ -946,31 +946,42 @@
       total += (u.conversations || []).length;
       if (!convs.length) return;
       shown += convs.length;
-      var g = h('div', 'nav-user');
+      var collapsed = !q && isCollapsedUser(u.id);
+      var g = h('div', 'nav-user' + (collapsed ? ' is-collapsed' : ''));
       var name = h('div', 'nav-user-name');
-      name.appendChild(h('span', null, u.name));
+      var tri = h('button', 'nav-tri');
+      tri.type = 'button';
+      tri.dataset.user = u.id;
+      tri.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      tri.setAttribute('aria-label', (collapsed ? '展开 ' : '折叠 ') + u.name + ' 的会话');
+      tri.title = collapsed ? '展开会话' : '折叠会话';
+      tri.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.2h6.8L6 8.6z"/></svg>';
+      name.appendChild(tri);
+      name.appendChild(h('span', 'nav-user-label', u.name));
       name.appendChild(h('span', 'count', String((u.conversations || []).length)));
       g.appendChild(name);
-      var ul = h('ul', 'nav-list');
-      convs.forEach(function (c) {
-        var hid = isHiddenId(u, c);
-        var li = h('li', 'nav-item' + (hid ? ' is-hidden' : ''));
-        var a = h('a', 'nav-link');
-        a.href = '#/u/' + enc(u.id) + '/c/' + enc(c.id);
-        if (state.user && state.conv && state.user.id === u.id && state.conv.id === c.id) a.setAttribute('aria-current', 'page');
-        a.appendChild(h('span', 't', c.title));
-        var m = (c.date ? c.date + ' · ' : '') + (c.rounds || 0) + ' 轮' + (c.figures ? ' · ' + c.figures + ' 图' : '');
-        a.appendChild(h('span', 'm', m));
-        li.appendChild(a);
-        var act = h('button', 'nav-del', hid ? '恢复' : '删除');
-        act.type = 'button';
-        act.dataset.user = u.id; act.dataset.conv = c.id; act.dataset.on = hid ? '1' : '0';
-        act.title = hid ? '恢复这条会话' : '删除这条会话（可在侧栏底部恢复）';
-        act.setAttribute('aria-label', (hid ? '恢复' : '删除') + '会话：' + c.title);
-        li.appendChild(act);
-        ul.appendChild(li);
-      });
-      g.appendChild(ul);
+      if (!collapsed) {
+        var ul = h('ul', 'nav-list');
+        convs.forEach(function (c) {
+          var hid = isHiddenId(u, c);
+          var li = h('li', 'nav-item' + (hid ? ' is-hidden' : ''));
+          var a = h('a', 'nav-link');
+          a.href = '#/u/' + enc(u.id) + '/c/' + enc(c.id);
+          if (state.user && state.conv && state.user.id === u.id && state.conv.id === c.id) a.setAttribute('aria-current', 'page');
+          a.appendChild(h('span', 't', c.title));
+          var m = (c.date ? c.date + ' · ' : '') + (c.rounds || 0) + ' 轮' + (c.figures ? ' · ' + c.figures + ' 图' : '');
+          a.appendChild(h('span', 'm', m));
+          li.appendChild(a);
+          var act = h('button', 'nav-del', hid ? '恢复' : '删除');
+          act.type = 'button';
+          act.dataset.user = u.id; act.dataset.conv = c.id; act.dataset.on = hid ? '1' : '0';
+          act.title = hid ? '恢复这条会话' : '删除这条会话（可在侧栏底部恢复）';
+          act.setAttribute('aria-label', (hid ? '恢复' : '删除') + '会话：' + c.title);
+          li.appendChild(act);
+          ul.appendChild(li);
+        });
+        g.appendChild(ul);
+      }
       els.nav.appendChild(g);
     });
     if (!shown) els.nav.appendChild(h('p', 'nav-empty', q ? '没有匹配的会话' : '还没有会话'));
@@ -1082,6 +1093,7 @@
       var r = parseHash();
       if (r && (r.user + '/' + r.conv) !== key) return;   // superseded by a newer route
       state.user = user; state.conv = conv; state.key = key;
+      if (isCollapsedUser(user.id)) setCollapsedUser(user.id, false);
       state.idx = data.idx; state.hist = data.hist; state.dir = dirUrl(conv.dir);
       renderTranscript();
       renderOutline();
@@ -1111,6 +1123,22 @@
       return;
     }
     loadConversation(user, conv).then(function () { if (r.round) scrollToRound(r.round); else window.scrollTo(0, 0); });
+  }
+
+  /* ---------- collapsed users (per browser) ---------- */
+  var COLLAPSED_KEY = 'chat-archive-collapsed-users';
+  function collapsedList() {
+    try {
+      var v = JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function isCollapsedUser(uid) { return collapsedList().indexOf(uid) >= 0; }
+  function setCollapsedUser(uid, on) {
+    var list = collapsedList().filter(function (k) { return k !== uid; });
+    if (on) list.push(uid);
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+    return list;
   }
 
   /* ---------- search ---------- */
@@ -1202,6 +1230,14 @@
   els.menuBtn.addEventListener('click', function () { setDrawer(!els.sidebar.classList.contains('open')); });
   els.scrim.addEventListener('click', function () { setDrawer(false); });
   els.nav.addEventListener('click', function (e) {
+    var tri = e.target.closest('.nav-tri');
+    if (tri) {
+      e.preventDefault();
+      var who = tri.dataset.user;
+      setCollapsedUser(who, !isCollapsedUser(who));
+      renderNav();
+      return;
+    }
     var act = e.target.closest('.nav-del');
     if (act) {
       e.preventDefault();
