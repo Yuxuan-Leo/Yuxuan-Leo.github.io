@@ -1,0 +1,28 @@
+# 会话存档工具
+
+## 时间戳约定（供后续读取/更新记录）
+
+所有时间都是北京时间（UTC+8），机器可读格式为 ISO 8601（`2026-12-25T09:32:12+08:00`），
+`conversation.md` 里用 `YYYY-MM-DD HH:MM:SS`。新增会话或更新会话时用下面的脚本重跑即可自动带上：
+
+| 位置 | 字段 | 含义 |
+|---|---|---|
+| `data/index.json` → `users[].conversations[]` | `started_at` / `updated_at` | 该会话第一条提问时间 / 最新一条消息时间 |
+| `<会话目录>/index.json` | `started_at` / `updated_at` | 同上（ISO 8601） |
+| `<会话目录>/index.json` | `rounds[]` | 每轮提问 + 每条回答的时间戳与模型 |
+| `<会话目录>/conversation.md` | `## 第 N 轮 · 提问 · <时间>` / `### 回答 · <模型> · <开始> → <结束>` | 每条记录的完整时间 |
+| `assets/app.js` 页面 | 轮次头与回答头 | 精确到分钟，带日期与年份 |
+
+判断「哪些记录是新增的」：对比 `data/index.json` 里各会话的 `updated_at`，再看该会话
+`index.json` 的 `rounds[]` 中比上次更新的时间晚的轮次；或直接比较 `conversation.md`
+里每轮的完整时间戳。
+
+## 导入 / 更新一条会话
+
+```powershell
+# 1) 导出（历史 JSON 可用平台接口 getHistoryItem 获取；--state 为 playwright 登录状态，仅下载缺失图片时需要）
+python -X utf8 tools/export_conv.py --hist <history.json> --out ..\<会话目录> --state <state.json>
+
+# 2) 生成该会话索引与总索引
+python -X utf8 tools/make_index.py --user-id <用户id> --user-name <用户名> --conv-id <会话id> --archive-dir . --path tmp/<会话目录> ..\<会话目录>
+```

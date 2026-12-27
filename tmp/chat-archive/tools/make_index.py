@@ -13,6 +13,13 @@ to the viewer page.
 import argparse, datetime, json, os, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
+TZ = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def iso(ms):
+    if not ms:
+        return None
+    return datetime.datetime.fromtimestamp(ms / 1000.0, tz=TZ).isoformat(timespec="seconds")
 
 
 def load(path):
@@ -60,6 +67,19 @@ def build_conv_index(conv_dir):
         if a.get("approach_id") and a["approach_id"] not in models:
             models.append(a["approach_id"])
     times = [m.get("created_at") for m in hist["messages"] if m.get("created_at")]
+    rounds_meta = []
+    for i, u in enumerate(users):
+        ans = [x for x in approaches if x.get("parent_idx") == u.get("self_idx")]
+        rounds_meta.append({
+            "n": i + 1,
+            "self_idx": u.get("self_idx"),
+            "created_at": iso(u.get("created_at")),
+            "answers": [
+                {"model": x.get("approach_id"), "created_at": iso(x.get("created_at")),
+                 "finished_at": iso(x.get("finished_at")), "status": x.get("status")}
+                for x in ans
+            ],
+        })
 
     conv = {
         "id": hist.get("chat_session_id"),
@@ -80,6 +100,9 @@ def build_conv_index(conv_dir):
         "files": files,
         "images": images,
         "widgets": widgets,
+        "started_at": iso(min(times)) if times else None,
+        "updated_at": iso(max(times)) if times else None,
+        "rounds": rounds_meta,
     }
     with open(os.path.join(conv_dir, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(conv, f, ensure_ascii=False, indent=2)
@@ -105,6 +128,8 @@ def build_archive_index(archive_dir, conv, conv_id, user_id, user_name, rel_dir,
         "dir": rel_dir,
         "path": repo_path,
         "date": datetime.datetime.fromtimestamp(st["ended_at"] / 1000).strftime("%Y-%m-%d") if st["ended_at"] else None,
+        "started_at": iso(st.get("started_at")),
+        "updated_at": iso(st.get("ended_at")),
         "summary": conv["summary"],
         "rounds": st["rounds"],
         "figures": st["figures"],

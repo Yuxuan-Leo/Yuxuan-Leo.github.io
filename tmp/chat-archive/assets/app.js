@@ -23,7 +23,12 @@
   function fmtTime(ms) {
     if (!ms) return '';
     var d = new Date(ms);
-    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtSpan(a, b) {
+    if (!a) return '';
+    if (!b) return fmtTime(a);
+    return fmtTime(a) + ' → ' + (fmtDate(a) === fmtDate(b) ? fmtClock(b) : fmtTime(b));
   }
   function fmtClock(ms) {
     if (!ms) return '';
@@ -713,7 +718,7 @@
     var box = h('div', 'answer');
     var hd = h('header', 'answer-head');
     hd.appendChild(h('span', 'model', ap.approach_id || '未知模型'));
-    hd.appendChild(h('time', null, fmtClock(ap.created_at) + (ap.finished_at ? ' → ' + fmtClock(ap.finished_at) : '')));
+    hd.appendChild(h('time', null, fmtSpan(ap.created_at, ap.finished_at)));
     if (ap.status === 'error') hd.appendChild(h('span', 'status', '出错'));
     else if (ap.status === 'aborted') hd.appendChild(h('span', 'status aborted', '已中止'));
     box.appendChild(hd);
