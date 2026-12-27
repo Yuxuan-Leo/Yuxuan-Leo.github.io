@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 6 / 0 |
 | Meng | `wang-mengran` | Mengran Wang（王梦然） | 3 / 0 |
-| Fan | `peiyuan-fan` | Peiyuan Fan | 1 / 7 |
+| Fan | `peiyuan-fan` | Peiyuan Fan | 7 / 0 |
 | Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 1 / 0 |
 | Wang | `siyue-wang` | Siyue Wang | 1 / 0 |
 
