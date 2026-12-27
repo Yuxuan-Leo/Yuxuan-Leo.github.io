@@ -1105,7 +1105,7 @@
       updateCrumb();
       els.transcript.setAttribute('aria-busy', 'false');
       els.search.disabled = false;
-      if (cWrap) { cWrap.hidden = false; resetComposer(); syncComposerKey(); }
+      if (cWrap) { cWrap.hidden = false; resetComposer(); syncComposerOpts(); }
       updateSpy();
     }).catch(function (err) {
       renderError('会话载入失败：' + err.message, true);
@@ -1316,24 +1316,54 @@
     if (e.target === els.lightbox || e.target.closest('.lightbox-close')) els.lightbox.close();
   });
 
-  /* ---------- composer: continue asking with DeepSeek (key stays in this browser) ---------- */
+  /* ---------- composer: continue asking with DeepSeek (key/settings stay in this browser) ---------- */
   var DS_KEY = 'chat-archive-deepseek-key';
+  var DS_MODEL = 'chat-archive-deepseek-model';
+  var DS_EFFORT = 'chat-archive-deepseek-effort';
+  var DS_PROVIDER = 'deepseek';
+  var MODEL_INFO = {
+    'deepseek-flash': { label: 'DeepSeek-V4.1-Flash' },
+    'deepseek-v4-pro': { label: 'DeepSeek-V4-Pro' }
+  };
+  var EFFORT_LABEL = { low: '低', high: '高', max: '最高' };
   var ds = { busy: false, ctrl: null };
   var cWrap = $('#composerWrap'), cForm = $('#composer'), cInput = $('#composerInput'),
-      cSend = $('#composerSend'), cKey = $('#composerKey'), cKeyInput = $('#composerKeyInput'),
-      cKeySave = $('#composerKeySave'), cKeyLink = $('#composerKeyLink'),
+      cSend = $('#composerSend'), cModel = $('#composerModel'), cEffort = $('#composerEffort'),
+      settingsBtn = $('#settingsBtn'), settingsDialog = $('#settingsDialog'),
+      settingsForm = $('#settingsForm'), settingsKey = $('#settingsKey'),
+      settingsProvider = $('#settingsProvider'), settingsModel = $('#settingsModel'),
+      settingsEffort = $('#settingsEffort'), settingsClose = $('#settingsClose'),
       localSec = null;
 
-  function getApiKey() { try { return localStorage.getItem(DS_KEY) || ''; } catch (e) { return ''; } }
-  function setApiKey(v) {
-    try { if (v) localStorage.setItem(DS_KEY, v); else localStorage.removeItem(DS_KEY); } catch (e) { /* private mode */ }
+  function lsGet(k, fallback) { try { return localStorage.getItem(k) || fallback || ''; } catch (e) { return fallback || ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode */ } }
+  function getApiKey() { return lsGet(DS_KEY, ''); }
+  function setApiKey(v) { lsSet(DS_KEY, v); }
+  function getModel() { var v = lsGet(DS_MODEL, 'deepseek-flash'); return MODEL_INFO[v] ? v : 'deepseek-flash'; }
+  function setModel(v) { if (MODEL_INFO[v]) { lsSet(DS_MODEL, v); syncComposerOpts(); } }
+  function getEffort() { var v = lsGet(DS_EFFORT, 'high'); return EFFORT_LABEL[v] ? v : 'high'; }
+  function setEffort(v) { if (EFFORT_LABEL[v]) { lsSet(DS_EFFORT, v); syncComposerOpts(); } }
+
+  function syncComposerOpts() {
+    if (cModel) cModel.value = getModel();
+    if (cEffort) cEffort.value = getEffort();
   }
 
-  function syncComposerKey() {
-    if (!cKey) return;
-    var has = !!getApiKey();
-    cKey.hidden = has;
-    cKeyLink.textContent = has ? '更换 API Key' : '设置 API Key';
+  function openSettings() {
+    if (!settingsDialog) return;
+    if (settingsKey) settingsKey.value = getApiKey();
+    if (settingsProvider) settingsProvider.value = DS_PROVIDER;
+    syncComposerOpts();
+    if (settingsModel) settingsModel.value = getModel();
+    if (settingsEffort) settingsEffort.value = getEffort();
+    if (settingsDialog.showModal) settingsDialog.showModal();
+    else settingsDialog.setAttribute('open', '');
+    if (settingsKey) setTimeout(function () { try { settingsKey.focus(); } catch (e) { /* ignore */ } }, 30);
+  }
+  function closeSettings() {
+    if (!settingsDialog) return;
+    if (settingsDialog.close) settingsDialog.close();
+    else settingsDialog.removeAttribute('open');
   }
 
   // Compact plain-text transcript of the archived conversation, used as context for follow-ups.
@@ -1391,7 +1421,7 @@
   function sendFollowup() {
     var text = cInput.value.trim();
     if (!text || ds.busy) return;
-    if (!getApiKey()) { cKey.hidden = false; cKeyInput.focus(); return; }
+    if (!getApiKey()) { openSettings(); showToast('请先在左下角「设置」里填写 API Key'); return; }
     cInput.value = '';
     autoGrow();
 
@@ -1402,12 +1432,19 @@
     state.chat = state.chat || [];
     state.chat.push({ role: 'user', content: text });
 
+    var model = getModel(), effort = getEffort();
     var ans = h('div', 'answer');
     var head = h('div', 'answer-head');
-    head.appendChild(h('span', 'model', 'DeepSeek'));
+    head.appendChild(h('span', 'model', 'DeepSeek · ' + MODEL_INFO[model].label + ' · 推理' + EFFORT_LABEL[effort]));
     var status = h('span', 'status', '回答中…');
     head.appendChild(status);
     ans.appendChild(head);
+    var think = h('details', 'answer-thought');
+    think.hidden = true;
+    think.appendChild(h('summary', null, '思考过程'));
+    var thinkBody = h('div', 'thinking-body');
+    think.appendChild(thinkBody);
+    ans.appendChild(think);
     var body = h('div', 'local-answer');
     body.style.whiteSpace = 'pre-wrap';
     body.textContent = '正在回答…';
@@ -1418,6 +1455,7 @@
     var system = '你是一个中文助手。下面是用户之前与 AI 的对话存档（可能有截断），用户现在会继续提问。请用中文简洁、准确地回答；数学公式用 LaTeX（\\( \\) 或 \\[ \\] 或 $ $）书写。\n\n' + historyForModel();
     var messages = [{ role: 'system', content: system }].concat(state.chat.slice(-12));
     var acc = '';
+    var rsn = '';
     var paintAt = 0;
     function paint() {
       var now = Date.now();
@@ -1462,7 +1500,7 @@
     fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getApiKey() },
-      body: JSON.stringify({ model: 'deepseek-chat', stream: true, messages: messages }),
+      body: JSON.stringify({ model: model, stream: true, messages: messages, reasoning_effort: effort }),
       signal: ctrl.signal
     }).then(function (res) {
       if (!res.ok) {
@@ -1484,8 +1522,13 @@
             if (!payload || payload === '[DONE]') continue;
             try {
               var j = JSON.parse(payload);
-              var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
-              if (d) { acc += d; paint(); }
+              var delta = j.choices && j.choices[0] && j.choices[0].delta;
+              if (delta && delta.reasoning_content) {
+                rsn += delta.reasoning_content;
+                think.hidden = false;
+                thinkBody.textContent = rsn;
+              }
+              if (delta && delta.content) { acc += delta.content; paint(); }
             } catch (e) { /* partial JSON */ }
           }
           return pump();
@@ -1501,18 +1544,22 @@
     cInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendFollowup(); }
     });
-    cKeyLink.addEventListener('click', function () {
-      cKey.hidden = !cKey.hidden;
-      if (!cKey.hidden) cKeyInput.focus();
-    });
-    cKeySave.addEventListener('click', function () {
-      var v = cKeyInput.value.trim();
-      if (!v) { showToast('请输入 API Key'); return; }
-      setApiKey(v); cKeyInput.value = ''; syncComposerKey();
-      showToast('已保存 API Key（仅本机浏览器）');
-    });
-    syncComposerKey();
+    if (cModel) cModel.addEventListener('change', function () { setModel(cModel.value); });
+    if (cEffort) cEffort.addEventListener('change', function () { setEffort(cEffort.value); });
+    syncComposerOpts();
   }
+  if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+  if (settingsClose) settingsClose.addEventListener('click', closeSettings);
+  if (settingsDialog) settingsDialog.addEventListener('click', function (e) { if (e.target === settingsDialog) closeSettings(); });
+  if (settingsForm) settingsForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (settingsKey) setApiKey(settingsKey.value.trim());
+    if (settingsProvider) settingsProvider.value = DS_PROVIDER;
+    if (settingsModel) setModel(settingsModel.value);
+    if (settingsEffort) setEffort(settingsEffort.value);
+    closeSettings();
+    showToast('已保存设置（API Key 只保存在本机浏览器）');
+  });
 
   /* ---------- boot ---------- */
 

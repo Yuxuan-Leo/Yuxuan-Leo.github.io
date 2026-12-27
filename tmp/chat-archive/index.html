@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23185fa5'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/vendor/katex.min.css">
-<link rel="stylesheet" href="assets/app.css?v=20261227g">
+<link rel="stylesheet" href="assets/app.css?v=20261227h">
 <script>
   (function () {
     try {
@@ -52,6 +52,12 @@
     </div>
     <nav class="nav" id="nav"></nav>
     <p class="sidebar-foot" id="sidebarFoot"></p>
+    <div class="sidebar-settings">
+      <button class="sidebar-settings-btn" id="settingsBtn" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M4.9 15.1l1.4-1.4M13.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>设置</span>
+      </button>
+    </div>
   </aside>
   <div class="scrim" id="scrim" hidden></div>
 
@@ -62,16 +68,26 @@
     <div class="composer-wrap" id="composerWrap" hidden>
       <p class="composer-note">
         <span>人工智能也可能会犯错，请核查重要信息。</span>
-        <button type="button" class="composer-key-link" id="composerKeyLink">设置 API Key</button>
       </p>
-      <div class="composer-key" id="composerKey" hidden>
-        <label class="visually-hidden" for="composerKeyInput">DeepSeek API Key</label>
-        <input id="composerKeyInput" type="password" placeholder="DeepSeek API Key（只保存在本机浏览器）" autocomplete="off" spellcheck="false">
-        <button type="button" class="composer-key-btn" id="composerKeySave">保存</button>
-      </div>
       <form class="composer" id="composer" autocomplete="off">
-        <label class="visually-hidden" for="composerInput">继续提问</label>
-        <textarea class="composer-input" id="composerInput" rows="1" placeholder="询问任何问题"></textarea>
+        <div class="composer-main">
+          <label class="visually-hidden" for="composerInput">继续提问</label>
+          <textarea class="composer-input" id="composerInput" rows="1" placeholder="询问任何问题"></textarea>
+          <div class="composer-opts">
+            <span class="composer-prov" title="提供商">DeepSeek</span>
+            <label class="visually-hidden" for="composerModel">模型</label>
+            <select class="composer-select" id="composerModel" title="模型">
+              <option value="deepseek-flash">DeepSeek-V4.1-Flash</option>
+              <option value="deepseek-v4-pro">DeepSeek-V4-Pro</option>
+            </select>
+            <label class="visually-hidden" for="composerEffort">推理强度</label>
+            <select class="composer-select" id="composerEffort" title="推理强度">
+              <option value="low">推理·低</option>
+              <option value="high" selected>推理·高</option>
+              <option value="max">推理·最高</option>
+            </select>
+          </div>
+        </div>
         <button class="composer-send" id="composerSend" type="submit" aria-label="发送">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12l16-8-6.2 16-2.9-6.4L4 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
@@ -89,11 +105,46 @@
   </button>
 </dialog>
 
+<dialog class="settings-dialog" id="settingsDialog" aria-label="继续提问设置">
+  <form class="settings-form" id="settingsForm" autocomplete="off">
+    <h2 class="settings-title">继续提问设置</h2>
+    <div class="settings-row">
+      <label for="settingsKey">API Key（只保存在本机浏览器，不会进入仓库）</label>
+      <input id="settingsKey" type="password" placeholder="DeepSeek API Key" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="settings-row">
+      <label for="settingsProvider">提供商</label>
+      <select id="settingsProvider">
+        <option value="deepseek">DeepSeek（api.deepseek.com）</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <label for="settingsModel">模型</label>
+      <select id="settingsModel">
+        <option value="deepseek-flash">DeepSeek-V4.1-Flash（deepseek-flash）</option>
+        <option value="deepseek-v4-pro">DeepSeek-V4-Pro（deepseek-v4-pro）</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <label for="settingsEffort">推理强度</label>
+      <select id="settingsEffort">
+        <option value="low">Low（低）</option>
+        <option value="high">High（高，默认）</option>
+        <option value="max">Max（最高）</option>
+      </select>
+    </div>
+    <div class="settings-actions">
+      <button class="settings-btn" id="settingsClose" type="button">取消</button>
+      <button class="settings-btn settings-save" id="settingsSave" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
 <noscript><p class="state">这个页面需要启用 JavaScript 才能载入会话内容。</p></noscript>
 
 <script src="assets/vendor/marked.umd.js"></script>
 <script src="assets/vendor/purify.min.js"></script>
 <script src="assets/vendor/katex.min.js"></script>
-<script src="assets/app.js?v=20261227g"></script>
+<script src="assets/app.js?v=20261227h"></script>
 </body>
 </html>
