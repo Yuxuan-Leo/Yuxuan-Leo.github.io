@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_rollout_gae_zoom_diagram</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">CartPole环境采样与Rollout加GAE计算过程的五步展开图</h2>
+<style>
+.rgz{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.55}
+.rgz *{box-sizing:border-box}
+.rgz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:76px;margin-bottom:8px;flex-wrap:wrap}
+.rgz-title{font-size:14px;font-weight:500}
+.rgz-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.rgz-bar button,.rgz-ctrl button,.rgz-foot button{font-family:var(--font-sans);font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:400}
+.rgz-bar button.on{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.rgz-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--text-secondary)}
+.rgz-ctrl button.act-on{background:var(--bg-accent);border-color:var(--c-blue);color:var(--c-blue);font-weight:500}
+.rgz-foot button.primary{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.rgz-svg{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:6px;margin-bottom:10px}
+.rgz-svg svg{display:block;width:100%;height:auto}
+.rgz-svg .th{font:500 13px var(--font-sans);fill:var(--text-primary)}
+.rgz-svg .t{font:400 12px var(--font-sans);fill:var(--text-primary)}
+.rgz-svg .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}
+.rgz-info{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:start}
+.rgz-card{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1)}
+.rgz-card h3{font-size:13px;font-weight:500;margin:0 0 6px}
+.rgz-card p{font-size:12px;color:var(--text-secondary);margin:0;line-height:1.65}
+.rgz-math{overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:13.5px;line-height:1.8;color:var(--text-primary)}
+.rgz-foot{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+@media(max-width:620px){.rgz-info{grid-template-columns:1fr}.rgz-head{padding-right:60px}}
+</style>
+<div class="rgz" id="rgzRoot">
+  <div class="rgz-head">
+    <span class="rgz-title">放大看：从 CartPole 采样到 Rollout + GAE 算账全过程</span>
+    <span class="chip" id="rgzBadge">第 1 / 5 步</span>
+  </div>
+
+  <div class="rgz-bar" id="rgzTabs">
+    <button class="on" data-step="0">1. 接双路输入</button>
+    <button data-step="1">2. Softmax + step</button>
+    <button data-step="2">3. 算单步惊喜 δ</button>
+    <button data-step="3">4. GAE 倒序 + Return</button>
+    <button data-step="4">5. 标准化 A → MB</button>
+  </div>
+
+  <div class="rgz-ctrl">
+    <span>对照动作：</span>
+    <button class="act-on" data-act="1">抽中 1：向右推（截图例子，概率 83.2%）</button>
+    <button data-act="0">对照 0：向左推（小概率试探，概率 16.8%）</button>
+    <button id="rgzPlay" style="margin-left:auto">⏸ 暂停动画</button>
+  </div>
+
+  <div class="rgz-svg" id="rgzSvg"></div>
+
+  <div class="rgz-info">
+    <div class="rgz-card">
+      <h3 id="rgzTitle">1. 左边进来的两路输入：Actor 打分与 Critic 估分</h3>
+      <p id="rgzDesc"></p>
+    </div>
+    <div class="rgz-card">
+      <h3>当前步骤算式与数值</h3>
+      <div class="rgz-math" id="rgzMath"></div>
+    </div>
+  </div>
+
+  <div class="rgz-foot">
+    <button id="rgzPrev">← 上一步</button>
+    <button id="rgzNext" class="primary">下一步 →</button>
+  </div>
+</div>
+<script>
+(function(){
+  var step = 0, act = 1, playing = true, animT = 0, last = performance.now(), raf = 0, acc = 0;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { playing = false; }
+
+  function drawCart(cx, by, tilt, push, sc){
+    var rad = tilt * Math.PI / 180;
+    var L = 46 * sc;
+    var x2 = cx + Math.sin(rad) * L;
+    var y2 = by - 11 * sc - Math.cos(rad) * L;
+    var o = '<line x1="' + (cx - 42 * sc) + '" y1="' + by + '" x2="' + (cx + 42 * sc) + '" y2="' + by + '" stroke="var(--border-strong)" stroke-width="1.8"/>';
+    o += '<rect x="' + (cx - 18 * sc) + '" y="' + (by - 13 * sc) + '" width="' + (36 * sc) + '" height="' + (13 * sc) + '" rx="3" fill="var(--surface-2)" stroke="var(--text-primary)" stroke-width="1.4"/>';
+    o += '<circle cx="' + (cx - 10 * sc) + '" cy="' + by + '" r="' + (3 * sc) + '" fill="var(--text-secondary)"/>';
+    o += '<circle cx="' + (cx + 10 * sc) + '" cy="' + by + '" r="' + (3 * sc) + '" fill="var(--text-secondary)"/>';
+    o += '<line x1="' + cx + '" y1="' + (by - 11 * sc) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="var(--c-amber)" stroke-width="' + (4 * sc) + '" stroke-linecap="round"/>';
+    o += '<circle cx="' + cx + '" cy="' + (by - 11 * sc) + '" r="' + (2.6 * sc) + '" fill="var(--text-primary)"/>';
+    if (push === 1) {
+      o += '<line x1="' + (cx - 38 * sc) + '" y1="' + (by - 6 * sc) + '" x2="' + (cx - 21 * sc) + '" y2="' + (by - 6 * sc) + '" stroke="var(--c-green)" stroke-width="2.2"/>';
+      o += '<polygon points="' + (cx - 25 * sc) + ',' + (by - 10 * sc) + ' ' + (cx - 18 * sc) + ',' + (by - 6 * sc) + ' ' + (cx - 25 * sc) + ',' + (by - 2 * sc) + '" fill="var(--c-green)"/>';
+    } else if (push === 0) {
+      o += '<line x1="' + (cx + 38 * sc) + '" y1="' + (by - 6 * sc) + '" x2="' + (cx + 21 * sc) + '" y2="' + (by - 6 * sc) + '" stroke="var(--c-red)" stroke-width="2.2"/>';
+      o += '<polygon points="' + (cx + 25 * sc) + ',' + (by - 10 * sc) + ' ' + (cx + 18 * sc) + ',' + (by - 6 * sc) + ' ' + (cx + 25 * sc) + ',' + (by - 2 * sc) + '" fill="var(--c-red)"/>';
+    }
+    return o;
+  }
+
+  function getData(){
+    if (act === 1) {
+      return {
+        actName: '向右推 (1)',
+        oldProb: '83.2%',
+        oldLogP: '−0.184',
+        nextV: '19.20',
+        realTotal: '20.008',
+        delta: '+1.608',
+        nextGae: '+0.850',
+        gaeFollow: '+0.799',
+        aRaw: '+2.407',
+        ret: '20.81',
+        aNorm: '+1.15',
+        good: true,
+        outcomeText: '右推接住木杆！倾角减小，Critic 估分涨到 19.20'
+      };
+    }
+    return {
+      actName: '向左推 (0)',
+      oldProb: '16.8%',
+      oldLogP: '−1.784',
+      nextV: '14.50',
+      realTotal: '15.355',
+      delta: '−3.045',
+      nextGae: '−1.200',
+      gaeFollow: '−1.129',
+      aRaw: '−4.174',
+      ret: '14.23',
+      aNorm: '−1.62',
+      good: false,
+      outcomeText: '往左推反了！木杆倾角更大，Critic 估分跌到 14.50'
+    };
+  }
+
+  function getStepInfo(){
+    var d = getData();
+    var steps = [
+      {
+        title: '1. 左边进来的两路输入：Actor 打分与 Critic 估分',
+        desc: '面对杆向右倾 4.6° 的状态 obs，网络在 torch.no_grad() 下兵分两路：Actor 吐出原始偏好打分 logits=[−0.40, +1.20] 送入上框；Critic 吐出局面预估总分 V(s_t)=18.40 送入下框备账。',
+        math: '<i>logits</i> = [−0.40, +1.20] , &nbsp; <i>V</i>(<i>s</i><sub>t</sub>) = 18.40'
+      },
+      {
+        title: '2. 上框内部：Softmax 变概率 → sample() 掷骰 → env.step()',
+        desc: 'Categorical(logits) 经 Softmax 把打分变成 [16.8% 左推, 83.2% 右推]，然后 sample() 掷骰选中「' + d.actName + '」推小车 0.02 秒。环境返还奖励 r=+1.0 与新状态（' + d.outcomeText + '）。',
+        math: '<i>P</i> = [16.8%, 83.2%] , &nbsp; <i>a</i> = ' + act + ' , &nbsp; log <i>π</i><sub>old</sub> = ' + d.oldLogP
+      },
+      {
+        title: '3. 下框第 1 步：算单步惊喜 δ（现实 vs 原先预期）',
+        desc: '跑完一局从末尾倒推到这一帧：原先 Critic 预计局面只值 18.40 分；推完后拿到手 r=+1.0 且下一帧折现值 0.99 × ' + d.nextV + '，现实合计 ' + d.realTotal + ' 分。两数一减得到单步惊喜 δ = ' + d.delta + '。',
+        math: '<i>δ</i><sub>t</sub> = <i>r</i><sub>t</sub> + <i>γV</i>(<i>s</i><sub>t+1</sub>) − <i>V</i>(<i>s</i><sub>t</sub>) = 1.0 + 0.99 × ' + d.nextV + ' − 18.40 = <b>' + d.delta + '</b>'
+      },
+      {
+        title: '4. 下框第 2 步：GAE 倒序累加功劳，并算出 Return = ' + d.ret,
+        desc: '把后一步传回的功劳 (' + d.nextGae + ') 乘以衰减系数 γλ=0.9405 加到当前惊喜上，得到未标准化总优势 A_raw=' + d.aRaw + '；再加上原估分 18.40，就得到 Critic 该纠正的新目标 Return=' + d.ret + '。',
+        math: '<i>A</i><sub>t</sub><sup>raw</sup> = ' + d.delta + ' + 0.9405 × (' + d.nextGae + ') = <b>' + d.aRaw + '</b><br/>Return = 18.40 + (' + d.aRaw + ') = <b>' + d.ret + '</b>'
+      },
+      {
+        title: '5. 下框第 3 步：只对 A 做标准化（A=' + d.aNorm + '），打包 MB 送去更新',
+        desc: '攒够 ≥2048 步后，把整批 A_raw 减均值除标准差变成 A=' + d.aNorm + '（正数代表高于平均水平、要多学；负数代表要少学），而 Return=' + d.ret + ' 保持原尺度。最后打乱切成每份 256 条的 MB 送进 PPO-Clip。',
+        math: '<i>A</i><sub>norm</sub> = (<i>A</i><sub>t</sub><sup>raw</sup> − <i>μ</i>) / (<i>σ</i> + 10<sup>−8</sup>) = <b>' + d.aNorm + '</b> ⟹ 打包 Minibatch (256 条) 更新 Actor &amp; Critic'
+      }
+    ];
+    return steps[step];
+  }
+
+  function boxStyle(active, ramp){
+    if (!active) {
+      return 'fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.2" opacity="0.58"';
+    }
+    var map = {
+      teal: ['var(--bg-success)', 'var(--c-teal)'],
+      blue: ['var(--bg-accent)', 'var(--c-blue)'],
+      amber: ['var(--bg-warning)', 'var(--c-amber)'],
+      purple: ['var(--bg-accent)', 'var(--c-purple)'],
+      green: ['var(--bg-success)', 'var(--c-green)'],
+      red: ['var(--bg-danger)', 'var(--c-red)']
+    };
+    var c = map[ramp] || ['var(--bg-accent)', 'var(--c-blue)'];
+    return 'fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"';
+  }
+
+  function buildSVG(){
+    var d = getData();
+    var defs = '<defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-secondary)"/></marker></defs>';
+    var s = '<svg viewBox="0 0 680 356" role="img"><title>CartPole 环境与 Rollout + GAE 内部展开</title><desc>分步展示从双路输入、Softmax与物理环境交互、到GAE倒序计算TD误差、总优势、Return及打包Minibatch的过程</desc>' + defs;
+
+    s += '<rect x="16" y="24" width="132" height="92" rx="9" ' + boxStyle(step === 0, 'teal') + '/>';
+    s += '<text class="th" x="82" y="45" text-anchor="middle">Actor 输入</text>';
+    s += '<text class="t" x="82" y="68" text-anchor="middle">logits=[−0.4, +1.2]</text>';
+    s += '<text class="ts" x="82" y="90" text-anchor="middle">杆右倾 4.6° 的</text>';
+    s += '<text class="ts" x="82" y="106" text-anchor="middle">原始动作打分</text>';
+
+    s += '<rect x="16" y="182" width="132" height="92" rx="9" ' + boxStyle(step === 0, 'purple') + '/>';
+    s += '<text class="th" x="82" y="203" text-anchor="middle">Critic 输入</text>';
+    s += '<text class="t" x="82" y="226" text-anchor="middle">V(s_t) = 18.40</text>';
+    s += '<text class="ts" x="82" y="248" text-anchor="middle">原猜这局势</text>';
+    s += '<text class="ts" x="82" y="264" text-anchor="middle">还能拿 18.4 分</text>';
+
+    s += '<line x1="148" y1="70" x2="178" y2="70" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ga)"/>';
+    s += '<line x1="148" y1="228" x2="178" y2="228" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ga)"/>';
+
+    s += '<rect x="182" y="14" width="482" height="122" rx="12" fill="var(--surface-0)" stroke="' + (step === 1 ? 'var(--c-blue)' : 'var(--border-strong)') + '" stroke-width="' + (step === 1 ? '2' : '1.2') + '"/>';
+    s += '<text class="th" x="198" y="34">上框展开：CartPole-v1 采样与物理交互（torch.no_grad）</text>';
+
+    s += '<rect x="196" y="46" width="142" height="76" rx="8" ' + boxStyle(step === 1, 'amber') + '/>';
+    s += '<text class="t" x="267" y="65" text-anchor="middle">① Softmax 换算</text>';
+    s += '<text class="ts" x="267" y="85" text-anchor="middle">P(左 0) = 16.8%</text>';
+    s += '<text class="ts" x="267" y="103" text-anchor="middle">P(右 1) = 83.2%</text>';
+
+    s += '<line x1="338" y1="84" x2="356" y2="84" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ga)"/>';
+
+    s += '<rect x="360" y="46" width="136" height="76" rx="8" ' + boxStyle(step === 1, 'blue') + '/>';
+    s += '<text class="t" x="428" y="65" text-anchor="middle">② sample() 掷骰</text>';
+    s += '<text class="t" x="428" y="86" text-anchor="middle">抽中: ' + d.actName + '</text>';
+    s += '<text class="ts" x="428" y="105" text-anchor="middle">存 log_p = ' + d.oldLogP + '</text>';
+
+    s += '<line x1="496" y1="84" x2="514" y2="84" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ga)"/>';
+
+    s += '<rect x="518" y="46" width="132" height="76" rx="8" ' + boxStyle(step === 1, d.good ? 'green' : 'red') + '/>';
+    s += '<text class="t" x="584" y="64" text-anchor="middle">③ step() 推车</text>';
+    s += '<g id="gzCart">' + drawCart(584, 102, act === 1 ? 7 : 24, act, 0.72) + '</g>';
+    s += '<text class="ts" x="584" y="117" text-anchor="middle">V(s′)→' + d.nextV + '</text>';
+
+    s += '<line x1="428" y1="136" x2="428" y2="162" stroke="var(--c-amber)" stroke-width="2" marker-end="url(#ga)"/>';
+    s += '<text class="t" x="438" y="153">拿到即时奖励 r = +1.0（以及存盘轨迹）</text>';
+
+    s += '<rect x="182" y="166" width="482" height="176" rx="12" fill="var(--surface-0)" stroke="' + (step >= 2 ? 'var(--c-amber)' : 'var(--border-strong)') + '" stroke-width="' + (step >= 2 ? '2' : '1.2') + '"/>';
+    s += '<text class="th" x="198" y="186">下框展开：Rollout + GAE 倒序复盘算账（跑完这局后从末尾往前算）</text>';
+
+    s += '<rect x="196" y="200" width="146" height="126" rx="8" ' + boxStyle(step === 2, d.good ? 'amber' : 'red') + '/>';
+    s += '<text class="t" x="269" y="220" text-anchor="middle">④ 单步惊喜 δ</text>';
+    s += '<text class="ts" x="269" y="241" text-anchor="middle">原猜: 18.40</text>';
+    s += '<text class="ts" x="269" y="260" text-anchor="middle">现实: 1 + 0.99×' + d.nextV + '</text>';
+    s += '<text class="ts" x="269" y="278" text-anchor="middle">= ' + d.realTotal + '</text>';
+    s += '<text class="th" x="269" y="305" text-anchor="middle" fill="var(--c-' + (d.good ? 'green' : 'red') + ')">δ = ' + d.delta + '</text>';
+
+    s += '<line x1="342" y1="263" x2="358" y2="263" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ga)"/>';
+
+    s += '<rect x="362" y="200" width="148" height="126" rx="8" ' + boxStyle(step === 3, 'teal') + '/>';
+    s += '<text class="t" x="436" y="220" text-anchor="middle">⑤ 倒序叠加 &amp; Return</text>';
+    s += '<text class="ts" x="436" y="241" text-anchor="middle">加后续 0.94×(' + d.nextGae + ')</text>';
+    s += '<text class="ts" x="436" y="260" text-anchor="middle">= ' + d.gaeFollow + '</text>';
+    s += '<text class="t" x="436" y="281" text-anchor="middle">A_raw = ' + d.aRaw + '</text>';
+    s += '<text class="th" x="436" y="305" text-anchor="middle" fill="var(--c-purple)">Return = ' + d.ret + '</text>';
+
+    s += '<line x1="510" y1="263" x2="526" y2="263" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ga)"/>';
+
+    s += '<rect x="530" y="200" width="120" height="126" rx="8" ' + boxStyle(step === 4, 'purple') + '/>';
+    s += '<text class="t" x="590" y="220" text-anchor="middle">⑥ 标准化 → MB</text>';
+    s += '<text class="ts" x="590" y="243" text-anchor="middle">2048 步统一度量</text>';
+    s += '<text class="th" x="590" y="266" text-anchor="middle" fill="var(--c-' + (d.good ? 'green' : 'red') + ')">A = ' + d.aNorm + '</text>';
+    s += '<text class="ts" x="590" y="288" text-anchor="middle">Return 保持 ' + d.ret + '</text>';
+    s += '<text class="ts" x="590" y="308" text-anchor="middle">切 256 条 MB 出发 →</text>';
+
+    s += '<circle id="gzPulse" r="5" fill="var(--c-blue)"/>';
+    s += '</svg>';
+    document.getElementById('rgzSvg').innerHTML = s;
+  }
+
+  function animate(){
+    var p = document.getElementById('gzPulse');
+    if (p) {
+      var u = (animT * 0.55) % 1;
+      var cx, cy;
+      if (step === 0) {
+        cx = 16 + u * 155;
+        cy = u < 0.5 ? 70 : 228;
+      } else if (step === 1) {
+        cx = 210 + u * 420;
+        cy = 84;
+      } else if (step === 2) {
+        cx = u < 0.4 ? 148 + (u / 0.4) * 50 : 269;
+        cy = u < 0.4 ? 228 : 200 + ((u - 0.4) / 0.6) * 110;
+      } else if (step === 3) {
+        cx = 342 + u * 168;
+        cy = 263;
+      } else {
+        cx = 510 + u * 150;
+        cy = 263;
+      }
+      p.setAttribute('cx', cx.toFixed(1));
+      p.setAttribute('cy', cy.toFixed(1));
+    }
+    var cart = document.getElementById('gzCart');
+    if (cart) {
+      var ph = (animT * 0.75) % 1;
+      var cx2 = 584 + (act === 1 ? 1 : -1) * (ph * 10 - 5);
+      var ang = act === 1 ? (16 - ph * 10) : (16 + ph * 10);
+      cart.innerHTML = drawCart(cx2, 102, ang, act, 0.72);
+    }
+  }
+
+  function renderAll(){
+    var info = getStepInfo();
+    document.getElementById('rgzBadge').textContent = '第 ' + (step + 1) + ' / 5 步';
+    document.getElementById('rgzTitle').textContent = info.title;
+    document.getElementById('rgzDesc').textContent = info.desc;
+    document.getElementById('rgzMath').innerHTML = info.math;
+
+    var ts = document.getElementById('rgzTabs').querySelectorAll('button[data-step]');
+    for (var i = 0; i < ts.length; i++) {
+      ts[i].classList.toggle('on', Number(ts[i].getAttribute('data-step')) === step);
+    }
+    var as = document.querySelectorAll('[data-act]');
+    for (var j = 0; j < as.length; j++) {
+      as[j].classList.toggle('act-on', Number(as[j].getAttribute('data-act')) === act);
+    }
+    document.getElementById('rgzPlay').textContent = playing ? '⏸ 暂停动画' : '▶ 自动播放';
+
+    buildSVG();
+    animate();
+  }
+
+  function loop(now){
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      animT += dt;
+      acc += dt;
+      if (acc >= 3.8) {
+        acc = 0;
+        step = (step + 1) % 5;
+        renderAll();
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+    }
+    animate();
+    raf = requestAnimationFrame(loop);
+  }
+
+  document.getElementById('rgzTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-step]');
+    if (!b) { return; }
+    step = Number(b.getAttribute('data-step'));
+    acc = 0;
+    renderAll();
+  });
+  document.getElementById('rgzRoot').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-act]');
+    if (!b) { return; }
+    act = Number(b.getAttribute('data-act'));
+    acc = 0;
+    renderAll();
+  });
+  document.getElementById('rgzPrev').onclick = function(){ playing = false; acc = 0; step = (step + 4) % 5; renderAll(); };
+  document.getElementById('rgzNext').onclick = function(){ playing = false; acc = 0; step = (step + 1) % 5; renderAll(); };
+  document.getElementById('rgzPlay').onclick = function(){ playing = !playing; acc = 0; renderAll(); };
+
+  renderAll();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

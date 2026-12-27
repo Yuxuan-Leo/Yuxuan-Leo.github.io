@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_visual_runtime_debugger</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO Visual Runtime Debugger 分块动帧调试器，包含全局架构、网络初始化、Rollout采样、GAE倒序计算和PPO梯度更新</h2>
+<style>
+.ppod{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.5}
+.ppod *{box-sizing:border-box}
+.ppod-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:76px;margin-bottom:8px;flex-wrap:wrap}
+.ppod-title{font-size:14px;font-weight:500;color:var(--text-primary)}
+.ppod-badge{font-size:11px;padding:3px 10px;border-radius:999px;background:var(--bg-success);border:1px solid var(--c-teal);color:var(--c-teal);font-weight:500}
+.ppod-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ppod-tabs button,.ppod-nav button{font-family:var(--font-sans);font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:400}
+.ppod-tabs button.on{background:var(--bg-accent);border-color:var(--c-blue);color:var(--c-blue);font-weight:500}
+.ppod-nav button.primary{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.ppod-svg{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:6px;margin-bottom:10px}
+.ppod-svg svg{display:block;width:100%;height:auto}
+.ppod-svg .th{font:500 13px var(--font-sans);fill:var(--text-primary)}
+.ppod-svg .t{font:400 12px var(--font-sans);fill:var(--text-primary)}
+.ppod-svg .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}
+.ppod-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;align-items:start}
+.ppod-left{display:flex;flex-direction:column;gap:9px}
+.ppod-ftitle{font-size:14px;font-weight:500;margin:0}
+.ppod-fdesc{font-size:12.5px;color:var(--text-secondary);margin:0;line-height:1.6}
+.ppod-note{font-family:var(--font-mono);font-size:11.5px;line-height:1.65;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);color:var(--text-primary);white-space:pre-wrap}
+.ppod-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:260px}
+.ppod-src{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);overflow:hidden}
+.ppod-srch{font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--text-secondary);padding:7px 11px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.ppod-lines{padding:6px 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.55}
+.ppod-line{display:flex;gap:10px;padding:2px 10px;color:var(--text-secondary);border-left:3px solid transparent}
+.ppod-line.hi{background:var(--bg-success);color:var(--text-primary);border-left-color:var(--c-teal);font-weight:500}
+.ppod-ln{min-width:26px;text-align:right;color:var(--text-muted);user-select:none}
+.ppod-code{white-space:pre-wrap;word-break:break-word}
+@media(max-width:640px){.ppod-bottom{grid-template-columns:1fr}.ppod-head{padding-right:60px}}
+</style>
+<div class="ppod" id="ppodRoot">
+  <div class="ppod-head">
+    <span class="ppod-title">PPO Visual Runtime Debugger · 分块动帧调试</span>
+    <span class="ppod-badge" id="ppodBadge">0. 全局架构与交互 · 帧 1/3</span>
+  </div>
+
+  <div class="ppod-tabs" id="ppodTabs">
+    <button class="on" data-tab="0">0. 全局架构与交互</button>
+    <button data-tab="1">1. 网络结构与初始化</button>
+    <button data-tab="2">2. Rollout 采样交互</button>
+    <button data-tab="3">3. GAE 倒序计算</button>
+    <button data-tab="4">4. PPO 更新与梯度流</button>
+  </div>
+
+  <div class="ppod-svg" id="ppodSvg"></div>
+
+  <div class="ppod-bottom">
+    <div class="ppod-left">
+      <h3 class="ppod-ftitle" id="ppodFtitle"></h3>
+      <p class="ppod-fdesc" id="ppodFdesc"></p>
+      <div class="ppod-note" id="ppodNote"></div>
+      <div class="ppod-nav">
+        <button id="ppodPrev">← 上一帧</button>
+        <button id="ppodPlay">▶ 自动播放</button>
+        <button id="ppodNext" class="primary">下一帧 →</button>
+        <button id="ppodHome">回到首帧</button>
+      </div>
+    </div>
+    <div class="ppod-src">
+      <div class="ppod-srch" id="ppodSrcH"></div>
+      <div class="ppod-lines" id="ppodLines"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var tab = 0, frame = 0, playing = false, acc = 0, last = performance.now(), raf = 0;
+
+  var SRC = [
+    [107, 'model = ActorCritic(obs_dim, action_dim)'],
+    [147, 'with torch.no_grad(): logits, value = model(obs_t)'],
+    [150, 'action = Categorical(logits=logits).sample()'],
+    [154, 'next_obs, r, term, trunc, _ = env.step(action.item())'],
+    [188, 'for t in reversed(range(ep_len)): # 计算 GAE'],
+    [206, 'ep_returns = ep_advantages + ep_values'],
+    [255, 'logits, values = model(obs_tensor[mb]) # 建计算图'],
+    [280, 'actor_loss = -torch.min(surr1, surr2).mean()'],
+    [286, 'value_loss = 0.5 * (ret[mb] - values).pow(2).mean()'],
+    [293, 'loss = actor_loss + 0.5*value_loss - 0.01*entropy'],
+    [305, 'optimizer.step() # 完成后丢弃旧 batch']
+  ];
+
+  var TABS = [
+    {
+      name: '0. 全局架构与交互',
+      srcTitle: 'SOURCE · 主循环与三模块交互',
+      frames: [
+        {
+          title: '帧 1：独立双头网络与三大子系统拓扑',
+          desc: '系统由 4 个实体构成：ActorCritic 双头网络、CartPole-v1 环境、Rollout+GAE 缓冲区、PPO-Clip 优化器。Actor 和 Critic 除了共享输入 obs 外完全独立。',
+          note: 'Actor 参数: Linear(4,64)+Linear(64,64)+Linear(64,2)\nCritic 参数: Linear(4,64)+Linear(64,64)+Linear(64,1)\n设计意图: 避免 Critic 梯度主导策略特征',
+          hi: [107],
+          focus: 'net'
+        },
+        {
+          title: '帧 2：Rollout 采样与 GAE 回报计算闭环',
+          desc: '在 torch.no_grad() 下，Actor 输出 logits 经 Categorical.sample() 采出动作送入 env.step()；同时 Critic 记录 V(s)。收集满 ≥2048 步后用 GAE 算出优势 A 与目标回报 Return。',
+          note: '采样阶段: 不建计算图 (no_grad)\n存盘字段: obs, action, old_log_prob, A, Return\n回合边界: terminated→0 | truncated→V(s_last)',
+          hi: [147, 150, 154, 188, 206],
+          focus: 'rollout'
+        },
+        {
+          title: '帧 3：PPO-Clip 多轮更新与双路反向梯度',
+          desc: '带着计算图重新前向 model(obs[mb])，算出概率比 r(θ) 并裁剪得到 actor_loss，Critic 用 MSE 拟合 Return。反传时两条梯度各自回流更新 Actor 与 Critic，完成后丢弃旧数据。',
+          note: '更新尺度: 10 Epochs × 256 Minibatch\n总损失: L_actor + 0.5·L_critic - 0.01·H\non-policy: optimizer.step() 后旧 batch 作废',
+          hi: [255, 280, 286, 293, 305],
+          focus: 'opt'
+        }
+      ]
+    },
+    {
+      name: '1. 网络结构与初始化',
+      srcTitle: 'SOURCE · ActorCritic 网络与正交初始化',
+      frames: [
+        {
+          title: '帧 1：Actor 与 Critic 双分支独立骨干',
+          desc: '两套独立的 4→64→64 MLP（Tanh 激活），不共享隐藏层权重。这样价值回归的大尺度梯度不会污染策略表示。',
+          note: 'obs_dim = 4 ([车位置, 车速度, 杆角度, 杆角速度])\naction_dim = 2 (向左推 0 / 向右推 1)\nCritic 输出维度 = 1，squeeze(-1) 成标量',
+          hi: [107],
+          focus: 'split'
+        },
+        {
+          title: '帧 2：隐藏层正交初始化（gain = √2）',
+          desc: '所有 4→64 和 64→64 线性层采用 orthogonal_(weight, gain=√2)，bias 全部清零，保证信号穿过 Tanh 激活后保持稳定方差。',
+          note: 'nn.init.orthogonal_(w, gain=np.sqrt(2))\nnn.init.constant_(b, 0.0)\n作用: 防止初始前向/反向传播梯度爆炸或消失',
+          hi: [107],
+          focus: 'ortho'
+        },
+        {
+          title: '帧 3：输出层差异化缩放（0.01 vs 1.0）',
+          desc: 'Actor 最后一层用极小缩放 gain=0.01，使初始 logits 接近 [0, 0]，即 50%/50% 均匀探索；Critic 最后一层用常规 gain=1.0 正常输出价值尺度。',
+          note: 'Actor[-1]: gain=0.01 → 初始 π(a|s) ≈ [0.5, 0.5]\nCritic[-1]: gain=1.0 → 无先验压缩\n测试时 evaluate() 才改用 logits.argmax()',
+          hi: [107, 147],
+          focus: 'head'
+        }
+      ]
+    },
+    {
+      name: '2. Rollout 采样交互',
+      srcTitle: 'SOURCE · 采样交互循环 (no_grad)',
+      frames: [
+        {
+          title: '帧 1：前向产出 logits 与状态估值 V(s)',
+          desc: '在 with torch.no_grad() 下把单步 obs(1,4) 喂入网络，拿到 2 维 logits（未归一化偏好分）和标量 value，供后续 GAE 使用。',
+          note: 'obs_tensor.shape = (1, 4)\nlogits.shape = (1, 2)  例: [0.12, -0.08]\nvalue.shape = (1,)     例: 18.4',
+          hi: [147],
+          focus: 'fwd'
+        },
+        {
+          title: '帧 2：Categorical.sample() 概率抽样 + env.step()',
+          desc: '用 Categorical(logits=logits) 做 Softmax 转成概率分布后，调用 .sample() 按概率随机抽一个动作（不是 argmax），记录 log_prob，再喂给 env.step() 推进环境一步。',
+          note: 'probs = softmax(logits) → 例: [0.55, 0.45]\naction = dist.sample()  → 按概率掷骰子选 0 或 1\nlog_prob = log π_old(a|s) 存起来当旧基准',
+          hi: [150, 154],
+          focus: 'sample'
+        },
+        {
+          title: '帧 3：终局分支判定 bootstrap_value',
+          desc: '回合结束时区分两种情况：杆子倒了/出界（terminated）后续价值严格为 0；仅仅是达到 500 步上限截断（truncated）则用 Critic 估算最后状态 V(next_obs) 接上未来期望。',
+          note: 'if terminated: bootstrap_value = 0.0\nelse (truncated): bootstrap_value = V(next_obs)\n收集总步数 ≥ 2048 才进入 GAE 与 PPO 更新',
+          hi: [154],
+          focus: 'boot'
+        }
+      ]
+    },
+    {
+      name: '3. GAE 倒序计算',
+      srcTitle: 'SOURCE · 倒序递推 GAE 与 Return',
+      frames: [
+        {
+          title: '帧 1：从回合末倒序计算单步 TD 误差 δ_t',
+          desc: '利用已收集整条轨迹的 rewards 和 values，从最后一步 t=T-1 往前倒推每一步的 1 步惊喜值 δ_t = r_t + γ·V(s_{t+1}) − V(s_t)。',
+          note: 'δ_t = r_t + 0.99 * next_value - ep_values[t]\nδ_t > 0: 这一步走完后比预期更好\nδ_t < 0: 这一步走完后局面变差',
+          hi: [188],
+          focus: 'td'
+        },
+        {
+          title: '帧 2：按 (γλ) 指数衰减累加多步优势 GAE',
+          desc: '把未来所有步的 TD 误差按 (0.99 × 0.95) 衰减加回当前步：gae = δ_t + γλ·gae，既保留多步远见又用 λ=0.95 压低方差。',
+          note: 'GAMMA = 0.99, GAE_LAMBDA = 0.95 → γλ = 0.9405\nA_t = δ_t + 0.9405·δ_{t+1} + 0.9405²·δ_{t+2} + …\n倒序循环只需 O(T) 一次扫描',
+          hi: [188],
+          focus: 'gae'
+        },
+        {
+          title: '帧 3：还原 Critic 目标 Return 并标准化 A',
+          desc: '用 ep_returns = ep_advantages + ep_values 还原出 Critic 的拟合目标；最后把整批 ≥2048 步的 advantages 减均值除以标准差，稳定策略梯度尺度。',
+          note: 'Return_t = A_t + V(s_t) → 喂给 Critic MSE\nA_norm = (A - A.mean()) / (A.std() + 1e-8)\n注意: 标准化只作用在 A，不改 Return',
+          hi: [206],
+          focus: 'ret'
+        }
+      ]
+    },
+    {
+      name: '4. PPO 更新与梯度流',
+      srcTitle: 'SOURCE · PPO-Clip 多轮小批量更新',
+      frames: [
+        {
+          title: '帧 1：10 Epochs × 256 Minibatch 重建计算图',
+          desc: '把收集到的 ≥2048 步数据打乱 10 轮，每次取 256 条重新过一遍 model()——注意这次没有 no_grad()，需要建立梯度计算图。',
+          note: 'batch_size ≥ 2048, MINIBATCH_SIZE = 256\n每轮约 8 个 minibatch × 10 轮 ≈ 80 次梯度步\n算新旧概率比 r(θ) = exp(new_log_p - old_log_p)',
+          hi: [255],
+          focus: 'mb'
+        },
+        {
+          title: '帧 2：Clip 裁剪保稳 + Critic MSE + 熵奖励',
+          desc: '把 r(θ) 限制在 [0.8, 1.2] 内取 min 防止一步改太猛；Critic 用 0.5·MSE 拟合 Return；再减去 0.01·entropy 鼓励保持适度探索。',
+          note: 'actor_loss = -min(r·A, clip(r, 0.8, 1.2)·A).mean()\nvalue_loss = 0.5 * (Return - V).pow(2).mean()\nloss = actor_loss + 0.5*value_loss - 0.01*entropy',
+          hi: [280, 286, 293],
+          focus: 'clip'
+        },
+        {
+          title: '帧 3：梯度裁剪 0.5 → 更新参数 → 丢弃旧数据',
+          desc: 'loss.backward() 后先用 clip_grad_norm_(0.5) 截断过大的全局梯度范数，再 optimizer.step() 更新两套网络；因为是 on-policy，旧数据立刻丢弃重新采样。',
+          note: 'nn.utils.clip_grad_norm_(model.parameters(), 0.5)\noptimizer.step()\n下一轮 while 重新采集，绝不复用旧 batch',
+          hi: [305],
+          focus: 'step'
+        }
+      ]
+    }
+  ];
+
+  function boxStyle(active){
+    return active
+      ? 'fill="var(--bg-accent)" stroke="var(--c-blue)" stroke-width="2"'
+      : 'fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.2"';
+  }
+  function cardStyle(active, ramp){
+    if (!active) return 'fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.2"';
+    if (ramp === 'green') return 'fill="var(--bg-success)" stroke="var(--c-green)" stroke-width="2"';
+    if (ramp === 'amber') return 'fill="var(--bg-warning)" stroke="var(--c-amber)" stroke-width="2"';
+    if (ramp === 'purple') return 'fill="var(--bg-accent)" stroke="var(--c-purple)" stroke-width="2"';
+    return 'fill="var(--bg-accent)" stroke="var(--c-teal)" stroke-width="2"';
+  }
+
+  function renderSVG(){
+    var f = TABS[tab].frames[frame].focus;
+    var s = '';
+    var defs = '<defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-secondary)"/></marker><marker id="pab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c-blue)"/></marker></defs>';
+
+    if (tab === 0) {
+      var hiNet = f === 'net', hiRoll = f === 'rollout', hiOpt = f === 'opt';
+      s += '<svg viewBox="0 0 680 236" role="img"><title>PPO 全局架构与模块交互图</title><desc>展示ActorCritic独立双头、CartPole环境、Rollout与GAE缓冲区以及PPO-Clip优化器的闭环交互</desc>' + defs;
+
+      s += '<rect x="16" y="24" width="184" height="186" rx="12" ' + (hiNet ? 'fill="var(--bg-success)" stroke="var(--c-teal)" stroke-width="2"' : 'fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.2"') + '/>';
+      s += '<text class="th" x="108" y="45" text-anchor="middle">ActorCritic 独立双头</text>';
+      s += '<rect x="26" y="96" width="54" height="40" rx="7" fill="var(--surface-1)" stroke="var(--border-strong)"/><text class="ts" x="53" y="116" text-anchor="middle" dominant-baseline="central">obs (B,4)</text>';
+      s += '<path d="M80 108 L98 84" stroke="var(--text-secondary)" stroke-width="1.3" fill="none" marker-end="url(#pa)"/>';
+      s += '<path d="M80 124 L98 148" stroke="var(--text-secondary)" stroke-width="1.3" fill="none" marker-end="url(#pa)"/>';
+
+      s += '<rect x="100" y="60" width="90" height="44" rx="7" fill="var(--bg-success)" stroke="var(--c-teal)"/><text class="t" x="145" y="76" text-anchor="middle">Actor</text><text class="ts" x="145" y="94" text-anchor="middle">4→64→64→2</text>';
+      s += '<rect x="100" y="130" width="90" height="44" rx="7" fill="var(--bg-accent)" stroke="var(--c-purple)"/><text class="t" x="145" y="146" text-anchor="middle">Critic</text><text class="ts" x="145" y="164" text-anchor="middle">4→64→64→1</text>';
+
+      s += '<line x1="190" y1="82" x2="246" y2="82" stroke="' + (hiRoll ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiRoll ? '2' : '1.3') + '" marker-end="url(#' + (hiRoll ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="218" y="72" text-anchor="middle">logits</text>';
+
+      s += '<line x1="190" y1="152" x2="246" y2="152" stroke="' + (hiRoll ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiRoll ? '2' : '1.3') + '" marker-end="url(#' + (hiRoll ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="218" y="142" text-anchor="middle">V(s)</text>';
+
+      s += '<rect x="250" y="48" width="154" height="58" rx="9" ' + cardStyle(hiRoll, 'blue') + '/>';
+      s += '<text class="th" x="327" y="69" text-anchor="middle">CartPole-v1 环境</text>';
+      s += '<text class="ts" x="327" y="90" text-anchor="middle">sample() → step()</text>';
+
+      s += '<line x1="327" y1="106" x2="327" y2="132" stroke="' + (hiRoll ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiRoll ? '2' : '1.3') + '" marker-end="url(#' + (hiRoll ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="335" y="122">r, s, term</text>';
+
+      s += '<rect x="250" y="136" width="154" height="58" rx="9" ' + cardStyle(hiRoll, 'amber') + '/>';
+      s += '<text class="th" x="327" y="157" text-anchor="middle">Rollout + GAE</text>';
+      s += '<text class="ts" x="327" y="178" text-anchor="middle">≥2048步 · A · Return</text>';
+
+      s += '<line x1="404" y1="165" x2="444" y2="165" stroke="' + (hiOpt ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiOpt ? '2' : '1.3') + '" marker-end="url(#' + (hiOpt ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="424" y="155" text-anchor="middle">MB</text>';
+
+      s += '<rect x="448" y="42" width="214" height="154" rx="10" ' + cardStyle(hiOpt, 'purple') + '/>';
+      s += '<text class="th" x="555" y="65" text-anchor="middle">PPO-Clip 优化器</text>';
+      s += '<text class="ts" x="555" y="88" text-anchor="middle">10 Epochs × 256 MB</text>';
+      s += '<text class="ts" x="555" y="114" text-anchor="middle">L_actor − 0.01·H</text>';
+      s += '<text class="ts" x="555" y="136" text-anchor="middle">0.5 · L_critic (MSE)</text>';
+      s += '<text class="ts" x="555" y="168" text-anchor="middle">clip_grad_norm_(0.5)</text>';
+
+      s += '<path d="M555 42 L555 18 L145 18 L145 56" fill="none" stroke="' + (hiOpt ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiOpt ? '2' : '1.3') + '" stroke-dasharray="4 3" marker-end="url(#' + (hiOpt ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="350" y="12" text-anchor="middle">∇(actor_loss − entropy) 仅更新 Actor</text>';
+
+      s += '<path d="M555 196 L555 222 L145 222 L145 178" fill="none" stroke="' + (hiOpt ? 'var(--c-blue)' : 'var(--text-secondary)') + '" stroke-width="' + (hiOpt ? '2' : '1.3') + '" stroke-dasharray="4 3" marker-end="url(#' + (hiOpt ? 'pab' : 'pa') + ')"/>';
+      s += '<text class="ts" x="350" y="216" text-anchor="middle">∇(0.5·value_loss) 仅更新 Critic</text>';
+      s += '</svg>';
+    } else if (tab === 1) {
+      var hiS = f === 'split', hiO = f === 'ortho', hiH = f === 'head';
+      s += '<svg viewBox="0 0 680 210" role="img"><title>ActorCritic 网络结构与正交初始化</title><desc>展示obs进入独立的Actor与Critic网络，隐藏层gain为根号2，输出层分别为0.01与1.0</desc>' + defs;
+      s += '<rect x="20" y="75" width="76" height="60" rx="8" fill="var(--surface-0)" stroke="var(--border-strong)"/>';
+      s += '<text class="th" x="58" y="98" text-anchor="middle">obs</text><text class="ts" x="58" y="118" text-anchor="middle">dim = 4</text>';
+
+      s += '<path d="M96 95 L138 56" stroke="var(--text-secondary)" stroke-width="1.5" fill="none" marker-end="url(#pa)"/>';
+      s += '<path d="M96 115 L138 154" stroke="var(--text-secondary)" stroke-width="1.5" fill="none" marker-end="url(#pa)"/>';
+
+      s += '<rect x="142" y="24" width="128" height="58" rx="8" ' + cardStyle(hiS || hiO, 'teal') + '/><text class="th" x="206" y="46" text-anchor="middle">Actor 隐藏层</text><text class="ts" x="206" y="66" text-anchor="middle">4→64→64 (Tanh)</text>';
+      s += '<line x1="270" y1="53" x2="306" y2="53" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="310" y="24" width="140" height="58" rx="8" ' + cardStyle(hiO, 'amber') + '/><text class="th" x="380" y="46" text-anchor="middle">正交初始化</text><text class="ts" x="380" y="66" text-anchor="middle">gain = √2 · bias = 0</text>';
+      s += '<line x1="450" y1="53" x2="486" y2="53" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="490" y="24" width="166" height="58" rx="8" ' + cardStyle(hiH, 'green') + '/><text class="th" x="573" y="46" text-anchor="middle">输出头 Linear(64,2)</text><text class="ts" x="573" y="66" text-anchor="middle">gain = 0.01 → 均匀探索</text>';
+
+      s += '<rect x="142" y="128" width="128" height="58" rx="8" ' + cardStyle(hiS || hiO, 'purple') + '/><text class="th" x="206" y="150" text-anchor="middle">Critic 隐藏层</text><text class="ts" x="206" y="170" text-anchor="middle">4→64→64 (Tanh)</text>';
+      s += '<line x1="270" y1="157" x2="306" y2="157" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="310" y="128" width="140" height="58" rx="8" ' + cardStyle(hiO, 'amber') + '/><text class="th" x="380" y="150" text-anchor="middle">正交初始化</text><text class="ts" x="380" y="170" text-anchor="middle">gain = √2 · bias = 0</text>';
+      s += '<line x1="450" y1="157" x2="486" y2="157" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="490" y="128" width="166" height="58" rx="8" ' + cardStyle(hiH, 'blue') + '/><text class="th" x="573" y="150" text-anchor="middle">输出头 Linear(64,1)</text><text class="ts" x="573" y="170" text-anchor="middle">gain = 1.0 → 价值 V(s)</text>';
+      s += '</svg>';
+    } else if (tab === 2) {
+      var hiF = f === 'fwd', hiSa = f === 'sample', hiB = f === 'boot';
+      s += '<svg viewBox="0 0 680 210" role="img"><title>Rollout 采样交互流程</title><desc>无梯度前向计算logits与value，Categorical采样动作进入step，回合结束区分terminated与truncated</desc>' + defs;
+      s += '<rect x="20" y="34" width="142" height="72" rx="8" ' + cardStyle(hiF, 'blue') + '/><text class="th" x="91" y="58" text-anchor="middle">no_grad() 前向</text><text class="ts" x="91" y="80" text-anchor="middle">obs → logits, V(s)</text>';
+      s += '<line x1="162" y1="70" x2="190" y2="70" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="194" y="34" width="154" height="72" rx="8" ' + cardStyle(hiSa, 'teal') + '/><text class="th" x="271" y="56" text-anchor="middle">Categorical(logits)</text><text class="ts" x="271" y="76" text-anchor="middle">.sample() → action</text><text class="ts" x="271" y="94" text-anchor="middle">存 old_log_prob</text>';
+      s += '<line x1="348" y1="70" x2="376" y2="70" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="380" y="34" width="136" height="72" rx="8" ' + cardStyle(hiSa, 'amber') + '/><text class="th" x="448" y="56" text-anchor="middle">env.step(a)</text><text class="ts" x="448" y="76" text-anchor="middle">r=+1, next_obs</text><text class="ts" x="448" y="94" text-anchor="middle">term / trunc</text>';
+      s += '<line x1="516" y1="70" x2="544" y2="70" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+      s += '<rect x="548" y="24" width="112" height="92" rx="8" ' + cardStyle(hiB, 'purple') + '/><text class="th" x="604" y="48" text-anchor="middle">终局引导值</text><text class="ts" x="604" y="70" text-anchor="middle">term → 0.0</text><text class="ts" x="604" y="92" text-anchor="middle">trunc → V(s\')</text>';
+      s += '<rect x="20" y="138" width="640" height="48" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>';
+      s += '<text class="t" x="340" y="162" text-anchor="middle" dominant-baseline="central">循环收集至少 ROLLOUT_STEPS = 2048 步 → 存入 ep_obs, ep_actions, ep_log_probs, ep_rewards, ep_values</text>';
+      s += '</svg>';
+    } else if (tab === 3) {
+      var hiTd = f === 'td', hiGae = f === 'gae', hiRet = f === 'ret';
+      s += '<svg viewBox="0 0 680 210" role="img"><title>GAE 倒序计算流程</title><desc>从回合末尾往前计算TD误差delta，按gamma*lambda衰减累加得到优势A，加回V得到Return并标准化A</desc>' + defs;
+      s += '<rect x="20" y="26" width="640" height="36" rx="7" fill="var(--surface-0)" stroke="var(--border)"/>';
+      s += '<text class="ts" x="36" y="44" dominant-baseline="central">t = 0</text><text class="t" x="340" y="44" text-anchor="middle" dominant-baseline="central">←←← 倒序遍历 reversed(range(T))，从回合末往起点传回未来信号 ←←←</text><text class="ts" x="644" y="44" text-anchor="end" dominant-baseline="central">t = T−1</text>';
+
+      s += '<rect x="20" y="84" width="196" height="92" rx="9" ' + cardStyle(hiTd, 'amber') + '/>';
+      s += '<text class="th" x="118" y="108" text-anchor="middle">1. 计算 TD 误差 δ_t</text>';
+      s += '<text class="t" x="118" y="134" text-anchor="middle">δ = r_t + γV(s\') − V(s)</text>';
+      s += '<text class="ts" x="118" y="156" text-anchor="middle">衡量单步动作实际惊喜</text>';
+
+      s += '<line x1="216" y1="130" x2="240" y2="130" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+
+      s += '<rect x="244" y="84" width="196" height="92" rx="9" ' + cardStyle(hiGae, 'teal') + '/>';
+      s += '<text class="th" x="342" y="108" text-anchor="middle">2. 衰减累加 GAE</text>';
+      s += '<text class="t" x="342" y="134" text-anchor="middle">gae = δ + 0.99·0.95·gae</text>';
+      s += '<text class="ts" x="342" y="156" text-anchor="middle">平衡偏差与方差</text>';
+
+      s += '<line x1="440" y1="130" x2="464" y2="130" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+
+      s += '<rect x="468" y="84" width="192" height="92" rx="9" ' + cardStyle(hiRet, 'purple') + '/>';
+      s += '<text class="th" x="564" y="108" text-anchor="middle">3. Return 与标准化</text>';
+      s += '<text class="t" x="564" y="134" text-anchor="middle">Return = A + V(s)</text>';
+      s += '<text class="ts" x="564" y="156" text-anchor="middle">A ← (A − μ) / (σ + 1e−8)</text>';
+      s += '</svg>';
+    } else {
+      var hiMb = f === 'mb', hiCl = f === 'clip', hiSt = f === 'step';
+      s += '<svg viewBox="0 0 680 210" role="img"><title>PPO-Clip 更新与梯度流</title><desc>10轮小批量重建计算图，计算概率比与Clip目标、Critic MSE和熵奖励，梯度裁剪0.5后更新并丢弃旧数据</desc>' + defs;
+      s += '<rect x="20" y="34" width="144" height="86" rx="9" ' + cardStyle(hiMb, 'blue') + '/>';
+      s += '<text class="th" x="92" y="58" text-anchor="middle">重跑前向建图</text>';
+      s += '<text class="ts" x="92" y="80" text-anchor="middle">10 Epochs × 256 MB</text>';
+      s += '<text class="ts" x="92" y="100" text-anchor="middle">r(θ) = π_new / π_old</text>';
+
+      s += '<line x1="164" y1="77" x2="188" y2="77" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+
+      s += '<rect x="192" y="24" width="230" height="106" rx="9" ' + cardStyle(hiCl, 'amber') + '/>';
+      s += '<text class="th" x="307" y="46" text-anchor="middle">三项联合 Loss</text>';
+      s += '<text class="ts" x="307" y="68" text-anchor="middle">L_actor = −min(r·A, clip(r,0.8,1.2)·A)</text>';
+      s += '<text class="ts" x="307" y="89" text-anchor="middle">+ 0.5 · 0.5·(Return − V)² (MSE)</text>';
+      s += '<text class="ts" x="307" y="110" text-anchor="middle">− 0.01 · Entropy(分布熵)</text>';
+
+      s += '<line x1="422" y1="77" x2="446" y2="77" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#pa)"/>';
+
+      s += '<rect x="450" y="34" width="210" height="86" rx="9" ' + cardStyle(hiSt, 'green') + '/>';
+      s += '<text class="th" x="555" y="58" text-anchor="middle">反传与丢弃旧批</text>';
+      s += '<text class="ts" x="555" y="80" text-anchor="middle">clip_grad_norm_(0.5)</text>';
+      s += '<text class="ts" x="555" y="100" text-anchor="middle">optimizer.step() → 丢弃 batch</text>';
+
+      s += '<rect x="20" y="148" width="640" height="40" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>';
+      s += '<text class="t" x="340" y="168" text-anchor="middle" dominant-baseline="central">PPO 属于 On-Policy：旧轨迹只在当前策略邻域 (0.8 ~ 1.2) 内复用 10 轮，随后必须重新采样</text>';
+      s += '</svg>';
+    }
+    document.getElementById('ppodSvg').innerHTML = s;
+  }
+
+  function renderAll(){
+    var T = TABS[tab], F = T.frames[frame];
+    document.getElementById('ppodBadge').textContent = T.name + ' · 帧 ' + (frame + 1) + '/3';
+    var bs = document.getElementById('ppodTabs').querySelectorAll('button[data-tab]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-tab')) === tab);
+
+    document.getElementById('ppodFtitle').textContent = F.title;
+    document.getElementById('ppodFdesc').textContent = F.desc;
+    document.getElementById('ppodNote').textContent = F.note;
+    document.getElementById('ppodSrcH').textContent = T.srcTitle;
+
+    var linesHtml = '';
+    for (var j = 0; j < SRC.length; j++){
+      var ln = SRC[j][0], code = SRC[j][1];
+      var hi = F.hi.indexOf(ln) !== -1;
+      linesHtml += '<div class="ppod-line' + (hi ? ' hi' : '') + '"><span class="ppod-ln">' + ln + '</span><span class="ppod-code">' + code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span></div>';
+    }
+    document.getElementById('ppodLines').innerHTML = linesHtml;
+    document.getElementById('ppodPlay').textContent = playing ? '⏸ 暂停' : '▶ 自动播放';
+    renderSVG();
+  }
+
+  function nextFrame(){
+    frame++;
+    if (frame >= 3) {
+      frame = 0;
+      tab = (tab + 1) % TABS.length;
+    }
+    renderAll();
+  }
+
+  function prevFrame(){
+    frame--;
+    if (frame < 0) {
+      tab = (tab + TABS.length - 1) % TABS.length;
+      frame = 2;
+    }
+    renderAll();
+  }
+
+  function loop(now){
+    var dt = (now - last) / 1000;
+    last = now;
+    if (playing) {
+      acc += dt;
+      if (acc >= 2.8) {
+        acc = 0;
+        nextFrame();
+      }
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  document.getElementById('ppodTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    tab = Number(b.getAttribute('data-tab'));
+    frame = 0; acc = 0;
+    renderAll();
+  });
+  document.getElementById('ppodPrev').onclick = function(){ playing = false; acc = 0; prevFrame(); };
+  document.getElementById('ppodNext').onclick = function(){ playing = false; acc = 0; nextFrame(); };
+  document.getElementById('ppodHome').onclick = function(){ playing = false; acc = 0; frame = 0; renderAll(); };
+  document.getElementById('ppodPlay').onclick = function(){ playing = !playing; acc = 0; renderAll(); };
+
+  renderAll();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

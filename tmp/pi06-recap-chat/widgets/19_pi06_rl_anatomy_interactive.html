@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_rl_anatomy_interactive</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 强化学习机制拆解：与传统 RL 对比、裁判 V 分布评估及优势条件化策略改进</h2>
+<style>
+.rla{font-family:var(--font-sans);color:var(--text-primary);font-size:13px;line-height:1.5}
+.rla *{box-sizing:border-box}
+.rla-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.rla-tabs button,.rla-pills button{font-family:var(--font-sans);font-size:12px;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:400}
+.rla-tabs button.on,.rla-pills button.on{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary);font-weight:500}
+.rla-eq{padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);margin-bottom:10px;overflow-x:auto}
+.rla math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:13.5px}
+.rla-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--text-secondary)}
+.rla-pills{display:flex;gap:6px;flex-wrap:wrap}
+.rla-slider{display:flex;gap:8px;align-items:center;flex:1;min-width:220px}
+.rla-slider input{flex:1;min-width:110px;accent-color:var(--accent)}
+.rla-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:6px}
+.rla-box svg{display:block;width:100%;height:auto}
+.rla-box .th{font:500 13px var(--font-sans);fill:var(--text-primary)}
+.rla-box .t{font:400 12px var(--font-sans);fill:var(--text-primary)}
+.rla-box .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}
+.rla-box .m{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic}
+.rla-box .mb{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-weight:700}
+@media(max-width:600px){.rla-tabs{grid-template-columns:1fr}.rla math{font-size:12px}}
+</style>
+<div class="rla" id="rlaRoot">
+  <div class="rla-tabs" id="rlaTabs">
+    <button class="on" data-tab="0">1. 哪里算 RL（对比 PPO）</button>
+    <button data-tab="1">2. RL 零件 ①：价值模型 V</button>
+    <button data-tab="2">3. RL 零件 ②：优势条件更新 π</button>
+  </div>
+  <div class="rla-eq" id="rlaEq">
+    <math display="block">
+      <mtext>RL 骨架：</mtext>
+      <msub><mi>r</mi><mi>t</mi></msub><mo>→</mo><msub><mi>V</mi><mi>φ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>→</mo><msub><mi>A</mi><mi>t</mi></msub><mo>→</mo><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mi>𝟙</mi><mo>(</mo><msub><mi>A</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>ε</mi><mi>ℓ</mi></msub><mo>)</mo>
+      <mspace width="1.2em"/>
+      <mtext>策略拟合：</mtext>
+      <munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mspace width="0.2em"/><mi>𝔼</mi><mo>[</mo><msup><mrow><mo>‖</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>τ</mi></msubsup><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><msub><mi>I</mi><mi>t</mi></msub><mo>)</mo><mo>−</mo><msub><mi mathvariant="bold">u</mi><mi>t</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>]</mo>
+    </math>
+  </div>
+  <div class="rla-bar" id="rlaBar"><span>对比四个环节：高光框才是 RL 机制所在，紫框用“条件监督回归”替代了传统策略梯度</span></div>
+  <div class="rla-box" id="rlaStage">
+    <svg viewBox="0 0 680 286" role="img">
+      <title>传统RL与RECAP的四环节对比</title>
+      <desc>展示奖励、价值估计、优势提取和策略更新在传统RL和pi*0.6中的对应关系</desc>
+      <text class="th" x="108" y="24" text-anchor="middle">RL 核心要素</text>
+      <text class="th" x="300" y="24" text-anchor="middle">传统在线 RL（如 PPO）</text>
+      <text class="th" x="534" y="24" text-anchor="middle">π*0.6 的 RECAP</text>
+      <line x1="20" y1="38" x2="660" y2="38" stroke="var(--border-strong)"/>
+      <rect x="20" y="48" width="166" height="46" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>
+      <text class="th" x="103" y="71" text-anchor="middle" dominant-baseline="central">1. 奖励反馈</text>
+      <rect x="198" y="48" width="204" height="46" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>
+      <text class="t" x="300" y="71" text-anchor="middle" dominant-baseline="central">环境即时给 r_t（线上）</text>
+      <rect x="414" y="48" width="246" height="46" rx="8" fill="var(--bg-success)" stroke="var(--c-green)"/>
+      <text class="t" x="537" y="71" text-anchor="middle" dominant-baseline="central">真机稀疏成败 + 每帧 −1 + 救场</text>
+    </svg>
+  </div>
+</div>
+<script>
+(function(){
+  var tab = 0, k = 722, isFail = false;
+  var tabsEl = document.getElementById('rlaTabs');
+  var eqEl = document.getElementById('rlaEq');
+  var barEl = document.getElementById('rlaBar');
+  var stageEl = document.getElementById('rlaStage');
+
+  function sv(sym, sub, sup){
+    var o = '<tspan class="m">' + sym + '</tspan>';
+    if (sub) o += '<tspan class="m" dy="3" font-size="9">' + sub + '</tspan><tspan dy="-3" font-size="11">&#8203;</tspan>';
+    if (sup) o += '<tspan class="m" dy="-4" font-size="9">' + sup + '</tspan><tspan dy="4" font-size="11">&#8203;</tspan>';
+    return o;
+  }
+  function svb(sym, sub){
+    var o = '<tspan class="mb">' + sym + '</tspan>';
+    if (sub) o += '<tspan class="m" dy="3" font-size="9">' + sub + '</tspan><tspan dy="-3" font-size="11">&#8203;</tspan>';
+    return o;
+  }
+
+  var EQS = [
+    '<math display="block"><mtext>RL 核心：</mtext><msub><mi>r</mi><mi>t</mi></msub><mo>→</mo><msub><mi>V</mi><mi>φ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>→</mo><msub><mi>A</mi><mi>t</mi></msub><mo>→</mo><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mi>𝟙</mi><mo>(</mo><msub><mi>A</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>ε</mi><mi>ℓ</mi></msub><mo>)</mo><mspace width="1.2em"/><mtext>策略更新：</mtext><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mspace width="0.2em"/><mi>𝔼</mi><mo>[</mo><msup><mrow><mo>‖</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>τ</mi></msubsup><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><msub><mi>I</mi><mi>t</mi></msub><mo>)</mo><mo>−</mo><msub><mi mathvariant="bold">u</mi><mi>t</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>]</mo></math>',
+    '<math display="block"><msub><mi>R</mi><mi>k</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mi>k</mi></mrow><mi>T</mi></munderover><msub><mi>r</mi><mi>t</mi></msub><mo>,</mo><mspace width="0.9em"/><msubsup><mi>b</mi><mi>k</mi><mo>*</mo></msubsup><mo>=</mo><mi mathvariant="normal">round</mi><mo>(</mo><mo>(</mo><mi mathvariant="normal">clip</mi><mo>(</mo><mfrac><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow><mrow><msub><mi>T</mi><mi mathvariant="normal">max</mi></msub></mrow></mfrac><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo><mo>+</mo><mn>1</mn><mo>)</mo><mo>×</mo><mn>200</mn><mo>)</mo><mo>,</mo><mspace width="0.9em"/><mi>H</mi><mo>=</mo><mo>−</mo><mi mathvariant="normal">ln</mi><msub><mi>p</mi><mi>φ</mi></msub><mo>(</mo><mi>V</mi><mo>=</mo><msubsup><mi>b</mi><mi>k</mi><mo>*</mo></msubsup><mo>∣</mo><msub><mi mathvariant="bold">o</mi><mi>k</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo></math>',
+    '<math display="block"><msub><mi>A</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>t</mi><mo>+</mo><mn>49</mn></mrow></munderover><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><msup><mi>V</mi><mrow><msub><mi>π</mi><mi mathvariant="normal">ref</mi></msub></mrow></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>−</mo><msup><mi>V</mi><mrow><msub><mi>π</mi><mi mathvariant="normal">ref</mi></msub></mrow></msup><mo>(</mo><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>)</mo><mo>,</mo><mspace width="0.9em"/><msub><mover><mi mathvariant="bold">v</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><mi>I</mi><mo>=</mo><mn>1</mn><mo>)</mo><mo>+</mo><mi>β</mi><mo>(</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><mi>I</mi><mo>=</mo><mn>1</mn><mo>)</mo><mo>−</mo><msub><mi mathvariant="bold">v</mi><mi>θ</mi></msub><mo>(</mo><mi>I</mi><mo>=</mo><mn>0</mn><mo>)</mo><mo>)</mo></math>'
+  ];
+
+  function renderBar(){
+    if (tab === 0) {
+      barEl.innerHTML = '<span>对比四个环节：前 3 行对应 RL 的“奖励 → 价值 → 优势”，第 4 行用“条件监督回归”替代了策略梯度</span>';
+    } else if (tab === 1) {
+      barEl.innerHTML =
+        '<div class="rla-pills">' +
+        '<button data-fail="0"' + (!isFail ? ' class="on"' : '') + '>成功录像 (T=1000)</button>' +
+        '<button data-fail="1"' + (isFail ? ' class="on"' : '') + '>失败录像 (T=800, 罚700)</button>' +
+        '</div>' +
+        '<label class="rla-slider"><span>抽帧 <math display="inline"><mi>k</mi></math>：</span>' +
+        '<input id="rlaK" type="range" min="100" max="' + (isFail ? 750 : 950) + '" step="2" value="' + k + '">' +
+        '<b id="rlaKVal" style="color:var(--text-primary);font-weight:500"><math display="inline"><mi>k</mi><mo>=</mo><mn>' + k + '</mn></math></b></label>';
+    } else {
+      barEl.innerHTML = '<span>价值函数 <math display="inline"><msub><mi>V</mi><mi>φ</mi></msub></math> 评估完局面后，优势 <math display="inline"><msub><mi>A</mi><mi>t</mi></msub></math> 变成开关 <math display="inline"><msub><mi>I</mi><mi>t</mi></msub></math> 驱动策略改进</span>';
+    }
+  }
+
+  function renderStage(){
+    var s = '';
+    if (tab === 0) {
+      s += '<svg viewBox="0 0 680 286" role="img"><title>传统RL与RECAP的四环节对比</title><desc>展示奖励、价值估计、优势提取和策略更新在传统RL和pi*0.6中的对应关系</desc>';
+      s += '<text class="th" x="103" y="24" text-anchor="middle">RL 核心要素</text>';
+      s += '<text class="th" x="300" y="24" text-anchor="middle">传统在线 RL（如 PPO）</text>';
+      s += '<text class="th" x="537" y="24" text-anchor="middle">π*0.6 的 RECAP</text>';
+      s += '<line x1="20" y1="38" x2="660" y2="38" stroke="var(--border-strong)"/>';
+
+      var rows = [
+        ['1. 奖励反馈', '环境即时给 ' + sv('r','t') + '（线上）', '真机稀疏成败 + 每帧 −1 + 救场', 'var(--bg-success)', 'var(--c-green)'],
+        ['2. 价值 Critic', 'TD / GAE 学 ' + sv('V') + '(' + sv('s') + ')', '670M VLM 倒推回报 201 档分布', 'var(--bg-warning)', 'var(--c-amber)'],
+        ['3. 优势评估', '连续实数 ' + sv('A','t') + ' 加权梯度', sv('N') + ' 步 ' + sv('A','t') + ' → 二值开关 ' + sv('I','t') + '∈{0,1}', 'var(--bg-warning)', 'var(--c-amber)'],
+        ['4. 策略更新', '策略梯度 ∇logπ · ' + sv('A','t'), '条件 Flow Matching + 部署 CFG', 'var(--bg-accent)', 'var(--c-purple)']
+      ];
+      for (var i = 0; i < rows.length; i++){
+        var y = 48 + i * 58;
+        s += '<rect x="20" y="' + y + '" width="166" height="46" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>';
+        s += '<text class="th" x="103" y="' + (y + 23) + '" text-anchor="middle" dominant-baseline="central">' + rows[i][0] + '</text>';
+
+        s += '<rect x="198" y="' + y + '" width="204" height="46" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>';
+        s += '<text class="t" x="300" y="' + (y + 23) + '" text-anchor="middle" dominant-baseline="central">' + rows[i][1] + '</text>';
+
+        s += '<rect x="414" y="' + y + '" width="246" height="46" rx="8" fill="' + rows[i][3] + '" stroke="' + rows[i][4] + '"/>';
+        s += '<text class="t" x="537" y="' + (y + 23) + '" text-anchor="middle" dominant-baseline="central">' + rows[i][2] + '</text>';
+      }
+      s += '</svg>';
+    } else if (tab === 1) {
+      var T = isFail ? 800 : 1000, Cfail = 700, Tmax = 1000;
+      var rem = T - k;
+      var Rk = isFail ? (-rem - Cfail) : (-rem);
+      var Rnorm = Math.max(-1, Math.min(0, Rk / Tmax));
+      var bstar = Math.round((Rnorm + 1) * 200);
+      var vb = bstar / 200 - 1;
+      var predB = isFail ? 130 : 92;
+
+      s += '<svg viewBox="0 0 680 284" role="img"><title>裁判V的四步强化学习价值评估训练</title><desc>从第k步回报计算、信息隔离输入、201档Softmax概率到交叉熵只更新裁判参数</desc>';
+
+      s += '<rect x="18" y="14" width="312" height="114" rx="10" fill="var(--surface-0)" stroke="var(--c-amber)"/>';
+      s += '<text class="th" x="32" y="34">第 1 步 · 完整轨迹算 MC 回报标签</text>';
+      s += '<text class="t" x="32" y="58">总长 ' + sv('T') + '=' + T + '，抽 ' + sv('k') + '=' + k + ' → 剩余 ' + rem + ' 步</text>';
+      s += '<text class="t" x="32" y="80">' + sv('R','k') + ' = ' + Rk + ' → 归一化 ' + Rnorm.toFixed(3) + '</text>';
+      s += '<text class="t" x="32" y="104" fill="var(--c-amber)">答案档 ' + sv('b','','*') + ' = ' + bstar + '（' + vb.toFixed(2) + '），锁进后台</text>';
+
+      s += '<line x1="330" y1="71" x2="356" y2="71" stroke="var(--text-secondary)" stroke-width="1.5"/>';
+      s += '<polygon points="351,67 359,71 351,75" fill="var(--text-secondary)"/>';
+
+      s += '<rect x="360" y="14" width="302" height="114" rx="10" fill="var(--surface-0)" stroke="var(--c-blue)"/>';
+      s += '<text class="th" x="374" y="34">第 2 步 · 闭卷隔离墙（给 V 的输入）</text>';
+      s += '<text class="t" x="374" y="58">放行：(' + svb('o','k') + ', ' + sv('ℓ') + ') = 3 路画面 + ' + svb('q','k') + ' + 指令</text>';
+      s += '<text class="ts" x="374" y="82" fill="var(--c-red)">遮蔽：历史 0..' + (k-1) + '、未来 ' + (k+1) + '..' + T + '</text>';
+      s += '<text class="ts" x="374" y="104" fill="var(--c-red)">遮蔽：帧号 ' + sv('k') + ' 与答案 ' + sv('b','','*') + '=' + bstar + '</text>';
+
+      s += '<line x1="511" y1="128" x2="511" y2="152" stroke="var(--text-secondary)" stroke-width="1.5"/>';
+      s += '<polygon points="507,147 515,147 511,155" fill="var(--text-secondary)"/>';
+
+      s += '<rect x="18" y="156" width="312" height="114" rx="10" fill="var(--bg-warning)" stroke="var(--c-amber)"/>';
+      s += '<text class="th" x="32" y="176">第 4 步 · 交叉熵只更新裁判参数 ' + sv('φ') + '</text>';
+      s += '<text class="t" x="32" y="200">梯度 ∂' + sv('H') + '/∂' + sv('z','b') + ' = ' + sv('p','b') + ' − ' + sv('y','b') + ' 把猜偏峰拽向 ' + sv('b','','*') + '</text>';
+      s += '<text class="t" x="32" y="224">' + sv('φ') + ' ← ' + sv('φ') + ' − η∇' + sv('H') + '（学准当前进度估值）</text>';
+      s += '<text class="ts" x="32" y="248">策略参数 ' + sv('θ') + ' 完全冻结，本步不改动作</text>';
+
+      s += '<line x1="360" y1="213" x2="334" y2="213" stroke="var(--text-secondary)" stroke-width="1.5"/>';
+      s += '<polygon points="339,209 331,213 339,217" fill="var(--text-secondary)"/>';
+
+      s += '<rect x="360" y="156" width="302" height="114" rx="10" fill="var(--surface-0)" stroke="var(--c-teal)"/>';
+      s += '<text class="th" x="374" y="176">第 3 步 · 670M V 输出 201 档概率分布</text>';
+      s += '<line x1="378" y1="238" x2="644" y2="238" stroke="var(--border-strong)"/>';
+      for (var i = 0; i <= 40; i++){
+        var b = i * 5;
+        var h = Math.round(42 * Math.exp(-0.5 * Math.pow((b - predB)/16, 2)) + 8 * Math.exp(-0.5 * Math.pow((b - bstar)/10, 2)));
+        var col = Math.abs(b - bstar) <= 6 ? 'var(--c-amber)' : 'var(--c-blue)';
+        s += '<rect x="' + (380 + i * 6.4).toFixed(1) + '" y="' + (238 - h) + '" width="4.5" height="' + h + '" fill="' + col + '" opacity="0.85"/>';
+      }
+      var tx = 382 + (bstar / 200) * 256;
+      s += '<line x1="' + tx.toFixed(1) + '" y1="186" x2="' + tx.toFixed(1) + '" y2="242" stroke="var(--c-amber)" stroke-width="1.8" stroke-dasharray="3 2"/>';
+      s += '<text class="ts" x="378" y="256">−1 (b=0)</text><text class="ts" x="644" y="256" text-anchor="end">0 (b=200)</text>';
+      s += '</svg>';
+    } else {
+      s += '<svg viewBox="0 0 680 280" role="img"><title>从价值V到优势条件化策略改进</title><desc>从V算期望和优势A_t，阈值二值化为I_t，冻结大脑重训小脑，部署锁I=1与CFG，新轨迹回流继续RL</desc>';
+      var boxes = [
+        [20, 26, 148, 72, 'var(--bg-warning)', 'var(--c-amber)', '1. 算连续价值 V', '201 档加权求期望'],
+        [188, 26, 148, 72, 'var(--bg-warning)', 'var(--c-amber)', '2. 算 N 步优势 A', '∑r_k + V(t+50) − V(t)'],
+        [356, 26, 148, 72, 'var(--bg-accent)', 'var(--c-purple)', '3. 二值化开关 I_t', '好=1 · 救场=1 · 差=0'],
+        [524, 26, 136, 72, 'var(--bg-accent)', 'var(--c-purple)', '4. 重训 860M 小脑', '红叉护 4B 大脑不改']
+      ];
+      for (var j = 0; j < boxes.length; j++){
+        var b = boxes[j];
+        s += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="8" fill="' + b[4] + '" stroke="' + b[5] + '"/>';
+        s += '<text class="th" x="' + (b[0] + b[2]/2) + '" y="' + (b[1] + 26) + '" text-anchor="middle">' + b[6] + '</text>';
+        s += '<text class="ts" x="' + (b[0] + b[2]/2) + '" y="' + (b[1] + 49) + '" text-anchor="middle">' + b[7] + '</text>';
+        if (j < 3) {
+          var ax = b[0] + b[2];
+          s += '<line x1="' + ax + '" y1="62" x2="' + (ax + 16) + '" y2="62" stroke="var(--text-secondary)" stroke-width="1.5"/>';
+          s += '<polygon points="' + (ax + 12) + ',58 ' + (ax + 20) + ',62 ' + (ax + 12) + ',66" fill="var(--text-secondary)"/>';
+        }
+      }
+
+      s += '<line x1="592" y1="98" x2="592" y2="128" stroke="var(--text-secondary)" stroke-width="1.5"/>';
+      s += '<polygon points="588,124 596,124 592,132" fill="var(--text-secondary)"/>';
+
+      s += '<rect x="20" y="132" width="640" height="68" rx="10" fill="var(--bg-success)" stroke="var(--c-green)"/>';
+      s += '<text class="th" x="340" y="156" text-anchor="middle">5. 部署期：拨片锁死 ' + sv('I') + ' = 1 + CFG 推离 ' + sv('I') + ' = 0（裁判 ' + sv('V') + ' 退场）</text>';
+      s += '<text class="ts" x="340" y="180" text-anchor="middle">好坏数据都留着教小脑认清边界，上线只走高分路线 → 吞吐 2.2x+，失败率减半</text>';
+
+      s += '<line x1="340" y1="200" x2="340" y2="224" stroke="var(--c-teal)" stroke-width="1.5"/>';
+      s += '<polygon points="336,220 344,220 340,228" fill="var(--c-teal)"/>';
+
+      s += '<rect x="20" y="228" width="640" height="40" rx="8" fill="var(--surface-0)" stroke="var(--c-teal)"/>';
+      s += '<text class="t" x="340" y="248" text-anchor="middle" dominant-baseline="central">6. 新版策略真机再跑批 → 产生更优轨迹与稀疏奖励 → 回到步骤 1 更新裁判与策略（RL 飞轮）</text>';
+      s += '</svg>';
+    }
+    stageEl.innerHTML = s;
+  }
+
+  function updateAll(){
+    var bs = tabsEl.querySelectorAll('button[data-tab]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-tab')) === tab);
+    eqEl.innerHTML = EQS[tab];
+    renderBar();
+    renderStage();
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    tab = Number(b.getAttribute('data-tab'));
+    updateAll();
+  });
+
+  barEl.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-fail]');
+    if (!b) return;
+    isFail = b.getAttribute('data-fail') === '1';
+    if (isFail && k > 750) k = 410;
+    if (!isFail && k < 200) k = 722;
+    updateAll();
+  });
+
+  barEl.addEventListener('input', function(e){
+    if (e.target && e.target.id === 'rlaK') {
+      k = Number(e.target.value);
+      var b = document.getElementById('rlaKVal');
+      if (b) b.innerHTML = '<math display="inline"><mi>k</mi><mo>=</mo><mn>' + k + '</mn></math>';
+      renderStage();
+    }
+  });
+
+  updateAll();
+})();
+</script>
+</body>
+</html>
