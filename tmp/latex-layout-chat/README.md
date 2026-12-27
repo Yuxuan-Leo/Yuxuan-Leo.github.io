@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`1f1320f6-4b30-4127-8337-eed4fba84257`
-- 导出时间：2026-12-27 08:26（北京时间）
-- 规模：20 轮提问、26 次回答、21 个交互图、18 个附件
-- 使用过的模型：kimi-k3.1-pro、qwen3.8-27b、gemini-3.8-flash、gemini-4-hydrogen
+- 导出时间：2026-12-27 09:26（北京时间）
+- 规模：25 轮提问、31 次回答、24 个交互图、22 个附件
+- 使用过的模型：kimi-k3.1-pro、qwen3.8-27b、gemini-3.8-flash、gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
 
@@ -41,6 +41,9 @@
 | `19_pi06_ot_ot50_exact_pipeline.html` | pi06_ot_ot50_exact_pipeline | gemini-4-hydrogen |
 | `20_pi06_p2_vf_training_clean.html` | pi06_p2_vf_training_clean | gemini-4-hydrogen |
 | `21_pi06_p1_pipeline_clean.html` | pi06_p1_pipeline_clean | gemini-4-hydrogen |
+| `22_pi06_mid_to_out_expanded.html` | pi06_mid_to_out_expanded | gemini-4-hydrogen |
+| `23_pi06_coffee_vivid_expanded.html` | pi06_coffee_vivid_expanded | gemini-4-hydrogen |
+| `24_pi06_coffee_vivid_with_bounds.html` | pi06_coffee_vivid_with_bounds | gemini-4-hydrogen |
 
 ## 查看方式
 
