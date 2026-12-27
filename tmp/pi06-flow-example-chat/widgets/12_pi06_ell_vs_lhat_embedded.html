@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_ell_vs_lhat_embedded</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 完整重训流程中 ℓ（人类指令）与 ℓ̂（模型预测子任务）的内嵌对比详解</h2>
+<style>
+  .w{display:flex;flex-direction:column;gap:8px;font-family:var(--font-sans);color:var(--text-primary)}
+  .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .tab{padding:6px 4px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;text-align:center;cursor:pointer;line-height:1.25}
+  .tab.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  .blk{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:11px 13px;display:flex;flex-direction:column;gap:9px;transition:border-color .18s}
+  .blk.hi{border-width:2px;box-shadow:0 0 0 1px var(--border-strong)}
+  .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  .hd-l{display:flex;align-items:center;gap:8px}
+  .stitle{font-size:13.5px;font-weight:500;margin:0}
+  .ssub{font-size:11.5px;color:var(--text-secondary);margin:0}
+  .row-body{display:grid;grid-template-columns:316px minmax(0,1fr);gap:12px;align-items:center}
+  .io-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .io-card{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:11.8px;line-height:1.62}
+  .io-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:500;margin-right:6px;vertical-align:1px}
+  .m{font-family:"Cambria Math","STIX Two Math","STIXGeneral","Latin Modern Math","Times New Roman",serif}
+  .mi{font-family:"Cambria Math","STIX Two Math","STIXGeneral","Latin Modern Math","Times New Roman",serif;font-style:italic}
+  .mb{font-family:"Cambria Math","STIX Two Math","STIXGeneral","Latin Modern Math","Times New Roman",serif;font-style:normal;font-weight:600}
+  .m sub,.m sup,.mi sub,.mi sup,.mb sub,.mb sup{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:-.35em}
+  .mi sup,.mb sup,.m sup{top:-.55em}
+  .eq{font-size:12.5px;line-height:1.7;display:inline-block;padding:1px 2px}
+  .st{font-family:"Cambria Math","STIX Two Math","STIXGeneral","Latin Modern Math","Times New Roman",serif;font-style:italic}
+  .baton{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface-2);font-size:11.8px;line-height:1.5}
+  @media(max-width:660px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.row-body{grid-template-columns:1fr}}
+</style>
+
+<div class="w">
+  <div class="top">
+    <div class="grp">
+      <button id="play-btn" class="primary">自动播放 6 步</button>
+      <button id="prev-btn">上一步</button>
+      <button id="next-btn">下一步</button>
+    </div>
+    <div class="grp">
+      <button id="sc-good" class="primary">① 好样本 (<span class="mi">I<sub>t</sub></span> = 1)</button>
+      <button id="sc-bad">② 差样本 (<span class="mi">I<sub>t</sub></span> = 0)</button>
+      <button id="sc-drop">③ 30% 丢弃 (<span class="mb">∅</span>)</button>
+      <button id="sc-cfg">④ 第 6 步上机 / CFG</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-s="0">1. 样本池与张量</button>
+    <button class="tab" data-s="1">2. 4B 大脑：ℓ→ℓ̂ 全解</button>
+    <button class="tab" data-s="2">3. 860M 小脑流匹配</button>
+    <button class="tab" data-s="3">4. Loss 与梯度分账</button>
+    <button class="tab" data-s="4">5. 同现场对照 &amp; 丢弃</button>
+    <button class="tab" data-s="5">6. 部署与回底座迭代</button>
+  </div>
+
+  <!-- Block 1 -->
+  <div class="blk c-blue hi" id="st-0">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-blue">第 1 步</span>
+        <div>
+          <p class="stitle">离线混池抽样 · 取出带开关的四元组 <span class="eq">(<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>, <span class="mi">I<sub>t</sub></span>, <span class="mb">a</span><sub><span class="mi">t</span>:<span class="mi">t</span>+50</sub>)</span></p>
+          <p class="ssub" id="s1-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-blue" id="s1-chip"></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="150" viewBox="0 0 316 150" role="img">
+        <title>三源混池、咖啡机取杯双轨与观测张量</title>
+        <desc>展示人类示范、自主试错与人工救场三类数据混入样本池，咖啡机取杯快稳弧线与磨蹭折返线，以及 3 路相机图与 14 维关节观测张量。</desc>
+        <rect x="1" y="1" width="314" height="148" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <rect x="10" y="9" width="92" height="22" rx="4" class="c-gray"/>
+        <text x="56" y="20" font-size="9" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">人类遥操作示范</text>
+        <rect x="110" y="9" width="94" height="22" rx="4" class="c-blue"/>
+        <text x="157" y="20" font-size="9" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">策略自主试错</text>
+        <rect x="212" y="9" width="94" height="22" rx="4" class="c-green"/>
+        <text x="259" y="20" font-size="9" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">人工救场 (强制 I=1)</text>
+        <line x1="56" y1="31" x2="140" y2="44" stroke="var(--text-muted)" stroke-width="1.1"/>
+        <line x1="157" y1="31" x2="157" y2="44" stroke="var(--c-blue)" stroke-width="1.1"/>
+        <line x1="259" y1="31" x2="176" y2="44" stroke="var(--c-green)" stroke-width="1.1"/>
+        <rect x="10" y="46" width="196" height="94" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+        <polygon points="20,122 36,122 33,104 23,104" class="c-teal"/>
+        <text x="28" y="134" font-size="8.5" text-anchor="middle" fill="var(--text-secondary)">取杯处</text>
+        <rect x="126" y="56" width="38" height="34" rx="4" class="c-gray"/>
+        <rect x="138" y="90" width="14" height="5" rx="1" fill="var(--text-secondary)"/>
+        <text x="145" y="75" font-size="8.5" text-anchor="middle" fill="var(--text-primary)">咖啡机</text>
+        <path d="M 28 103 Q 82 54 145 98" fill="none" stroke="var(--c-green)" stroke-width="2.2"/>
+        <path d="M 28 108 C 58 130 86 92 110 116 C 124 124 134 108 145 108" fill="none" stroke="var(--c-red)" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+        <circle id="dot-s1" cx="84" cy="76" r="4" fill="var(--c-green)"/>
+        <rect x="214" y="46" width="92" height="94" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="260" y="60" font-size="9" font-weight="500" text-anchor="middle" fill="var(--text-primary)">观测 <tspan class="st">o</tspan><tspan class="st" dy="2" font-size="6.5">t</tspan></text>
+        <rect x="222" y="66" width="18" height="15" rx="2" class="c-blue"/>
+        <rect x="244" y="66" width="18" height="15" rx="2" class="c-teal"/>
+        <rect x="266" y="66" width="18" height="15" rx="2" class="c-purple"/>
+        <text x="260" y="93" font-size="8" text-anchor="middle" fill="var(--text-secondary)">3 路 224×224 图</text>
+        <rect x="224" y="102" width="6" height="14" rx="1" fill="var(--c-teal)"/>
+        <rect x="234" y="106" width="6" height="10" rx="1" fill="var(--c-teal)"/>
+        <rect x="244" y="100" width="6" height="16" rx="1" fill="var(--c-teal)"/>
+        <rect x="254" y="108" width="6" height="8" rx="1" fill="var(--c-teal)"/>
+        <rect x="264" y="103" width="6" height="13" rx="1" fill="var(--c-teal)"/>
+        <rect x="274" y="101" width="6" height="15" rx="1" fill="var(--c-teal)"/>
+        <rect x="284" y="105" width="6" height="11" rx="1" fill="var(--c-amber)"/>
+        <text x="260" y="131" font-size="8" text-anchor="middle" fill="var(--c-blue)">动作块 50×14 维</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s1-in"></span></div>
+        <div class="io-card"><span class="io-tag c-blue">处理 Process</span><span id="s1-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">输出 Output</span><span id="s1-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block 2 -->
+  <div class="blk c-purple" id="st-1">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-purple">第 2 步</span>
+        <div>
+          <p class="stitle">4B 大脑 VLM：<span class="mi">ℓ</span>（顾客点单）与 <span class="mi">ℓ̂</span>（厨师看单后的决策）全解</p>
+          <p class="ssub">一个不带帽是“人类输入”，一个带帽是“模型自己生成”，因果链与 Loss 角色完全不同</p>
+        </div>
+      </div>
+      <span class="chip c-purple" id="s2-chip"></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="196" viewBox="0 0 316 196" role="img">
+        <title>ℓ 与 ℓ̂ 的对比：来源、位置、因果掩码与 Loss 角色</title>
+        <desc>左侧对比不带帽的 ℓ（人类全局指令，输入条件）与带帽的 ℓ̂（模型自回归生成的子任务），展示因果链顺序、掩码可见性与各自的 Loss 角色。</desc>
+        <rect x="1" y="1" width="314" height="194" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="10" y="15" font-size="9.5" font-weight="500" fill="var(--text-primary)">符号对比：<tspan class="st">ℓ</tspan> vs <tspan class="st">ℓ̂</tspan>（帽子 = 模型预测的估计量）</text>
+
+        <!-- l row -->
+        <rect x="10" y="22" width="144" height="46" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="18" y="36" font-size="9" font-weight="500" fill="var(--text-primary)"><tspan class="st">ℓ</tspan>：全局任务指令（不带帽）</text>
+        <text id="svg-l-ex" x="18" y="50" font-size="8.2" fill="var(--c-purple)">"make espresso" (顾客点单)</text>
+        <text x="18" y="62" font-size="7.8" fill="var(--text-secondary)">角色：序列第①段的输入条件·无 Loss</text>
+
+        <rect x="162" y="22" width="144" height="46" rx="5" fill="var(--surface-1)" stroke="var(--c-purple)"/>
+        <text x="170" y="36" font-size="9" font-weight="500" fill="var(--c-purple)"><tspan class="st">ℓ̂</tspan>：预测子任务（带帽）</text>
+        <text id="svg-lhat-ex" x="170" y="50" font-size="8.2" fill="var(--text-primary)">"移杯到萃取口" (厨师看单后决策)</text>
+        <text x="170" y="62" font-size="7.8" fill="var(--text-secondary)">角色：第②段被生成对象·有 CE Loss</text>
+
+        <!-- Causal chain -->
+        <text x="10" y="84" font-size="9" font-weight="500" fill="var(--text-primary)">因果链（帽子来自看图 + 听指令后的推理）：</text>
+        <rect x="10" y="91" width="62" height="24" rx="4" class="c-gray"/>
+        <text x="41" y="103" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)"><tspan class="st">o</tspan><tspan class="st" dy="2" font-size="6">t</tspan><tspan dy="-2">, </tspan><tspan class="st">ℓ</tspan></text>
+        <line x1="72" y1="103" x2="94" y2="103" stroke="var(--text-secondary)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="97" y="91" width="62" height="24" rx="4" class="c-purple"/>
+        <text x="128" y="103" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">生成 <tspan class="st">ℓ̂</tspan></text>
+        <line x1="159" y1="103" x2="181" y2="103" stroke="var(--text-secondary)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="184" y="91" width="56" height="24" rx="4" class="c-teal"/>
+        <text x="212" y="103" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">过 <tspan class="st">I</tspan><tspan class="st" dy="2" font-size="6">t</tspan></text>
+        <line x1="240" y1="103" x2="262" y2="103" stroke="var(--text-secondary)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="265" y="91" width="42" height="24" rx="4" class="c-coral"/>
+        <text x="286" y="103" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">动作</text>
+        <circle id="pkt-lhat" cx="88" cy="103" r="3" fill="var(--c-purple)"/>
+
+        <!-- Mask visibility mini-map -->
+        <text x="10" y="132" font-size="9" font-weight="500" fill="var(--text-primary)">掩码可见性：ℓ̂ 看不见 Iₜ；动作能同时看 ℓ̂ 与 Iₜ</text>
+        <rect x="10" y="139" width="70" height="18" rx="3" class="c-purple"/>
+        <text x="45" y="148" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">ℓ̂ ← 只看 ℓ</text>
+        <line x1="84" y1="148" x2="118" y2="148" stroke="var(--c-red)" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <circle cx="101" cy="148" r="6" fill="var(--c-red-fill)" stroke="var(--c-red)" stroke-width="1.1"/>
+        <path d="M98.5 145.5 L103.5 150.5 M103.5 145.5 L98.5 150.5" stroke="var(--c-red)" stroke-width="1.3"/>
+        <rect x="122" y="139" width="86" height="18" rx="3" class="c-coral"/>
+        <text x="165" y="148" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">动作 ← 看 ℓ̂ + Iₜ</text>
+        <text id="svg-b2-note" x="10" y="172" font-size="8.2" fill="var(--c-green)">ℓ̂ 稳定引导动作风格（同上稳弧线）</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s2-in"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">处理 Process</span><span id="s2-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">输出 Output</span><span id="s2-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baton -->
+  <div class="baton">
+    <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true" style="flex-shrink:0">
+      <line x1="2" y1="10" x2="31" y2="10" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle id="bat-kv" cx="16" cy="10" r="3" fill="var(--c-teal)"/>
+    </svg>
+    <div><strong>交接棒：</strong>4B 大脑把 <span class="eq"><span class="mi">ℓ̂</span></span>、开关 <span class="eq"><span class="mi">I<sub>t</sub></span></span> 与现场 <span class="eq"><span class="mb">o</span><sub><span class="mi">t</span></sub></span> 写进只读 KV 缓存 <span class="eq"><span class="mb">h</span><sub><span class="mi">t</span></sub></span>，交棒给 860M 小脑执行动作。</div>
+  </div>
+
+  <!-- Block 3 -->
+  <div class="blk c-teal" id="st-2">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-teal">第 3 步</span>
+        <div>
+          <p class="stitle">860M 小脑动作专家 (Flow Matching · 50 Hz 运动皮层)</p>
+          <p class="ssub">拿着大脑给的 <span class="mi">ℓ̂</span> 与 <span class="mi">I<sub>t</sub></span>，把带噪动作拉回平滑速度场 <span class="eq"><span class="mi">f</span><sub><span class="mi">θ</sub></sub></span></p>
+        </div>
+      </div>
+      <span class="chip c-teal">仅更新 <span class="mi">θ</span></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="160" viewBox="0 0 316 160" role="img">
+        <title>流匹配三层去噪演化与速度场向量</title>
+        <desc>展示 η=0 纯噪声、η=0.40 带噪混合、η=1 真值动作三层曲线，以及绿色真值速度向量与珊瑚色预测向量。</desc>
+        <rect x="1" y="1" width="314" height="158" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="10" y="15" font-size="9.5" font-weight="500" fill="var(--text-primary)">流匹配速度场演化 (<tspan class="st">η</tspan>: 0 → 1)</text>
+        <path d="M 14 44 L 30 28 L 46 49 L 64 25 L 82 48 L 100 30 L 118 44 L 136 35" fill="none" stroke="var(--text-muted)" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+        <text x="144" y="38" font-size="9.5" fill="var(--text-secondary)"><tspan class="st">η</tspan>=0 纯噪声 <tspan class="st">ω</tspan></text>
+        <path d="M 14 76 Q 52 57 88 73 T 138 67" fill="none" stroke="var(--c-amber)" stroke-width="2"/>
+        <circle id="dot-fm" cx="72" cy="68" r="4" fill="var(--c-amber)"/>
+        <text x="144" y="71" font-size="9.5" fill="var(--c-amber)"><tspan class="st">η</tspan>=0.40 带噪 <tspan class="st">a</tspan><tspan class="st" dy="-3" font-size="7">η,ω</tspan></text>
+        <path d="M 14 115 Q 76 87 138 108" fill="none" stroke="var(--c-teal)" stroke-width="2.4"/>
+        <text x="144" y="110" font-size="9.5" fill="var(--c-teal)"><tspan class="st">η</tspan>=1 真值 <tspan class="st">a</tspan></text>
+        <line id="vec-target" x1="72" y1="73" x2="72" y2="100" stroke="var(--c-green)" stroke-width="2.1" marker-end="url(#arrow)"/>
+        <line id="vec-pred" x1="79" y1="73" x2="84" y2="98" stroke="var(--c-coral)" stroke-width="1.9" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+        <text x="14" y="132" font-size="9" fill="var(--c-green)">实线: 真值速度 <tspan class="st">ω−a</tspan></text>
+        <text x="128" y="132" font-size="9" fill="var(--c-coral)">虚线: 预测 <tspan class="st">f</tspan>θ</text>
+        <text id="svg-b3-note" x="14" y="149" font-size="8.2" fill="var(--c-teal)">hₜ 中 Iₜ=1 锚点 → 按快稳弧线去噪</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s3-in"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">处理 Process</span><span id="s3-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">输出 Output</span><span id="s3-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block 4 -->
+  <div class="blk c-coral" id="st-3">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-coral">第 4 步</span>
+        <div>
+          <p class="stitle">纯监督 Loss 与三模块梯度分账（绝不乘优势 <span class="eq"><span class="mi">A<sub>t</sub></span></span>）</p>
+          <p class="ssub" id="s4-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-coral" id="s4-chip"></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="156" viewBox="0 0 316 156" role="img">
+        <title>AWR 权重对比与梯度三去向</title>
+        <desc>上半对比 AWR 压零差样本权重与 RECAP 等权；下半展示梯度回传到小脑、被红叉挡在 4B 大脑外、670M 裁判冻结。</desc>
+        <rect x="1" y="1" width="314" height="154" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="10" y="15" font-size="9.5" font-weight="500" fill="var(--text-primary)">样本权重：AWR 丢弃差样本 vs RECAP 等权</text>
+        <rect x="10" y="22" width="142" height="52" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="81" y="34" font-size="8.6" text-anchor="middle" fill="var(--text-secondary)">AWR: exp(Aₜ/β)</text>
+        <rect x="30" y="42" width="26" height="24" rx="2" fill="var(--c-green)"/>
+        <text x="43" y="71" font-size="8.2" text-anchor="middle" fill="var(--text-secondary)">好 1.0</text>
+        <rect x="98" y="66" width="26" height="2" rx="1" fill="var(--c-red)"/>
+        <text x="111" y="71" font-size="8.2" text-anchor="middle" fill="var(--c-red)">差≈0</text>
+        <rect x="160" y="22" width="146" height="52" rx="5" fill="var(--surface-1)" stroke="var(--c-teal)"/>
+        <text x="233" y="34" font-size="8.6" text-anchor="middle" fill="var(--c-teal)">RECAP: 不乘 Aₜ</text>
+        <rect x="180" y="42" width="26" height="24" rx="2" fill="var(--c-green)"/>
+        <text x="193" y="71" font-size="8.2" text-anchor="middle" fill="var(--text-secondary)">I=1 等权</text>
+        <rect x="238" y="42" width="26" height="24" rx="2" fill="var(--c-coral)"/>
+        <text x="251" y="71" font-size="8.2" text-anchor="middle" fill="var(--c-coral)">I=0 等权</text>
+        <text x="10" y="90" font-size="9.5" font-weight="500" fill="var(--text-primary)">反向梯度去向：</text>
+        <rect x="10" y="97" width="96" height="46" rx="5" class="c-teal"/>
+        <text x="58" y="111" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--text-primary)">860M 小脑</text>
+        <text x="58" y="125" font-size="8.2" text-anchor="middle" fill="var(--c-teal)">∇θℒ 正常更新</text>
+        <text x="58" y="137" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">精进 50 Hz 去噪</text>
+        <rect x="112" y="97" width="96" height="46" rx="5" class="c-gray"/>
+        <text x="160" y="111" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--text-primary)">4B 大脑</text>
+        <text x="160" y="125" font-size="8.2" text-anchor="middle" fill="var(--c-red)">∇<tspan class="st" dy="2" font-size="6">FM</tspan><tspan dy="-2"> = 0 (红叉)</tspan></text>
+        <text x="160" y="137" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">仅离散 CE 温和更新</text>
+        <rect x="214" y="97" width="92" height="46" rx="5" class="c-amber"/>
+        <text x="260" y="111" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--text-primary)">670M 裁判 V</text>
+        <text x="260" y="125" font-size="8.2" text-anchor="middle" fill="var(--text-secondary)">冻结退场</text>
+        <text x="260" y="137" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">第 4 步前已标完</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s4-in"></span></div>
+        <div class="io-card"><span class="io-tag c-coral">处理 Process</span><span id="s4-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">输出 Output</span><span id="s4-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block 5 -->
+  <div class="blk c-green" id="st-4">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-green">第 5 步</span>
+        <div>
+          <p class="stitle">同现场 <span class="eq"><span class="mb">o</span><sub>722</sub></span> 双轨对照 + 30% 丢弃 <span class="eq"><span class="mi">I<sub>t</sub></span></span> 的三大理由</p>
+          <p class="ssub">不删坏样本也不混桶；30% dropout 顺带学出 CFG 平均参照场 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub></span></p>
+        </div>
+      </div>
+      <span class="chip c-green" id="s5-chip"></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="150" viewBox="0 0 316 150" role="img">
+        <title>同现场双轨对比与三抽屉动作空间</title>
+        <desc>上半展示同一取杯处到咖啡机的快稳绿线与磨蹭红线；下半展示 I=0、∅、I=1 三个抽屉的平均速度场向量。</desc>
+        <rect x="1" y="1" width="314" height="148" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <rect x="10" y="9" width="294" height="72" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+        <rect x="18" y="56" width="46" height="18" rx="3" class="c-gray"/>
+        <text x="41" y="65" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">取杯处</text>
+        <rect x="224" y="16" width="70" height="32" rx="4" class="c-gray"/>
+        <text x="259" y="32" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">咖啡机</text>
+        <rect x="240" y="48" width="20" height="5" rx="1" fill="var(--text-secondary)"/>
+        <path d="M 41 54 Q 146 10 259 54" fill="none" stroke="var(--c-green)" stroke-width="2.4"/>
+        <text x="146" y="23" font-size="8.8" text-anchor="middle" fill="var(--c-green)"><tspan class="st">I</tspan><tspan class="st" dy="2" font-size="6.5">t</tspan><tspan dy="-2">=1: 快稳直达 (A=+0.230)</tspan></text>
+        <path d="M 41 60 C 92 84 130 42 176 72 C 202 86 230 60 259 61" fill="none" stroke="var(--c-red)" stroke-width="1.6" stroke-dasharray="3.5 2.5"/>
+        <text x="150" y="74" font-size="8.8" text-anchor="middle" fill="var(--c-red)"><tspan class="st">I</tspan><tspan class="st" dy="2" font-size="6.5">t</tspan><tspan dy="-2">=0: 磨蹭对照 (A=−0.130)</tspan></text>
+        <g id="cup-b" transform="translate(146,36)">
+          <polygon points="-5,4.5 5,4.5 3.5,-4.5 -3.5,-4.5" fill="var(--c-green)" stroke="var(--surface-1)" stroke-width="1"/>
+        </g>
+        <text x="157" y="93" font-size="9.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">同一小脑把动作划成三个抽屉（含平均场）：</text>
+        <rect x="10" y="101" width="94" height="40" rx="5" class="c-red"/>
+        <text x="57" y="115" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--c-red)"><tspan class="st">I</tspan><tspan class="st" dy="2" font-size="6.5">t</tspan><tspan dy="-2"> = 0 抽屉</tspan></text>
+        <text x="57" y="133" font-size="8" text-anchor="middle" fill="var(--text-primary)">磨蹭 [+0.138, −0.460]</text>
+        <rect x="112" y="101" width="94" height="40" rx="5" class="c-amber"/>
+        <text x="159" y="115" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--c-amber)">∅ 30% 丢弃</text>
+        <text x="159" y="133" font-size="8" text-anchor="middle" fill="var(--text-primary)">平均场 [+0.104, −0.395]</text>
+        <rect x="214" y="101" width="92" height="40" rx="5" class="c-green"/>
+        <text x="260" y="115" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--c-green)"><tspan class="st">I</tspan><tspan class="st" dy="2" font-size="6.5">t</tspan><tspan dy="-2"> = 1 抽屉</tspan></text>
+        <text x="260" y="133" font-size="8" text-anchor="middle" fill="var(--text-primary)">快稳 [+0.072, −0.340]</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s5-in"></span></div>
+        <div class="io-card"><span class="io-tag c-green">处理 Process</span><span id="s5-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">输出 Output</span><span id="s5-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block 6 -->
+  <div class="blk c-purple" id="st-5">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-purple">第 6 步</span>
+        <div>
+          <p class="stitle">真机锁死 <span class="eq"><span class="mi">I<sub>t</sub></span> ≡ 1</span> + CFG 矢量外推 + 回底座 <span class="eq">(<span class="mb">V</span><sub><span class="mt">pre</span></sub>, <span class="mb">π</span><sub><span class="mt">pre</span></sub>)</span> 防漂移</p>
+          <p class="ssub">裁判 V 退场；高低频异步推理；每轮从预训练底座重训而非上一轮接续</p>
+        </div>
+      </div>
+      <span class="chip c-purple" id="s6-chip"></span>
+    </div>
+    <div class="row-body">
+      <svg width="316" height="168" viewBox="0 0 316 168" role="img">
+        <title>真机 CFG 外推与 Algorithm 1 防漂移闭环</title>
+        <desc>上半展示从平均场 f_uncond 经 f_pos 到 CFG 方向的矢量外推；下半展示采集新数据后回到预训练底座重训的闭环。</desc>
+        <rect x="1" y="1" width="314" height="166" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="12" y="16" font-size="9.5" font-weight="500" fill="var(--text-primary)">第 6 步真机推理（10 步 ODE · 50 Hz）</text>
+        <circle cx="52" cy="52" r="5" fill="var(--c-amber)"/>
+        <text x="52" y="69" font-size="8.4" text-anchor="middle" fill="var(--c-amber)">平均场 f_u</text>
+        <circle cx="148" cy="52" r="5" fill="var(--c-green)"/>
+        <text x="148" y="69" font-size="8.4" text-anchor="middle" fill="var(--c-green)">f_pos (β=1)</text>
+        <line x1="58" y1="52" x2="140" y2="52" stroke="var(--c-green)" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="154" y1="52" x2="212" y2="52" stroke="var(--c-purple)" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+        <circle id="dot-cfg" cx="148" cy="52" r="3.5" fill="var(--c-purple)"/>
+        <text x="214" y="42" font-size="8.4" text-anchor="middle" fill="var(--c-purple)">CFG (β&gt;1)</text>
+        <text x="214" y="69" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">过大易激进</text>
+        <rect x="10" y="82" width="294" height="76" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="18" y="97" font-size="9.2" font-weight="500" fill="var(--text-primary)">下一轮迭代（Algorithm 1 防漂移闭环）：</text>
+        <rect x="18" y="107" width="72" height="24" rx="4" class="c-purple"/>
+        <text x="54" y="119" font-size="8.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">预训练底座 (V, π)</text>
+        <line x1="90" y1="119" x2="110" y2="119" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect x="113" y="107" width="74" height="24" rx="4" class="c-green"/>
+        <text x="150" y="119" font-size="8.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">第 k 轮专家</text>
+        <line x1="187" y1="119" x2="207" y2="119" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect x="210" y="107" width="62" height="24" rx="4" class="c-blue"/>
+        <text x="241" y="119" font-size="8.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">新池 𝒟_ℓ</text>
+        <path d="M 241 131 L 241 148 L 54 148 L 54 133" fill="none" stroke="var(--c-purple)" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <text x="148" y="144" font-size="8.2" text-anchor="middle" fill="var(--c-purple)">全量新旧经验回流至通用底座重训（不从上一轮接续微调）</text>
+      </svg>
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s6-in"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">处理 Process</span><span id="s6-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">输出 Output</span><span id="s6-out"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var scenario = "good";
+var step = 0;
+var autoPlay = false;
+var lastT = 0;
+
+var SC = {
+  good: {
+    s1Sub: '好样本 t=722 · A₇₂₂ = +0.230 > ε_ℓ (0.020)',
+    s1Chip: 'I₇₂₂ = 1 (positive)',
+    s1In: '人类示范 + 策略自主试错 + 人工救场（强制 <span class="eq"><span class="mi">I<sub>t</sub></span>=1</span>）三源混池抽出快稳样本：3 路 <span class="eq">224×224×3</span> 图 + 14 维 <span class="eq"><span class="mb">q</span><sub>722</sub> = [0.18, −0.62, …, 0.90]</span>；任务 <span class="eq"><span class="mi">ℓ</span> = "make espresso"</span>；开关 <span class="eq"><span class="mi">I</span><sub>722</sub> = 1</span>。',
+    s1Pr: '从混池 <span class="eq"><span class="mb">𝒟</span><sub><span class="mi">ℓ</span></sub></span> 中随机抽样（真机停机），同时带走接下来 1 秒的真值动作块 <span class="eq"><span class="mb">a</span><sub>722:772</sub> ∈ ℝ<sup>50×14</sup></span>（第 1 步前两维 <span class="eq">[+0.080, −0.120]</span>）。',
+    s1Out: '打包好 <span class="eq">(<span class="mb">o</span><sub>722</sub>, <span class="mi">ℓ</span>, <span class="mi">I</span><sub>722</sub>, <span class="mb">a</span><sub>722:772</sub>)</span> 送入第 2 步 4B 大脑与第 3 步小脑加噪器。',
+
+    s2Chip: 'ℓ = 点单 · ℓ̂ = 厨师决策',
+    svgLEx: '"make espresso" (顾客点单)',
+    svgLhatEx: '"移杯到萃取口" (厨师看单后决策)',
+    svgB2Note: 'ℓ̂ 稳定引导动作风格（Iₜ=1 → 沿快稳弧线去噪）',
+    s2In: '<span class="eq"><span class="mi">ℓ</span></span>（不带帽）= 人类给的全局任务指令 <span class="eq">"make espresso"</span>（序列第①段的输入条件，无 Loss）；<span class="eq"><span class="mi">ℓ̂</span></span>（带帽）= 4B 大脑看图 + 听指令后<strong>自回归生成</strong>的子任务 <span class="eq">"移杯到萃取口"</span>（第②段，带 CE Loss <span class="eq">−log <span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mi">ℓ̂</span> | <span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>)</span>）。',
+    s2Pr: '因果链：<span class="eq">(<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>) → <span class="mi">ℓ̂</span> → <span class="mi">I<sub>t</sub></span> → 动作</span>。帽子 ˆ 是“模型预测的估计量”——厨师看到点单 <span class="mi">ℓ</span> 和食材 <span class="mb">o</span><sub><span class="mi">t</span></sub> 后决定先干哪步。掩码保证 <span class="mi">ℓ̂</span> 看不见排在后面的 <span class="eq"><span class="mi">I</span><sub>722</sub>=1</span>，规划绝对稳固；动作位置才同时看 <span class="mi">ℓ̂</span> 与 <span class="eq"><span class="mi">I</span><sub>722</sub></span>。',
+    s2Out: '把 <span class="eq">"positive"</span> 与 <span class="eq"><span class="mi">ℓ̂</span></span> 写入只读 KV 缓存 <span class="eq"><span class="mb">h</span><sub>722</sub></span>，交棒给 860M 小脑。',
+
+    s3In: '带噪动作 <span class="eq"><span class="mb">a</span><sup><span class="mi">η</span>,<span class="mi">ω</span></sup> = <span class="mi">η</span><span class="mb">a</span> + (1−<span class="mi">η</span>)<span class="mi">ω</span></span>（取 <span class="eq"><span class="mi">η</span>=0.40, <span class="mi">ω</span><sub>0</sub>=+0.150</span> 算得 <span class="eq">+0.122</span>）＋ 只读 KV 缓存 <span class="eq"><span class="mb">h</span><sub>722</sub></span>。',
+    s3Pr: '小脑通过 Cross-Attention 查询 <span class="eq"><span class="mb">h</span><sub>722</sub></span> 中的 <span class="eq"><span class="mt">"positive"</span></span> 锚点与子任务 <span class="eq"><span class="mi">ℓ̂</span></span>，预测把噪声拉回真值的速度场 <span class="eq"><span class="mi">f</span><sub><span class="mi">θ</sub></sub></span>（目标 <span class="eq"><span class="mi">ω</span>−<span class="mb">a</span> = +0.070</span> vs 预测 <span class="eq">+0.072</span>）。',
+    s3Out: '输出预测速度场 <span class="eq"><span class="mi">f</span><sub><span class="mi">θ</sub></sub></span> 送往第 4 步算误差。',
+
+    s4Sub: '绝不乘以优势 A₇₂₂ = +0.230 · 纯流匹配回归',
+    s4Chip: 'ℒ_FM = 0.0412',
+    s4In: '目标速度 <span class="eq"><span class="mi">ω</span> − <span class="mb">a</span></span> 与预测速度 <span class="eq"><span class="mi">f</span><sub><span class="mi">θ</sub></sub></span>（前两维误差 <span class="eq">(0.070−0.072)² + (−0.330+0.340)² = 0.000104</span>）。',
+    s4Pr: '对 <span class="eq">50×14 = 700</span> 维求均方误差得 <span class="eq"><span class="mi">ℒ</span><sub><span class="mt">FM</span></sub> = 0.0412</span>；与传统 AWR 用 <span class="eq">exp(<span class="mi">A</span><sub><span class="mi">t</span></sub>/<span class="mi">β</span>)</span> 加权不同，公式里完全没有 <span class="eq"><span class="mi">A<sub>t</sub></span></span>。',
+    s4Out: '梯度只更新 860M 小脑 <span class="eq"><span class="mi">θ</span></span>；4B 大脑被红叉挡住（<span class="eq"><span class="mi">∇</span><sub><span class="mt">FM</span></sub> = 0</span>）；670M 裁判 <span class="eq"><span class="mb">V</span></span> 冻结退场。',
+
+    s5Chip: '显式对比 + CFG 先验',
+    s5In: '同一取杯处现场 <span class="eq"><span class="mb">o</span><sub>722</sub></span> 下的好样本（<span class="eq"><span class="mi">A</span>=+0.230</span>）与差样本（<span class="eq"><span class="mi">A</span>=−0.130</span>）都等权进批。',
+    s5Pr: '不删坏数据也不混桶：小脑把“磨蹭”全收纳进 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub>=0</span> 抽屉、把“快稳”收纳进 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub>=1</span> 抽屉；同时按 30% 概率剥离开关，让同一套参数学出平均场 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub></span>。',
+    s5Out: '三种模式的速度场（<span class="eq">[+0.072, −0.340]</span> / <span class="eq">[+0.104, −0.395]</span> / <span class="eq">[+0.138, −0.460]</span>）形成清晰边界，支撑第 6 步 CFG。',
+
+    s6Chip: '吞吐 ×2+ · 失败减半',
+    s6In: '真机实时观测 <span class="eq">(<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>)</span>；人为锁死 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub> ≡ 1</span>；裁判 <span class="eq"><span class="mb">V</span></span> 退场。',
+    s6Pr: '从纯噪声 <span class="eq"><span class="mi">ω</span> ~ <span class="mi">𝒩</span>(<span class="mb">0</span>, <span class="mb">I</span>)</span> 出发跑约 10 步 ODE；可选 CFG 外推 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub> + <span class="mi">β</span>(<span class="mi">f</span><sub><span class="mt">pos</span></sub> − <span class="mi">f</span><sub><span class="mt">uncond</span></sub>)</span>（<span class="eq"><span class="mi">β</span></span> 过大易激进，论文多配 <span class="eq"><span class="mi">β</span>=1</span> 调门槛 <span class="eq"><span class="mi">ε</span><sub><span class="mi">ℓ</span></sub></span>）。',
+    s6Out: '输出 50 Hz 平滑动作块驱动双臂；新经验入池 <span class="eq"><span class="mb">𝒟</span><sub><span class="mi">ℓ</span></sub></span> 后每轮回预训练底座 <span class="eq">(<span class="mb">V</span><sub><span class="mt">pre</span></sub>, <span class="mb">π</span><sub><span class="mt">pre</span></sub>)</span> 重训防漂移。'
+  },
+  bad: {
+    s1Sub: '差样本 t=510 · A₅₁₀ = −0.130 ≤ ε_ℓ',
+    s1Chip: 'I₅₁₀ = 0 (negative)',
+    s1In: '几乎一致的咖啡机前画面 <span class="eq"><span class="mb">o</span><sub>510</sub></span>，但机械臂原地晃动：任务 <span class="eq"><span class="mi">ℓ</span></span> 不变、开关换成 <span class="eq"><span class="mi">I</span><sub>510</sub> = 0</span>（<span class="mt">"Advantage: negative"</span>）。',
+    s1Pr: '从混池抽出磨蹭切片，带走真值动作块 <span class="eq"><span class="mb">a</span><sub>510:560</sub></span>（第 1 步前两维仅 <span class="eq">[+0.010, +0.020]</span>，几乎不动）。',
+    s1Out: '打包 <span class="eq">(<span class="mb">o</span><sub>510</sub>, <span class="mi">ℓ</span>, <span class="mi">I</span><sub>510</sub>=0, <span class="mb">a</span><sub>510:560</sub>)</span> 进第 2 步。',
+
+    s2Chip: 'ℓ̂ 规划不受差样本污染',
+    svgLEx: '"make espresso" (同一点单)',
+    svgLhatEx: '"移杯到萃取口" (规划不变)',
+    svgB2Note: 'ℓ̂ 依然准确，只是动作风格换到 Iₜ=0 反面轨道',
+    s2In: '<span class="eq"><span class="mi">ℓ</span></span> 与好样本完全相同（点单没变）；差的是 <span class="eq"><span class="mi">I</span><sub>510</sub>=0</span> 与磨蹭参考动作。',
+    s2Pr: '因果链同样成立：大脑看图 + 点单后依旧生成 <span class="eq"><span class="mi">ℓ̂</span>=</span>"移杯到萃取口"（因为 <span class="mi">ℓ̂</span> 看不见后面的 <span class="eq"><span class="mt">"negative"</span></span>！）；只有动作位置读到 <span class="eq"><span class="mi">I</span><sub>510</sub>=0</span>，被引导走反面轨道。',
+    s2Out: '把 <span class="eq">"negative"</span> 与 <span class="eq"><span class="mi">ℓ̂</span></span> 写入 KV 缓存 <span class="eq"><span class="mb">h</span><sub>510</sub></span>。',
+
+    s3In: '带噪磨蹭动作 <span class="eq"><span class="mb">a</span><sup>0.4,<span class="mi">ω</span></sup> = 0.4×0.010 + 0.6×0.150 = +0.094</span> ＋ 带 <span class="eq"><span class="mi">I</span><sub>510</sub>=0</span> 的 <span class="eq"><span class="mb">h</span><sub>510</sub></span>。',
+    s3Pr: '小脑读到 <span class="eq"><span class="mt">"negative"</span></span> 锚点，预测磨蹭速度场 <span class="eq"><span class="mi">f</span><sub><span class="mi">θ</sub></sub> = +0.138</span>（目标 <span class="eq"><span class="mi">ω</span>−<span class="mb">a</span> = +0.140</span>），把坏模式精准关进 <span class="eq"><span class="mi">I</span><span class="mr">=</span>0</span> 抽屉，不污染 <span class="eq"><span class="mi">I</span><span class="mr">=</span>1</span> 分支。',
+    s3Out: '输出磨蹭方向的速度场，同样参与第 4 步误差计算。',
+
+    s4Sub: '等权算误差 · 不丢弃也不给负权重',
+    s4Chip: 'ℒ_FM = 0.0580',
+    s4In: '磨蹭目标速度 <span class="eq"><span class="mi">ω</span>−<span class="mb">a</span> = [+0.140, −0.470]</span> vs 预测 <span class="eq">[+0.138, −0.460]</span>。',
+    s4Pr: '700 维均值 <span class="eq"><span class="mi">ℒ</span><sub><span class="mt">FM</span></sub> = 0.0580</span>；差样本与好样本<strong>权重完全相等</strong>，让模型看清坏轨迹长啥样。',
+    s4Out: '小脑拉开 <span class="eq"><span class="mi">I</span><span class="mr">=</span>1</span> 与 <span class="eq"><span class="mi">I</span><span class="mr">=</span>0</span> 速度场间距；4B 大脑照旧被红叉保护。',
+
+    s5Chip: '坏样本是无价之宝',
+    s5In: '真机自主跑出来的录像里往往一半以上是差样本。',
+    s5Pr: '如果按 AWR 把它们权重压成 <span class="eq">≈0</span>（变相删题），真机一旦手滑偏离轨道，模型不知道该避开哪种速度场；RECAP 把它们全归进 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub>=0</span> 抽屉。',
+    s5Out: '好坏边界无比清晰，部署锁死 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub> ≡ 1</span> 即自动绕开磨蹭。',
+
+    s6Chip: '部署锁死 I≡1 即绕开',
+    s6In: '真机推理时不存在 <span class="eq"><span class="mi">I</span><span class="mr">=</span>0</span> 分支调用。',
+    s6Pr: '恒定喂 <span class="eq"><span class="mt">"Advantage: positive"</span></span>，小脑只从 <span class="eq"><span class="mi">I</span><span class="mr">=</span>1</span> 抽屉采样。',
+    s6Out: '训练期辛苦标注的差样本在部署期转化为“避坑能力”。'
+  },
+  drop: {
+    s1Sub: '30% dropout · 剥离 I_t 标签',
+    s1Chip: 'I_t = ∅ (无条件)',
+    s1In: '抽到原本有标签的切片，但按论文 §V-B 以 30% 概率直接删掉 <span class="eq"><span class="mt">"Advantage: …"</span></span> 文本。',
+    s1Pr: '保留 <span class="eq">(<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>, <span class="mb">a</span><sub><span class="mi">t</span>:<span class="mi">t</span>+50</sub>)</span> 三元组（动作真值不变）。',
+    s1Out: '不带任何开关的无条件样本进第 2 步。',
+
+    s2Chip: '退化为标准 π₀.₆ 前向',
+    svgLEx: '"make espresso" (点单不变)',
+    svgLhatEx: '"移杯到萃取口" (仍正常规划)',
+    svgB2Note: '序列少一段：[o,ℓ] → ℓ̂ → 动作 (无开关)',
+    s2In: '无开关序列 <span class="eq">[<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>] → <span class="mi">ℓ̂</span> → 动作</span>（对应 Eq. 3 第一项 <span class="eq">−log <span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mb">a</span><sub><span class="mi">t</span></sub> | <span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>)</span>）。',
+    s2Pr: '大脑正常规划 <span class="eq"><span class="mi">ℓ̂</span></span>，KV 缓存里不含任何优势 token。',
+    s2Out: '导出无条件 KV 缓存 <span class="eq"><span class="mb">h</span><sub><span class="mt">uncond</span></sub></span>。',
+
+    s3In: '同样的带噪动作，但小脑看不到当前轨迹是好是坏。',
+    s3Pr: '只能拟合全池平均速度场 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub> ≈ [+0.104, −0.395]</span>（恰好介于好 <span class="eq">[+0.070]</span> 与差 <span class="eq">[+0.140]</span> 之间）。',
+    s3Out: '学出 CFG 推理所需的基准参照场。',
+
+    s4Sub: 'Eq.(3) 无条件项 · 共享参数联合优化',
+    s4Chip: 'ℒ_uncond = 0.0490',
+    s4In: '平均场目标与无条件预测 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub></span>。',
+    s4Pr: '用同样的纯流匹配 MSE 监督，保证无条件基准分布不漂移。',
+    s4Out: '一套 860M 参数同时掌握 <span class="eq"><span class="mi">I</span><span class="mr">=</span>1</span> / <span class="eq"><span class="mi">I</span><span class="mr">=</span>0</span> / <span class="mb">∅</span> 三种模式。',
+
+    s5Chip: '为何贴完标签还要撕掉？',
+    s5In: '由贝叶斯公式推出的最优策略：<span class="eq"><span class="mi">π̂</span>(<span class="mb">a</span>|<span class="mb">o</span>,<span class="mi">ℓ</span>) ∝ <span class="mi">π</span><sub><span class="mt">ref</span></sub>(<span class="mb">a</span>|<span class="mb">o</span>,<span class="mi">ℓ</span>) · [<span class="mi">π</span><sub><span class="mt">ref</span></sub>(<span class="mb">a</span>|<span class="mi">I</span>,<span class="mb">o</span>,<span class="mi">ℓ</span>) / <span class="mi">π</span><sub><span class="mt">ref</span></sub>(<span class="mb">a</span>|<span class="mb">o</span>,<span class="mi">ℓ</span>)]<sup><span class="mi">β</span></sup></span>。',
+    s5Pr: '需要同时拟合分子（条件策略）与分母（无条件策略），30% dropout 就是用一套参数学会两者的极简实现。',
+    s5Out: '为第 6 步 CFG 提供 <span class="eq">(<span class="mi">f</span><sub><span class="mt">pos</span></sub> − <span class="mi">f</span><sub><span class="mt">uncond</span></sub>)</span> 方向。',
+
+    s6Chip: 'CFG 基准来源',
+    s6In: '部署时若开启 <span class="eq"><span class="mi">β</span> &gt; 1</span> CFG 锐化。',
+    s6Pr: '同批并行算 <span class="eq"><span class="mi">f</span><sub><span class="mt">pos</span></sub></span> 与 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub></span>，外推推离平庸均值。',
+    s6Out: '<span class="eq"><span class="mi">β</span></span> 过大易激进，论文多配 <span class="eq"><span class="mi">β</span>=1</span> 调门槛 <span class="eq"><span class="mi">ε</span><sub><span class="mi">ℓ</span></sub></span>。'
+  },
+  cfg: {
+    s1Sub: '第 6 步真机实采 · 裁判 V 完全退场',
+    s1Chip: 'I_t ≡ 1 (真机锁死)',
+    s1In: '50 Hz 实时读取 3 路相机图 + 14 维关节 <span class="eq"><span class="mb">q</span><sub><span class="mi">t</span></sub></span> + 指令 <span class="eq"><span class="mi">ℓ</span></span>；无未来录像也无需裁判 <span class="eq"><span class="mb">V</span></span>。',
+    s1Pr: '人为恒定喂 <span class="eq"><span class="mt">"Advantage: positive"</span></span>，只激活快稳分支。',
+    s1Out: '极简实时上下文进入大脑与小脑。',
+
+    s2Chip: '高低频异步配合',
+    svgLEx: '"make espresso" (点单不变)',
+    svgLhatEx: '"移杯到萃取口" → 低频自刷新',
+    svgB2Note: '大脑低频更新 ℓ̂ 并刷新 KV 缓存；小脑高频复用',
+    s2In: '大脑以较低频率刷新子任务 <span class="eq"><span class="mi">ℓ̂</span></span>（如从“拿杯”切到“放至萃取口”）。',
+    s2Pr: '把视觉 + <span class="eq"><span class="mi">ℓ̂</span></span> + 锁死的 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub> ≡ 1</span> 写入 KV 缓存 <span class="eq"><span class="mb">h</span><sub><span class="mi">t</span></sub></span>。',
+    s2Out: '高频复用的只读笔记供小脑连续去噪。',
+
+    s3In: '纯噪声 <span class="eq"><span class="mi">ω</span> ~ <span class="mi">𝒩</span>(<span class="mb">0</span>, <span class="mb">I</span>)</span> 与锁死 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub> ≡ 1</span> 的缓存。',
+    s3Pr: '沿 <span class="eq"><span class="mi">f</span><sub><span class="mt">pos</span></sub></span>（或 CFG 外推）每步推进 <span class="eq">Δ<span class="mi">η</span>=0.1</span>，约 10 步解出平滑 50 步轨迹。',
+    s3Out: '直接输出 50 Hz 动作块驱动双臂。',
+
+    s4Sub: '部署无梯度计算 · 采集新经验准备下一轮',
+    s4Chip: '吞吐 ×2+ · 失败减半',
+    s4In: '真机自主成功/失败录像 + 人工救场片段（强制 <span class="eq"><span class="mi">I</span><sub><span class="mi">t</span></sub>=1</span>）。',
+    s4Pr: '全部并入数据池 <span class="eq"><span class="mb">𝒟</span><sub><span class="mi">ℓ</span></sub></span>，为下一轮重训做准备。',
+    s4Out: '真机经验转化为下一轮的裁判标定与策略升级素材。',
+
+    s5Chip: 'CFG 矢量外推',
+    s5In: '平均场 <span class="eq"><span class="mi">f</span><sub><span class="mt">uncond</span></sub></span>（30% dropout 学到）与正优势场 <span class="eq"><span class="mi">f</span><sub><span class="mt">pos</span></sub></span>。',
+    s5Pr: '外推 <span class="eq"><span class="mi">f</span><sub><span class="mt">CFG</span></sub> = <span class="mi">f</span><sub><span class="mt">uncond</span></sub> + <span class="mi">β</span>(<span class="mi">f</span><sub><span class="mt">pos</span></sub> − <span class="mi">f</span><sub><span class="mt">uncond</span></sub>)</span>，把动作推离平庸均值。',
+    s5Out: '默认 <span class="eq"><span class="mi">β</span>=1</span> 最稳；<span class="eq"><span class="mi">β</span></span> 过大将动作推向分布边缘导致过激。',
+
+    s6Chip: 'Algorithm 1 防漂移闭环',
+    s6In: '第 <span class="eq"><span class="mi">k</span></span> 轮专家跑出的新数据 <span class="eq"><span class="mb">𝒟</span><sub><span class="mi">ℓ</span></sub></span>。',
+    s6Pr: '下一轮不从上一轮专家接续微调，而是回到通用预训练底座 <span class="eq">(<span class="mb">V</span><sub><span class="mt">pre</span></sub>, <span class="mb">π</span><sub><span class="mt">pre</span></sub>)</span> 用全量池重训。',
+    s6Out: '杜绝多轮自举的分布漂移与遗忘（连续 13 小时做咖啡、2 小时陌生家庭叠衣不中断）。'
+  }
+};
+
+function render() {
+  var d = SC[scenario];
+  document.getElementById("s1-sub").textContent = d.s1Sub;
+  document.getElementById("s1-chip").textContent = d.s1Chip;
+  document.getElementById("s1-in").innerHTML = d.s1In;
+  document.getElementById("s1-pr").innerHTML = d.s1Pr;
+  document.getElementById("s1-out").innerHTML = d.s1Out;
+
+  document.getElementById("s2-chip").textContent = d.s2Chip;
+  document.getElementById("svg-l-ex").textContent = d.svgLEx;
+  document.getElementById("svg-lhat-ex").textContent = d.svgLhatEx;
+  document.getElementById("svg-b2-note").textContent = d.svgB2Note;
+  document.getElementById("s2-in").innerHTML = d.s2In;
+  document.getElementById("s2-pr").innerHTML = d.s2Pr;
+  document.getElementById("s2-out").innerHTML = d.s2Out;
+
+  document.getElementById("s3-in").innerHTML = d.s3In;
+  document.getElementById("s3-pr").innerHTML = d.s3Pr;
+  document.getElementById("s3-out").innerHTML = d.s3Out;
+
+  document.getElementById("s4-sub").textContent = d.s4Sub;
+  document.getElementById("s4-chip").textContent = d.s4Chip;
+  document.getElementById("s4-in").innerHTML = d.s4In;
+  document.getElementById("s4-pr").innerHTML = d.s4Pr;
+  document.getElementById("s4-out").innerHTML = d.s4Out;
+
+  document.getElementById("s5-chip").textContent = d.s5Chip;
+  document.getElementById("s5-in").innerHTML = d.s5In;
+  document.getElementById("s5-pr").innerHTML = d.s5Pr;
+  document.getElementById("s5-out").innerHTML = d.s5Out;
+
+  document.getElementById("s6-chip").textContent = d.s6Chip;
+  document.getElementById("s6-in").innerHTML = d.s6In;
+  document.getElementById("s6-pr").innerHTML = d.s6Pr;
+  document.getElementById("s6-out").innerHTML = d.s6Out;
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i === step);
+  for (var j = 0; j < 6; j++) document.getElementById("st-" + j).classList.toggle("hi", j === step);
+
+  document.getElementById("sc-good").classList.toggle("primary", scenario === "good");
+  document.getElementById("sc-bad").classList.toggle("primary", scenario === "bad");
+  document.getElementById("sc-drop").classList.toggle("primary", scenario === "drop");
+  document.getElementById("sc-cfg").classList.toggle("primary", scenario === "cfg");
+}
+
+function quad(t, p0, p1, p2) {
+  var u = 1 - t;
+  return { x: u*u*p0.x + 2*u*t*p1.x + t*t*p2.x, y: u*u*p0.y + 2*u*t*p1.y + t*t*p2.y };
+}
+function cubic(t, p0, p1, p2, p3) {
+  var u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+  };
+}
+
+function tick(ts) {
+  if (autoPlay) {
+    if (!lastT) lastT = ts;
+    if (ts - lastT > 2600) { step = (step + 1) % 6; lastT = ts; render(); }
+  }
+  var p = (ts % 2200) / 2200;
+
+  var s1p = scenario === "bad"
+    ? cubic(p, {x:28,y:108}, {x:58,y:130}, {x:86,y:92}, {x:145,y:108})
+    : quad(p, {x:28,y:103}, {x:82,y:54}, {x:145,y:98});
+  var ds1 = document.getElementById("dot-s1");
+  ds1.setAttribute("cx", s1p.x.toFixed(1));
+  ds1.setAttribute("cy", s1p.y.toFixed(1));
+  ds1.setAttribute("fill", scenario === "bad" ? "var(--c-red)" : (scenario === "drop" ? "var(--c-amber)" : "var(--c-green)"));
+
+  var cupP;
+  var cupPoly = document.querySelector("#cup-b polygon");
+  if (scenario === "bad") {
+    cupP = p < 0.55
+      ? cubic(p/0.55, {x:41,y:60}, {x:92,y:84}, {x:130,y:42}, {x:176,y:72})
+      : quad((p-0.55)/0.45, {x:176,y:72}, {x:202,y:86}, {x:259,y:61});
+    cupPoly.setAttribute("fill", "var(--c-red)");
+  } else {
+    cupP = quad(p, {x:41,y:54}, {x:146,y:10}, {x:259,y:54});
+    cupPoly.setAttribute("fill", scenario === "drop" ? "var(--c-amber)" : "var(--c-green)");
+  }
+  document.getElementById("cup-b").setAttribute("transform", "translate(" + cupP.x.toFixed(1) + "," + cupP.y.toFixed(1) + ")");
+
+  var fmx = 14 + p * 122;
+  var fmy = 69 + Math.sin(p * Math.PI * 2) * 5;
+  document.getElementById("dot-fm").setAttribute("cx", fmx.toFixed(1));
+  document.getElementById("dot-fm").setAttribute("cy", fmy.toFixed(1));
+  document.getElementById("vec-target").setAttribute("x1", fmx.toFixed(1));
+  document.getElementById("vec-target").setAttribute("y1", (fmy + 4).toFixed(1));
+  document.getElementById("vec-target").setAttribute("x2", fmx.toFixed(1));
+  document.getElementById("vec-target").setAttribute("y2", "100");
+  document.getElementById("vec-pred").setAttribute("x1", (fmx + 7).toFixed(1));
+  document.getElementById("vec-pred").setAttribute("y1", (fmy + 4).toFixed(1));
+  document.getElementById("vec-pred").setAttribute("x2", (fmx + (scenario === "bad" ? 13 : 11)).toFixed(1));
+  document.getElementById("vec-pred").setAttribute("y2", "98");
+
+  document.getElementById("pkt-lhat").setAttribute("cx", (74 + p * 21).toFixed(1));
+  document.getElementById("bat-kv").setAttribute("cx", (4 + p * 26).toFixed(1));
+  document.getElementById("dot-cfg").setAttribute("cx", (148 + p * 60).toFixed(1));
+
+  requestAnimationFrame(tick);
+}
+
+var playBtn = document.getElementById("play-btn");
+playBtn.onclick = function () { autoPlay = !autoPlay; lastT = 0; playBtn.textContent = autoPlay ? "暂停播放" : "自动播放 6 步"; };
+document.getElementById("prev-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = (step + 5) % 6; render(); };
+document.getElementById("next-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = (step + 1) % 6; render(); };
+
+var tabs = document.querySelectorAll(".tab");
+for (var k = 0; k < tabs.length; k++) {
+  tabs[k].onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 6 步"; step = Number(this.getAttribute("data-s")); render(); };
+}
+document.getElementById("sc-good").onclick = function () { scenario = "good"; render(); };
+document.getElementById("sc-bad").onclick = function () { scenario = "bad"; render(); };
+document.getElementById("sc-drop").onclick = function () { scenario = "drop"; render(); };
+document.getElementById("sc-cfg").onclick = function () { scenario = "cfg"; step = 5; render(); };
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

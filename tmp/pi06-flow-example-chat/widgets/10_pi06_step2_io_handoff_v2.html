@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2_io_handoff_v2</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第 2 步 4B 大脑 VLM 的“变成 Token → 过主干与掩码 → 双路输出去向”完整输入输出动图</h2>
+<style>
+  .w{display:flex;flex-direction:column;gap:8px;font-family:var(--font-sans);color:var(--text-primary)}
+  .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tab{padding:7px 6px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;text-align:center;cursor:pointer;line-height:1.25}
+  .tab.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  .blk{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:11px 13px;display:flex;flex-direction:column;gap:9px;transition:border-color .18s}
+  .blk.hi{border-width:2px;box-shadow:0 0 0 1px var(--border-strong)}
+  .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  .hd-l{display:flex;align-items:center;gap:8px}
+  .stitle{font-size:13.5px;font-weight:500;margin:0}
+  .ssub{font-size:11.5px;color:var(--text-secondary);margin:0}
+  .row-body{display:grid;grid-template-columns:316px minmax(0,1fr);gap:12px;align-items:center}
+  .io-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .io-card{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:11.8px;line-height:1.52}
+  .io-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:500;margin-right:6px;vertical-align:1px}
+  .baton{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface-2);font-size:11.8px;line-height:1.4}
+  .m{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:italic}
+  .mr{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:normal}
+  .mv{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:italic;font-weight:500}
+  .m sub,.m sup,.mr sub,.mr sup,.mv sub,.mv sup{font-size:.73em;line-height:0}
+  .st{font-family:"Cambria Math","STIXGeneral","Times New Roman",Georgia,serif;font-style:italic}
+  @media(max-width:660px){.tabs{grid-template-columns:1fr}.row-body{grid-template-columns:1fr}}
+</style>
+
+<div class="w">
+  <div class="top">
+    <div class="grp">
+      <button id="play-btn" class="primary">自动播放 3 步</button>
+      <button id="prev-btn">上一步</button>
+      <button id="next-btn">下一步</button>
+    </div>
+    <div class="grp">
+      <button id="sc-good" class="primary">① 好样本 (<span class="m">I<sub>722</sub></span>=1)</button>
+      <button id="sc-bad">② 差样本 (<span class="m">I<sub>510</sub></span>=0)</button>
+      <button id="sc-drop">③ 30% 丢弃 (<span class="mr">∅</span>)</button>
+      <button id="sc-deploy">④ 第 6 步上机 (<span class="m">I<sub>t</sub></span>≡1)</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-s="0">第 1 格：多模态变成 Token 序列</button>
+    <button class="tab" data-s="1">第 2 格：过 4B 主干与因果掩码</button>
+    <button id="tab-2" class="tab" data-s="2">第 3 格：双路输出各自流向</button>
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="blk c-blue hi" id="st-0">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-blue">第 1 格 · Token 化</span>
+        <div>
+          <p class="stitle">多模态原始原料 → 排好因果座次的 Token 向量序列 <span class="mv">E</span> <span class="m">∈ ℝ<sup>L×d</sup></span></p>
+          <p class="ssub" id="s1-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-blue" id="s1-chip"></span>
+    </div>
+
+    <div class="row-body">
+      <svg width="316" height="196" viewBox="0 0 316 196" role="img">
+        <title>四种模态分别编码并拼接成统一 Token 向量序列</title>
+        <desc>左侧展示 3 路图像、14 维关节、任务与拨片文本以及动作块四种原始输入，经过各自编码器变成同维 Token 后，在右侧按顺序拼成 4 段队列。</desc>
+        <rect x="1" y="1" width="314" height="194" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="10" y="16" font-size="9.5" font-weight="500" fill="var(--text-primary)">原始输入 (Raw)</text>
+        <text x="148" y="16" font-size="9.5" font-weight="500" fill="var(--text-primary)">编码器</text>
+        <text x="258" y="16" font-size="9.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">排好队的序列 E</text>
+
+        <!-- Row A: 3 images -->
+        <rect x="8" y="25" width="96" height="34" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <rect x="13" y="31" width="12" height="10" rx="1.5" class="c-blue"/>
+        <rect x="27" y="31" width="12" height="10" rx="1.5" class="c-teal"/>
+        <rect x="41" y="31" width="12" height="10" rx="1.5" class="c-purple"/>
+        <text x="58" y="39" font-size="8.2" fill="var(--text-primary)">3×224² 图像</text>
+        <text x="56" y="53" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">底座 + 左右腕</text>
+        <line x1="104" y1="42" x2="124" y2="42" stroke="var(--c-blue)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect x="127" y="29" width="66" height="26" rx="4" class="c-blue"/>
+        <text x="160" y="42" font-size="8.2" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">SigLIP Patch</text>
+
+        <!-- Row B: 14D q_t -->
+        <rect x="8" y="66" width="96" height="34" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="56" y="79" font-size="8.2" text-anchor="middle" fill="var(--text-primary)">14维关节 qₜ</text>
+        <text x="56" y="92" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">[0.18, −0.62, …]</text>
+        <line x1="104" y1="83" x2="124" y2="83" stroke="var(--c-teal)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect x="127" y="70" width="66" height="26" rx="4" class="c-teal"/>
+        <text x="160" y="83" font-size="8.2" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">256桶离散化</text>
+
+        <!-- Row C: l, l_hat, I_t -->
+        <rect x="8" y="107" width="96" height="36" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="56" y="120" font-size="8.2" text-anchor="middle" fill="var(--text-primary)">文本 ℓ, ℓ̂, 开关 Iₜ</text>
+        <text id="svg-s1-txt" x="56" y="134" font-size="7.8" text-anchor="middle" fill="var(--c-teal)">I₇₂₂=1 ("positive")</text>
+        <line x1="104" y1="125" x2="124" y2="125" stroke="var(--c-purple)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect x="127" y="112" width="66" height="26" rx="4" class="c-purple"/>
+        <text x="160" y="125" font-size="8.2" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">Gemma3 分词</text>
+
+        <!-- Row D: a_t:t+50 -> FAST -->
+        <rect x="8" y="150" width="96" height="36" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text x="56" y="163" font-size="8.2" text-anchor="middle" fill="var(--text-primary)">动作块 aₜ:ₜ₊₅₀</text>
+        <text id="svg-s1-act" x="56" y="177" font-size="7.8" text-anchor="middle" fill="var(--c-coral)">50×14 连续真值</text>
+        <line x1="104" y1="168" x2="124" y2="168" stroke="var(--c-coral)" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <rect id="svg-s1-fastbox" x="127" y="155" width="66" height="26" rx="4" class="c-coral"/>
+        <text id="svg-s1-fasttxt" x="160" y="168" font-size="8.2" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">FAST 压缩</text>
+
+        <!-- Merge arrows to ordered sequence E -->
+        <path d="M 193 42 L 210 42 L 210 56 L 216 56" fill="none" stroke="var(--c-blue)" stroke-width="1.3"/>
+        <path d="M 193 83 L 216 62" fill="none" stroke="var(--c-teal)" stroke-width="1.3"/>
+        <path d="M 193 125 L 216 116" fill="none" stroke="var(--c-purple)" stroke-width="1.3"/>
+        <path d="M 193 168 L 210 168 L 210 162 L 216 162" fill="none" stroke="var(--c-coral)" stroke-width="1.3"/>
+
+        <circle id="p1-a" cx="204" cy="48" r="2.8" fill="var(--c-blue)"/>
+        <circle id="p1-b" cx="204" cy="73" r="2.8" fill="var(--c-teal)"/>
+        <circle id="p1-c" cx="204" cy="121" r="2.8" fill="var(--c-purple)"/>
+        <circle id="p1-d" cx="204" cy="165" r="2.8" fill="var(--c-coral)"/>
+
+        <!-- Ordered Sequence E -->
+        <rect x="218" y="25" width="88" height="161" rx="6" fill="var(--surface-1)" stroke="var(--c-blue)" stroke-width="1.4"/>
+        <rect x="224" y="32" width="76" height="36" rx="4" class="c-gray"/>
+        <text x="262" y="45" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">① E(oₜ, ℓ)</text>
+        <text x="262" y="59" font-size="7.6" text-anchor="middle" fill="var(--text-secondary)">视觉+关节桶+指令</text>
+
+        <rect x="224" y="73" width="76" height="32" rx="4" class="c-blue"/>
+        <text x="262" y="85" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">② E(ℓ̂)</text>
+        <text id="svg-seq-2" x="262" y="98" font-size="7.6" text-anchor="middle" fill="var(--text-secondary)">"移杯到萃取口"</text>
+
+        <rect x="224" y="110" width="76" height="32" rx="4" class="c-teal"/>
+        <text x="262" y="122" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">③ E(Iₜ)</text>
+        <text id="svg-seq-3" x="262" y="135" font-size="7.6" text-anchor="middle" fill="var(--c-teal)">"pos" 拨片在后!</text>
+
+        <rect x="224" y="147" width="76" height="32" rx="4" class="c-coral"/>
+        <text id="svg-seq-4" x="262" y="159" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">④ E(a^ℓ)</text>
+        <text id="svg-seq-4b" x="262" y="172" font-size="7.6" text-anchor="middle" fill="var(--text-secondary)">FAST 离散动作</text>
+      </svg>
+
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-gray">输入 Input</span><span id="s1-in"></span></div>
+        <div class="io-card"><span class="io-tag c-blue">处理 Process</span><span id="s1-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">输出 Output</span><span id="s1-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baton 1 -> 2 -->
+  <div class="baton">
+    <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true" style="flex-shrink:0">
+      <line x1="2" y1="10" x2="31" y2="10" stroke="var(--c-blue)" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle id="bat-12" cx="16" cy="10" r="3" fill="var(--c-blue)"/>
+    </svg>
+    <div><strong>交接棒 ①：</strong>把上面刚排好因果座次的 4 段 Token 向量序列 <span class="mv">E</span> <span class="m">= [<span class="mv">E</span>(<span class="mv">o</span><sub>t</sub>,ℓ) | <span class="mv">E</span>(ℓ̂) | <span class="mv">E</span>(I<sub>t</sub>) | <span class="mv">E</span>(a<sup class="mr">ℓ</sup>)]</span> 交给第 2 格的 4B 大脑主干。</div>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="blk c-purple" id="st-1">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-purple">第 2 格 · 4B 主干</span>
+        <div>
+          <p class="stitle">序列 <span class="mv">E</span> ＋ 因果掩码 <span class="mv">M</span> 穿过 4B Gemma 3 → 一分为二吐出 Logits 与只读 KV 缓存</p>
+          <p class="ssub" id="s2-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-purple">核心隔离层</span>
+    </div>
+
+    <div class="row-body">
+      <svg width="316" height="214" viewBox="0 0 316 214" role="img">
+        <title>4B Gemma 3 主干前向计算、下三角因果掩码与出口切分示意图</title>
+        <desc>上方展示 4×4 下三角因果掩码矩阵，第 ② 行子任务规划屏蔽第 ③ 列拨片 I_t；下方展示穿过 4B 主干后，在出口处切出词表 Logits 与剔除 a^ℓ 且套上 stop_gradient 的前缀 KV 缓存 h_t。</desc>
+        <rect x="1" y="1" width="314" height="212" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+
+        <!-- Causal Mask Matrix -->
+        <text x="10" y="15" font-size="9.5" font-weight="500" fill="var(--text-primary)">掩码矩阵 M（右看左 ✓，左看右 ✕）</text>
+        <text x="114" y="29" font-size="8" text-anchor="middle" fill="var(--text-secondary)">① oₜ,ℓ</text>
+        <text x="158" y="29" font-size="8" text-anchor="middle" fill="var(--c-blue)">② ℓ̂</text>
+        <text x="202" y="29" font-size="8" text-anchor="middle" fill="var(--c-teal)">③ Iₜ</text>
+        <text x="246" y="29" font-size="8" text-anchor="middle" fill="var(--c-coral)">④ a^ℓ</text>
+
+        <text x="86" y="45" font-size="8" text-anchor="end" fill="var(--text-secondary)">① 现场</text>
+        <text x="86" y="65" font-size="8" text-anchor="end" fill="var(--c-blue)">② 规划 ℓ̂</text>
+        <text x="86" y="85" font-size="8" text-anchor="end" fill="var(--c-teal)">③ 拨片 Iₜ</text>
+        <text x="86" y="105" font-size="8" text-anchor="end" fill="var(--c-coral)">④ 动作</text>
+
+        <rect x="94" y="34" width="40" height="16" rx="3" class="c-green"/><text x="114" y="42" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="138" y="34" width="40" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="158" y="42" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)">−∞</text>
+        <rect x="182" y="34" width="40" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="202" y="42" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)">−∞</text>
+        <rect x="226" y="34" width="40" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="246" y="42" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)">−∞</text>
+
+        <rect x="94" y="54" width="40" height="16" rx="3" class="c-green"/><text x="114" y="62" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="138" y="54" width="40" height="16" rx="3" class="c-green"/><text x="158" y="62" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="182" y="54" width="40" height="16" rx="3" class="c-red" stroke-width="1.4"/><text x="202" y="62" font-size="8" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="var(--c-red)">屏蔽!</text>
+        <rect x="226" y="54" width="40" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="246" y="62" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)">−∞</text>
+
+        <rect x="94" y="74" width="40" height="16" rx="3" class="c-green"/><text x="114" y="82" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="138" y="74" width="40" height="16" rx="3" class="c-green"/><text x="158" y="82" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="182" y="74" width="40" height="16" rx="3" class="c-green"/><text x="202" y="82" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="226" y="74" width="40" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="246" y="82" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)">−∞</text>
+
+        <rect x="94" y="94" width="40" height="16" rx="3" class="c-green"/><text x="114" y="102" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="138" y="94" width="40" height="16" rx="3" class="c-green"/><text x="158" y="102" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+        <rect x="182" y="94" width="40" height="16" rx="3" class="c-teal" stroke-width="1.4"/><text id="svg-m43" x="202" y="102" font-size="8" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="var(--c-teal)">调制!</text>
+        <rect x="226" y="94" width="40" height="16" rx="3" class="c-green"/><text x="246" y="102" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="var(--c-green)">✓</text>
+
+        <rect id="scan-m" x="92" y="52" width="176" height="20" rx="4" fill="none" stroke="var(--c-purple)" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+        <!-- Brain -> Exit Split -->
+        <rect x="10" y="122" width="90" height="80" rx="6" fill="var(--surface-1)" stroke="var(--c-purple)" stroke-width="1.4"/>
+        <g transform="translate(42,130) scale(0.9)">
+          <path d="M12 23 C6 23 3 18 4 13 C2 10 4 5 9 4 C12 1 18 2 20 5 C25 5 27 10 25 14 C27 19 23 23 18 23 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+          <path d="M14 4 L14 23" stroke="var(--c-purple-stroke)" stroke-width="1.2"/>
+        </g>
+        <text x="55" y="167" font-size="9" font-weight="500" text-anchor="middle" fill="var(--text-primary)">4B Gemma 3</text>
+        <text x="55" y="180" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">N 层自回归计算</text>
+        <text x="55" y="193" font-size="7.8" text-anchor="middle" fill="var(--c-purple)">在出口一分为二</text>
+
+        <path d="M 100 144 L 132 140" stroke="var(--c-coral)" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <path d="M 100 180 L 132 180" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <circle id="p2-top" cx="116" cy="142" r="2.8" fill="var(--c-coral)"/>
+        <circle id="p2-bot" cx="116" cy="180" r="3" fill="var(--c-teal)"/>
+
+        <rect x="135" y="122" width="171" height="36" rx="5" class="c-coral"/>
+        <text x="220" y="135" font-size="8.6" font-weight="500" text-anchor="middle" fill="var(--text-primary)">输出 1：②,④ 位置的词表 Logits</text>
+        <text id="svg-s2-out1" x="220" y="149" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">经 LM Head 预测 ℓ̂ 与 FAST a^ℓ</text>
+
+        <rect x="135" y="164" width="171" height="38" rx="5" class="c-teal"/>
+        <text x="220" y="177" font-size="8.6" font-weight="500" text-anchor="middle" fill="var(--text-primary)">输出 2：前缀 KV 缓存 hₜ (仅①②③)</text>
+        <text x="220" y="192" font-size="7.8" text-anchor="middle" fill="var(--c-red)">✓ 剔除 ④ a^ℓ · ✓ 套 stop_gradient</text>
+      </svg>
+
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-blue">输入 Input</span><span id="s2-in"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">处理 Process</span><span id="s2-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">输出 Output</span><span id="s2-out"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baton 2 -> 3 -->
+  <div class="baton">
+    <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden="true" style="flex-shrink:0">
+      <line x1="2" y1="10" x2="31" y2="10" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle id="bat-23" cx="16" cy="10" r="3" fill="var(--c-teal)"/>
+    </svg>
+    <div><strong>交接棒 ②：</strong>第 2 格出口分出来的两份张量（<strong>词表 Logits</strong> ＋ <strong>剔除 <span class="m">a<sup class="mr">ℓ</sup></span> 且带红叉的 KV 缓存 <span class="mv">h</span><span class="m"><sub>t</sub></span></strong>）各自前往第 3 格终点。</div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="blk c-teal" id="st-2">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-teal">第 3 格 · 双路去向</span>
+        <div>
+          <p class="stitle">输出分流：内部词表算温和离散 CE vs 跨模块只读 KV 缓存喂给 860M 小脑</p>
+          <p class="ssub" id="s3-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-teal" id="s3-chip"></span>
+    </div>
+
+    <div class="row-body">
+      <svg width="316" height="190" viewBox="0 0 316 190" role="img">
+        <title>4B 大脑双路输出的最终去向与反向梯度隔离图</title>
+        <desc>上方分支将词表 Logits 送入 4B 自身优化器计算温和离散交叉熵；下方分支将包含 4 层浓缩信息的只读 KV 缓存 h_t 送入第 3 步 860M 小脑专家，并在连线上用红叉截断反向动作噪声梯度。</desc>
+        <rect x="1" y="1" width="314" height="188" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+
+        <!-- Top route: Logits -> 4B Optimizer -->
+        <rect x="10" y="12" width="104" height="44" rx="5" class="c-coral"/>
+        <text x="62" y="27" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">交接输入①：Logits</text>
+        <text id="svg-s3-l1" x="62" y="42" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">ℓ̂ 与 a^ℓ 词表概率</text>
+
+        <line x1="114" y1="34" x2="144" y2="34" stroke="var(--c-coral)" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <circle id="p3-top" cx="128" cy="34" r="3" fill="var(--c-coral)"/>
+
+        <rect x="148" y="10" width="158" height="48" rx="5" fill="var(--surface-1)" stroke="var(--c-purple)"/>
+        <text x="227" y="24" font-size="9" font-weight="500" text-anchor="middle" fill="var(--c-purple)">终点①：4B 大脑自身优化器</text>
+        <text id="svg-s3-ce" x="227" y="38" font-size="8" text-anchor="middle" fill="var(--text-primary)">−log π(ℓ̂|o,ℓ) − log p(a^ℓ|I,o,ℓ,ℓ̂)</text>
+        <text id="svg-s3-ce2" x="227" y="51" font-size="7.6" text-anchor="middle" fill="var(--text-secondary)">温和梯度对齐语义 (部署时跳过)</text>
+
+        <!-- Bottom route: KV h_t -> 860M Expert -->
+        <rect x="10" y="72" width="104" height="106" rx="5" class="c-teal"/>
+        <text x="62" y="86" font-size="8.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">交接输入②：KV 缓存 hₜ</text>
+        <rect x="16" y="94" width="92" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="62" y="102" font-size="7.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">1. 现场：3图 + 14维关节</text>
+        <rect x="16" y="113" width="92" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="62" y="121" font-size="7.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">2. 目标："make espresso"</text>
+        <rect x="16" y="132" width="92" height="16" rx="3" fill="var(--surface-1)" stroke="var(--border)"/><text x="62" y="140" font-size="7.6" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">3. 规划：ℓ̂ "移杯到萃取口"</text>
+        <rect x="16" y="151" width="92" height="18" rx="3" fill="var(--surface-1)" stroke="var(--c-teal)"/><text id="svg-s3-kv4" x="62" y="160" font-size="7.6" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="var(--c-teal)">4. 风格：I₇₂₂=1 (pos)</text>
+
+        <!-- Forward KV & Reverse Stop-Gradient -->
+        <line x1="114" y1="104" x2="174" y2="104" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="144" y="95" font-size="8" text-anchor="middle" fill="var(--c-teal)">前向只读</text>
+        <circle id="p3-bot" cx="140" cy="104" r="3" fill="var(--c-teal)"/>
+
+        <line x1="176" y1="146" x2="116" y2="146" stroke="var(--c-red)" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+        <circle cx="146" cy="146" r="8.5" fill="var(--c-red-fill)" stroke="var(--c-red)" stroke-width="1.4"/>
+        <path d="M142 142 L150 150 M150 142 L142 150" stroke="var(--c-red)" stroke-width="1.8"/>
+        <text x="146" y="165" font-size="7.8" text-anchor="middle" fill="var(--c-red)">梯度归零</text>
+
+        <rect x="178" y="72" width="128" height="106" rx="6" fill="var(--surface-1)" stroke="var(--c-teal)" stroke-width="1.5"/>
+        <g transform="translate(230,82) scale(0.95)">
+          <circle cx="12" cy="12" r="7.5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="2.6" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+        </g>
+        <text x="242" y="117" font-size="9.5" font-weight="500" text-anchor="middle" fill="var(--text-primary)">终点②：860M 小脑</text>
+        <text x="242" y="132" font-size="8" text-anchor="middle" fill="var(--c-teal)">Cross-Attention 查询 hₜ</text>
+        <text x="242" y="147" font-size="8" text-anchor="middle" fill="var(--text-secondary)">预测 50 Hz 去噪速度场 f_θ</text>
+        <text id="svg-s3-act" x="242" y="164" font-size="8.2" font-weight="500" text-anchor="middle" fill="var(--c-green)">→ 沿快稳绿色弧线去噪</text>
+      </svg>
+
+      <div class="io-col">
+        <div class="io-card"><span class="io-tag c-blue">输入 Input</span><span id="s3-in"></span></div>
+        <div class="io-card"><span class="io-tag c-teal">处理 Process</span><span id="s3-pr"></span></div>
+        <div class="io-card"><span class="io-tag c-purple">输出 Output</span><span id="s3-out"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var scenario = "good";
+var step = 0;
+var autoPlay = false;
+var lastT = 0;
+
+var SC = {
+  good: {
+    s1Sub: '好样本 t=722 · 把原始图文、关节桶、文本开关与参考动作统一编码成 4 段队列',
+    s1Chip: 'I₇₂₂ = 1 (positive)',
+    svgS1Txt: 'I₇₂₂=1 ("positive")',
+    svgS1Act: '50×14 连续真值',
+    svgS1FastT: 'FAST 压缩',
+    svgSeq2: '"移杯到萃取口"',
+    svgSeq3: '"pos" 拨片在后!',
+    svgSeq4: '④ E(a^ℓ)',
+    svgSeq4b: 'FAST 离散动作',
+    s1In: '3 路 <span class="m">224×224×3</span> 相机图、14 维关节 <span class="mv">q</span><span class="m"><sub>722</sub>=[0.18,−0.62,…,0.90]</span>、任务 <span class="m">ℓ=</span>"make espresso"、开关 <span class="m">I<sub>722</sub>=</span>"Advantage: positive"、以及训练参考答案（子任务 <span class="m">ℓ̂</span> 和 <span class="m">50×14</span> 动作块 <span class="mv">a</span><span class="m"><sub>722:772</sub></span>）。',
+    s1Pr: '图像经 SigLIP Patchify 变视觉 Token；14 维 <span class="mv">q</span><span class="m"><sub>722</sub></span> 按 <strong>256 桶均匀离散</strong>成状态 Token；文本经 Gemma 3 分词器（262K 词表）；连续动作块经 DCT+量化+BPE 压成 FAST 离散 Token <span class="m">a<sup class="mr">ℓ</sup></span>。',
+    s1Out: '按严格因果顺序拼成 4 段等维向量队列 <span class="mv">E</span> <span class="m">= [<span class="mv">E</span>(<span class="mv">o</span><sub>722</sub>,ℓ) | <span class="mv">E</span>(ℓ̂) | <span class="mv">E</span>(I<sub>722</sub>) | <span class="mv">E</span>(a<sup class="mr">ℓ</sup>)] ∈ ℝ<sup>L×d</sup></span>，作为交接棒送入第 2 格。',
+
+    s2Sub: '接过向量序列 E 与下三角掩码 M，过 4B Gemma 3 主干并在出口一分为二',
+    svgM43: '正调制!',
+    svgS2Out1: '经 LM Head 预测 ℓ̂ 与 FAST a^ℓ',
+    s2In: '排好座次的向量序列 <span class="mv">E</span> <span class="m">∈ ℝ<sup>L×d</sup></span> ＋ 下三角因果注意力掩码 <span class="mv">M</span> <span class="m">∈ {0, −∞}<sup>L×L</sup></span>。',
+    s2Pr: '① <span class="mv">M</span> 在第 ② 行把第 ③ 列 <span class="m">I<sub>722</sub></span> 填成 <span class="m">−∞</span>（屏蔽），使子任务 <span class="m">ℓ̂</span> 完全不受开关影响；② 仅第 ④ 段能看见 ①+②+③；③ 在出口<strong>彻底剔除第 ④ 段 <span class="m">a<sup class="mr">ℓ</sup></span></strong>，并给前缀缓存套上 <span class="mr">stop_gradient</span>。',
+    s2Out: '① <strong>词表 Logits</strong>（② 规划与 ④ 离散动作位置经 LM Head 的预测分布）；② <strong>带红叉的只读 KV 缓存 <span class="mv">h</span><span class="m"><sub>722</sub></span></strong>（仅含 ①+②+③ 共 <span class="m">N</span> 层 Key/Value 矩阵，不含 <span class="m">a<sup class="mr">ℓ</sup></span>）。',
+
+    s3Sub: 'Logits 留在 4B 内部算温和离散 CE；只读 KV 缓存 h₇₂₂ 送往第 3 步 860M 小脑专家',
+    s3Chip: '双路终点清晰',
+    svgS3L1: 'ℓ̂ 与 a^ℓ 词表概率',
+    svgS3Ce: '−log π(ℓ̂|o,ℓ) − log p(a^ℓ|I=1,…)',
+    svgS3Ce2: '温和梯度对齐语义 (部署时跳过)',
+    svgS3Kv4: '4. 风格：I₇₂₂=1 (pos)',
+    svgS3Act: '→ 沿快稳绿色弧线去噪',
+    s3In: '交接输入① <strong>词表 Logits</strong> ＋ 交接输入② <strong>只读 KV 缓存 <span class="mv">h</span><span class="m"><sub>722</sub></span></strong>（含现场 + 总目标 + 移杯规划 + <span class="m">I<sub>722</sub>=1</span>）。',
+    s3Pr: '路① 在 4B 内部与真值对比算温和离散交叉熵；路② 喂入 860M 小脑交叉注意力层，同时反向传播到 <span class="mv">h</span><span class="m"><sub>722</sub></span> 出口红叉处梯度归零（不污染 4B 大脑）。',
+    s3Out: '① 4B 大脑仅靠离散交叉熵温和对齐语义；② 860M 小脑读到 <span class="m">"positive"</span> 笔记，开始把带噪动作往快稳弧线去噪（第 3 步）。'
+  },
+  bad: {
+    s1Sub: '差样本 t=510 · 画面几乎一致，仅开关换成 "Advantage: negative" 与磨蹭动作',
+    s1Chip: 'I₅₁₀ = 0 (negative)',
+    svgS1Txt: 'I₅₁₀=0 ("negative")',
+    svgS1Act: '50×14 磨蹭轨迹',
+    svgS1FastT: 'FAST 压缩',
+    svgSeq2: '"移杯到萃取口"',
+    svgSeq3: '"neg" 拨片在后!',
+    svgSeq4: '④ E(a^ℓ)',
+    svgSeq4b: '磨蹭 FAST 动作',
+    s1In: '同现场 3 路图 + 14 维关节 <span class="mv">q</span><span class="m"><sub>510</sub></span>；任务 <span class="m">ℓ=</span>"make espresso"；开关换成 <strong>"Advantage: negative"</strong>；参考答案为 <span class="m">ℓ̂=</span>"移杯到萃取口" 与磨蹭动作块 <span class="mv">a</span><span class="m"><sub>510:560</sub></span>。',
+    s1Pr: '与好样本完全相同的 Token 化管线（图像 Patchify、关节 256 桶离散、文本分词、FAST 压缩磨蹭轨迹），按同一因果顺序排成序列 <span class="mv">E</span>。',
+    s1Out: '交出包含 <span class="m">I<sub>510</sub>=0</span> 与磨蹭 FAST token 的向量序列 <span class="mv">E</span> 送入第 2 格。',
+
+    s2Sub: '掩码矩阵保护第 ② 段规划不受 "negative" 污染，只让第 ④ 段动作看到 I=0',
+    svgM43: '负调制!',
+    svgS2Out1: '经 LM Head 预测 ℓ̂ 与磨蹭 a^ℓ',
+    s2In: '差样本向量序列 <span class="mv">E</span> ＋ 下三角因果掩码 <span class="mv">M</span>。',
+    s2Pr: '关键验证：生成第 ② 段 <span class="m">ℓ̂</span> 时，第 ③ 列 <span class="m">"negative"</span> 依然被填成 <span class="m">−∞</span> 屏蔽！所以大脑不会因为样本差就规划出错；同样在出口剔除 <span class="m">a<sup class="mr">ℓ</sup></span> 并挂 <span class="mr">stop_gradient</span>。',
+    s2Out: '① 磨蹭样本的词表 Logits；② 带 <span class="m">I<sub>510</sub>=0</span> 标记的只读 KV 缓存 <span class="mv">h</span><span class="m"><sub>510</sub></span>（规划语义依然正确）。',
+
+    s3Sub: '差样本离散 CE 温和更新大脑；KV 缓存 h₅₁₀ 通知小脑把磨蹭行为隔离进 I=0 抽屉',
+    s3Chip: '隔离进 I=0 抽屉',
+    svgS3L1: 'ℓ̂ 与磨蹭 a^ℓ 概率',
+    svgS3Ce: '−log π(ℓ̂|o,ℓ) − log p(a^ℓ|I=0,…)',
+    svgS3Ce2: '等权拟合反例语义 (不丢弃)',
+    svgS3Kv4: '4. 风格：I₅₁₀=0 (neg)',
+    svgS3Act: '→ 归档进 I=0 磨蹭抽屉',
+    s3In: '差样本词表 Logits ＋ 带 <span class="m">I<sub>510</sub>=0</span> 锚点的 KV 缓存 <span class="mv">h</span><span class="m"><sub>510</sub></span>。',
+    s3Pr: '路① 让大脑记住 <span class="m">negative</span> 开关对应的词表分布；路② 通知 860M 小脑把这类磨蹭轨迹收纳进 <span class="m">I=0</span> 抽屉，红叉同样挡住差样本动作噪声不让它洗坏大脑。',
+    s3Out: '好坏样本在 <span class="mv">h</span><span class="m"><sub>t</sub></span> 第 4 层风格位形成清晰对比，真机锁死 <span class="m">I<sub>t</sub>≡1</span> 即可避开磨蹭。'
+  },
+  drop: {
+    s1Sub: '30% dropout 分支 · 第 1 格故意不编码 Advantage 文本，序列只剩 3 段',
+    s1Chip: 'I_t = ∅ (无条件)',
+    svgS1Txt: '"make espresso" (无开关)',
+    svgS1Act: '50×14 混合动作',
+    svgS1FastT: 'FAST 压缩',
+    svgSeq2: '"移杯到萃取口"',
+    svgSeq3: '(∅ 已省略)',
+    svgSeq4: '④ E(a^ℓ)',
+    svgSeq4b: 'FAST 离散动作',
+    s1In: '与好/差样本相同的图文、关节、任务和动作块，但按 <strong>30% dropout 概率故意删掉</strong> <span class="m">I<sub>t</sub></span> 开关文本。',
+    s1Pr: '图像 Patchify、关节 256 桶、文本与 FAST 照常编码；排座次时跳过第 ③ 段拨片。',
+    s1Out: '交出只有 3 段的无条件向量序列 <span class="mv">E</span> <span class="m">= [<span class="mv">E</span>(<span class="mv">o</span><sub>t</sub>,ℓ) | <span class="mv">E</span>(ℓ̂) | <span class="mv">E</span>(a<sup class="mr">ℓ</sup>)]</span>。',
+
+    s2Sub: '退化为标准 π₀.₆ 前向计算，导出不含开关的无条件 KV 缓存 h_uncond',
+    svgM43: '无开关',
+    svgS2Out1: '无条件预测 ℓ̂ 与混合分布 a^ℓ',
+    s2In: '无开关向量序列 <span class="mv">E</span> ＋ 因果掩码 <span class="mv">M</span>。',
+    s2Pr: '对应论文 Eq.(3) 第一项：大脑在不知道好坏标签的条件下前向计算，出口剔除 <span class="m">a<sup class="mr">ℓ</sup></span> 并套上 <span class="mr">stop_gradient</span>。',
+    s2Out: '① 无条件词表 Logits；② <strong>无条件 KV 缓存 <span class="mv">h</span><span class="m"><sub>uncond</sub></span></strong>。',
+
+    s3Sub: 'Logits 算无条件先验 CE；h_uncond 教小脑拟合平均场 f_uncond，支撑部署 CFG',
+    s3Chip: '支撑推理 CFG',
+    svgS3L1: '无条件 ℓ̂ 与 a^ℓ 概率',
+    svgS3Ce: '−log π(ℓ̂|o,ℓ) − log p(a^ℓ|o,ℓ,ℓ̂)',
+    svgS3Ce2: '学出行为策略总体先验 π_ref',
+    svgS3Kv4: '4. 风格：∅ 无开关 (平均场)',
+    svgS3Act: '→ 学出 CFG 基准 f_uncond',
+    s3In: '无条件词表 Logits ＋ 无条件 KV 缓存 <span class="mv">h</span><span class="m"><sub>uncond</sub></span>。',
+    s3Pr: '让同一套 4B+860M 参数学会“好坏混合平均分布”，小脑反传梯度同样被红叉拦截。',
+    s3Out: '产出的 <span class="m">f<sub>uncond</sub></span> 将在第 6 步 CFG 推理时作为“推离平庸均值”的基准参照点。'
+  },
+  deploy: {
+    s1Sub: '第 6 步真机部署 · 无参考答案 a^ℓ，只有实时观测 oₜ、任务 ℓ 与锁死的 Iₜ≡1',
+    s1Chip: 'I_t ≡ 1 (真机上机)',
+    svgS1Txt: 'Iₜ≡1 ("positive"锁死)',
+    svgS1Act: '(真机无需参考动作块)',
+    svgS1FastT: '推理跳过!',
+    svgSeq2: '(大脑低频自回归)',
+    svgSeq3: '"pos" 恒为 1!',
+    svgSeq4: '(跳过 a^ℓ!)',
+    svgSeq4b: '省去几百步吐词',
+    s1In: '50 Hz 实时读取 3 路相机图 + 14 维关节 <span class="mv">q</span><span class="m"><sub>t</sub></span>、指令 <span class="m">ℓ</span>，以及人为强制锁死的拨片 <strong>"Advantage: positive"</strong>（无参考动作真值）。',
+    s1Pr: '图像 Patchify、关节 256 桶离散、文本分词，<strong>彻底跳过 FAST 压缩</strong>；子任务 <span class="m">ℓ̂</span> 由大脑以低频自回归自己生成。',
+    s1Out: '交出极简 3 段实时上下文序列 <span class="mv">E</span> <span class="m">= [<span class="mv">E</span>(<span class="mv">o</span><sub>t</sub>,ℓ) | <span class="mv">E</span>(ℓ̂) | <span class="mv">E</span>(I<sub>t</sub>≡1)]</span>。',
+
+    s2Sub: '低频刷新 ℓ̂ 与 KV 缓存 hₜ，完全跳过 LM Head 离散动作计算',
+    svgM43: '锁死 1!',
+    svgS2Out1: '(推理期跳过离散动作头，零等待!)',
+    s2In: '实时序列 <span class="mv">E</span> ＋ 因果掩码 <span class="mv">M</span>。',
+    s2Pr: '得益于训练期把离散 <span class="m">a<sup class="mr">ℓ</sup></span> 和小脑完全隔开，真机前向无需吐出任何 FAST token！大脑只在切阶段时低频更新 <span class="m">ℓ̂</span>，刷新前缀 KV 缓存。',
+    s2Out: '只输出 1 样核心东西：<strong>恒定锁死 <span class="m">I<sub>t</sub>≡1</span> 的只读 KV 缓存 <span class="mv">h</span><span class="m"><sub>t</sub></span></strong>（若用 CFG 则再并算一份 <span class="mv">h</span><span class="m"><sub>uncond</sub></span>）。',
+
+    s3Sub: '彻底甩掉离散 Loss 支路，860M 小脑高频复用 hₜ 跑满 50 Hz 极速去噪控制',
+    s3Chip: '50 Hz 实时控制',
+    svgS3L1: '(推理跳过离散头)',
+    svgS3Ce: '不计算交叉熵 · 不生成 FAST a^ℓ',
+    svgS3Ce2: '省下延迟，仅低频刷新子任务 ℓ̂',
+    svgS3Kv4: '4. 风格：Iₜ ≡ 1 (强制正优势)',
+    svgS3Act: '→ 10步 ODE 跑满 50 Hz 控制',
+    s3In: '锁死 <span class="m">I<sub>t</sub>≡1</span> 的高频复用 KV 缓存 <span class="mv">h</span><span class="m"><sub>t</sub></span>（无梯度的纯推理期）。',
+    s3Pr: '4B 大脑休息待命（仅在换子任务时刷新 <span class="mv">h</span><span class="m"><sub>t</sub></span>），860M 小脑连续用 10 步 ODE 把纯噪声去噪成 50 步丝滑轨迹。',
+    s3Out: '直接驱动双臂 50 Hz 实时做咖啡/叠衣服，吞吐量翻倍以上、失败率减半！'
+  }
+};
+
+function render() {
+  var d = SC[scenario];
+  document.getElementById("s1-sub").textContent = d.s1Sub;
+  document.getElementById("s1-chip").textContent = d.s1Chip;
+  document.getElementById("svg-s1-txt").textContent = d.svgS1Txt;
+  document.getElementById("svg-s1-act").textContent = d.svgS1Act;
+  document.getElementById("svg-s1-fasttxt").textContent = d.svgS1FastT;
+  document.getElementById("svg-seq-2").textContent = d.svgSeq2;
+  document.getElementById("svg-seq-3").textContent = d.svgSeq3;
+  document.getElementById("svg-seq-4").textContent = d.svgSeq4;
+  document.getElementById("svg-seq-4b").textContent = d.svgSeq4b;
+  document.getElementById("s1-in").innerHTML = d.s1In;
+  document.getElementById("s1-pr").innerHTML = d.s1Pr;
+  document.getElementById("s1-out").innerHTML = d.s1Out;
+
+  document.getElementById("s2-sub").textContent = d.s2Sub;
+  document.getElementById("svg-m43").textContent = d.svgM43;
+  document.getElementById("svg-s2-out1").textContent = d.svgS2Out1;
+  document.getElementById("s2-in").innerHTML = d.s2In;
+  document.getElementById("s2-pr").innerHTML = d.s2Pr;
+  document.getElementById("s2-out").innerHTML = d.s2Out;
+
+  document.getElementById("s3-sub").textContent = d.s3Sub;
+  document.getElementById("s3-chip").textContent = d.s3Chip;
+  document.getElementById("svg-s3-l1").textContent = d.svgS3L1;
+  document.getElementById("svg-s3-ce").textContent = d.svgS3Ce;
+  document.getElementById("svg-s3-ce2").textContent = d.svgS3Ce2;
+  document.getElementById("svg-s3-kv4").textContent = d.svgS3Kv4;
+  document.getElementById("svg-s3-act").textContent = d.svgS3Act;
+  document.getElementById("s3-in").innerHTML = d.s3In;
+  document.getElementById("s3-pr").innerHTML = d.s3Pr;
+  document.getElementById("s3-out").innerHTML = d.s3Out;
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i === step);
+  for (var j = 0; j < 3; j++) document.getElementById("st-" + j).classList.toggle("hi", j === step);
+
+  document.getElementById("sc-good").classList.toggle("primary", scenario === "good");
+  document.getElementById("sc-bad").classList.toggle("primary", scenario === "bad");
+  document.getElementById("sc-drop").classList.toggle("primary", scenario === "drop");
+  document.getElementById("sc-deploy").classList.toggle("primary", scenario === "deploy");
+}
+
+function tick(ts) {
+  if (autoPlay) {
+    if (!lastT) lastT = ts;
+    if (ts - lastT > 2600) { step = (step + 1) % 3; lastT = ts; render(); }
+  }
+  var p = (ts % 2000) / 2000;
+
+  document.getElementById("p1-a").setAttribute("cx", (193 + p * 23).toFixed(1));
+  document.getElementById("p1-a").setAttribute("cy", (42 + p * 14).toFixed(1));
+  document.getElementById("p1-b").setAttribute("cx", (193 + p * 23).toFixed(1));
+  document.getElementById("p1-b").setAttribute("cy", (83 - p * 21).toFixed(1));
+  document.getElementById("p1-c").setAttribute("cx", (193 + p * 23).toFixed(1));
+  document.getElementById("p1-c").setAttribute("cy", (125 - p * 9).toFixed(1));
+  document.getElementById("p1-d").setAttribute("cx", (193 + p * 23).toFixed(1));
+  document.getElementById("p1-d").setAttribute("cy", (168 - p * 6).toFixed(1));
+
+  document.getElementById("bat-12").setAttribute("cx", (4 + p * 26).toFixed(1));
+  document.getElementById("bat-23").setAttribute("cx", (4 + p * 26).toFixed(1));
+
+  document.getElementById("p2-top").setAttribute("cx", (100 + p * 31).toFixed(1));
+  document.getElementById("p2-top").setAttribute("cy", (144 - p * 4).toFixed(1));
+  document.getElementById("p2-bot").setAttribute("cx", (100 + p * 31).toFixed(1));
+
+  document.getElementById("p3-top").setAttribute("cx", (114 + p * 29).toFixed(1));
+  document.getElementById("p3-bot").setAttribute("cx", (114 + p * 58).toFixed(1));
+
+  var maskRow = Math.floor((ts % 3600) / 900);
+  document.getElementById("scan-m").setAttribute("y", String(32 + maskRow * 20));
+
+  requestAnimationFrame(tick);
+}
+
+var playBtn = document.getElementById("play-btn");
+playBtn.onclick = function () { autoPlay = !autoPlay; lastT = 0; playBtn.textContent = autoPlay ? "暂停播放" : "自动播放 3 步"; };
+document.getElementById("prev-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 3 步"; step = (step + 2) % 3; render(); };
+document.getElementById("next-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 3 步"; step = (step + 1) % 3; render(); };
+
+var tabs = document.querySelectorAll(".tab");
+for (var k = 0; k < tabs.length; k++) {
+  tabs[k].onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 3 步"; step = Number(this.getAttribute("data-s")); render(); };
+}
+document.getElementById("sc-good").onclick = function () { scenario = "good"; render(); };
+document.getElementById("sc-bad").onclick = function () { scenario = "bad"; render(); };
+document.getElementById("sc-drop").onclick = function () { scenario = "drop"; render(); };
+document.getElementById("sc-deploy").onclick = function () { scenario = "deploy"; render(); };
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

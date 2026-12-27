@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`7f8491df-a74c-46de-a2d5-4c86e68b3b68`
-- 导出时间：2026-12-27 10:33（北京时间）
-- 规模：5 轮提问、5 次回答、6 个交互图、5 个附件
-- 使用过的模型：gemini-4-hydrogen
+- 导出时间：2026-12-27 11:36（北京时间）
+- 规模：18 轮提问、19 次回答、14 个交互图、13 个附件
+- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
 
@@ -26,6 +26,14 @@
 | `04_pi06_step5_master_embedded_diagram.html` | pi06_step5_master_embedded_diagram | gemini-4-hydrogen |
 | `05_pi06_step5_clean_master_diagram.html` | pi06_step5_clean_master_diagram | gemini-4-hydrogen |
 | `06_pi06_step5_master_v2.html` | pi06_step5_master_v2 | gemini-4-hydrogen |
+| `07_pi06_step5_fullwidth_rows.html` | pi06_step5_fullwidth_rows | gemini-4-hydrogen |
+| `08_pi06_step5_rich_illustrated.html` | pi06_step5_rich_illustrated | gemini-4-hydrogen |
+| `09_pi06_step2_brain_vlm_animated.html` | pi06_step2_brain_vlm_animated | gemini-4-hydrogen |
+| `10_pi06_step2_io_handoff_v2.html` | pi06_step2_io_handoff_v2 | gemini-4-hydrogen |
+| `11_pi06_step2_io_handoff_latex_polish.html` | pi06_step2_io_handoff_latex_polish | glm-5.3-flash |
+| `12_pi06_ell_vs_lhat_embedded.html` | pi06_ell_vs_lhat_embedded | glm-5.3-flash |
+| `13_pi06_step5_complete_with_ell_detail.html` | pi06_step5_complete_with_ell_detail | gemini-4-hydrogen |
+| `14_pi06_step5_master_refined.html` | pi06_step5_master_refined | gemini-4-hydrogen |
 
 ## 查看方式
 
