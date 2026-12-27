@@ -997,9 +997,11 @@
 
   function updateCrumb() {
     var title = state.idx.title || state.conv.title;
-    els.crumb.textContent = '';
-    els.crumb.appendChild(h('b', null, state.user.name));
-    els.crumb.appendChild(document.createTextNode(' / ' + title));
+    if (els.crumb) {
+      els.crumb.textContent = '';
+      els.crumb.appendChild(h('b', null, state.user.name));
+      els.crumb.appendChild(document.createTextNode(' / ' + title));
+    }
     document.title = title + ' · ' + state.user.name + ' · ' + (state.archive.title || '会话存档');
   }
 
