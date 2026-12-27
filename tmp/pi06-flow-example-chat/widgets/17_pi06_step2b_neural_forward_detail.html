@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step2b_neural_forward_detail</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第 2B 步：序列 E 与掩码 M 在 4B Gemma 3 神经网络内部的逐层处理与重点输出详解动图</h2>
+<style>
+  .w{display:flex;flex-direction:column;gap:9px;font-family:var(--font-sans);color:var(--text-primary)}
+  .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .tab{padding:7px 4px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;text-align:center;cursor:pointer;line-height:1.25}
+  .tab.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  .blk{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+  .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  .hd-l{display:flex;align-items:center;gap:8px}
+  .stitle{font-size:13.5px;font-weight:500;margin:0}
+  .ssub{font-size:11.5px;color:var(--text-secondary);margin:0}
+  .row-body{display:grid;grid-template-columns:340px minmax(0,1fr);gap:13px;align-items:center}
+  .col-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .eqbox{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;font-size:11.8px;line-height:1.72}
+  .io-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:500;margin-right:6px}
+  .out-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .out-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);padding:10px 11px;display:flex;flex-direction:column;gap:6px;font-size:11.8px;line-height:1.68}
+  .mt,.mi,.mb{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
+  .mt{font-style:normal}
+  .mi{font-style:italic}
+  .mb{font-style:normal;font-weight:600}
+  .eq{font-size:12.2px;line-height:1.5}
+  .mi sub,.mb sub,.mt sub{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:.28em}
+  .mi sup,.mb sup,.mt sup{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:-.42em}
+  .ss{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:.92;font-size:.66em;margin-left:1px;text-align:left}
+  .hat{position:relative;display:inline-block;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;padding:0 1px}
+  .hat::after{content:"^";position:absolute;left:.08em;top:-.38em;font-style:normal;font-size:.82em;line-height:1;font-weight:500}
+  .st{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic}
+  .nb{white-space:nowrap}
+  .dim{opacity:.42}
+  @media(max-width:680px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.row-body,.out-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="w">
+  <div class="top">
+    <div class="grp">
+      <button id="play-btn" class="primary">自动播放 4 步</button>
+      <button id="prev-btn">上一步</button>
+      <button id="next-btn">下一步</button>
+    </div>
+    <div class="grp">
+      <button id="sc-good" class="primary">① 好样本 (<span class="mi">I<sub>722</sub></span>=1)</button>
+      <button id="sc-bad">② 差样本 (<span class="mi">I<sub>510</sub></span>=0)</button>
+      <button id="sc-deploy">③ 真机部署 (<span class="mi">I<sub>t</sub></span>≡1)</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-s="0">1. 吃进 E 和掩码 M</button>
+    <button class="tab" data-s="1">2. 过 L 层 Q·Kᵀ + M</button>
+    <button class="tab" data-s="2">3. 出口切出两路输出</button>
+    <button class="tab" data-s="3">4. 重点看透 Output 1 &amp; 2</button>
+  </div>
+
+  <!-- 上半：神经网络内部前向动画 -->
+  <div class="blk">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-purple">4B Gemma 3 内部机制</span>
+        <div>
+          <p class="stitle">接过输入 <span class="mb">E</span> 和掩码 <span class="mb">M</span> 之后：神经网络内部究竟算了什么？</p>
+          <p class="ssub" id="top-sub"></p>
+        </div>
+      </div>
+      <span class="chip c-purple" id="top-chip"></span>
+    </div>
+
+    <div class="row-body">
+      <svg width="340" height="278" viewBox="0 0 340 278" role="img">
+        <title>4B Gemma 3 Transformer 内部 QKV 计算、掩码 M 生效与出口两路输出切分动画</title>
+        <desc>从上往下展示：排好队的序列 E 作为输入进入多层 Transformer Block；每层将 E 投影为 Q, K, V，计算 QK^T 后加上因果掩码 M，再与 V 相乘经 MLP 逐层演化；最后在出口切分成输出 1（词表 Logits）和输出 2（仅含 ①②③ 段的只读 KV 缓存 h_t）。</desc>
+        <rect x="1" y="1" width="338" height="276" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+
+        <!-- 1. 输入 E -->
+        <g id="g-in">
+          <text x="12" y="16" font-size="9.2" font-weight="500" fill="var(--text-primary)">① 输入张量 E ∈ ℝ^(L×d)（已经拼好 4 段）</text>
+          <rect x="12" y="22" width="76" height="24" rx="4" class="c-gray"/><text x="50" y="34" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">① o₇₂₂, ℓ</text>
+          <rect x="92" y="22" width="76" height="24" rx="4" class="c-blue"/><text x="130" y="34" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">② ℓ̂ 移杯</text>
+          <rect x="172" y="22" width="76" height="24" rx="4" class="c-teal"/><text id="svg-in-it" x="210" y="34" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">③ I₇₂₂=1</text>
+          <rect x="252" y="22" width="76" height="24" rx="4" class="c-coral"/><text id="svg-in-act" x="290" y="34" font-size="8" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">④ FAST a^ℓ</text>
+        </g>
+
+        <line x1="170" y1="46" x2="170" y2="62" stroke="var(--c-purple)" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <circle id="pkt-1" cx="170" cy="54" r="3" fill="var(--c-purple)"/>
+
+        <!-- 2. Transformer Block 内部 (Layer 1 ... N) -->
+        <g id="g-net">
+          <rect x="12" y="64" width="316" height="120" rx="7" fill="var(--surface-1)" stroke="var(--c-purple)" stroke-width="1.5"/>
+          <text x="20" y="79" font-size="9.2" font-weight="500" fill="var(--c-purple)">② 过 N 层 Gemma 3 Transformer Block（逐层重复）</text>
+
+          <!-- Q, K, V 投影 -->
+          <rect x="20" y="88" width="66" height="36" rx="4" class="c-blue"/>
+          <text x="53" y="101" font-size="8.2" font-weight="500" text-anchor="middle" fill="var(--text-primary)">线性投影</text>
+          <text x="53" y="115" font-size="8" text-anchor="middle" fill="var(--c-blue)">Q, K, V</text>
+
+          <line x1="86" y1="106" x2="104" y2="106" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+          <!-- Masked Attention -->
+          <rect x="107" y="88" width="122" height="54" rx="4" class="c-purple"/>
+          <text x="168" y="102" font-size="8.2" font-weight="500" text-anchor="middle" fill="var(--text-primary)">Softmax(QKᵀ/√d + M) · V</text>
+          <text x="168" y="117" font-size="7.6" text-anchor="middle" fill="var(--c-red)">M 在第②行屏蔽③ Iₜ (−∞)</text>
+          <text x="168" y="131" font-size="7.6" text-anchor="middle" fill="var(--c-teal)">第④行能融合 ①+②+③ 信息</text>
+
+          <line x1="229" y1="106" x2="247" y2="106" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+          <!-- Residual + MLP -->
+          <rect x="250" y="88" width="68" height="36" rx="4" class="c-gray"/>
+          <text x="284" y="101" font-size="8.2" font-weight="500" text-anchor="middle" fill="var(--text-primary)">RMSNorm</text>
+          <text x="284" y="115" font-size="8" text-anchor="middle" fill="var(--text-secondary)">+ MLP 残差</text>
+
+          <!-- 抽出每层 K, V 的旁路虚线 -->
+          <rect x="20" y="150" width="298" height="26" rx="4" class="c-teal"/>
+          <text id="svg-kv-bar" x="169" y="163" font-size="8.2" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)">每层同步存下 ①②③ 段的 (K⁽ˡ⁾, V⁽ˡ⁾) → 凑齐 N 层前缀 KV 缓存 hₜ</text>
+          <line x1="53" y1="124" x2="53" y2="148" stroke="var(--c-teal)" stroke-width="1.4" stroke-dasharray="2.5 2" marker-end="url(#arrow)"/>
+        </g>
+
+        <line x1="90" y1="184" x2="90" y2="204" stroke="var(--c-coral)" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="250" y1="184" x2="250" y2="204" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <circle id="pkt-2a" cx="90" cy="194" r="3" fill="var(--c-coral)"/>
+        <circle id="pkt-2b" cx="250" cy="194" r="3" fill="var(--c-teal)"/>
+
+        <!-- 3. 出口切分两路输出 -->
+        <g id="g-out">
+          <rect x="12" y="207" width="152" height="62" rx="6" class="c-coral" stroke-width="1.4"/>
+          <text x="88" y="222" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--text-primary)">输出 1：词表概率 Logits</text>
+          <text id="svg-o1-l1" x="88" y="237" font-size="7.8" text-anchor="middle" fill="var(--text-secondary)">末层隐状态 × LM Head (262K)</text>
+          <text id="svg-o1-l2" x="88" y="252" font-size="7.8" text-anchor="middle" fill="var(--c-coral)">留在 4B 算规划 ℓ̂ 与 a^ℓ Loss</text>
+
+          <rect x="174" y="207" width="154" height="62" rx="6" class="c-teal" stroke-width="1.5"/>
+          <text x="251" y="222" font-size="8.8" font-weight="500" text-anchor="middle" fill="var(--text-primary)">输出 2：前缀只读 KV 缓存 hₜ</text>
+          <text x="251" y="237" font-size="7.8" text-anchor="middle" fill="var(--c-red)">✓ 扔掉 ④ a^ℓ · ✓ 套 stop_grad</text>
+          <text x="251" y="252" font-size="7.8" text-anchor="middle" fill="var(--c-teal)">跨模块喂给第 3 步 860M 小脑</text>
+        </g>
+      </svg>
+
+      <div class="col-r">
+        <div class="eqbox" id="step-explain"></div>
+        <div class="eqbox" id="step-math"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下半：重点放大讲解输出 1 和输出 2 到底是什么 -->
+  <div class="blk" id="out-focus">
+    <div class="hd">
+      <div class="hd-l">
+        <span class="chip c-teal">重点拆解：Output 1 &amp; Output 2</span>
+        <div>
+          <p class="stitle">这一步到底“输出”了哪两样张量？形状、物理含义与去向一次看清</p>
+          <p class="ssub">4B 大脑前向算完之后，绝对不是只吐出一个单一结果，而是**在两条完全不同的维度上分别吐出两样东西**</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="out-grid">
+      <div class="out-card" id="card-out1"></div>
+      <div class="out-card" id="card-out2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var scenario = "good";
+var step = 0;
+var autoPlay = false;
+var lastT = 0;
+
+var HAT_L = '<span class="hat">ℓ</span>';
+function aTok(sub) {
+  return '<span class="nb"><span class="mi">a</span><span class="ss"><span>ℓ</span><span>' + sub + '</span></span></span>';
+}
+
+var SC = {
+  good: {
+    topSub: '好样本 t=722 · 展示序列 E 和掩码 M 穿过 4B Gemma 3 每一层的具体计算与出口切分',
+    topChip: 'I₇₂₂ = 1 (positive)',
+    inIt: '③ I₇₂₂=1',
+    inAct: '④ FAST a^ℓ',
+    kvBar: '每层同步存下 ①②③ 段的 (K⁽ˡ⁾, V⁽ˡ⁾) → 凑齐 N 层前缀 KV 缓存 h₇₂₂',
+    o1L1: '末层隐状态 × LM Head (262K)',
+    o1L2: '留在 4B 算规划 ℓ̂ 与 a^ℓ Loss',
+    steps: [
+      {
+        ex: '<span class="io-tag c-blue">第 1 步 · 吃进输入</span>模型接过刚拼好的 4 段向量序列 <span class="nb"><span class="eq"><span class="mb">E</span> <span class="mi">∈</span> <span class="mb">ℝ</span><sup><span class="mi">L</span>×<span class="mi">d</span></sup></span></span>（假设总长 <span class="mi">L</span>≈850 个 Token，包含视觉+关节桶+指令 <span class="mi">ℓ</span>+子任务 ' + HAT_L + '+开关 <span class="mi">I<sub>722</sub></span>+离散动作 ' + aTok('') + '）以及下三角掩码矩阵 <span class="nb"><span class="eq"><span class="mb">M</span> <span class="mi">∈</span> {0, −∞}<sup><span class="mi">L</span>×<span class="mi">L</span></sup></span></span>。',
+        ma: '<strong>重要事实：</strong>在训练期，这 4 段是<strong>一次性并行喂进</strong>第一层 Transformer 的（Teacher-Forcing），并不是一个词一个词慢吞吞生成；只有真机推理期才逐词自回归。'
+      },
+      {
+        ex: '<span class="io-tag c-purple">第 2 步 · 过 N 层网络</span>在每一层 Transformer 里，序列先通过三个线性矩阵变成 <span class="nb"><span class="eq"><span class="mb">Q</span> = <span class="mb">E</span><span class="mb">W</span><sub><span class="mi">Q</span></sub></span></span>、<span class="nb"><span class="eq"><span class="mb">K</span> = <span class="mb">E</span><span class="mb">W</span><sub><span class="mi">K</span></sub></span></span>、<span class="nb"><span class="eq"><span class="mb">V</span> = <span class="mb">E</span><span class="mb">W</span><sub><span class="mi">V</span></sub></span></span>，接着算注意力得分并<strong>加上掩码 <span class="mb">M</span></strong>。',
+        ma: '<strong>核心公式：</strong><span class="nb"><span class="eq">Attn(<span class="mb">Q</span>,<span class="mb">K</span>,<span class="mb">V</span>) = Softmax(<span class="mb">Q</span><span class="mb">K</span><sup>⊤</sup>/√<span class="mi">d<sub>k</sub></span> + <span class="mb">M</span>) · <span class="mb">V</span></span></span>。<br>因为 <span class="mb">M</span> 在第 ② 行把第 ③ 列填成 <span class="mt">−∞</span>，Softmax 后权重直接变 0——所以不管过多少层，第 ② 段 ' + HAT_L + ' 都融合不到 <span class="mi">I<sub>722</sub></span> 的信息；而每一层算出来的 <span class="nb"><span class="eq">(<span class="mb">K</span><sup>(<span class="mi">l</span>)</sup>, <span class="mb">V</span><sup>(<span class="mi">l</span>)</sup>)</span></span> 都会同时被悄悄存一份到旁路！'
+      },
+      {
+        ex: '<span class="io-tag c-teal">第 3 步 · 出口切分</span>穿过全部 <span class="mi">N</span> 层（4B Gemma 3 约 34 层）后，我们在网络出口处做一次“左右分拣”：左边取<strong>最后一层隐状态</strong>过词表头；右边取<strong>所有层的历史键值缓存</strong>并做两项清理。',
+        ma: '<strong>右路两项关键清理：</strong>① <strong>扔掉第 ④ 段 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span></strong> 的所有键值（只留前 3 段）；② <strong>套上 <span class="mt">stop_gradient(·)</span></strong> 红叉保护，防止第 3 步小脑的噪声梯度反传回来破坏大脑。'
+      },
+      {
+        ex: '<span class="io-tag c-coral">第 4 步 · 看清两路输出</span>到此为止，4B 大脑的工作就结束了！它一共交出<strong>两份张量</strong>：一份留在自己家里算文字/离散动作交叉熵；另一份跨模块送给第 3 步 860M 小脑当“只读参考笔记”。',
+        ma: '<strong>请直接看下方两张放大卡片：</strong>重点对比 Output 1（只在最后一层、按词表预测概率）和 Output 2（跨越全部 <span class="mi">N</span> 层、给小脑做 Cross-Attention 的记忆体）的区别。'
+      }
+    ],
+    out1: '<strong style="color:var(--c-coral)">输出 1：词表概率预测 Logits（留在 4B 大脑自己用）</strong><br>• <strong>怎么算出来的：</strong>只取第 ② 段（' + HAT_L + '）和第 ④ 段（' + aTok('') + '）在<strong>最后一层</strong>的隐向量 <span class="nb"><span class="eq"><span class="mb">H</span><sup>(<span class="mi">N</span>)</sup> <span class="mi">∈</span> <span class="mb">ℝ</span><sup><span class="mi">L</span>×<span class="mi">d</span></sup></span></span>，乘上词表分类头 <span class="nb"><span class="eq"><span class="mb">W</span><sub><span class="mt">lm</span></sub> <span class="mi">∈</span> <span class="mb">ℝ</span><sup><span class="mi">d</span>×|𝒱|</sup></span></span>（词表约 262K 维），得到每个位置预测下一个词的得分 <span class="nb"><span class="eq"><span class="mb">Z</span> <span class="mi">∈</span> <span class="mb">ℝ</span><sup><span class="mi">L</span>×|𝒱|</sup></span></span>。<br>• <strong>物理含义：</strong><br>  ① 第 ② 段得分预测“下一步子任务该说啥”（如 <span class="mt">"移杯到萃取口"</span> 概率高不高），算规划交叉熵 <span class="nb"><span class="eq">−log <span class="mi">π<sub>θ</sub></span>(' + HAT_L + ' | <span class="mb">o</span><sub>722</sub>, <span class="mi">ℓ</span>)</span></span>；<br>  ② 第 ④ 段得分预测“压缩后的 FAST 动作 Token 编号”（如 Token #4102 概率），算离散动作交叉熵 <span class="nb"><span class="eq">−log <span class="mi">p<sub>θ</sub></span>(' + aTok('') + ' | <span class="mi">I</span><sub>722</sub>, <span class="mb">o</span><sub>722</sub>, <span class="mi">ℓ</span>, ' + HAT_L + ')</span></span>。<br>• <strong>去向：</strong><strong>绝不传给 860M 小脑！</strong>留在 4B 内部算离散 Loss 来温柔对齐语义；真机部署时这一整路直接跳过不算。',
+    out2: '<strong style="color:var(--c-teal)">输出 2：前缀只读 KV 缓存 <span class="eq"><span class="mb">h</span><sub>722</sub></span>（跨模块送往第 3 步 860M 小脑）</strong><br>• <strong>它到底长什么样：</strong>它不是最后一层的单一向量，而是序列前 3 段（① <span class="mb">o</span><sub>722</sub>,<span class="mi">ℓ</span> ＋ ② ' + HAT_L + ' ＋ ③ <span class="mi">I<sub>722</sub>=1</span>，长度 <span class="nb"><span class="eq"><span class="mi">L</span><sub>pre</sub></span></span>）在<strong>每一层 Transformer</strong> 计算注意力时产生的 Key 和 Value 矩阵集合：<br>  <span class="nb"><span class="eq"><span class="mb">h</span><sub>722</sub> = {(<span class="mb">K</span><sup>(<span class="mi">l</span>)</sup><sub>1:<span class="mi">L</span><sub>pre</sub></sub>, <span class="mb">V</span><sup>(<span class="mi">l</span>)</sup><sub>1:<span class="mi">L</span><sub>pre</sub></sub>)}<sub><span class="mi">l</span>=1</sub><sup><span class="mi">N</span></sup></span></span>（已删掉第 ④ 段 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span>）。<br>• <strong>为什么既要给 K 又要给 V？</strong>因为第 3 步的 860M 小脑每一层也要做注意力计算——小脑自己拿着带噪动作块生成 <span class="mb">Q</span><sub>exp</sub>，必须去和大脑的 <span class="mb">K</span> 算匹配度（“看哪张图、看哪个词”），再把大脑的 <span class="mb">V</span> 加权提取出来（“抽出具体特征和正优势开关信号”）。<br>• <strong>关键保护：</strong>出口套上 <span class="mt">stop_gradient(<span class="mb">h</span><sub>722</sub>)</span>，小脑前向随便读，反向梯度到了这里直接清零！'
+  },
+  bad: {
+    topSub: '差样本 t=510 · 同样过 N 层网络，展示“negative”如何只留在 KV 缓存第 ③ 段而不污染规划',
+    topChip: 'I₅₁₀ = 0 (negative)',
+    inIt: '③ I₅₁₀=0',
+    inAct: '④ 磨蹭 a^ℓ',
+    kvBar: '每层同步存下 ①②③ 段的 (K⁽ˡ⁾, V⁽ˡ⁾) → 凑齐带 I=0 的 KV 缓存 h₅₁₀',
+    o1L1: '末层隐状态 × LM Head (262K)',
+    o1L2: '留在 4B 算规划 ℓ̂ 与磨蹭 a^ℓ',
+    steps: [
+      {
+        ex: '<span class="io-tag c-blue">第 1 步 · 吃进差样本</span>输入几乎一致的咖啡机画面 <span class="mb">o</span><sub>510</sub> 与“移杯到萃取口”，但第 ③ 段换成了 <span class="mt">"Advantage: negative"</span>（<span class="mi">I<sub>510</sub>=0</span>），第 ④ 段是磨蹭轨迹压缩成的 ' + aTok('510:560') + '。',
+        ma: '掩码矩阵 <span class="mb">M</span> 与好样本一模一样，保证第 ② 段规划完全看不见第 ③ 段的 <span class="mt">"negative"</span>。'
+      },
+      {
+        ex: '<span class="io-tag c-purple">第 2 步 · 过 N 层网络</span>序列穿过 4B 主干每一层的 <span class="nb"><span class="eq">Softmax(<span class="mb">Q</span><span class="mb">K</span><sup>⊤</sup>/√<span class="mi">d<sub>k</sub></span> + <span class="mb">M</span>)·<span class="mb">V</span></span></span>：第 ② 段依然稳健地保留“移杯”表征，只有第 ③、④ 段携带了负优势语境。',
+        ma: '旁路照常收集每一层前 3 段的 <span class="nb"><span class="eq">(<span class="mb">K</span><sup>(<span class="mi">l</span>)</sup>, <span class="mb">V</span><sup>(<span class="mi">l</span>)</sup>)</span></span>，其中第 ③ 段对应的 Key/Value 向量里刻着 <span class="mt">"negative"</span> 特征。'
+      },
+      {
+        ex: '<span class="io-tag c-teal">第 3 步 · 出口切分</span>左边分出 Logits 算磨蹭动作的离散交叉熵；右边剔除第 ④ 段 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span> 并套上 <span class="mt">stop_gradient</span>。',
+        ma: '差样本的动作通常带有大量抖动和偏差，<strong>因此这个红叉极其重要</strong>——绝不让差样本流匹配梯度倒灌进 4B 大脑！'
+      },
+      {
+        ex: '<span class="io-tag c-coral">第 4 步 · 两路输出汇总</span>Output 1 让大脑等权拟合反例的离散分布；Output 2（<span class="mb">h</span><sub>510</sub>）通知第 3 步小脑“把这组磨蹭动作收进 <span class="mi">I</span>=0 抽屉”。',
+        ma: '下方两张卡片具体列出差样本下 Output 1 与 Output 2 的张量含义。'
+      }
+    ],
+    out1: '<strong style="color:var(--c-coral)">输出 1：差样本词表 Logits（等权监督，不丢弃！）</strong><br>• <strong>怎么算出来的：</strong>末层隐向量 <span class="nb"><span class="eq"><span class="mb">H</span><sup>(<span class="mi">N</span>)</sup> × <span class="mb">W</span><sub><span class="mt">lm</span></sub></span></span>，算出规划 ' + HAT_L + ' 和磨蹭离散动作 ' + aTok('510:560') + ' 的词表概率分布。<br>• <strong>物理含义：</strong>因为有 <span class="mi">I<sub>510</sub>=0</span> 在前，模型学会“看到 `negative` 时，磨蹭对应的离散 Token 概率变高”，与 `positive` 分开，<strong>绝不用负权重抹掉它</strong>。<br>• <strong>去向：</strong>留在 4B 内部算温和交叉熵 Loss，不传给小脑。',
+    out2: '<strong style="color:var(--c-teal)">输出 2：带 <span class="eq"><span class="mi">I</span><sub>510</sub>=0</span> 锚点的前缀 KV 缓存 <span class="eq"><span class="mb">h</span><sub>510</sub></span></strong><br>• <strong>内部信息：</strong>包含全部 <span class="mi">N</span> 层中 ① 咖啡机现场 ＋ ② 移杯规划 ＋ ③ <strong><span class="mt">"Advantage: negative"</span></strong> 的 <span class="nb"><span class="eq">(<span class="mb">K</span><sup>(<span class="mi">l</span>)</sup>, <span class="mb">V</span><sup>(<span class="mi">l</span>)</sup>)</span></span> 矩阵对。<br>• <strong>作用：</strong>第 3 步 860M 小脑交叉查询它时，一看第 ③ 段写着 `negative`，就会把磨蹭动作的速度场安全归档进 <span class="mi">I=0</span> 分支，绝不污染 <span class="mi">I=1</span> 好动作分支；同时红叉保证大脑不受反例噪声洗脑。'
+  },
+  deploy: {
+    topSub: '第 6 步真机部署 · 重点看运行期怎么跳过 Output 1、只靠低频刷新的 Output 2 跑满 50 Hz！',
+    topChip: 'I_t ≡ 1 (真机推理)',
+    inIt: '③ Iₜ≡1(锁)',
+    inAct: '(无 ④ a^ℓ!)',
+    kvBar: '大脑低频跑一遍前 3 段 → 缓存 hₜ 供小脑 50 Hz 连续复用',
+    o1L1: '只低频自回归吐出几词 ℓ̂',
+    o1L2: '(彻底跳过 FAST a^ℓ，零等待!)',
+    steps: [
+      {
+        ex: '<span class="io-tag c-blue">第 1 步 · 真机实时输入</span>真机没有参考动作块也没有第 ④ 段 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span>！大脑只吃进当前观测 <span class="mb">o</span><sub><span class="mi">t</span></sub> 与总指令 <span class="mi">ℓ</span>，自己自回归生成当前子任务 ' + HAT_L + '，然后人为强制拼上 <span class="mt">"Advantage: positive"</span>。',
+        ma: '序列短了一大截，只需要前 3 段：<span class="nb"><span class="eq">[<span class="mb">E</span>(<span class="mb">o</span><sub><span class="mi">t</span></sub>, <span class="mi">ℓ</span>) | <span class="mb">E</span>(' + HAT_L + ') | <span class="mb">E</span>(<span class="mi">I</span><sub><span class="mi">t</span></sub> ≡ 1)]</span></span>。'
+      },
+      {
+        ex: '<span class="io-tag c-purple">第 2 步 · 过 N 层网络</span>前 3 段穿过 4B Gemma 3 时，每层的 Key 和 Value 矩阵一算出来就顺便保存在显存里（即标准大模型推理的 KV Cache）。',
+        ma: '<strong>省算力核心：</strong>在子任务 ' + HAT_L + ' 还没切换的几秒钟里，4B 大脑不必每次 50 Hz 循环都重算一遍！'
+      },
+      {
+        ex: '<span class="io-tag c-teal">第 3 步 · 出口极简切分</span>因为训练时早就把第 ④ 段 FAST 动作和小脑完全隔开，所以真机推理时<strong>根本不生成任何 FAST 离散动作 token</strong>，直接跳过词表头吐动作那几百步！',
+        ma: '整个 4B 大脑唯一的实质输出，就是这份锁死了 <span class="mi">I<sub>t</sub>≡1</span> 的前缀 KV 缓存 <span class="mb">h</span><sub><span class="mi">t</span></sub>（若开启 CFG <span class="mi">β</span>&gt;1，则再并算一份无条件的 <span class="mb">h</span><sub>uncond</sub>）。'
+      },
+      {
+        ex: '<span class="io-tag c-coral">第 4 步 · 推理两路对照</span>真机时 Output 1 退化成“偶尔低频吐几个子任务字眼”，真正驱动双臂 50 Hz 运动的全部靠 Output 2 的 <span class="mb">h</span><sub><span class="mi">t</span></sub>。',
+        ma: '查看下方两张卡片，一眼看懂训练期 vs 部署期 Output 1/2 的角色转换。'
+      }
+    ],
+    out1: '<strong style="color:var(--c-coral)">输出 1（推理期）：仅低频自回归吐出子任务 ' + HAT_L + '，完全跳过 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span>！</strong><br>• <strong>具体动作：</strong>每隔几秒看一眼新画面，4B 大脑用 LM Head 吐出简短的子任务文本（如 <span class="mt">"移杯到萃取口"</span>），<strong>绝不用它生成长达几百个 token 的 FAST 离散动作</strong>。<br>• <strong>为什么这么重要？</strong>大模型自回归吐几百个词要好几百毫秒，根本跟不上机器人 50 Hz（20 ms 一帧）控制；直接跳过 <span class="eq"><span class="mi">a</span><sup>ℓ</sup></span> 是实现高吞吐实时控制的关键！',
+    out2: '<strong style="color:var(--c-teal)">输出 2（推理期主角）：锁死 <span class="eq"><span class="mi">I<sub>t</sub>≡1</span></span> 的前缀 KV 缓存 <span class="eq"><span class="mb">h</span><sub><span class="mi">t</span></sub></span></strong><br>• <strong>具体内容：</strong>前 3 段（当前观测 ＋ 总指令 ＋ 刚生成的 ' + HAT_L + ' ＋ 强制 <span class="mt">"Advantage: positive"</span>）在全部 <span class="mi">N</span> 层留下的 <span class="nb"><span class="eq">(<span class="mb">K</span><sup>(<span class="mi">l</span>)</sup>, <span class="mb">V</span><sup>(<span class="mi">l</span>)</sup>)</span></span>。<br>• <strong>去向：</strong>直接供 860M 小脑在 10 步 ODE 去噪中高频读取（纯推理，无梯度），把高斯噪声快速还原成 50 步快稳丝滑动作块！'
+  }
+};
+
+function render() {
+  var d = SC[scenario];
+  var st = d.steps[step];
+  document.getElementById("top-sub").textContent = d.topSub;
+  document.getElementById("top-chip").textContent = d.topChip;
+  document.getElementById("svg-in-it").textContent = d.inIt;
+  document.getElementById("svg-in-act").textContent = d.inAct;
+  document.getElementById("svg-kv-bar").textContent = d.kvBar;
+  document.getElementById("svg-o1-l1").textContent = d.o1L1;
+  document.getElementById("svg-o1-l2").textContent = d.o1L2;
+
+  document.getElementById("step-explain").innerHTML = st.ex;
+  document.getElementById("step-math").innerHTML = st.ma;
+  document.getElementById("card-out1").innerHTML = d.out1;
+  document.getElementById("card-out2").innerHTML = d.out2;
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i === step);
+
+  document.getElementById("g-in").classList.toggle("dim", step !== 0 && step !== 3);
+  document.getElementById("g-net").classList.toggle("dim", step !== 1 && step !== 3);
+  document.getElementById("g-out").classList.toggle("dim", step !== 2 && step !== 3);
+
+  document.getElementById("sc-good").classList.toggle("primary", scenario === "good");
+  document.getElementById("sc-bad").classList.toggle("primary", scenario === "bad");
+  document.getElementById("sc-deploy").classList.toggle("primary", scenario === "deploy");
+}
+
+function tick(ts) {
+  if (autoPlay) {
+    if (!lastT) lastT = ts;
+    if (ts - lastT > 2600) { step = (step + 1) % 4; lastT = ts; render(); }
+  }
+  var p = (ts % 1800) / 1800;
+  document.getElementById("pkt-1").setAttribute("cy", (47 + p * 14).toFixed(1));
+  document.getElementById("pkt-2a").setAttribute("cy", (185 + p * 18).toFixed(1));
+  document.getElementById("pkt-2b").setAttribute("cy", (185 + p * 18).toFixed(1));
+  requestAnimationFrame(tick);
+}
+
+var playBtn = document.getElementById("play-btn");
+playBtn.onclick = function () { autoPlay = !autoPlay; lastT = 0; playBtn.textContent = autoPlay ? "暂停播放" : "自动播放 4 步"; };
+document.getElementById("prev-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 4 步"; step = (step + 3) % 4; render(); };
+document.getElementById("next-btn").onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 4 步"; step = (step + 1) % 4; render(); };
+
+var tabs = document.querySelectorAll(".tab");
+for (var k = 0; k < tabs.length; k++) {
+  tabs[k].onclick = function () { autoPlay = false; playBtn.textContent = "自动播放 4 步"; step = Number(this.getAttribute("data-s")); render(); };
+}
+document.getElementById("sc-good").onclick = function () { scenario = "good"; render(); };
+document.getElementById("sc-bad").onclick = function () { scenario = "bad"; render(); };
+document.getElementById("sc-deploy").onclick = function () { scenario = "deploy"; render(); };
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

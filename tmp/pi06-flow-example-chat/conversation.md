@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`7f8491df-a74c-46de-a2d5-4c86e68b3b68`  
-> 导出时间：2026-12-27 11:36:20（北京时间）  
-> 最后更新：2026-12-27 11:33:07（北京时间）  
-> 18 轮提问、19 次回答、14 个交互图、13 个附件
+> 导出时间：2026-12-27 12:58:05（北京时间）  
+> 最后更新：2026-12-27 12:53:16（北京时间）  
+> 24 轮提问、25 次回答、20 个交互图、17 个附件
 
 ---
 
@@ -906,3 +906,204 @@ $$\mathcal{L}_{\text{total}}(\theta) = \underbrace{-\log \pi_\theta(\hat{\ell} \
 本轮生成的交互图：
 
 - [pi06_step5_master_refined](widgets/14_pi06_step5_master_refined.html)
+
+## 第 19 轮 · 提问 · 2026-12-27 12:21:30
+
+这个换行看得我不太舒服
+
+![msg37_1_aba232a3.png](attachments/msg37_1_aba232a3.png)
+
+### 回答 · glm-5.3-flash · 2026-12-27 12:21:30 → 2026-12-27 12:28:35
+
+已经把换行问题修好了——你截图里最难受的是 **公式和数字在行尾被硬生生撕开**（比如 `q₇₂₂ = [0.18, −0.62, ..., 0.90] ∈ ℝ¹⁴` 断在半截、`a₇₂₂:₇₇₂ ∈ ℝ⁵⁰ˣ¹⁴` 又孤零零掉到下一行开头）。这次给所有数学表达式整体加了 `white-space: nowrap` 处理，规则变成：
+
+1. **公式作为一个整体参与换行**：像 $\mathbf{q}_{722} = [0.18, -0.62, \dots, 0.90] \in \mathbb{R}^{14}$、$\mathbf{a}_{722:772} \in \mathbb{R}^{50\times 14}$、$\mathbf{E} = [\mathbf{E}(\mathbf{o}_{722}, \ell) \mid \mathbf{E}(\hat{\ell}) \mid \mathbf{E}(I_{722}) \mid \mathbf{E}(a_{722:772}^{\ell})]$ 这类表达式，现在**要么整体留在本行，要么整体挪到下一行**，绝不会再从 `∈`、`=` 或向量中间断裂。
+2. **同时把长句改成“叙述 + 公式”节奏**：第 1 步的输入说明从原来一条塞满公式的长句，改成先讲数据来源、再单独一句给数值算例，让每个公式前后都有自然的中文断句点，即使换行也是落在词语边界而不是符号中间。
+3. **顺带修掉了之前 $a_{722:772}^{\ell}$ 上下标堆叠时基线偏高的小问题**，并保持 $\hat{\ell}$ 的帽子渲染正确。
+
+现在切换 **① 好样本 / ② 差样本 / ③ 30% 丢弃 / ④ 第 6 步上机** 四种模式（以及点“自动播放 6 步”看流程高亮），文字块里的公式换行都会是干净的了。如果你还觉得某一处断行位置不理想（比如希望某个卡片更宽一点让整句不换行），直接指给我，我按卡片单独调宽度。
+
+本轮生成的交互图：
+
+- [pi06_step5_master_refined_v2](widgets/15_pi06_step5_master_refined_v2.html)
+
+## 第 20 轮 · 提问 · 2026-12-27 12:29:44
+
+子任务 ℓ 也要具体举例
+
+### 回答 · glm-5.3-flash · 2026-12-27 12:29:44 → 2026-12-27 12:37:00
+
+已经把 **$\ell$（总任务）和 $\hat{\ell}$（子任务）的具体举例**补进图中，用的是论文实验评测的三大真实任务（§VI-A）[0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759)：
+
+1. **顶部全局对照卡**：直接列出三大任务的 $\ell \Rightarrow \hat{\ell}$ 全链条——
+   * **做咖啡**：$\ell = $ `"make espresso"` ⇒ $\hat{\ell}$ 依次为 `"抓手柄磨豆" → "压粉" → "把手柄锁进萃取口" → "移杯到萃取口" → "按萃取键接咖啡" → "端杯上桌"`；
+   * **折纸箱**：$\ell = $ `"assemble the box"` ⇒ `"提起侧板立起箱体" → "折叠小翼" → "贴标签" → "放入料箱"`；
+   * **叠衬衫**：$\ell = $ `"fold the button-up shirt"` ⇒ `"抚平领口" → "对齐双袖" → "左右对折" → "叠放到衣堆"`。
+2. **第 2B 格升级成三行任务时间线**：每行一个任务（咖啡 / 纸箱 / 衬衫），直观展示**固定的 $\ell$ 下，$\hat{\ell}$ 随画面帧号（$t=100 \to 722 \to 900$ 等）一段段推进切换**——这正是 $\ell$ 与 $\hat{\ell}$ 最本质的区别：一个整集不变，一个随画面步步刷新。
+3. **第 3～6 步的文字说明同步举例化**：比如第 3 步讲“大脑已把 5～15 分钟的做咖啡长程任务拆成‘移杯到萃取口’这一子任务 $\hat{\ell}$”；第 6 步讲“真机上 $\hat{\ell}$ 由大脑低频自回归现想：咖啡从磨豆切到移杯再切到萃取，纸箱从立板切到贴标签，衬衫从抚平领口切到左右对折，而 $\ell$ 全程一字不变”。
+
+另外之前关于 **670M 裁判 $V$ 只看 $\ell$ 不看 $\hat{\ell}$** 的补充说明也依然成立：价值函数 $V(\mathbf{o}_t, \ell)$ 预测的是“距离**整场任务**成功还剩多少步”，而不是“当前子任务还差多少”——否则会出现把当前子任务做得飞快、却为下一个 $\hat{\ell}$ 埋雷的假好样本 [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759)。
+
+本轮生成的交互图：
+
+- [pi06_step5_master_refined_v3](widgets/16_pi06_step5_master_refined_v3.html)
+
+## 第 21 轮 · 提问 · 2026-12-27 12:37:13
+
+这个是输入对吧，M我也知道 然后下一步怎么处理  具体通过神经网络怎么处理 侧重强调输入和输出是什么 (重点讲解输出是啥 )就画下一步的动图就可以 我一步步看
+
+![msg41_1_8f64a9e1.png](attachments/msg41_1_8f64a9e1.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-27 12:37:13 → 2026-12-27 12:38:42
+
+**对！你截图里的就是序列 $\mathbf{E}$ 与因果掩码 $\mathbf{M}$ 的输入准备完毕。** 现在这张单独的动图专门只放大“下一步”——也就是 **$\mathbf{E}$ 和 $\mathbf{M}$ 真正送进 4B Gemma 3 神经网络里面算了什么，以及到底吐出了哪两路输出**，共拆成 4 步可点播：
+
+1. **吃进输入（$\mathbf{E}$ 和 $\mathbf{M}$）**：在训练期，4 段序列 $\mathbf{E} \in \mathbb{R}^{L\times d}$ 是一次性并行喂进网络的，而不是一个词一个词生成。
+2. **穿过 $N$ 层 Transformer Block（$\text{Softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k} + \mathbf{M})\mathbf{V}$）**：
+   * 在每一层里，先投影出 $\mathbf{Q}, \mathbf{K}, \mathbf{V}$，算注意力得分时加上掩码 $\mathbf{M}$——因为 $\mathbf{M}$ 在第 ② 行把第 ③ 列 $I_t$ 填成了 $-\infty$，所以不管过多少层，第 ② 段的子任务规划 $\hat{\ell}$ 都融合不到 $I_t$ 的信息；
+   * 与此同时，每一层刚算好的前 3 段 $(\mathbf{K}^{(l)}, \mathbf{V}^{(l)})$ 会被旁路存下来 [Gemma 3 · Hugging Face](https://huggingface.co/docs/transformers/model_doc/gemma3), [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759)。
+3. **出口左右切分 & 重点拆解 Output 1 vs Output 2（看下方两张并排卡片）**：
+   * **Output 1：词表概率 Logits（留在 4B 大脑自己用）**——只取**最后一层**隐状态 $\mathbf{H}^{(N)}$ 乘上词表头 $\mathbf{W}_{\text{lm}} \in \mathbb{R}^{d\times|\mathcal{V}|}$，算出第 ② 段子任务 $\hat{\ell}$ 和第 ④ 段离散 FAST 动作 $a^{\ell}$ 对 262K 词表的预测概率，用来算温和的离散交叉熵 Loss；**这一路绝不传给 860M 小脑**，而且真机部署时直接跳过生成 FAST token [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759), [Welcome Gemma 3](https://huggingface.co/blog/gemma3)。
+   * **Output 2：前缀只读 KV 缓存 $\mathbf{h}_t$（跨模块送往第 3 步 860M 小脑）**——取**全部 $N$ 层**前 3 段（① $\mathbf{o}_t,\ell$ + ② $\hat{\ell}$ + ③ $I_t$）留下的 $\{(\mathbf{K}_{1:L_{\text{pre}}}^{(l)}, \mathbf{V}_{1:L_{\text{pre}}}^{(l)})\}_{l=1}^{N}$，**彻底扔掉第 ④ 段 $a^{\ell}$** 并套上 `stop_gradient(·)` 红叉 [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759), [Knowledge Insulating Vision-Language-Action Models](https://huggingface.co/buckets/huggingchat/papers-content/tree/2505/2505.23705.md?code=true#1)。第 3 步小脑拿着自己的带噪动作 $\mathbf{Q}_{\text{exp}}$ 来和这里的 $\mathbf{K}$ 做匹配、再从 $\mathbf{V}$ 里抽出特征和好坏开关信号。
+
+你可以点顶部 **1 → 2 → 3 → 4** 步（或切换 **① 好样本 / ② 差样本 / ③ 真机部署**）一步步看完这一格，确认彻底看懂之后告诉我，我们再接着放大下一格（**第 3 步：860M 小脑专家拿着 $\mathbf{h}_t$ 具体怎么算 Flow Matching**）！
+
+本轮生成的交互图：
+
+- [pi06_step2b_neural_forward_detail](widgets/17_pi06_step2b_neural_forward_detail.html)
+
+## 第 22 轮 · 提问 · 2026-12-27 12:43:10
+
+![msg43_1_6269cc40.png](attachments/msg43_1_6269cc40.png)
+
+### 回答 · glm-5.3-flash · 2026-12-27 12:43:10 → 2026-12-27 12:46:21
+
+找到病根了：上一版里我为了排版 $a_{722:772}^{\ell}$ 的“上下标堆叠”和 $\hat{\ell}$ 的帽子，用了自定义的绝对定位 span——这类元素在浏览器里会**脱离正常文字流**，于是每遇到一个公式就强制换行，把一句话拆成了你截图里那种“一行一个碎片”的惨状。
+
+这次已彻底重写排版方案：
+
+1. **全部改用原生 HTML `<sub>` / `<sup>` 标签**：像 $a_{722:772}^{\ell}$、$\mathbf{K}^{(l)}_{1:L_{\text{pre}}}$、$\mathbf{W}_{\text{lm}} \in \mathbb{R}^{d\times|\mathcal{V}|}$、$\mathbf{Z} \in \mathbb{R}^{L\times|\mathcal{V}|}$ 这些公式现在跟着文字**自然流式排版**，与中文混排在同一行内，只在句子自然边界换行；
+2. **$\hat{\ell}$ 保留 CSS 帽子**但不再使用会断流的堆叠结构，帽子和 $\ell$ 紧贴在一起随文字流动；
+3. **输出 1 / 输出 2 两张卡片改成列表式排版**：每条要点（怎么算的 → 物理含义①② → 去向 / 为什么要 K 又要 V → 关键保护）各自成为独立条目，长公式只出现在条目内部，行宽利用率和可读性都恢复正常。
+
+内容本身没变：上半部分仍是 **$\mathbf{E}$ 和 $\mathbf{M}$ 进网络后的 4 步动画**（吃进输入 → 过 $N$ 层 $\text{Softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k} + \mathbf{M})\cdot\mathbf{V}$ → 出口切分 → 两路输出汇总），下半部分仍是 **Output 1（词表 Logits，留在 4B 算离散 CE）** 与 **Output 2（前缀只读 KV 缓存 $\mathbf{h}_t$，剔除 $a^{\ell}$、套 `stop_gradient`、送给 860M 小脑）** 的重点对比。你可以切换 ① 好样本 / ② 差样本 / ③ 真机部署 三种模式检查排版。
+
+本轮生成的交互图：
+
+- [pi06_step2b_outputs_flow_fixed](widgets/18_pi06_step2b_outputs_flow_fixed.html)
+
+## 第 23 轮 · 提问 · 2026-12-27 12:50:32
+
+词表是干嘛的 将来要怎么用
+
+![msg45_1_c0c8a697.png](attachments/msg45_1_c0c8a697.png)
+
+### 回答 · glm-5.3-flash · 2026-12-27 12:50:32 → 2026-12-27 12:51:58
+
+**一句话：词表（Vocabulary）就是 4B Gemma 3 内置的一张“262,144 行的双向通用大字典”**——输入侧当**查表字典**用，输出侧当**打分考卷**用。它是大脑能“读懂文字”和“开口说话”的唯一媒介 [Welcome Gemma 3](https://huggingface.co/blog/gemma3)。
+
+对照上面这张双向图，把它讲透：
+
+---
+
+### 一、它是什么：一张 262K 行的大表
+
+Gemma 3 用 SentencePiece 分词器把任何文字切成 token，每个 token 对应词表里的一个**编号 ID**（共约 262,144 条，覆盖多语言文本和特殊符号）[Welcome Gemma 3](https://huggingface.co/blog/gemma3)。在 $\pi^{*}_{0.6}$ 里，FAST 离散动作 token 也是作为**特殊条目**预先加进这张表的 [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759)。
+
+---
+
+### 二、现在（输入侧）：当“查表字典”用——Embedding 查表
+
+序列 $\mathbf{E}$ 里的**每一段文字原料，本质都是拿着 token ID 去词表里“查行号、取向量”**：
+
+* `"make"` → ID 5312 → 取出第 5312 行的 $d$ 维向量；
+* `"移杯"` → ID 88037 → 取向量，拼进第 ② 段 $\hat{\ell}$；
+* `"positive"` → ID 190886 → 取向量，这就是开关 $I_{722}=1$ 在序列里的真身；
+* FAST 动作 token `#4102` → 直接查第 4102 行，拼进第 ④ 段。
+
+所以你之前问的“变成 Token 是吧”，落到实现上就是：**切词 + 查这张大表 + 把查到的向量排队**。
+
+---
+
+### 三、将来（输出侧）：当“打分考卷”用——LM Head 预测下一个词
+
+这就是“将来要怎么用”的核心。网络末层隐向量 $\mathbf{H}^{(N)}$ 乘上词表分类头 $\mathbf{W}_{\text{lm}} \in \mathbb{R}^{d\times|\mathcal{V}|}$，对 **262K 个词各打一个分**，Softmax 后得到“下一个词是谁”的概率分布。在 $\pi^{*}_{0.6}$ 里有三种具体用法：
+
+1. **真机部署时生成子任务 $\hat{\ell}$（最重要的将来用法）**：
+   大脑看图后**一个词一个词往外吐**（`"移"` → `"杯"` → `"到"` → …），每吐一个词 = 查一次 262K 分的考卷 + 采样一个答案，再把新词拼回序列继续生成，直到吐出整句“移杯到萃取口”——这是大脑“开口说话”规划子任务的唯一方式 [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759)。
+2. **训练期预测 FAST 动作 token**：
+   第 ④ 段逐位在 262K 词表上算交叉熵 $-\log p_\theta(a^\ell \mid I_t, \mathbf{o}_t, \ell, \hat{\ell})$，给 4B 大脑提供干净的动作语义梯度（Knowledge Insulation 的训练信号）[0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759), [Knowledge Insulating Vision-Language-Action Models](https://huggingface.co/buckets/huggingchat/papers-content/tree/2505/2505.23705.md?code=true#1)。
+3. **部署期 FAST 那部分彻底闲置**：
+   真机 50 Hz 控制全靠 860M 小脑连续去噪，大脑**不再吐动作 token**——这正是 “Train Fast, Run Fast”（训练快、跑得快）的由来 [Knowledge Insulating Vision-Language-Action Models](https://arxiv.org/html/2505.23705#1)。
+
+---
+
+### 四、一个容易搞混的点：词表本身 frozen 不动
+
+RECAP 微调时**词表条目（262K 个 ID）一个都不增不减**，变的只是两块**数值权重**：查表用的 Embedding 矩阵、打分用的 LM Head。打个比方：**词表是印刷厂早已刻好的活字盘——字模不换，只是排字工人（模型权重）越练越熟练**。
+
+本轮生成的交互图：
+
+- [pi06_vocab_usage_explained](widgets/19_pi06_vocab_usage_explained.html)
+
+## 第 24 轮 · 提问 · 2026-12-27 12:53:16
+
+举个实际的例子吧
+
+### 回答 · glm-5.3-flash · 2026-12-27 12:53:16 → 2026-12-27 12:54:44
+
+好，用一个**贯穿全程的真实例子**把词表的两面讲透——就盯着一句话：子任务 $\hat{\ell} = $ **“移杯到萃取口”**。
+
+---
+
+### 场景 1（输入侧·查表）：这句话是怎么“变成 Token”的？
+
+大脑要读这句话，先切词、再拿着每个 token 的编号去词表里**查那一行**：
+
+| 文字 | 词表 ID（示意） | 查表取出的行向量 |
+| :--- | :--- | :--- |
+| “移” | `88037` | $[0.21, -0.44, \dots]$ |
+| “杯” | `20714` | $[-0.08, 0.37, \dots]$ |
+| “到” | `1450` | $[0.55, -0.12, \dots]$ |
+| “萃取” | `91220` | $[-0.33, 0.19, \dots]$ |
+| “口” | `3268` | $[0.07, 0.61, \dots]$ |
+
+（真实向量约 2560 维，这里只示意 2 维。）第 ① 段的 `"make espresso"`、第 ③ 段的 `"positive"`、第 ④ 段的 FAST 动作 token 全都是同样的“切词 → 查表 → 取行向量”三步，最后拼成 $\mathbf{E}$——**这就是你之前问的“变成 Token”在词表层面的真身**。
+
+---
+
+### 场景 2（输出侧·打分）：网络看完图后怎么“选下一个词”？
+
+在 $t=722$ 画面下，大脑预测子任务的第一个词时，$\mathbf{H}^{(N)} \times \mathbf{W}_{\text{lm}}$ 给 **262,144 个词各打一个分**，Softmax 后大致长这样：
+
+| 候选词 | 词表 ID | 概率 | 结果 |
+| :--- | :--- | :--- | :--- |
+| **“移”**（正确答案） | `88037` | **62.4%** | ✔ 采样选中 |
+| “拿” | `10398` | 14.1% | 落选 |
+| “放” | `76530` | 9.3% | 落选 |
+| “压”（属于上一阶段“压粉”） | `54107` | 6.2% | 落选 |
+| 其余 262,140 个词 | … | 合计 8.0% | 落选 |
+
+这张表就是**打分考卷的实体**。规划交叉熵 $-\ln(0.624) \approx 0.472$，反向传播做两件事：**抬高 “移”（ID 88037）那一行的得分，压低其他 262,143 个词的得分**——大脑“学会看图说话”的全部机制就这么朴素。
+
+---
+
+### 场景 3（将来·真机部署）：逐词生成整句的循环
+
+真机上没有标准答案了，大脑靠“**打分 → 采样 → 查表 → 拼回 → 再打分**”循环自己往外吐：
+
+$$\text{"移"}\checkmark \to \text{"杯"}\checkmark \to \text{"到"}\checkmark \to \text{"萃"}\checkmark \to \text{"取"}\checkmark \to \text{"口"}\checkmark \to \text{"。"}\checkmark(\text{终止})$$
+
+每吐一个词 = 查一次 262K 分考卷 + 采一个 token + **查表取它的向量** + 拼到序列末尾，再预测下一个词。生成完的整句 $\hat{\ell} = $ “移杯到萃取口” 拼进第 ② 段，与锁死的 $I_t \equiv 1$ 一起写进 KV 缓存 $\mathbf{h}_t$，供 860M 小脑 50 Hz 复用。
+
+---
+
+### 场景 4（FAST 动作 token：词表里的“动作暗号”，训练期专用）
+
+词表里还有一批预训练时加进去的**特殊条目** `FAST_#xxxx`。比如把 50×14 的真实动作块经 DCT + 量化 + BPE 压成约 8 个 token：`FAST_#4102`（编码左臂前几帧关节增量，预测概率 55.8%）、`FAST_#21097`（编码右腕压粉动作，48.3%）……训练期大脑对它们逐位打分算交叉熵；**真机部署时这一路彻底闲置**——50 Hz 连续动作全由小脑去噪生成，这就是 "Train Fast, Run Fast" 的由来 [0.6: a VLA That Learns From Experience](https://arxiv.org/html/2511.14759), [Knowledge Insulating Vision-Language-Action Models](https://arxiv.org/html/2505.23705#1)。
+
+**一句话收尾**：同一张 262K 词表，输入时当**字典**查向量，输出时当**考卷**打分；微调只改“查表的手法”和“打分的品味”，字盘本身一个字都不换。
+
+本轮生成的交互图：
+
+- [pi06_vocab_real_example](widgets/20_pi06_vocab_real_example.html)

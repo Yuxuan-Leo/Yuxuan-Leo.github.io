@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`7f8491df-a74c-46de-a2d5-4c86e68b3b68`
-- 导出时间：2026-12-27 11:36（北京时间）
-- 规模：18 轮提问、19 次回答、14 个交互图、13 个附件
+- 导出时间：2026-12-27 12:58（北京时间）
+- 规模：24 轮提问、25 次回答、20 个交互图、17 个附件
 - 使用过的模型：gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
@@ -34,6 +34,12 @@
 | `12_pi06_ell_vs_lhat_embedded.html` | pi06_ell_vs_lhat_embedded | glm-5.3-flash |
 | `13_pi06_step5_complete_with_ell_detail.html` | pi06_step5_complete_with_ell_detail | gemini-4-hydrogen |
 | `14_pi06_step5_master_refined.html` | pi06_step5_master_refined | gemini-4-hydrogen |
+| `15_pi06_step5_master_refined_v2.html` | pi06_step5_master_refined_v2 | glm-5.3-flash |
+| `16_pi06_step5_master_refined_v3.html` | pi06_step5_master_refined_v3 | glm-5.3-flash |
+| `17_pi06_step2b_neural_forward_detail.html` | pi06_step2b_neural_forward_detail | gemini-4-hydrogen |
+| `18_pi06_step2b_outputs_flow_fixed.html` | pi06_step2b_outputs_flow_fixed | glm-5.3-flash |
+| `19_pi06_vocab_usage_explained.html` | pi06_vocab_usage_explained | glm-5.3-flash |
+| `20_pi06_vocab_real_example.html` | pi06_vocab_real_example | glm-5.3-flash |
 
 ## 查看方式
 
