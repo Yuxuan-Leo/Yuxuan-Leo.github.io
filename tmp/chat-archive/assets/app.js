@@ -1015,6 +1015,7 @@
     els.transcript.appendChild(p);
     els.transcript.setAttribute('aria-busy', 'false');
     els.outline.textContent = '';
+    if (cWrap) cWrap.hidden = true;
   }
 
   function parseHash() {
@@ -1072,6 +1073,7 @@
 
   function loadConversation(user, conv) {
     var key = user.id + '/' + conv.id;
+    if (cWrap) { cWrap.hidden = true; resetComposer(); }
     els.transcript.setAttribute('aria-busy', 'true');
     els.transcript.textContent = '';
     els.transcript.appendChild(h('p', 'state', '正在载入会话…'));
@@ -1103,6 +1105,7 @@
       updateCrumb();
       els.transcript.setAttribute('aria-busy', 'false');
       els.search.disabled = false;
+      if (cWrap) { cWrap.hidden = false; resetComposer(); syncComposerKey(); }
       updateSpy();
     }).catch(function (err) {
       renderError('会话载入失败：' + err.message, true);
@@ -1312,6 +1315,204 @@
   els.lightbox.addEventListener('click', function (e) {
     if (e.target === els.lightbox || e.target.closest('.lightbox-close')) els.lightbox.close();
   });
+
+  /* ---------- composer: continue asking with DeepSeek (key stays in this browser) ---------- */
+  var DS_KEY = 'chat-archive-deepseek-key';
+  var ds = { busy: false, ctrl: null };
+  var cWrap = $('#composerWrap'), cForm = $('#composer'), cInput = $('#composerInput'),
+      cSend = $('#composerSend'), cKey = $('#composerKey'), cKeyInput = $('#composerKeyInput'),
+      cKeySave = $('#composerKeySave'), cKeyLink = $('#composerKeyLink'),
+      localSec = null;
+
+  function getApiKey() { try { return localStorage.getItem(DS_KEY) || ''; } catch (e) { return ''; } }
+  function setApiKey(v) {
+    try { if (v) localStorage.setItem(DS_KEY, v); else localStorage.removeItem(DS_KEY); } catch (e) { /* private mode */ }
+  }
+
+  function syncComposerKey() {
+    if (!cKey) return;
+    var has = !!getApiKey();
+    cKey.hidden = has;
+    cKeyLink.textContent = has ? '更换 API Key' : '设置 API Key';
+  }
+
+  // Compact plain-text transcript of the archived conversation, used as context for follow-ups.
+  function historyForModel() {
+    var msgs = ((state.hist && state.hist.messages) || []).slice().sort(function (a, b) { return a.self_idx - b.self_idx; });
+    var lines = [];
+    msgs.forEach(function (m) {
+      if (m.role === 'user') {
+        var t = (m.content || '').trim();
+        if (t) lines.push('用户：' + t);
+      } else if (m.role === 'approach') {
+        var texts = (m.items || []).filter(function (it) { return it.type === 'text' && it.content && it.content.trim(); })
+          .map(function (it) { return it.content.replace(/<show_widget>[\s\S]*?<\/show_widget>/g, '（交互图已省略）').trim(); });
+        if (texts.length) lines.push('助手：' + texts.join('\n\n'));
+      }
+    });
+    var s = lines.join('\n\n');
+    if (s.length > 24000) s = '（更早的对话已省略）\n\n' + s.slice(-24000);
+    return s;
+  }
+
+  function autoGrow() {
+    if (!cInput) return;
+    cInput.style.height = 'auto';
+    cInput.style.height = Math.min(180, cInput.scrollHeight) + 'px';
+  }
+
+  function setSending(on) {
+    if (cSend) cSend.disabled = on;
+  }
+
+  function resetComposer() {
+    if (ds.ctrl) { try { ds.ctrl.abort(); } catch (e) { /* ignore */ } }
+    ds.ctrl = null; ds.busy = false; state.chat = []; localSec = null;
+    if (cInput) { cInput.value = ''; autoGrow(); }
+    setSending(false);
+  }
+
+  function getLocalSection() {
+    if (localSec && localSec.parentNode) return localSec;
+    localSec = h('section', 'round local-round');
+    var hd = h('header', 'round-head');
+    hd.appendChild(h('h3', 'round-title', '继续提问'));
+    hd.appendChild(h('time', 'round-time', fmtTime(Date.now())));
+    localSec.appendChild(hd);
+    els.transcript.appendChild(localSec);
+    return localSec;
+  }
+
+  function scrollToBottom() {
+    try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, document.documentElement.scrollHeight); }
+  }
+
+  function sendFollowup() {
+    var text = cInput.value.trim();
+    if (!text || ds.busy) return;
+    if (!getApiKey()) { cKey.hidden = false; cKeyInput.focus(); return; }
+    cInput.value = '';
+    autoGrow();
+
+    var sec = getLocalSection();
+    var ask = h('div', 'ask');
+    renderMd(text, ask);
+    sec.appendChild(ask);
+    state.chat = state.chat || [];
+    state.chat.push({ role: 'user', content: text });
+
+    var ans = h('div', 'answer');
+    var head = h('div', 'answer-head');
+    head.appendChild(h('span', 'model', 'DeepSeek'));
+    var status = h('span', 'status', '回答中…');
+    head.appendChild(status);
+    ans.appendChild(head);
+    var body = h('div', 'local-answer');
+    body.style.whiteSpace = 'pre-wrap';
+    body.textContent = '正在回答…';
+    ans.appendChild(body);
+    sec.appendChild(ans);
+    scrollToBottom();
+
+    var system = '你是一个中文助手。下面是用户之前与 AI 的对话存档（可能有截断），用户现在会继续提问。请用中文简洁、准确地回答；数学公式用 LaTeX（\\( \\) 或 \\[ \\] 或 $ $）书写。\n\n' + historyForModel();
+    var messages = [{ role: 'system', content: system }].concat(state.chat.slice(-12));
+    var acc = '';
+    var paintAt = 0;
+    function paint() {
+      var now = Date.now();
+      if (now - paintAt < 80) return;
+      paintAt = now;
+      body.textContent = acc;
+      scrollToBottom();
+    }
+
+    ds.busy = true; setSending(true);
+    var ctrl = new AbortController();
+    ds.ctrl = ctrl;
+    var done = false;
+    function finish(err) {
+      if (done) return;
+      done = true;
+      ds.busy = false; ds.ctrl = null; setSending(false);
+      if (err) {
+        if (err.name === 'AbortError') {
+          if (!acc) { body.textContent = ''; body.appendChild(h('p', 'answer-note', '已停止')); }
+          return;
+        }
+        body.style.whiteSpace = '';
+        body.textContent = '';
+        body.appendChild(h('p', 'answer-note', '请求失败：' + (err.message || err)));
+        status.textContent = '失败';
+        return;
+      }
+      body.style.whiteSpace = '';
+      body.textContent = '';
+      if (acc.trim()) {
+        renderMd(acc, body);
+        state.chat.push({ role: 'assistant', content: acc });
+        status.textContent = '已完成 · 仅在本机显示';
+      } else {
+        body.appendChild(h('p', 'answer-note', '（没有返回内容）'));
+        status.textContent = '空回答';
+      }
+      if (sec.parentNode) scrollToBottom();
+    }
+
+    fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getApiKey() },
+      body: JSON.stringify({ model: 'deepseek-chat', stream: true, messages: messages }),
+      signal: ctrl.signal
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) { throw new Error('HTTP ' + res.status + ' · ' + t.slice(0, 200)); });
+      }
+      var reader = res.body.getReader();
+      var dec = new TextDecoder();
+      var buf = '';
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) { finish(); return; }
+          buf += dec.decode(r.value, { stream: true });
+          var i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            var line = buf.slice(0, i).trim();
+            buf = buf.slice(i + 1);
+            if (line.indexOf('data:') !== 0) continue;
+            var payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try {
+              var j = JSON.parse(payload);
+              var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+              if (d) { acc += d; paint(); }
+            } catch (e) { /* partial JSON */ }
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function (err) { finish(err); });
+  }
+
+  if (cForm) {
+    cForm.addEventListener('submit', function (e) { e.preventDefault(); sendFollowup(); });
+    cInput.addEventListener('input', autoGrow);
+    cInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendFollowup(); }
+    });
+    cKeyLink.addEventListener('click', function () {
+      cKey.hidden = !cKey.hidden;
+      if (!cKey.hidden) cKeyInput.focus();
+    });
+    cKeySave.addEventListener('click', function () {
+      var v = cKeyInput.value.trim();
+      if (!v) { showToast('请输入 API Key'); return; }
+      setApiKey(v); cKeyInput.value = ''; syncComposerKey();
+      showToast('已保存 API Key（仅本机浏览器）');
+    });
+    syncComposerKey();
+  }
 
   /* ---------- boot ---------- */
 
