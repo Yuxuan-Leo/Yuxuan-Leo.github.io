@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>figure2_framework_interactive</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">GroundingAgent 两阶段分步推理交互演示</h2>
+<style>
+  .ga-shell{display:grid;gap:12px}
+  .ga-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:stretch}
+  @media(max-width:600px){.ga-grid{grid-template-columns:1fr}}
+  .ga-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .ga-tab{padding:5px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;cursor:pointer}
+  .ga-tab.active{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text);font-weight:500}
+  .ga-info{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .ga-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-bottom:6px}
+  .ga-list{margin:0;padding-left:18px;font-size:13px;color:var(--text-secondary);line-height:1.6}
+  .ga-list li.hit{color:var(--c-teal-text);font-weight:500}
+  .ga-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border)}
+</style>
+<div class="ga-shell">
+  <div class="ga-tabs" id="ga-tabs">
+    <button class="ga-tab active" data-step="0">1. 全局理解</button>
+    <button class="ga-tab" data-step="1">2. 概念与检测</button>
+    <button class="ga-tab" data-step="2">3. 候选分化</button>
+    <button class="ga-tab" data-step="3">4. CoT 推理选定</button>
+  </div>
+  <div class="ga-grid">
+    <div class="card" style="padding:10px">
+      <svg id="ga-svg" width="100%" viewBox="0 0 360 250" role="img">
+        <title>客厅壁炉与椅子场景候选演进示意图</title>
+        <desc>展示不同阶段中检测框、主要候选与最终白色椅子目标的变化</desc>
+        <rect x="8" y="8" width="344" height="234" rx="10" fill="var(--surface-0)" stroke="var(--border)"/>
+        <line x1="16" y1="196" x2="344" y2="196" stroke="var(--border-strong)" stroke-width="1.5"/>
+        <text class="ts" x="18" y="26">查询 Q：壁炉旁的白色椅子</text>
+
+        <g id="scene-fireplace" class="c-gray">
+          <rect x="206" y="76" width="96" height="120" rx="4"/>
+          <rect x="198" y="68" width="112" height="12" rx="3"/>
+          <rect x="226" y="122" width="56" height="74" rx="3" fill="var(--surface-0)"/>
+          <path d="M244 180 C238 164 252 156 250 140 C266 154 272 168 262 180 Z" fill="var(--c-amber)"/>
+          <text class="ts" x="254" y="212" text-anchor="middle">壁炉</text>
+        </g>
+
+        <g id="scene-sofa" class="c-gray">
+          <rect x="24" y="136" width="66" height="58" rx="6"/>
+          <rect x="24" y="120" width="66" height="22" rx="5"/>
+          <text class="ts" x="57" y="212" text-anchor="middle">灰色沙发</text>
+        </g>
+
+        <g id="scene-table" class="c-gray">
+          <rect x="96" y="158" width="32" height="10" rx="2"/>
+          <line x1="102" y1="168" x2="102" y2="196" stroke="var(--border-strong)"/>
+          <line x1="122" y1="168" x2="122" y2="196" stroke="var(--border-strong)"/>
+        </g>
+
+        <g id="scene-chair">
+          <rect x="136" y="108" width="48" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <rect x="128" y="144" width="64" height="16" rx="4" fill="var(--surface-0)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="136" y1="160" x2="134" y2="196" stroke="var(--border-strong)" stroke-width="2"/>
+          <line x1="184" y1="160" x2="186" y2="196" stroke="var(--border-strong)" stroke-width="2"/>
+          <text class="ts" x="160" y="212" text-anchor="middle">白色椅子</text>
+        </g>
+
+        <g id="layer-global">
+          <rect x="16" y="38" width="328" height="186" rx="8" fill="none" stroke="var(--c-purple)" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <rect x="22" y="44" width="174" height="22" rx="4" class="c-purple"/>
+          <text class="ts" x="109" y="55" text-anchor="middle" dominant-baseline="central">T_global：客厅·壁炉·白椅</text>
+        </g>
+
+        <g id="layer-boxes" style="display:none">
+          <rect x="20" y="114" width="74" height="84" rx="4" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="92" y="152" width="40" height="46" rx="4" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="124" y="102" width="72" height="96" rx="4" fill="none" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="194" y="64" width="120" height="134" rx="4" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </g>
+
+        <g id="layer-split" style="display:none">
+          <rect x="194" y="64" width="120" height="134" rx="4" fill="var(--c-teal-fill)" fill-opacity="0.35" stroke="var(--c-teal)" stroke-width="1.5"/>
+          <text class="ts c-teal" x="254" y="54" text-anchor="middle">b_1 描述：传统壁炉</text>
+          <rect x="124" y="102" width="72" height="96" rx="4" fill="var(--c-teal-fill)" fill-opacity="0.55" stroke="var(--c-teal)" stroke-width="1.8"/>
+          <text class="ts c-teal" x="148" y="92" text-anchor="middle">b_2 描述：浅色织物椅</text>
+          <rect x="92" y="152" width="40" height="46" rx="4" fill="none" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+          <text class="ts" x="62" y="106" text-anchor="middle">P^other：仅保留坐标</text>
+        </g>
+
+        <g id="layer-final" style="display:none">
+          <rect x="122" y="100" width="76" height="100" rx="6" fill="var(--c-teal-fill)" fill-opacity="0.65" stroke="var(--c-teal)" stroke-width="2.5"/>
+          <rect x="108" y="72" width="104" height="22" rx="4" class="c-teal"/>
+          <text class="ts" x="160" y="83" text-anchor="middle" dominant-baseline="central">选定 b_pred = b_2</text>
+          <line x1="198" y1="146" x2="226" y2="146" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow-start)"/>
+          <text class="ts c-teal" x="212" y="138" text-anchor="middle">相邻</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card ga-info">
+      <div>
+        <span id="ga-badge" class="ga-tag c-purple">阶段 1 · MLLM + LLM</span>
+        <h3 id="ga-title" style="margin:0 0 8px;font-size:15px;font-weight:500">1. 提取全局场景，防止词表跑偏</h3>
+        <ul class="ga-list" id="ga-bullets">
+          <li>MLLM 先通览全图，生成全局描述 <b>T_global</b></li>
+          <li>拼接查询 Q 与 T_global，让 LLM 扩展相关名词</li>
+          <li>输出概念词表：{沙发, 小边桌, 壁炉, 椅子}</li>
+        </ul>
+      </div>
+      <div class="ga-ctrl">
+        <button id="ga-prev">上一步</button>
+        <span id="ga-prog" class="muted" style="font-size:12px">1 / 4</span>
+        <button id="ga-next" class="primary">下一步</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var gaSteps = [
+  {
+    layer: "layer-global",
+    badge: "阶段 1 · MLLM + LLM",
+    badgeClass: "ga-tag c-purple",
+    title: "1. 提取全局场景，防止词表跑偏",
+    bullets: [
+      ["MLLM 先通览全图，生成全局描述 T_global", false],
+      ["拼接查询 Q 与 T_global，避免凭空联想不存在的物体", false],
+      ["输出检测词表：{沙发, 小边桌, 壁炉, 椅子}", true]
+    ]
+  },
+  {
+    layer: "layer-boxes",
+    badge: "阶段 1 · 开放词汇检测器",
+    badgeClass: "ga-tag c-teal",
+    title: "2. 批量出框 + 去重与面积过滤",
+    bullets: [
+      ["YOLO-World 根据概念词表扫出全部候选框 {b_i}", false],
+      ["执行 NMS 去重，剔除小于整图 2.5% 的零碎小框", false],
+      ["按面积从大到小排序，让主体对象排在前面", true]
+    ]
+  },
+  {
+    layer: "layer-split",
+    badge: "阶段 1 · 分流降本",
+    badgeClass: "ga-tag c-teal",
+    title: "3. 仅对 Top-10 主候选做精细描述",
+    bullets: [
+      ["P^main（最多10个）：红框突出+背景模糊，让 MLLM 写细节 d_i", true],
+      ["例如 b_2 被描述为“浅色织物椅子，旁边有小边桌”", false],
+      ["P^other：仅保留标签和坐标 [0.50, 0.27, ...]，节省算力", false]
+    ]
+  },
+  {
+    layer: "layer-final",
+    badge: "阶段 2 · LLM 思维链推理",
+    badgeClass: "ga-tag c-purple",
+    title: "4. 语义属性 + 空间坐标四步锁定",
+    bullets: [
+      ["核对属性：b_2 符合“白色/浅色椅子”语义", false],
+      ["核对位置：坐标 (0.192, 0.418) 显示位于壁炉(b_1)左侧", false],
+      ["最终拒绝其他候选，唯一输出目标框 b_pred = b_2", true]
+    ]
+  }
+];
+var gaIdx = 0;
+function renderGa(idx) {
+  gaIdx = idx;
+  var s = gaSteps[idx];
+  ["layer-global", "layer-boxes", "layer-split", "layer-final"].forEach(function (id) {
+    document.getElementById(id).style.display = (id === s.layer) ? "block" : "none";
+  });
+  var tabs = document.querySelectorAll("#ga-tabs .ga-tab");
+  tabs.forEach(function (t, i) { t.classList.toggle("active", i === idx); });
+  var badge = document.getElementById("ga-badge");
+  badge.className = s.badgeClass;
+  badge.textContent = s.badge;
+  document.getElementById("ga-title").textContent = s.title;
+  var ul = document.getElementById("ga-bullets");
+  ul.innerHTML = "";
+  s.bullets.forEach(function (b) {
+    var li = document.createElement("li");
+    li.textContent = b[0];
+    if (b[1]) li.className = "hit";
+    ul.appendChild(li);
+  });
+  document.getElementById("ga-prog").textContent = (idx + 1) + " / " + gaSteps.length;
+}
+document.querySelectorAll("#ga-tabs .ga-tab").forEach(function (btn) {
+  btn.onclick = function () { renderGa(Number(btn.getAttribute("data-step"))); };
+});
+document.getElementById("ga-prev").onclick = function () { renderGa((gaIdx + gaSteps.length - 1) % gaSteps.length); };
+document.getElementById("ga-next").onclick = function () { renderGa((gaIdx + 1) % gaSteps.length); };
+</script>
+</body>
+</html>

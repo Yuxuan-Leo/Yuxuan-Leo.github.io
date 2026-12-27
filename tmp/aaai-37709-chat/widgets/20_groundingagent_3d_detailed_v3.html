@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>groundingagent_3d_detailed_v3</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">GroundingAgent 3D 场景与分步推理联动图（含每步公式、过滤阈值、视觉提示与四步 CoT 细节）</h2>
+<style>
+  .g3d-wrap{display:grid;gap:10px}
+  .g3d-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .g3d-query{font-size:12px;padding:4px 10px;border-radius:var(--radius);border:1px solid var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text);font-weight:500}
+  .g3d-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .g3d-tab{padding:5px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;cursor:pointer}
+  .g3d-tab.active{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text);font-weight:500}
+  .g3d-grid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px;align-items:stretch}
+  @media(max-width:620px){.g3d-grid{grid-template-columns:1fr}}
+  .g3d-panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .g3d-steps{display:grid;gap:6px}
+  .g3d-step{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:12px;line-height:1.45;cursor:pointer;text-align:left;color:var(--text-secondary)}
+  .g3d-step.active{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--text-primary)}
+  .g3d-step b{display:block;font-size:13px;font-weight:500;margin-bottom:2px}
+  .g3d-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-secondary)}
+  #g3d-scene{position:relative;width:100%;min-height:360px}
+  .g3d-lbl{padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);font:400 11px/1.35 var(--font-sans);white-space:nowrap;text-align:center}
+  .g3d-lbl.teal{border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+  .g3d-lbl.purple{border-color:var(--c-purple-stroke);color:var(--c-purple-text)}
+  .g3d-lbl.coral{border-color:var(--c-coral-stroke);color:var(--c-coral-text)}
+  .g3d-lbl strong{font-weight:500;display:block}
+  .g3d-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:620px){.g3d-detail{grid-template-columns:1fr}}
+  .g3d-box{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:12px;line-height:1.55;color:var(--text-secondary)}
+  .g3d-box h4{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--text-primary)}
+  .g3d-mono{font-family:var(--font-mono);font-size:11px;color:var(--text-primary);background:var(--surface-1);padding:2px 5px;border-radius:4px;display:inline-block;margin-top:2px}
+  .m{font-family:Georgia,"Times New Roman",serif;font-style:normal}
+  .m i{font-style:italic}
+  .m sub,.m sup{font-size:0.76em;line-height:0}
+</style>
+
+<div class="g3d-wrap">
+  <div class="g3d-head">
+    <div class="g3d-tabs" id="g3d-tabs">
+      <button class="g3d-tab active" data-s="0">1. 全局理解</button>
+      <button class="g3d-tab" data-s="1">2. 概念与出框</button>
+      <button class="g3d-tab" data-s="2">3. 视觉提示与分流</button>
+      <button class="g3d-tab" data-s="3">4. CoT 推理锁定</button>
+    </div>
+    <span class="g3d-query">查询 <span class="m"><i>Q</i></span>：“壁炉旁的白色椅子”</span>
+  </div>
+
+  <div class="g3d-grid">
+    <div class="card g3d-panel">
+      <div class="g3d-steps" id="g3d-steps">
+        <button class="g3d-step active" data-s="0"><b>① 全局理解与查询增强</b>MLLM 提取 <span class="m"><i>T</i><sub>global</sub></span>，拼接 <span class="m"><i>Q</i></span> 约束词表范围</button>
+        <button class="g3d-step" data-s="1"><b>② 词表推理与检测过滤</b>YOLO-World 出框，NMS + 过滤 &lt; 2.5% 小区域</button>
+        <button class="g3d-step" data-s="2"><b>③ 视觉提示与候选分流</b>红框+背景模糊，仅为 Top-10 <span class="m"><i>P</i><sup>main</sup></span> 生成 <span class="m"><i>d</i><sub><i>i</i></sub></span></button>
+        <button class="g3d-step" data-s="3"><b>④ 四步 CoT 与坐标核验</b>联合语义、锚点与归一化坐标输出 <span class="m"><i>b</i><sub>pred</sub></span></button>
+      </div>
+      <div class="g3d-foot">
+        <button id="g3d-prev">上一步</button>
+        <span id="g3d-prog">1 / 4</span>
+        <button id="g3d-next" class="primary">下一步</button>
+      </div>
+    </div>
+    <div id="g3d-scene" role="img" aria-label="可拖动旋转的三维客厅场景，分步展示全局边界、小目标过滤、背景模糊聚焦与空间坐标推理"></div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span id="g3d-dtitle" style="font-size:13px;font-weight:500">当前步骤技术细节 · ① 全局理解与查询增强</span>
+      <span id="g3d-dbadge" class="chip c-purple">Llama-3.2-11B-Vision</span>
+    </div>
+    <div class="g3d-detail" id="g3d-detail">
+      <div class="g3d-box"><h4>输入与提示词</h4>MLLM 接收整图 <span class="m"><i>I</i></span>，使用简洁提示：<br><span class="g3d-mono">Describe the image in a few sentences.</span></div>
+      <div class="g3d-box"><h4>核心运算</h4>先生成全局描述 <span class="m"><i>C</i>(<i>I</i>) = <i>T</i><sub>global</sub></span>，再与查询拼接形成增强上下文：<br><span class="g3d-mono">Q̃ = Concat(Q, C(I))</span></div>
+      <div class="g3d-box"><h4>本例输出与作用</h4>“温馨客厅，含砖砌壁炉、白色椅子与沙发…”。加入 <span class="m"><i>T</i><sub>global</sub></span> 可防止后续 LLM 凭空发散词表（图 3 已验证）。</div>
+    </div>
+  </div>
+</div>
+
+<p class="muted" style="margin:4px 0 0"><span class="chip c-purple">全局 / 推理关系</span> <span class="chip c-teal">主候选 <span class="m"><i>P</i><sup>main</sup></span> / 选中目标</span> <span class="chip c-coral">已过滤 (&lt; 2.5%)</span> <span class="chip c-gray">其余候选 <span class="m"><i>P</i><sup>other</sup></span></span>　拖动 3D 场景可旋转</p>
+
+<script>
+var box = document.getElementById("g3d-scene");
+var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.style.display = "block";
+box.appendChild(renderer.domElement);
+
+var labelRenderer = new THREE.CSS2DRenderer();
+labelRenderer.domElement.style.position = "absolute";
+labelRenderer.domElement.style.inset = "0";
+labelRenderer.domElement.style.pointerEvents = "none";
+box.appendChild(labelRenderer.domElement);
+
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(7.4, 5.4, 9.4);
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+var sun = new THREE.DirectionalLight(0xffffff, 1.75);
+sun.position.set(5, 8, 6);
+scene.add(sun);
+
+var themed = [];
+function matStd(varName, rough) {
+  var m = new THREE.MeshStandardMaterial({ color: cssVar(varName), roughness: rough || 0.8, metalness: 0 });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+function matLine(varName, op) {
+  var m = new THREE.LineBasicMaterial({ color: cssVar(varName), transparent: op < 1, opacity: op });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+
+var floorMat = matStd("--surface-1", 0.92);
+var wallMat = matStd("--surface-0", 0.96);
+var stoneMat = matStd("--surface-2", 0.88);
+var whiteMat = matStd("--surface-0", 0.98);
+var grayMat = matStd("--c-gray", 0.92);
+var darkMat = matStd("--text-secondary", 0.82);
+var flameMat = matStd("--c-amber", 0.65);
+
+var linePurple = matLine("--c-purple", 0.92);
+var lineTeal = matLine("--c-teal", 0.98);
+var lineCoral = matLine("--c-coral", 0.95);
+var lineGray = matLine("--c-gray", 0.5);
+
+function blk(parent, w, h, d, x, y, z, m, round) {
+  var r = Math.min(0.06, Math.min(w, h, d) / 4);
+  var geo = round ? new THREE.RoundedBoxGeometry(w, h, d, 4, r) : new THREE.BoxGeometry(w, h, d);
+  var mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+blk(scene, 9.2, 0.16, 6.8, 0, -0.08, 0, floorMat, false);
+blk(scene, 9.2, 4.1, 0.14, 0, 2.05, -3.4, wallMat, false);
+blk(scene, 0.14, 4.1, 6.8, -4.6, 2.05, 0, wallMat, false);
+blk(scene, 9.2, 0.12, 0.12, 0, 0.06, -3.28, stoneMat, false);
+blk(scene, 0.12, 0.12, 6.8, -4.48, 0.06, 0, stoneMat, false);
+blk(scene, 4.5, 0.03, 3.2, -0.35, 0.02, -0.5, stoneMat, true);
+
+var fireplace = new THREE.Group();
+blk(fireplace, 2.2, 2.25, 0.46, 0, 1.125, 0, stoneMat, true);
+blk(fireplace, 1.2, 1.15, 0.12, 0, 0.72, 0.26, darkMat, true);
+blk(fireplace, 2.45, 0.18, 0.68, 0, 2.28, 0.06, stoneMat, true);
+blk(fireplace, 2.35, 0.12, 0.84, 0, 0.06, 0.16, stoneMat, true);
+var flameGeo = new THREE.ConeGeometry(0.16, 0.52, 18);
+[-0.26, 0, 0.26].forEach(function (fx, i) {
+  var fl = new THREE.Mesh(flameGeo, flameMat);
+  fl.position.set(fx, 0.42 + (i === 1 ? 0.11 : 0), 0.35);
+  fireplace.add(fl);
+});
+fireplace.position.set(1.95, 0, -2.95);
+scene.add(fireplace);
+
+var legGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.7, 10);
+var whiteChair = new THREE.Group();
+blk(whiteChair, 1.25, 0.24, 1.05, 0, 0.78, 0, whiteMat, true);
+var wcBack = blk(whiteChair, 1.25, 1.24, 0.22, 0, 1.45, -0.44, whiteMat, true);
+wcBack.rotation.x = -0.08;
+blk(whiteChair, 0.16, 0.22, 0.9, -0.66, 1.06, 0, whiteMat, true);
+blk(whiteChair, 0.16, 0.22, 0.9, 0.66, 1.06, 0, whiteMat, true);
+[[-0.44,-0.32],[0.44,-0.32],[-0.44,0.32],[0.44,0.32]].forEach(function (p) {
+  var leg = new THREE.Mesh(legGeo, darkMat);
+  leg.position.set(p[0], 0.37, p[1]);
+  whiteChair.add(leg);
+});
+whiteChair.position.set(-0.35, 0, -1.15);
+whiteChair.rotation.y = -0.08;
+scene.add(whiteChair);
+
+var grayCouch = new THREE.Group();
+blk(grayCouch, 2.15, 0.36, 1.05, 0, 0.48, 0, grayMat, true);
+blk(grayCouch, 2.15, 0.95, 0.26, 0, 0.92, -0.4, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, -0.96, 0.75, 0, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, 0.96, 0.75, 0, grayMat, true);
+grayCouch.position.set(-2.7, 0, 1.65);
+grayCouch.rotation.y = 0.62;
+scene.add(grayCouch);
+
+var sideTable = new THREE.Group();
+blk(sideTable, 0.78, 0.08, 0.78, 0, 0.76, 0, stoneMat, true);
+[[-0.27,-0.27],[0.27,-0.27],[-0.27,0.27],[0.27,0.27]].forEach(function (p) {
+  var leg = new THREE.Mesh(legGeo, darkMat);
+  leg.position.set(p[0], 0.36, p[1]);
+  sideTable.add(leg);
+});
+sideTable.position.set(-2.15, 0, -1.45);
+scene.add(sideTable);
+
+var tinyBook = new THREE.Group();
+blk(tinyBook, 0.32, 0.09, 0.24, 0, 0.045, 0, darkMat, true);
+tinyBook.position.set(-2.12, 0.80, -1.42);
+scene.add(tinyBook);
+
+scene.updateMatrixWorld(true);
+function makeBox(obj, lineMat, pad) {
+  var b = new THREE.Box3().setFromObject(obj);
+  b.expandByScalar(pad);
+  var h = new THREE.Box3Helper(b, lineMat.color);
+  h.material = lineMat;
+  h.visible = false;
+  scene.add(h);
+  return h;
+}
+var boxGlobal = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-4.5, 0, -3.3), new THREE.Vector3(4.5, 3.7, 3.3)), linePurple.color);
+boxGlobal.material = linePurple;
+scene.add(boxGlobal);
+
+var bChair = makeBox(whiteChair, lineTeal, 0.14);
+var bChairFocus = makeBox(whiteChair, lineCoral, 0.22);
+var bChairOuter = makeBox(whiteChair, lineTeal, 0.23);
+var bFire = makeBox(fireplace, lineTeal, 0.14);
+var bCouch = makeBox(grayCouch, lineGray, 0.12);
+var bTable = makeBox(sideTable, lineGray, 0.12);
+var bTiny = makeBox(tinyBook, lineCoral, 0.08);
+
+function makeLine(p1, p2, mat) {
+  var g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+  var l = new THREE.Line(g, mat);
+  l.visible = false;
+  scene.add(l);
+  return l;
+}
+
+var pChairLbl = new THREE.Vector3(-0.2, 3.3, -1.15);
+var pFireLbl  = new THREE.Vector3(2.55, 2.75, -2.35);
+var pTableLbl = new THREE.Vector3(-3.45, 1.35, -1.15);
+var pTinyLbl  = new THREE.Vector3(-2.95, 2.45, -1.95);
+var pCouchLbl = new THREE.Vector3(-2.1, -0.6, 2.8);
+var pFinalLbl = new THREE.Vector3(0.45, 3.3, -1.45);
+var pRelLbl   = new THREE.Vector3(0.95, 1.45, -2.05);
+
+var ldrChair = makeLine(pChairLbl, new THREE.Vector3(-0.35, 2.05, -1.15), lineTeal);
+var ldrFire  = makeLine(pFireLbl,  new THREE.Vector3(1.95, 2.35, -2.85), lineTeal);
+var ldrTable = makeLine(pTableLbl, new THREE.Vector3(-2.15, 0.85, -1.45), lineGray);
+var ldrTiny  = makeLine(pTinyLbl,  new THREE.Vector3(-2.12, 0.95, -1.42), lineCoral);
+var ldrCouch = makeLine(pCouchLbl, new THREE.Vector3(-2.7, 0.55, 1.65), lineGray);
+var ldrRel   = makeLine(new THREE.Vector3(0.35, 1.1, -1.25), new THREE.Vector3(1.85, 1.25, -2.65), linePurple);
+
+var axisX = makeLine(new THREE.Vector3(-4.2, 0.14, 3.1), new THREE.Vector3(-2.3, 0.14, 3.1), linePurple);
+var axisY = makeLine(new THREE.Vector3(-4.2, 0.14, 3.1), new THREE.Vector3(-4.2, 1.9, 3.1), linePurple);
+
+function makeLbl(html, pos, cls) {
+  var el = document.createElement("div");
+  el.className = "g3d-lbl" + (cls ? " " + cls : "");
+  el.innerHTML = html;
+  var obj = new THREE.CSS2DObject(el);
+  obj.position.copy(pos);
+  obj.visible = false;
+  scene.add(obj);
+  return obj;
+}
+
+var lGlobal = makeLbl("<strong>全局场景 <span class='m'><i>T</i><sub>global</sub></span></strong>客厅 · 砖砌壁炉 · 边桌 · 白椅 · 沙发", new THREE.Vector3(-0.2, 3.85, -1.5), "purple");
+var lChair2 = makeLbl("<strong><span class='m'><i>b</i><sub>2</sub></span> · chair（保留）</strong>[0.192, 0.418, 0.240, 0.360]", pChairLbl, "teal");
+var lFire2  = makeLbl("<strong><span class='m'><i>b</i><sub>1</sub></span> · fireplace（保留）</strong>[0.680, 0.540, 0.280, 0.420]", pFireLbl, "teal");
+var lTable2 = makeLbl("<strong><span class='m'><i>b</i><sub>3</sub></span> · table（保留）</strong>[0.500, 0.270, 0.280, 0.170]", pTableLbl, "");
+var lTiny2  = makeLbl("<strong>小目标过滤</strong>面积 &lt; 2.5% 剔除", pTinyLbl, "coral");
+var lCouch2 = makeLbl("<strong><span class='m'><i>b</i><sub>4</sub></span> · couch（保留）</strong>[0.140, 0.220, 0.310, 0.240]", pCouchLbl, "");
+
+var lChair3 = makeLbl("<strong><span class='m'><i>b</i><sub>2</sub></span> ∈ <span class='m'><i>P</i><sup>main</sup></span>（视觉提示聚焦）</strong>浅色织物椅子，邻近小边桌", pChairLbl, "teal");
+var lFire3  = makeLbl("<strong><span class='m'><i>b</i><sub>1</sub></span> ∈ <span class='m'><i>P</i><sup>main</sup></span></strong>传统砖砌壁炉", pFireLbl, "teal");
+var lTable3 = makeLbl("<strong><span class='m'><i>b</i><sub>3</sub></span> ∈ <span class='m'><i>P</i><sup>other</sup></span></strong>无 <span class='m'><i>d</i><sub>3</sub></span> · 仅保留坐标", pTableLbl, "");
+var lCouch3 = makeLbl("<strong><span class='m'><i>b</i><sub>4</sub></span> ∈ <span class='m'><i>P</i><sup>other</sup></span></strong>无 <span class='m'><i>d</i><sub>4</sub></span> · 仅保留坐标", pCouchLbl, "");
+
+var lFinal4 = makeLbl("<strong>最终选定 <span class='m'><i>b</i><sub>pred</sub> = <i>b</i><sub>2</sub></span></strong><span class='m'><i>r</i><sub>2</sub> = 1</span>，其余 <span class='m'><i>r</i><sub><i>i</i></sub> = 0</span>", pFinalLbl, "teal");
+var lRel4   = makeLbl("<strong>坐标+语义核验</strong><span class='m'>(0.192, 0.418)</span> 位于壁炉左侧", pRelLbl, "purple");
+var lAxisX  = makeLbl("<span class='m'><i>x</i></span> ∈ [0,1] 向右", new THREE.Vector3(-2.1, 0.22, 3.1), "purple");
+var lAxisY  = makeLbl("<span class='m'><i>y</i></span> ∈ [0,1] 向上", new THREE.Vector3(-4.2, 2.15, 3.1), "purple");
+
+var stepDetails = [
+  {
+    title: "当前步骤技术细节 · ① 全局理解与查询增强",
+    badge: "Llama-3.2-11B-Vision",
+    badgeCls: "chip c-purple",
+    cards: [
+      ["输入与提示词", "MLLM 接收整图 <span class='m'><i>I</i></span>，使用提示：<br><span class='g3d-mono'>Describe the image in a few sentences.</span>"],
+      ["核心运算", "生成全局语义 <span class='m'><i>C</i>(<i>I</i>) = <i>T</i><sub>global</sub></span>，并与查询拼接：<br><span class='g3d-mono'>Q̃ = Concat(Q, C(I))</span>"],
+      ["为什么重要", "先让模型知道“图里实际有什么”，把下一阶段 LLM 生成的概念词表限制在真实场景内，避免召回率掉点。"]
+    ]
+  },
+  {
+    title: "当前步骤技术细节 · ② 概念词表扩展与检测过滤",
+    badge: "DeepSeek-V3 + YOLO-World",
+    badgeCls: "chip c-teal",
+    cards: [
+      ["LLM 推断词表", "不仅提取主体 <span class='g3d-mono'>chair</span>，还补全空间参照物：<br><span class='g3d-mono'>C = {couch, table, fireplace, chair}</span>"],
+      ["检测与过滤规则", "YOLO-World（未在 RefCOCO 训练）出框后：<br>1) NMS 去重；2) 剔除面积 <b>&lt; 2.5%</b> 小框；3) 按面积降序"],
+      ["统一坐标格式", "以左下角为原点归一化到 <span class='m'>[0, 1]</span>（保留 3 位小数）：<br><span class='g3d-mono'>[center_x, center_y, width, height]</span>"]
+    ]
+  },
+  {
+    title: "当前步骤技术细节 · ③ 视觉提示增强与候选分流",
+    badge: "红框高亮 + 背景高斯模糊 σ=10",
+    badgeCls: "chip c-teal",
+    cards: [
+      ["视觉提示技巧", "把 <span class='m'><i>P</i><sup>main</sup></span>（面积 Top-10）用红框圈出，并对背景施加 <b>Gaussian blur (σ = 10.0)</b>，引导 MLLM 聚焦局部外观。"],
+      ["分流降本策略", "<span class='m'><i>P</i><sup>main</sup></span> 生成细粒度描述 <span class='m'><i>d</i><sub><i>i</i></sub> = <i>f</i><sub>desc</sub>(<i>I</i>, <i>b</i><sub><i>i</i></sub>)</span>；<span class='m'><i>P</i><sup>other</sup></span> 只保留类别与坐标，大幅减少 token 开销。"],
+      ["误差与自一致性", "论文指出 <span class='m'><i>d</i><sub><i>i</i></sub></span> 的幻觉是主要瓶颈；附录验证每例采样 <b>5 次</b>再由 LLM 聚合，可把 RefCOCO-val 从 67.1% 提到 68.5%。"]
+    ]
+  },
+  {
+    title: "当前步骤技术细节 · ④ LLM 四步思维链（CoT）选定",
+    badge: "DeepSeek-V3（平均 3.4 步推理）",
+    badgeCls: "chip c-purple",
+    cards: [
+      ["Step 1–2 语义拆解", "明确目标为“壁炉旁的白色/浅色椅子”；核对 <span class='m'><i>d</i><sub>2</sub></span> 描述为“浅色织物椅子，邻近小边桌”，与其余候选区分。"],
+      ["Step 3–4 空间校验", "确认壁炉为 <span class='m'><i>b</i><sub>1</sub></span>，并比对坐标：<span class='m'><i>b</i><sub>2</sub></span> 中心 <span class='g3d-mono'>(0.192, 0.418)</span> 位于壁炉左侧且布局一致。"],
+      ["独热输出约束", "输出判定 <span class='m'><i>r</i><sub><i>i</i></sub> ∈ {0, 1}</span>：REC 任务约束为唯一独热（<span class='m'><i>r</i><sub>2</sub> = 1</span>），拒绝率在 RefCOCO+ 仅 0.73%–1.69%。"]
+    ]
+  }
+];
+
+var stepIdx = 0;
+function applyStep(idx) {
+  stepIdx = idx;
+  boxGlobal.visible = (idx === 0);
+  bChair.helper ? null : null;
+  bChair.visible = (idx >= 1);
+  bChairFocus.visible = (idx === 2);
+  bChairOuter.visible = (idx === 3);
+  bFire.visible = (idx >= 1);
+  bCouch.visible = (idx === 1 || idx === 2);
+  bTable.visible = (idx === 1 || idx === 2);
+  bTiny.visible = (idx === 1);
+
+  ldrChair.visible = (idx === 1 || idx === 2);
+  ldrFire.visible  = (idx === 1 || idx === 2);
+  ldrTable.visible = (idx === 1 || idx === 2);
+  ldrTiny.visible  = (idx === 1);
+  ldrCouch.visible = (idx === 1 || idx === 2);
+  ldrRel.visible   = (idx === 3);
+  axisX.visible    = (idx === 3);
+  axisY.visible    = (idx === 3);
+
+  lGlobal.visible = (idx === 0);
+  lChair2.visible = (idx === 1);
+  lFire2.visible  = (idx === 1);
+  lTable2.visible = (idx === 1);
+  lTiny2.visible  = (idx === 1);
+  lCouch2.visible = (idx === 1);
+
+  lChair3.visible = (idx === 2);
+  lFire3.visible  = (idx === 2);
+  lTable3.visible = (idx === 2);
+  lCouch3.visible = (idx === 2);
+
+  lFinal4.visible = (idx === 3);
+  lRel4.visible   = (idx === 3);
+  lAxisX.visible  = (idx === 3);
+  lAxisY.visible  = (idx === 3);
+
+  document.querySelectorAll("#g3d-tabs .g3d-tab").forEach(function (t, i) { t.classList.toggle("active", i === idx); });
+  document.querySelectorAll("#g3d-steps .g3d-step").forEach(function (b, i) { b.classList.toggle("active", i === idx); });
+  document.getElementById("g3d-prog").textContent = (idx + 1) + " / 4";
+
+  var d = stepDetails[idx];
+  document.getElementById("g3d-dtitle").textContent = d.title;
+  var badge = document.getElementById("g3d-dbadge");
+  badge.className = d.badgeCls;
+  badge.textContent = d.badge;
+  var cont = document.getElementById("g3d-detail");
+  cont.innerHTML = "";
+  d.cards.forEach(function (c) {
+    var div = document.createElement("div");
+    div.className = "g3d-box";
+    var h = document.createElement("h4");
+    h.textContent = c[0];
+    var p = document.createElement("div");
+    p.innerHTML = c[1];
+    div.appendChild(h);
+    div.appendChild(p);
+    cont.appendChild(div);
+  });
+  draw();
+}
+
+var controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.3, 1.0, -0.3);
+controls.enablePan = false;
+controls.minPolarAngle = 0.4;
+controls.maxPolarAngle = Math.PI / 2.08;
+controls.minDistance = 5;
+controls.maxDistance = 19;
+
+function draw() {
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+function resize() {
+  var w = box.clientWidth;
+  var h = isExpanded() ? window.innerHeight - 160 : Math.min(410, Math.max(330, Math.round(w * 0.72)));
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  controls.enableZoom = isExpanded();
+  draw();
+}
+controls.addEventListener("change", draw);
+window.addEventListener("resize", resize);
+window.addEventListener("themechange", function () {
+  themed.forEach(function (it) {
+    it.m.color.set(cssVar(it.v));
+    it.m.needsUpdate = true;
+  });
+  draw();
+});
+document.querySelectorAll("#g3d-tabs .g3d-tab, #g3d-steps .g3d-step").forEach(function (el) {
+  el.onclick = function () { applyStep(Number(el.getAttribute("data-s"))); };
+});
+document.getElementById("g3d-prev").onclick = function () { applyStep((stepIdx + 3) % 4); };
+document.getElementById("g3d-next").onclick = function () { applyStep((stepIdx + 1) % 4); };
+resize();
+controls.update();
+applyStep(0);
+</script>
+</body>
+</html>

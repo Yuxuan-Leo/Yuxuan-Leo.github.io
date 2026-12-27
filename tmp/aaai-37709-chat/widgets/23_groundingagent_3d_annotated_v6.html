@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>groundingagent_3d_annotated_v6</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">GroundingAgent 3D 场景与术语实例对照图（自查补全版：图上直接标注所有学术词释义、具体例子与关键指标）</h2>
+<style>
+  .g6-wrap{display:grid;gap:10px}
+  .g6-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .g6-query{display:flex;flex-direction:column;gap:2px;font-size:12px;padding:5px 11px;border-radius:var(--radius);border:1px solid var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text);line-height:1.45}
+  .g6-query b{font-weight:500;font-size:13px}
+  .g6-query small{font-size:11px;opacity:.85}
+  .g6-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .g6-tab{padding:6px 11px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:13px;cursor:pointer}
+  .g6-tab.active{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text);font-weight:500}
+  .g6-grid{display:grid;grid-template-columns:clamp(250px,31%,350px) minmax(0,1fr);gap:14px;align-items:center}
+  @media(max-width:640px){.g6-grid{grid-template-columns:1fr}}
+  .g6-panel{display:grid;gap:10px;padding:12px}
+  .g6-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px}
+  .g6-input{padding:6px 8px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:11px;line-height:1.45;color:var(--text-secondary)}
+  .g6-input b{display:block;font-size:12px;font-weight:500;color:var(--text-primary)}
+  .g6-steps{display:grid;gap:7px}
+  .g6-step{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:12px;line-height:1.45;cursor:pointer;text-align:left;color:var(--text-secondary)}
+  .g6-step.active{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--text-primary)}
+  .g6-step b{display:block;font-size:13px;font-weight:500;margin-bottom:2px}
+  .g6-ex-mini{display:block;margin-top:3px;font-size:11px;color:var(--text-muted)}
+  .g6-step.active .g6-ex-mini{color:var(--c-teal-text)}
+  .g6-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+  #g6-scene{position:relative;width:100%;min-height:280px}
+  .g6-lbl{padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);font:400 11px/1.35 var(--font-sans);white-space:nowrap;text-align:center}
+  .g6-lbl.teal{border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+  .g6-lbl.purple{border-color:var(--c-purple-stroke);color:var(--c-purple-text)}
+  .g6-lbl.coral{border-color:var(--c-coral-stroke);color:var(--c-coral-text)}
+  .g6-lbl strong{font-weight:500;display:block}
+  .g6-detail-wrap{padding:12px 14px}
+  .g6-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:640px){.g6-cards{grid-template-columns:1fr}}
+  .g6-card{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:12px;line-height:1.5;color:var(--text-secondary);display:grid;gap:5px;align-content:start}
+  .g6-term{font-size:13px;font-weight:500;color:var(--text-primary)}
+  .g6-eg{padding:6px 8px;border-radius:6px;background:var(--surface-1);border-left:2px solid var(--c-teal);color:var(--text-primary);font-size:11.5px;line-height:1.45}
+  .g6-metrics{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:11.5px;line-height:1.45;color:var(--text-secondary)}
+  .g6-metrics span b{display:block;font-size:12px;font-weight:500;color:var(--text-primary)}
+  .g6-metrics i{font-style:normal;color:var(--c-teal-text);font-weight:500}
+  .m{font-family:Georgia,"Times New Roman",serif;font-style:normal}
+  .m i{font-style:italic}
+  .m sub,.m sup{font-size:0.76em;line-height:0}
+</style>
+
+<div class="g6-wrap" id="g6-wrap">
+  <div class="g6-head" id="g6-head">
+    <div class="g6-tabs" id="g6-tabs">
+      <button class="g6-tab active" data-s="0">1. 全局理解</button>
+      <button class="g6-tab" data-s="1">2. 词表与检测</button>
+      <button class="g6-tab" data-s="2">3. 视觉提示与分流</button>
+      <button class="g6-tab" data-s="3">4. CoT 推理锁定</button>
+    </div>
+    <div class="g6-query">
+      <b>Q = Query（查询）= 用户说的找东西的话</b>
+      <span>本例 Q：“壁炉旁的白色椅子”（即要在图中框出的目标）</span>
+      <small>对比：I = Image（输入的整张客厅照片）</small>
+    </div>
+  </div>
+
+  <div class="g6-grid">
+    <div class="card g6-panel" id="g6-panel">
+      <div class="g6-inputs">
+        <div class="g6-input"><b>I = Image</b>输入的整张客厅照片（含壁炉、白椅、边桌与沙发）</div>
+        <div class="g6-input"><b>Q = Query</b>“壁炉旁的白色椅子”——用户要找的那一个物体</div>
+      </div>
+      <div class="g6-steps" id="g6-steps">
+        <button class="g6-step active" data-s="0">
+          <b>① 全局描述与查询增强</b>
+          MLLM（会看图说话的模型）写 <span class="m"><i>T</i><sub>global</sub></span>（整图总括），再拼接 <span class="m"><i>Q</i></span>
+          <span class="g6-ex-mini">例：“温馨客厅里有砖砌壁炉、白椅子…”</span>
+        </button>
+        <button class="g6-step" data-s="1">
+          <b>② 词表推理与检测过滤</b>
+          LLM（纯文字推理模型）列词表 <span class="m"><i>C</i></span> → 检测出框并过滤
+          <span class="g6-ex-mini">例：框出壁炉/白椅，剔除 0.8% 小书本</span>
+        </button>
+        <button class="g6-step" data-s="2">
+          <b>③ 视觉提示与候选分流</b>
+          红框+模糊背景，仅给 <span class="m"><i>P</i><sup>main</sup></span>（Top-10 大框）写描述 <span class="m"><i>d</i><sub><i>i</i></sub></span>
+          <span class="g6-ex-mini">例：白椅写细节，边桌只留 [0.50, 0.27]</span>
+        </button>
+        <button class="g6-step" data-s="3">
+          <b>④ CoT（思维链）四步锁目标</b>
+          核对语义 + 归一化坐标，输出独热结果 <span class="m"><i>b</i><sub>pred</sub></span>
+          <span class="g6-ex-mini">例：(0.192, 0.418) 在壁炉左侧 → 选 2</span>
+        </button>
+      </div>
+      <div class="g6-foot">
+        <button id="g6-prev">上一步</button>
+        <span id="g6-prog">1 / 4</span>
+        <button id="g6-next" class="primary">下一步</button>
+      </div>
+    </div>
+    <div id="g6-scene" role="img" aria-label="可拖动旋转的三维客厅场景，附完整学术词解释、物体名称与坐标对照"></div>
+  </div>
+
+  <div class="card g6-detail-wrap" id="g6-detail">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span id="g6-dtitle" style="font-size:14px;font-weight:500">第 ① 步术语拆解 · 先让模型“看懂全图有什么”</span>
+      <span id="g6-dbadge" class="chip c-purple">MLLM：Llama-3.2-11B-Vision</span>
+    </div>
+    <div class="g6-cards" id="g6-cards"></div>
+  </div>
+
+  <div class="g6-metrics" id="g6-metrics">
+    <span><b>Recall（候选召回率）= 93.8%</b>找框时 9 成以上目标都进池（YOLO-World）</span>
+    <span><b>Top-1 Acc (IoU&gt;0.5) = 65.1%</b>框对超过一半算答对；8 个子集平均正确率</span>
+    <span><b>Oracle 上限诊断 = 90.6%</b>把描述 <span class="m"><i>d</i><sub><i>i</i></sub></span> 换成无噪查询 → 证明瓶颈在 MLLM 描述质量</span>
+    <span><b>Rejection（拒答率）= 0.73%–1.69%</b>LLM 认为全部候选都不对、放弃选框的比例（RefCOCO+）</span>
+  </div>
+
+  <p class="muted" id="g6-legend" style="margin:0"><span class="chip c-purple">全局 / 空间推理</span> <span class="chip c-teal">主候选 <span class="m"><i>P</i><sup>main</sup></span> / 选中目标</span> <span class="chip c-coral">红框聚焦 / 过滤小框</span> <span class="chip c-gray">其余候选 <span class="m"><i>P</i><sup>other</sup></span></span>　拖动 3D 场景可旋转</p>
+</div>
+
+<script>
+var box = document.getElementById("g6-scene");
+var headEl = document.getElementById("g6-head");
+var detailEl = document.getElementById("g6-detail");
+var metricsEl = document.getElementById("g6-metrics");
+var legendEl = document.getElementById("g6-legend");
+
+var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.style.display = "block";
+box.appendChild(renderer.domElement);
+
+var labelRenderer = new THREE.CSS2DRenderer();
+labelRenderer.domElement.style.position = "absolute";
+labelRenderer.domElement.style.inset = "0";
+labelRenderer.domElement.style.pointerEvents = "none";
+box.appendChild(labelRenderer.domElement);
+
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+camera.position.set(6.2, 4.3, 7.6);
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+var sun = new THREE.DirectionalLight(0xffffff, 1.75);
+sun.position.set(5, 8, 6);
+scene.add(sun);
+
+var themed = [];
+function matStd(varName, rough) {
+  var m = new THREE.MeshStandardMaterial({ color: cssVar(varName), roughness: rough || 0.8, metalness: 0 });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+function matLine(varName, op) {
+  var m = new THREE.LineBasicMaterial({ color: cssVar(varName), transparent: op < 1, opacity: op });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+
+var floorMat = matStd("--surface-1", 0.92);
+var wallMat = matStd("--surface-0", 0.96);
+var stoneMat = matStd("--surface-2", 0.88);
+var whiteMat = matStd("--surface-0", 0.98);
+var grayMat = matStd("--c-gray", 0.92);
+var darkMat = matStd("--text-secondary", 0.82);
+var flameMat = matStd("--c-amber", 0.65);
+
+var linePurple = matLine("--c-purple", 0.92);
+var lineTeal = matLine("--c-teal", 0.98);
+var lineCoral = matLine("--c-coral", 0.95);
+var lineGray = matLine("--c-gray", 0.5);
+
+function blk(parent, w, h, d, x, y, z, m, round) {
+  var r = Math.min(0.06, Math.min(w, h, d) / 4);
+  var geo = round ? new THREE.RoundedBoxGeometry(w, h, d, 4, r) : new THREE.BoxGeometry(w, h, d);
+  var mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+blk(scene, 8.8, 0.16, 6.4, 0, -0.08, 0, floorMat, false);
+blk(scene, 8.8, 3.9, 0.14, 0, 1.95, -3.2, wallMat, false);
+blk(scene, 0.14, 3.9, 6.4, -4.4, 1.95, 0, wallMat, false);
+blk(scene, 8.8, 0.12, 0.12, 0, 0.06, -3.08, stoneMat, false);
+blk(scene, 0.12, 0.12, 6.4, -4.28, 0.06, 0, stoneMat, false);
+blk(scene, 4.4, 0.03, 3.1, -0.35, 0.02, -0.5, stoneMat, true);
+
+var fireplace = new THREE.Group();
+blk(fireplace, 2.2, 2.25, 0.46, 0, 1.125, 0, stoneMat, true);
+blk(fireplace, 1.2, 1.15, 0.12, 0, 0.72, 0.26, darkMat, true);
+blk(fireplace, 2.45, 0.18, 0.68, 0, 2.28, 0.06, stoneMat, true);
+blk(fireplace, 2.35, 0.12, 0.84, 0, 0.06, 0.16, stoneMat, true);
+var flameGeo = new THREE.ConeGeometry(0.16, 0.52, 18);
+[-0.26, 0, 0.26].forEach(function (fx, i) {
+  var fl = new THREE.Mesh(flameGeo, flameMat);
+  fl.position.set(fx, 0.42 + (i === 1 ? 0.11 : 0), 0.35);
+  fireplace.add(fl);
+});
+fireplace.position.set(1.85, 0, -2.75);
+scene.add(fireplace);
+
+var legGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.7, 10);
+var whiteChair = new THREE.Group();
+blk(whiteChair, 1.25, 0.24, 1.05, 0, 0.78, 0, whiteMat, true);
+var wcBack = blk(whiteChair, 1.25, 1.24, 0.22, 0, 1.45, -0.44, whiteMat, true);
+wcBack.rotation.x = -0.08;
+blk(whiteChair, 0.16, 0.22, 0.9, -0.66, 1.06, 0, whiteMat, true);
+blk(whiteChair, 0.16, 0.22, 0.9, 0.66, 1.06, 0, whiteMat, true);
+[[-0.44,-0.32],[0.44,-0.32],[-0.44,0.32],[0.44,0.32]].forEach(function (p) {
+  var leg = new THREE.Mesh(legGeo, darkMat);
+  leg.position.set(p[0], 0.37, p[1]);
+  whiteChair.add(leg);
+});
+whiteChair.position.set(-0.35, 0, -1.05);
+whiteChair.rotation.y = -0.08;
+scene.add(whiteChair);
+
+var grayCouch = new THREE.Group();
+blk(grayCouch, 2.15, 0.36, 1.05, 0, 0.48, 0, grayMat, true);
+blk(grayCouch, 2.15, 0.95, 0.26, 0, 0.92, -0.4, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, -0.96, 0.75, 0, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, 0.96, 0.75, 0, grayMat, true);
+grayCouch.position.set(-2.55, 0, 1.45);
+grayCouch.rotation.y = 0.62;
+scene.add(grayCouch);
+
+var sideTable = new THREE.Group();
+blk(sideTable, 0.78, 0.08, 0.78, 0, 0.76, 0, stoneMat, true);
+[[-0.27,-0.27],[0.27,-0.27],[-0.27,0.27],[0.27,0.27]].forEach(function (p) {
+  var leg = new THREE.Mesh(legGeo, darkMat);
+  leg.position.set(p[0], 0.36, p[1]);
+  sideTable.add(leg);
+});
+sideTable.position.set(-2.05, 0, -1.35);
+scene.add(sideTable);
+
+var tinyBook = new THREE.Group();
+blk(tinyBook, 0.32, 0.09, 0.24, 0, 0.045, 0, darkMat, true);
+tinyBook.position.set(-2.02, 0.80, -1.32);
+scene.add(tinyBook);
+
+scene.updateMatrixWorld(true);
+function makeBox(obj, lineMat, pad) {
+  var b = new THREE.Box3().setFromObject(obj);
+  b.expandByScalar(pad);
+  var h = new THREE.Box3Helper(b, lineMat.color);
+  h.material = lineMat;
+  h.visible = false;
+  scene.add(h);
+  return h;
+}
+var boxGlobal = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-4.3, 0, -3.1), new THREE.Vector3(4.3, 3.55, 3.1)), linePurple.color);
+boxGlobal.material = linePurple;
+scene.add(boxGlobal);
+
+var bChair = makeBox(whiteChair, lineTeal, 0.14);
+var bChairFocus = makeBox(whiteChair, lineCoral, 0.22);
+var bChairOuter = makeBox(whiteChair, lineTeal, 0.23);
+var bFire = makeBox(fireplace, lineTeal, 0.14);
+var bCouch = makeBox(grayCouch, lineGray, 0.12);
+var bTable = makeBox(sideTable, lineGray, 0.12);
+var bTiny = makeBox(tinyBook, lineCoral, 0.08);
+
+function makeLine(p1, p2, mat) {
+  var g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+  var l = new THREE.Line(g, mat);
+  l.visible = false;
+  scene.add(l);
+  return l;
+}
+
+var pChairLbl = new THREE.Vector3(-0.2, 3.15, -1.05);
+var pFireLbl  = new THREE.Vector3(2.45, 2.75, -2.0);
+var pTableLbl = new THREE.Vector3(-3.35, 1.4, -0.85);
+var pTinyLbl  = new THREE.Vector3(-3.0, 2.75, -1.75);
+var pCouchLbl = new THREE.Vector3(-1.45, 0.25, 2.75);
+var pFinalLbl = new THREE.Vector3(0.4, 3.15, -1.35);
+var pRelLbl   = new THREE.Vector3(0.9, 1.45, -1.9);
+
+var ldrChair = makeLine(pChairLbl, new THREE.Vector3(-0.35, 2.05, -1.05), lineTeal);
+var ldrChairC= makeLine(pChairLbl, new THREE.Vector3(-0.35, 2.05, -1.05), lineCoral);
+var ldrFire  = makeLine(pFireLbl,  new THREE.Vector3(1.85, 2.35, -2.65), lineTeal);
+var ldrTable = makeLine(pTableLbl, new THREE.Vector3(-2.05, 0.85, -1.35), lineGray);
+var ldrTiny  = makeLine(pTinyLbl,  new THREE.Vector3(-2.02, 0.95, -1.32), lineCoral);
+var ldrCouch = makeLine(pCouchLbl, new THREE.Vector3(-2.55, 0.55, 1.45), lineGray);
+var ldrRel   = makeLine(new THREE.Vector3(0.35, 1.1, -1.15), new THREE.Vector3(1.75, 1.25, -2.45), linePurple);
+
+var axisX = makeLine(new THREE.Vector3(-4.0, 0.14, 2.9), new THREE.Vector3(-2.1, 0.14, 2.9), linePurple);
+var axisY = makeLine(new THREE.Vector3(-4.0, 0.14, 2.9), new THREE.Vector3(-4.0, 1.85, 2.9), linePurple);
+
+function makeLbl(html, pos, cls) {
+  var el = document.createElement("div");
+  el.className = "g6-lbl" + (cls ? " " + cls : "");
+  el.innerHTML = html;
+  var obj = new THREE.CSS2DObject(el);
+  obj.position.copy(pos);
+  obj.visible = false;
+  scene.add(obj);
+  return obj;
+}
+
+var lGlobal = makeLbl("<strong><span class='m'><i>T</i><sub>global</sub></span> = 整图总括</strong>“温馨客厅，含砖砌壁炉、白椅、边桌与沙发”", new THREE.Vector3(-0.2, 3.65, -1.4), "purple");
+var lChair2 = makeLbl("<strong><span class='m'><i>b</i><sub>2</sub></span> = 候选框2 · 白椅（保留）</strong>[0.192, 0.418, 0.240, 0.360]", pChairLbl, "teal");
+var lFire2  = makeLbl("<strong><span class='m'><i>b</i><sub>1</sub></span> = 候选框1 · 壁炉（保留）</strong>[0.680, 0.540, 0.280, 0.420]", pFireLbl, "teal");
+var lTable2 = makeLbl("<strong><span class='m'><i>b</i><sub>3</sub></span> = 候选框3 · 边桌（保留）</strong>[0.500, 0.270, 0.280, 0.170]", pTableLbl, "");
+var lTiny2  = makeLbl("<strong>小区域过滤（&lt; 2.5%）</strong>例：小书本仅占 0.8%，剔除", pTinyLbl, "coral");
+var lCouch2 = makeLbl("<strong><span class='m'><i>b</i><sub>4</sub></span> = 候选框4 · 沙发（保留）</strong>[0.140, 0.220, 0.310, 0.240]", pCouchLbl, "");
+
+var lChair3 = makeLbl("<strong>红框聚焦 <span class='m'><i>b</i><sub>2</sub></span> ∈ <span class='m'><i>P</i><sup>main</sup></span></strong><span class='m'><i>d</i><sub>2</sub></span>（细节描述）：“浅色织物椅，旁有小边桌”", pChairLbl, "coral");
+var lFire3  = makeLbl("<strong><span class='m'><i>b</i><sub>1</sub></span> ∈ <span class='m'><i>P</i><sup>main</sup></span>（主要候选）</strong><span class='m'><i>d</i><sub>1</sub></span>：“传统风格的砖砌壁炉”", pFireLbl, "teal");
+var lTable3 = makeLbl("<strong><span class='m'><i>b</i><sub>3</sub></span> ∈ <span class='m'><i>P</i><sup>other</sup></span>（其余候选）</strong>不写描述，只留 [0.50, 0.27]", pTableLbl, "");
+var lCouch3 = makeLbl("<strong><span class='m'><i>b</i><sub>4</sub></span> ∈ <span class='m'><i>P</i><sup>other</sup></span>（其余候选）</strong>不写描述，只留 [0.14, 0.22]", pCouchLbl, "");
+
+var lFinal4 = makeLbl("<strong>最终预测 <span class='m'><i>b</i><sub>pred</sub> = <i>b</i><sub>2</sub></span></strong>独热向量 [0, 1, 0, 0]（<span class='m'><i>r</i><sub>2</sub> = 1</span>）", pFinalLbl, "teal");
+var lRel4   = makeLbl("<strong>CoT 空间核验</strong><span class='m'><i>b</i><sub>2</sub></span> (0.192, 0.418) 在壁炉 <span class='m'><i>b</i><sub>1</sub></span> 左侧", pRelLbl, "purple");
+var lAxisX  = makeLbl("<span class='m'><i>x</i></span> ∈ [0,1] 向右", new THREE.Vector3(-1.8, 0.22, 2.9), "purple");
+var lAxisY  = makeLbl("<span class='m'><i>y</i></span> ∈ [0,1] 向上", new THREE.Vector3(-4.0, 2.1, 2.9), "purple");
+
+var stepData = [
+  {
+    title: "第 ① 步术语拆解 · 先让模型“看懂全图有什么”",
+    badge: "MLLM：Llama-3.2-11B-Vision",
+    badgeCls: "chip c-purple",
+    cards: [
+      ["MLLM（多模态大模型）", "会“看图说话”的模型，把图像像素转成文字描述。", "<b>本例做法：</b>把客厅原图 <span class='m'><i>I</i></span> 喂给 Llama-3.2-11B-Vision，指令：<span class='m'>Describe the image in a few sentences.</span>"],
+      ["<span class='m'><i>T</i><sub>global</sub></span> / <span class='m'><i>C</i>(<i>I</i>)</span>（全局描述）", "不管问什么，先请 MLLM 通览整图写总括，告知图里有哪些物体。", "<b>本例输出：</b>“画面是一间温馨的客厅，里面有砖砌壁炉、白色扶手椅、小边桌和灰色沙发……”"],
+      ["<span class='m'><i>Q̃</i> = Concat(<i>Q</i>, <i>C</i>(<i>I</i>))</span>（查询增强）", "把“用户提问 <span class='m'><i>Q</i></span>”和“整图描述 <span class='m'><i>T</i><sub>global</sub></span>”拼接，避免模型脱离图片乱猜。", "<b>本例效果：</b>不拼全局描述容易乱猜“凳子/靠垫”；拼接后就能锁定“壁炉、白椅”等真实物体。"]
+    ]
+  },
+  {
+    title: "第 ② 步术语拆解 · 先把所有可能物体“找进候选池”",
+    badge: "DeepSeek-V3 + YOLO-World",
+    badgeCls: "chip c-teal",
+    cards: [
+      ["候选概念词表 <span class='m'><i>C</i></span>", "LLM 从增强文本 <span class='m'><i>Q̃</i></span> 提取出的名词清单（含目标与参照物）。", "<b>本例词表：</b><span class='m'><i>C</i> = {couch(沙发), table(桌子), fireplace(壁炉), chair(椅子)}</span>。"],
+      ["OVD 检测 + NMS 去重", "开放词汇检测器按词表画框，NMS 删掉高度重叠的重复框。", "<b>本例输出：</b>框出壁炉 <span class='m'><i>b</i><sub>1</sub></span>、白椅 <span class='m'><i>b</i><sub>2</sub></span>、边桌 <span class='m'><i>b</i><sub>3</sub></span> 等，归一化为 <span class='m'>[中心x, 中心y, 宽, 高]</span>。"],
+      ["小区域过滤（&lt; 2.5%）", "面积小于整图 2.5% 的碎小检测框直接丢弃，减少后续干扰。", "<b>本例操作：</b>如边桌上的小书本仅占整图 0.8%（见珊瑚色框），被直接剔除。"]
+    ]
+  },
+  {
+    title: "第 ③ 步术语拆解 · 分流降本 &amp; 给主角写“细节小传”",
+    badge: "红框视觉提示 + 背景高斯模糊 σ=10",
+    badgeCls: "chip c-coral",
+    cards: [
+      ["<span class='m'><i>P</i><sup>main</sup></span> vs <span class='m'><i>P</i><sup>other</sup></span>（候选分流）", "按面积降序排队：前 10 个主体叫 <span class='m'><i>P</i><sup>main</sup></span>，其余次要物体叫 <span class='m'><i>P</i><sup>other</sup></span>。", "<b>本例分流：</b>壁炉 <span class='m'><i>b</i><sub>1</sub></span>、白椅 <span class='m'><i>b</i><sub>2</sub></span> 进 <span class='m'><i>P</i><sup>main</sup></span>；边桌只留 <span class='m'>table[0.50, 0.27]</span> 省算力。"],
+      ["Visual Prompt（红框 + 模糊）", "把当前候选框用红线标出，框外背景施加高斯模糊（<span class='m'>σ=10</span>）防止看串。", "<b>本例操作：</b>描写 <span class='m'><i>b</i><sub>2</sub></span> 时只有白椅子清晰带红框，墙壁和沙发都变模糊。"],
+      ["区域描述 <span class='m'><i>d</i><sub><i>i</i></sub></span> &amp; 自一致性", "MLLM 为主候选写细节；连写 5 遍再合并可消除单次幻觉。", "<b>本例描述：</b><span class='m'><i>d</i><sub>2</sub></span> =“浅色织物椅子，旁有小边桌”。5 次采样可使 val 准确率升至 68.5%。"]
+    ]
+  },
+  {
+    title: "第 ④ 步术语拆解 · 看不见图的 LLM 如何靠文字与坐标“破案”",
+    badge: "DeepSeek-V3（平均 3.4 步 CoT 推理）",
+    badgeCls: "chip c-purple",
+    cards: [
+      ["CoT（思维链推理）", "强制 LLM 写出“第 1 步…第 2 步…”比对逻辑，而非直接猜编号。", "<b>本例 4 步：</b>① 找壁炉旁白椅 → ② <span class='m'><i>d</i><sub>2</sub></span> 是浅色椅且邻边桌 → ③ <span class='m'><i>b</i><sub>1</sub></span> 是壁炉 → ④ 核对坐标锁定 2。"],
+      ["归一化坐标空间校验", "以左下角为原点 <span class='m'>(0, 0)</span>，<span class='m'><i>x</i></span> 越大越靠右、<span class='m'><i>y</i></span> 越大越靠上。", "<b>本例比对：</b><span class='m'><i>b</i><sub>2</sub></span> 中心坐标 <span class='m'>(0.192, 0.418)</span>，对比壁炉 <span class='m'><i>b</i><sub>1</sub></span> 确认在壁炉左侧。"],
+      ["<span class='m'><i>r</i><sub><i>i</i></sub> ∈ {0,1}</span> 与独热输出 <span class='m'><i>b</i><sub>pred</sub></span>", "为每个候选判 1（选中）或 0（排除）；单目标任务强制唯一独热。", "<b>本例输出：</b>匹配向量 <span class='m'>[0, 1, 0, 0]</span>（仅 <span class='m'><i>r</i><sub>2</sub> = 1</span>），输出预测框 <span class='m'><i>b</i><sub>pred</sub> = <i>b</i><sub>2</sub></span>。"]
+    ]
+  }
+];
+
+var stepIdx = 0;
+function applyStep(idx) {
+  stepIdx = idx;
+  boxGlobal.visible = (idx === 0);
+  bChair.visible = (idx === 1 || idx === 3);
+  bChairFocus.visible = (idx === 2);
+  bChairOuter.visible = (idx === 3);
+  bFire.visible = (idx >= 1);
+  bCouch.visible = (idx === 1 || idx === 2);
+  bTable.visible = (idx === 1 || idx === 2);
+  bTiny.visible = (idx === 1);
+
+  ldrChair.visible  = (idx === 1);
+  ldrChairC.visible = (idx === 2);
+  ldrFire.visible   = (idx === 1 || idx === 2);
+  ldrTable.visible  = (idx === 1 || idx === 2);
+  ldrTiny.visible   = (idx === 1);
+  ldrCouch.visible  = (idx === 1 || idx === 2);
+  ldrRel.visible    = (idx === 3);
+  axisX.visible     = (idx === 3);
+  axisY.visible     = (idx === 3);
+
+  lGlobal.visible = (idx === 0);
+  lChair2.visible = (idx === 1);
+  lFire2.visible  = (idx === 1);
+  lTable2.visible = (idx === 1);
+  lTiny2.visible  = (idx === 1);
+  lCouch2.visible = (idx === 1);
+
+  lChair3.visible = (idx === 2);
+  lFire3.visible  = (idx === 2);
+  lTable3.visible = (idx === 2);
+  lCouch3.visible = (idx === 2);
+
+  lFinal4.visible = (idx === 3);
+  lRel4.visible   = (idx === 3);
+  lAxisX.visible  = (idx === 3);
+  lAxisY.visible  = (idx === 3);
+
+  document.querySelectorAll("#g6-tabs .g6-tab").forEach(function (t, i) { t.classList.toggle("active", i === idx); });
+  document.querySelectorAll("#g6-steps .g6-step").forEach(function (b, i) { b.classList.toggle("active", i === idx); });
+  document.getElementById("g6-prog").textContent = (idx + 1) + " / 4";
+
+  var d = stepData[idx];
+  document.getElementById("g6-dtitle").textContent = d.title;
+  var badge = document.getElementById("g6-dbadge");
+  badge.className = d.badgeCls;
+  badge.textContent = d.badge;
+  var cont = document.getElementById("g6-cards");
+  cont.innerHTML = "";
+  d.cards.forEach(function (c) {
+    var card = document.createElement("div");
+    card.className = "g6-card";
+    var term = document.createElement("div");
+    term.className = "g6-term";
+    term.innerHTML = c[0];
+    var plain = document.createElement("div");
+    plain.innerHTML = c[1];
+    var eg = document.createElement("div");
+    eg.className = "g6-eg";
+    eg.innerHTML = c[2];
+    card.appendChild(term);
+    card.appendChild(plain);
+    card.appendChild(eg);
+    cont.appendChild(card);
+  });
+  resize();
+}
+
+var controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.25, 1.05, -0.25);
+controls.enablePan = false;
+controls.minPolarAngle = 0.4;
+controls.maxPolarAngle = Math.PI / 2.08;
+controls.minDistance = 4.5;
+controls.maxDistance = 17;
+
+function draw() {
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+function resize() {
+  var w = box.clientWidth;
+  var h;
+  if (isExpanded()) {
+    var used = headEl.offsetHeight + detailEl.offsetHeight + metricsEl.offsetHeight + legendEl.offsetHeight + 52;
+    h = Math.max(250, window.innerHeight - used);
+  } else {
+    h = Math.min(390, Math.max(290, Math.round(w * 0.66)));
+  }
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  controls.enableZoom = isExpanded();
+  draw();
+}
+controls.addEventListener("change", draw);
+window.addEventListener("resize", resize);
+window.addEventListener("themechange", function () {
+  themed.forEach(function (it) {
+    it.m.color.set(cssVar(it.v));
+    it.m.needsUpdate = true;
+  });
+  draw();
+});
+document.querySelectorAll("#g6-tabs .g6-tab, #g6-steps .g6-step").forEach(function (el) {
+  el.onclick = function () { applyStep(Number(el.getAttribute("data-s"))); };
+});
+document.getElementById("g6-prev").onclick = function () { applyStep((stepIdx + 3) % 4); };
+document.getElementById("g6-next").onclick = function () { applyStep((stepIdx + 1) % 4); };
+controls.update();
+applyStep(0);
+</script>
+</body>
+</html>

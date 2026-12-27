@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_action_expert_internals</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 860M 小脑动作专家内部计算交互图：展示动作嵌入、时间编码旁路 AdaRMS 调制、带知识隔离的交叉注意力与自注意力，以及训练单步回归与推理十步 ODE 去噪的完整过程。</h2>
+<style>
+.ae-wrap{max-width:820px;display:grid;gap:10px}
+.ae-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.ae-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ae-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.ae-row input{flex:1;min-width:120px;cursor:pointer}
+.ae-hd{font-size:13.5px;font-weight:500}
+.ae-note{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.ae-mono{font-family:var(--font-mono);font-size:11.5px}
+.ae-two{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:stretch}
+.ae-card{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;display:grid;gap:5px;align-content:start}
+.ae-card.c-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.ae-card.c-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+.ae-card.c-purple{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+.ae-card.c-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.ae-eq{text-align:center;margin:2px 0}
+.ae-eq math{font-size:13.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.ae-vec{font-weight:500;font-style:normal}
+.ae-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.ae-svg-b{font-family:var(--font-sans);fill:var(--text-primary);font-size:12px;font-weight:500}
+.ae-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:660px){.ae-two{grid-template-columns:1fr}}
+</style>
+
+<div class="ae-wrap">
+  <div class="ae-box">
+    <div class="ae-row">
+      <strong class="ae-hd" style="margin-right:auto">860M 小脑动作专家：内部怎么一步步算出来？</strong>
+      <button id="aeModeTrain" class="primary" type="button">第 5 步训练（1 次算误差）</button>
+      <button id="aeModeInfer" type="button">第 6 步推理（10 步去噪）</button>
+    </div>
+    <div id="aeTrainCtrl" class="ae-row">
+      <span style="font-size:12.5px">加噪进度 <math><mi>η</mi></math>（<math><mn>0</mn></math>=纯噪，<math><mn>1</mn></math>=真值）：</span>
+      <input id="aeEta" type="range" min="0" max="1" step="0.05" value="0.40" aria-label="流匹配时间进度 eta">
+      <strong class="ae-mono" id="aeEtaRead" style="min-width:68px;text-align:right">η = 0.40</strong>
+    </div>
+    <div id="aeInferCtrl" class="ae-row" style="display:none">
+      <span style="font-size:12.5px">ODE 去噪积分步数（<math><mn>0</mn><mo>→</mo><mn>10</mn></math> 步）：</span>
+      <input id="aeStep" type="range" min="0" max="10" step="1" value="4" aria-label="推理去噪步数">
+      <span class="ae-mono" id="aeStepRead" style="min-width:68px;text-align:right">第 4 / 10 步</span>
+      <button id="aePlay" class="primary" type="button">暂停</button>
+      <button id="aeNext" type="button">+1 步</button>
+    </div>
+  </div>
+
+  <!-- 860M 小脑内部单层完整架构与数据流 -->
+  <div class="ae-box" style="padding:10px">
+    <svg width="100%" viewBox="0 0 800 320" role="img">
+      <title>860M 小脑动作专家内部计算流程图</title>
+      <desc>展示带噪动作块嵌入和 RoPE 位置编码、时间步正弦编码与 MLP 生成 AdaRMS 旋钮、动作 Token 与大脑只读 KV 缓存及自身之间的注意力计算，以及最终线性投影输出速度场。</desc>
+
+      <!-- 1. 左侧：4B 大脑只读 KV 缓存来源 -->
+      <rect x="10" y="16" width="166" height="196" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text class="ae-svg-b" x="93" y="37" text-anchor="middle" style="fill:var(--c-teal-text)">来自 4B 大脑的记忆</text>
+      <text class="ae-svg-t" x="93" y="54" text-anchor="middle">各层只读 KV 缓存</text>
+      <rect x="22" y="64" width="142" height="58" rx="6" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text class="ae-svg-t" x="93" y="81" text-anchor="middle">图像 <tspan class="ae-svg-m">X</tspan> + 关节 <tspan class="ae-svg-m">q</tspan><tspan class="ae-svg-m" font-size="8" dy="2">t</tspan></text>
+      <text class="ae-svg-t" x="93" y="97" text-anchor="middle">子任务 <tspan class="ae-svg-m">ℓ</tspan><tspan dy="-3">^</tspan><tspan dy="3"> + 拨片 </tspan><tspan class="ae-svg-m">I</tspan><tspan class="ae-svg-m" font-size="8" dy="2">t</tspan><tspan dy="-2">=1</tspan></text>
+      <text class="ae-svg-t" x="93" y="113" text-anchor="middle">→ <tspan class="ae-svg-m">K</tspan><tspan class="ae-svg-m" font-size="8" dy="2">b</tspan><tspan dy="-2">, </tspan><tspan class="ae-svg-m">V</tspan><tspan class="ae-svg-m" font-size="8" dy="2">b</tspan></text>
+
+      <!-- 屏蔽 FAST token -->
+      <rect x="22" y="130" width="142" height="30" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="3 2"/>
+      <text class="ae-svg-t" x="93" y="149" text-anchor="middle">✕ 掩码屏蔽 FAST <tspan class="ae-svg-m">a</tspan><tspan font-size="8" dy="-3">ℓ</tspan></text>
+
+      <!-- Stop-Grad 标志 -->
+      <rect x="22" y="168" width="142" height="32" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="ae-svg-t" x="93" y="188" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500">sg(·) 红叉阻断反传</text>
+
+      <!-- 2. 顶部旁路：时间步 -> AdaRMS -->
+      <rect x="210" y="16" width="580" height="72" rx="10" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.5"/>
+      <text class="ae-svg-b" x="224" y="36" style="fill:var(--c-purple-text)">旁路旋钮（时间步不进 Token 序列，而是拧动每一层 AdaRMS）</text>
+
+      <rect x="224" y="46" width="96" height="32" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text id="aeTimeInTxt" class="ae-svg-t" x="272" y="66" text-anchor="middle">η = 0.40</text>
+      <line x1="322" y1="62" x2="342" y2="62" stroke="var(--c-purple)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+      <rect x="346" y="46" width="136" height="32" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text class="ae-svg-t" x="414" y="66" text-anchor="middle">正弦/余弦周期编码</text>
+      <line x1="484" y1="62" x2="504" y2="62" stroke="var(--c-purple)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+      <rect x="508" y="46" width="128" height="32" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text class="ae-svg-t" x="572" y="66" text-anchor="middle">Time MLP + SiLU</text>
+      <line x1="638" y1="62" x2="658" y2="62" stroke="var(--c-purple)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+      <rect x="662" y="46" width="116" height="32" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text class="ae-svg-t" x="720" y="66" text-anchor="middle" style="fill:var(--c-purple-text);font-weight:500">旋钮 (γ, β, g)</text>
+
+      <!-- 3. 中部主线：带噪动作输入 -> 线性投影 -> 专家 Transformer 块 -> 输出速度场 -->
+      <rect x="210" y="106" width="580" height="202" rx="10" fill="var(--surface-2)" stroke="var(--c-coral-stroke)" stroke-width="1.8"/>
+      <text class="ae-svg-b" x="224" y="128" style="fill:var(--c-coral-text)">860M 小脑主线（共 50 个动作 Token 并行计算，加 RoPE 区分第 1～50 步）</text>
+
+      <!-- 3.1 输入动作块 -->
+      <rect x="224" y="142" width="112" height="96" rx="7" fill="var(--surface-1)" stroke="var(--border-strong)"/>
+      <text class="ae-svg-b" x="280" y="162" text-anchor="middle">① 带噪动作块</text>
+      <text class="ae-svg-t" x="280" y="180" text-anchor="middle"><tspan class="ae-svg-m">a</tspan><tspan class="ae-svg-m" font-size="8" dy="-4">η,ω</tspan><tspan dy="4"> ∈ ℝ</tspan><tspan font-size="8" dy="-4">50×14</tspan></text>
+      <text id="aeInSample" class="ae-svg-t" x="280" y="201" text-anchor="middle" style="fill:var(--c-blue-text)">[+0.122, −0.318]</text>
+      <text class="ae-svg-t" x="280" y="222" text-anchor="middle">经 action_in_proj</text>
+
+      <line x1="338" y1="190" x2="358" y2="190" stroke="var(--c-coral)" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- 3.2 Transformer 层（AdaRMS + 混合注意力 + FFN） -->
+      <rect x="362" y="140" width="276" height="154" rx="8" fill="var(--surface-1)" stroke="var(--c-coral-stroke)"/>
+      <text class="ae-svg-b" x="500" y="159" text-anchor="middle">② 专家 Transformer 层（重复 L 层）</text>
+
+      <!-- AdaRMS 注入 -->
+      <path d="M720 78 L720 96 L435 96 L435 168" fill="none" stroke="var(--c-purple)" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+      <rect x="374" y="170" width="114" height="38" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text class="ae-svg-t" x="431" y="186" text-anchor="middle" style="fill:var(--c-purple-text)">AdaRMSNorm</text>
+      <text class="ae-svg-t" x="431" y="201" text-anchor="middle">(1+γ)x̂ + β</text>
+
+      <!-- Attention 拼盘 -->
+      <path d="M176 93 L194 93 L194 254 L372 254" fill="none" stroke="var(--c-teal)" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle id="aeKvDot" cx="260" cy="254" r="4" fill="var(--c-teal)"/>
+
+      <rect x="374" y="218" width="252" height="66" rx="6" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/>
+      <text class="ae-svg-t" x="500" y="236" text-anchor="middle" style="fill:var(--c-blue-text);font-weight:500">混合注意力（Query = 动作 Token Q_a）</text>
+      <text class="ae-svg-t" x="500" y="254" text-anchor="middle">• 交叉看大脑：<tspan class="ae-svg-m">Q</tspan><tspan class="ae-svg-m" font-size="8" dy="2">a</tspan><tspan dy="-2"> · sg(</tspan><tspan class="ae-svg-m">K</tspan><tspan class="ae-svg-m" font-size="8" dy="2">b</tspan><tspan dy="-2">) → 查画面、子任务、I</tspan><tspan class="ae-svg-m" font-size="8" dy="2">t</tspan></text>
+      <text class="ae-svg-t" x="500" y="272" text-anchor="middle">• 双向自注意：<tspan class="ae-svg-m">Q</tspan><tspan class="ae-svg-m" font-size="8" dy="2">a</tspan><tspan dy="-2"> · </tspan><tspan class="ae-svg-m">K</tspan><tspan class="ae-svg-m" font-size="8" dy="2">a</tspan><tspan dy="-2"> → 50 步轨迹前后协调对齐</tspan></text>
+
+      <!-- FFN 简标 -->
+      <rect x="498" y="170" width="128" height="38" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="ae-svg-t" x="562" y="186" text-anchor="middle">残差门控 × g</text>
+      <text class="ae-svg-t" x="562" y="201" text-anchor="middle">+ 专家 SwiGLU FFN</text>
+
+      <line x1="640" y1="215" x2="660" y2="215" stroke="var(--c-coral)" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- 3.3 输出速度场 -->
+      <rect x="664" y="142" width="114" height="150" rx="7" fill="var(--surface-1)" stroke="var(--c-coral-stroke)"/>
+      <text class="ae-svg-b" x="721" y="162" text-anchor="middle">③ 输出速度场</text>
+      <text class="ae-svg-t" x="721" y="182" text-anchor="middle">经 action_out_proj</text>
+      <text class="ae-svg-t" x="721" y="202" text-anchor="middle"><tspan class="ae-svg-m">f</tspan><tspan class="ae-svg-m" font-size="8" dy="2">θ</tspan><tspan dy="-2"> ∈ ℝ</tspan><tspan font-size="8" dy="-4">50×14</tspan></text>
+      <rect x="672" y="216" width="98" height="36" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text id="aeOutVal" class="ae-svg-t" x="721" y="238" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500">[+0.072, −0.340]</text>
+      <text id="aeOutUse" class="ae-svg-t" x="721" y="274" text-anchor="middle">算 MSE 误差</text>
+    </svg>
+  </div>
+
+  <!-- 底部左右联动：左看轨迹实时演算 / 去噪动画，右看具体步骤数字 -->
+  <div class="ae-two">
+    <section class="ae-box">
+      <div class="ae-row" style="justify-content:space-between">
+        <strong id="aeVisTitle" class="ae-hd">50 步动作块：当前加噪态 → 目标轨迹</strong>
+        <span id="aeVisBadge" class="ae-mono" style="color:var(--c-teal-text)">η = 0.40</span>
+      </div>
+      <svg width="100%" viewBox="0 0 400 164" role="img">
+        <title>50 步动作块去噪轨迹演示图</title>
+        <desc>展示 50 步未来动作的第 0 维关节随时间进度或 ODE 去噪步数从随机高斯噪声折线一步步收敛到平滑机械臂控制弧线。</desc>
+        <line x1="36" y1="82" x2="386" y2="82" stroke="var(--border)"/>
+        <line x1="36" y1="18" x2="36" y2="138" stroke="var(--border-strong)"/>
+        <text class="ae-svg-t" x="30" y="24" text-anchor="end">+</text>
+        <text class="ae-svg-t" x="30" y="86" text-anchor="end">0</text>
+        <text class="ae-svg-t" x="30" y="138" text-anchor="end">−</text>
+
+        <!-- 纯噪声参考 -->
+        <path id="aePathNoise" d="" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- 干净真值目标参考 -->
+        <path id="aePathClean" d="" fill="none" stroke="var(--c-teal)" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.75"/>
+        <!-- 当前动作块曲线 -->
+        <path id="aePathCur" d="" fill="none" stroke="var(--c-blue)" stroke-width="2.8"/>
+
+        <text class="ae-svg-t" x="36" y="155" text-anchor="start">第 1 步 (t+0)</text>
+        <text class="ae-svg-t" x="211" y="155" text-anchor="middle">未来 50 步动作块 (50 Hz · 1 秒)</text>
+        <text class="ae-svg-t" x="386" y="155" text-anchor="end">第 50 步 (t+49)</text>
+      </svg>
+      <div class="ae-row" style="justify-content:space-between;font-size:11.5px;color:var(--text-secondary)">
+        <span>灰虚线：纯噪声 <math><mi>ω</mi></math></span>
+        <span style="color:var(--c-teal-text)">绿虚线：真值目标 <math><mi class="ae-vec">a</mi></math></span>
+        <span style="color:var(--c-blue-text)">蓝实线：当前 <math><msup><mi class="ae-vec">a</mi><mi>cur</mi></msup></math></span>
+      </div>
+    </section>
+
+    <section class="ae-box">
+      <div id="aeMathTitle" class="ae-hd">第 5 步训练算式（仅跑 1 次前向）</div>
+      <div id="aeMathBody" style="display:grid;gap:6px"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mode="train",eta=0.40,infStep=4,playing=true,acc=0,last=0,raf=0;
+  function id(x){return document.getElementById(x);}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+  // 构造 50 步固定噪声与平滑真值曲线（仅第0维关节用于可视化）
+  var N=50,clean=new Array(N),noise=new Array(N);
+  var w0=0.150,w1=-0.450,a0=0.080,a1=-0.120;
+  for(var i=0;i<N;i++){
+    var u=i/(N-1);
+    clean[i]=0.08+0.42*Math.sin(u*Math.PI*0.9)-0.12*u;
+    // 可复现伪随机抖动
+    noise[i]=Math.sin(i*2.7+0.4)*0.38+Math.cos(i*4.3)*0.24;
+  }
+  noise[0]=w0;clean[0]=a0;
+
+  function makePath(arr){
+    var pts=[];
+    for(var i=0;i<N;i++){
+      var x=36+(i/(N-1))*350;
+      var y=82-clamp(arr[i],-0.65,0.65)*92;
+      pts.push((i===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1));
+    }
+    return pts.join(" ");
+  }
+  id("aePathNoise").setAttribute("d",makePath(noise));
+  id("aePathClean").setAttribute("d",makePath(clean));
+
+  function fmt(v){return (v>=0?"+":"−")+Math.abs(v).toFixed(3);}
+
+  function render(){
+    var ratio=(mode==="train")?eta:(infStep/10);
+    var cur=new Array(N);
+    for(var i=0;i<N;i++)cur[i]=ratio*clean[i]+(1-ratio)*noise[i];
+    id("aePathCur").setAttribute("d",makePath(cur));
+
+    var c0=ratio*a0+(1-ratio)*w0,c1=ratio*a1+(1-ratio)*w1;
+    var vt0=w0-a0,vt1=w1-a1;
+    // 小脑带有一点微小残差，演示训练与推理
+    var fp0=vt0+0.002*(1-ratio*0.5),fp1=vt1-0.010*(1-ratio*0.5);
+
+    id("aeInSample").textContent="["+fmt(c0)+", "+fmt(c1)+"]";
+    id("aeOutVal").textContent="["+fmt(fp0)+", "+fmt(fp1)+"]";
+
+    if(mode==="train"){
+      id("aeEta").value=eta;
+      id("aeEtaRead").textContent="η = "+eta.toFixed(2);
+      id("aeTimeInTxt").textContent="η = "+eta.toFixed(2);
+      id("aeOutUse").textContent="算 MSE 误差 ℒ_FM";
+      id("aeVisTitle").textContent="50 步动作块：线性混合加噪";
+      id("aeVisBadge").textContent="η = "+eta.toFixed(2);
+      id("aeMathTitle").textContent="第 5 步训练算式（单次前向 + 1 次 MSE）";
+
+      var mse2=((vt0-fp0)*(vt0-fp0)+(vt1-fp1)*(vt1-fp1))/2;
+      id("aeMathBody").innerHTML=
+        '<div class="ae-card c-purple"><div class="ae-note" style="color:var(--text-primary)"><strong>1. 线性加噪输入：</strong><math><msup><mi class="ae-vec">a</mi><mrow><mi>η</mi><mo>,</mo><mi>ω</mi></mrow></msup><mo>=</mo><mi>η</mi><mi class="ae-vec">a</mi><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo>)</mo><mi>ω</mi></math></div>' +
+        '<div class="ae-mono">关节0: '+eta.toFixed(2)+'×('+fmt(a0)+') + '+(1-eta).toFixed(2)+'×('+fmt(w0)+') = '+fmt(c0)+'</div></div>' +
+        '<div class="ae-card c-coral"><div class="ae-note" style="color:var(--text-primary)"><strong>2. 目标速度场：</strong><math><msub><mi class="ae-vec">v</mi><mi>target</mi></msub><mo>=</mo><mi>ω</mi><mo>−</mo><mi class="ae-vec">a</mi><mo>=</mo><mo>[</mo><mo>+</mo><mn>0.070</mn><mo>,</mo><mo>−</mo><mn>0.330</mn><mo>]</mo></math></div>' +
+        '<div class="ae-mono">小脑预测 f_θ = ['+fmt(fp0)+', '+fmt(fp1)+']</div></div>' +
+        '<div class="ae-card c-blue"><div class="ae-note" style="color:var(--text-primary)"><strong>3. 均方误差 Loss：</strong><math><msub><mi>ℒ</mi><mi>FM</mi></msub><mo>=</mo><mo>‖</mo><mo>(</mo><mi>ω</mi><mo>−</mo><mi class="ae-vec">a</mi><mo>)</mo><mo>−</mo><msub><mi>f</mi><mi>θ</mi></msub><msup><mo>‖</mo><mn>2</mn></msup></math></div>' +
+        '<div class="ae-mono">当前两维平均平方差 ≈ '+mse2.toFixed(6)+' → 只更新 860M 小脑</div></div>';
+    }else{
+      id("aeStep").value=infStep;
+      id("aeStepRead").textContent="第 "+infStep+" / 10 步";
+      id("aeTimeInTxt").textContent="η = "+ratio.toFixed(2);
+      id("aeOutUse").textContent="欧拉积分推一步";
+      id("aeVisTitle").textContent="第 6 步真机推理：10 步 ODE 去噪";
+      id("aeVisBadge").textContent="步 "+infStep+"/10";
+      id("aeMathTitle").textContent="第 6 步推理算式（复用缓存，跑 10 步 Euler）";
+
+      var nextR=Math.min(1,(infStep+1)/10);
+      var next0=c0-0.1*fp0;
+      id("aeMathBody").innerHTML=
+        '<div class="ae-card c-teal"><div class="ae-note" style="color:var(--text-primary)"><strong>1. 复用大脑 KV 缓存：</strong><math><msub><mi>I</mi><mi>t</mi></msub><mo>≡</mo><mn>1</mn></math> 锁死正优势，4B 大脑低频运行，小脑 50 Hz 复用记忆。</div></div>' +
+        '<div class="ae-card c-purple"><div class="ae-note" style="color:var(--text-primary)"><strong>2. 单步欧拉推进（步长 <math><mi>Δ</mi><mi>η</mi><mo>=</mo><mn>0.1</mn></math>）：</strong></div>' +
+        '<div class="ae-eq"><math><msup><mi class="ae-vec">a</mi><mrow><mo>(</mo><mi>s</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><msup><mi class="ae-vec">a</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></msup><mo>−</mo><mi>Δ</mi><mi>η</mi><mo>⋅</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><msup><mi class="ae-vec">a</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></msup><mo>,</mo><msub><mi>η</mi><mi>s</mi></msub><mo>,</mo><msub><mi class="ae-vec">h</mi><mi>t</mi></msub><mo>)</mo></math></div></div>' +
+        '<div class="ae-card c-blue"><div class="ae-mono">当前 a_0 = '+fmt(c0)+'，f_θ ≈ '+fmt(fp0)+'<br>推 1 步后 → '+fmt(c0)+' − 0.1×('+fmt(fp0)+') = '+(infStep<10?fmt(next0):"已收敛至 "+fmt(a0))+'</div></div>';
+    }
+  }
+
+  function setMode(m){
+    mode=m;
+    id("aeModeTrain").classList.toggle("primary",m==="train");
+    id("aeModeInfer").classList.toggle("primary",m==="infer");
+    id("aeTrainCtrl").style.display=(m==="train")?"flex":"none";
+    id("aeInferCtrl").style.display=(m==="infer")?"flex":"none";
+    render();
+  }
+  function setPlay(v){
+    playing=v;
+    id("aePlay").textContent=playing?"暂停":"播放";
+    id("aePlay").classList.toggle("primary",playing);
+  }
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(mode==="infer"&&playing){
+      acc+=dt;
+      if(acc>=450){
+        acc-=450;
+        infStep=(infStep+1)%11;
+        render();
+      }
+    }
+    var t=(now%1200)/1200;
+    id("aeKvDot").setAttribute("cx",(204+t*160).toFixed(1));
+    raf=requestAnimationFrame(loop);
+  }
+
+  id("aeModeTrain").onclick=function(){setMode("train");};
+  id("aeModeInfer").onclick=function(){setMode("infer");};
+  id("aeEta").addEventListener("input",function(){eta=parseFloat(id("aeEta").value);render();});
+  id("aeStep").addEventListener("input",function(){setPlay(false);infStep=parseInt(id("aeStep").value,10);render();});
+  id("aePlay").onclick=function(){setPlay(!playing);};
+  id("aeNext").onclick=function(){setPlay(false);infStep=(infStep+1)%11;render();};
+
+  setMode("train");
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setPlay(false);}
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

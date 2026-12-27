@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rl_mc_td_polished</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">MC、TD(0) 与 TD(λ) 的公式、路径及逐步表格精版动画</h2>
+<style>
+  .rl-card { --mode: var(--c-purple); --mode-fill: var(--c-purple-fill); --mode-stroke: var(--c-purple-stroke); --mode-text: var(--c-purple-text); }
+  .rl-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
+  .rl-title { margin: 0; font-size: 17px; font-weight: 500; color: var(--text-primary); }
+  .rl-desc { margin: 3px 0 0; font-size: 12px; color: var(--text-secondary); }
+  .rl-param { flex: none; font: 11px var(--font-mono); color: var(--text-muted); }
+  .rl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .rl-tab { min-width: 0; padding: 7px 5px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+  .rl-tab.active { border-color: var(--mode-stroke); background: var(--mode-fill); color: var(--mode-text); font-weight: 500; }
+  .rl-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .rl-controls button { padding: 5px 10px; font-size: 12px; }
+  .rl-step-badge { margin-inline-start: auto; padding: 4px 9px; border: 1px solid var(--mode-stroke); border-radius: 99px; background: var(--mode-fill); color: var(--mode-text); font: 11px var(--font-mono); }
+  .rl-lambda { display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .rl-lambda input { width: 92px; }
+  .rl-progress { display: flex; gap: 5px; margin-bottom: 12px; }
+  .rl-prog { flex: 1; min-width: 0; height: 5px; padding: 0; border: 0; border-radius: 99px; background: var(--border); cursor: pointer; }
+  .rl-prog.done { background: var(--mode); opacity: .35; }
+  .rl-prog.current { background: var(--mode); opacity: 1; }
+  .rl-scene { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+  .rl-scene-head { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px 0; font-size: 12px; }
+  .rl-scene-head strong { color: var(--mode-text); font-weight: 500; }
+  .rl-scene-head span { color: var(--text-muted); font-size: 11px; text-align: right; }
+  .rl-grid { display: grid; gap: 10px; margin-top: 10px; }
+  .rl-formula-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .rl-table-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  .rl-panel { min-width: 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .rl-panel-title { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--text-primary); font-size: 12px; font-weight: 500; }
+  .rl-panel-title:before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--mode); }
+  .rl-formula-eq { color: var(--mode-text); font: 500 13px/1.7 var(--font-mono); overflow-wrap: anywhere; }
+  .rl-formula-note { margin-top: 5px; color: var(--text-secondary); font: 11px/1.65 var(--font-mono); overflow-wrap: anywhere; }
+  .rl-calc-title { margin-bottom: 5px; color: var(--text-secondary); font-size: 11px; }
+  .rl-calc-lines { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-primary); font: 11px/1.65 var(--font-mono); }
+  .rl-result { margin-top: 7px; padding: 6px 8px; border-left: 3px solid var(--mode); border-radius: 4px; background: var(--mode-fill); color: var(--mode-text); font: 500 11px/1.55 var(--font-mono); overflow-wrap: anywhere; }
+  .rl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 11px var(--font-mono); }
+  .rl-table th { padding: 5px 3px; border-bottom: 1px solid var(--border-strong); color: var(--text-muted); font-size: 11px; font-weight: 500; text-align: center; }
+  .rl-table td { padding: 6px 3px; border-bottom: 1px solid var(--border); color: var(--text-primary); text-align: center; overflow-wrap: anywhere; }
+  .rl-table tr:last-child td { border-bottom: 0; }
+  .rl-table tr.row-active td { background: var(--mode-fill); color: var(--mode-text); }
+  .rl-table tr.row-active td:first-child { border-radius: 5px 0 0 5px; font-weight: 500; }
+  .rl-table tr.row-active td:last-child { border-radius: 0 5px 5px 0; font-weight: 500; }
+  .rl-aux-note { margin-top: 7px; color: var(--text-secondary); font: 11px/1.55 var(--font-mono); overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    .rl-formula-grid, .rl-table-grid { grid-template-columns: 1fr; }
+    .rl-head { align-items: start; }
+    .rl-param { display: none; }
+    .rl-step-badge { margin-inline-start: 0; }
+    .rl-scene-head span { display: none; }
+  }
+</style>
+
+<div id="rlRoot" class="card rl-card">
+  <div class="rl-head">
+    <div>
+      <h3 class="rl-title">同一轨迹，三种价值更新方式</h3>
+      <p id="rlModeDesc" class="rl-desc">先采样完整轨迹，再从终局倒推回报</p>
+    </div>
+    <span class="rl-param">γ = 0.9&nbsp;&nbsp;α = 0.5</span>
+  </div>
+
+  <div class="rl-tabs" role="group" aria-label="选择算法">
+    <button class="rl-tab active" data-mode="mc" aria-pressed="true">MC · 蒙特卡罗</button>
+    <button class="rl-tab" data-mode="td0" aria-pressed="false">TD(0) · 时间差分</button>
+    <button class="rl-tab" data-mode="tdl" aria-pressed="false">TD(λ) · 资格迹</button>
+  </div>
+
+  <div class="rl-controls">
+    <button id="rlPlay" class="primary">暂停</button>
+    <button id="rlPrev">上一步</button>
+    <button id="rlNext">下一步</button>
+    <button id="rlReset">重置</button>
+    <label id="rlLambdaWrap" class="rl-lambda">
+      <span>λ = <strong id="rlLambdaVal" style="font-family:var(--font-mono)">0.8</strong></span>
+      <input id="rlLambda" type="range" min="0" max="1" step="0.1" value="0.8" aria-label="调整 lambda"/>
+      <span id="rlDecay" style="font-family:var(--font-mono)">γλ=0.72</span>
+    </label>
+    <span id="rlStepBadge" class="rl-step-badge">0 / 6 · 起点</span>
+  </div>
+  <div id="rlProgress" class="rl-progress" aria-label="步骤进度"></div>
+
+  <div class="rl-scene">
+    <div class="rl-scene-head">
+      <strong id="rlSceneTitle">MC：先记账，终局后倒推</strong>
+      <span>圆点表示智能体 · 虚线表示待回算</span>
+    </div>
+    <svg id="rlSvg" style="width:100%;display:block" viewBox="0 0 640 178" role="img">
+      <title>三种算法的轨迹与价值更新动画</title>
+      <desc>智能体经过 S0、S1、S2 到达宝箱，MC 终局后倒推，TD(0) 每步更新，TD(λ) 按资格迹回传。</desc>
+
+      <line x1="85" y1="88" x2="565" y2="88" stroke="var(--border-strong)" stroke-width="2"/>
+      <text id="rlR0" x="165" y="50" font-size="11" text-anchor="middle" fill="var(--text-muted)">R1 = +2</text>
+      <text id="rlR1" x="325" y="50" font-size="11" text-anchor="middle" fill="var(--text-muted)">R2 = −6</text>
+      <text id="rlR2" x="485" y="50" font-size="11" text-anchor="middle" fill="var(--c-coral-text)" font-weight="500">R3 = +100</text>
+
+      <rect id="rlB0" x="33" y="58" width="104" height="60" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="85" y="79" font-size="13" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S0</text>
+      <text id="rlNV0" x="85" y="101" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V = 10.0</text>
+      <text id="rlNS0" x="85" y="130" font-size="11" text-anchor="middle" fill="var(--text-muted)"></text>
+
+      <rect id="rlB1" x="193" y="58" width="104" height="60" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="245" y="79" font-size="13" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S1</text>
+      <text id="rlNV1" x="245" y="101" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V = 20.0</text>
+      <text id="rlNS1" x="245" y="130" font-size="11" text-anchor="middle" fill="var(--text-muted)"></text>
+
+      <rect id="rlB2" x="353" y="58" width="104" height="60" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="405" y="79" font-size="13" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S2</text>
+      <text id="rlNV2" x="405" y="101" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V = 40.0</text>
+      <text id="rlNS2" x="405" y="130" font-size="11" text-anchor="middle" fill="var(--text-muted)"></text>
+
+      <rect x="513" y="58" width="104" height="60" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="565" y="79" font-size="13" font-weight="500" text-anchor="middle" fill="var(--text-primary)">宝箱</text>
+      <text x="565" y="101" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">终局 V = 0</text>
+      <text x="565" y="130" font-size="11" text-anchor="middle" fill="var(--text-muted)">R3 = +100</text>
+
+      <path id="rlArc" d="" fill="none" stroke="var(--mode)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)" opacity="0"/>
+      <text id="rlArcLabel" x="325" y="163" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">先走完整局，再倒推总回报 G_t</text>
+
+      <g id="rlAgent" transform="translate(85 0)">
+        <circle cx="0" cy="36" r="10" fill="var(--mode)" opacity=".18"/>
+        <circle cx="0" cy="36" r="5.5" fill="var(--mode)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="rl-grid rl-formula-grid">
+    <section class="rl-panel">
+      <div class="rl-panel-title">核心公式</div>
+      <div id="rlFormula"></div>
+    </section>
+    <section class="rl-panel">
+      <div class="rl-panel-title">本步代入过程</div>
+      <div id="rlCalcTitle" class="rl-calc-title"></div>
+      <div id="rlCalcLines" class="rl-calc-lines"></div>
+      <div id="rlResult" class="rl-result"></div>
+    </section>
+  </div>
+
+  <div class="rl-grid rl-table-grid">
+    <section class="rl-panel">
+      <div class="rl-panel-title">V 价值表 · 每步同步</div>
+      <table class="rl-table">
+        <thead><tr><th>状态</th><th>更新前</th><th>当前 V(s)</th><th>ΔV</th></tr></thead>
+        <tbody id="rlVTable"></tbody>
+      </table>
+    </section>
+    <section class="rl-panel">
+      <div id="rlAuxTitle" class="rl-panel-title">G 回报表</div>
+      <table class="rl-table">
+        <thead><tr><th>项目</th><th>当前值</th></tr></thead>
+        <tbody id="rlAuxTable"></tbody>
+      </table>
+      <div id="rlAuxNote" class="rl-aux-note"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("rlRoot");
+  var mode = "mc", idx = 0, lambda = 0.8;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduceMotion, rafId = 0, stepStart = 0, fromX = 85, toX = 85;
+  var STEP_MS = 2800, progressButtons = [];
+  var names = ["S0", "S1", "S2"];
+  var palettes = {
+    mc: { name: "purple", desc: "先采样完整轨迹，再从终局倒推回报", scene: "MC：先记账，终局后倒推" },
+    td0: { name: "teal", desc: "用下一状态的旧估值，当场更新当前状态", scene: "TD(0)：走一步，查表更新一步" },
+    tdl: { name: "coral", desc: "用资格迹记录历史，再把一步误差向前分配", scene: "TD(λ)：保留足迹，按 E(s) 回传" }
+  };
+
+  function mcSteps() {
+    return [
+      { badge: "起点", x: 85, V: [10,20,40], prevV: [10,20,40], updated: [], changed: [], waiting: [], arc: "", sceneLabel: "先走完整局，再倒推总回报 G_t", calcTitle: "准备出发", calc: ["先沿 S0 → S1 → S2 → 宝箱走完整局。","途中只记录奖励，V 表暂不更新。"], result: "账本 R = [ ]", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","未知"],["G1","未知"],["G2","未知"]], auxActive: "", auxNote: "终局后按 G2 → G1 → G0 填写" },
+      { badge: "前进 1", x: 245, V: [10,20,40], prevV: [10,20,40], updated: [], changed: [], waiting: [0], arc: "", sceneLabel: "S0 已记账 · 暂不更新 V 表", calcTitle: "第 1 步 · S0 → S1", calc: ["实际收到 R1 = +2","还未到终局，G0 无法确定。"], result: "只记账：R = [+2]，V 表不变", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","未知"],["G1","未知"],["G2","未知"]], auxActive: "", auxNote: "账本：R = [+2]" },
+      { badge: "前进 2", x: 405, V: [10,20,40], prevV: [10,20,40], updated: [], changed: [], waiting: [0,1], arc: "", sceneLabel: "继续记账 · 等待完整轨迹", calcTitle: "第 2 步 · S1 → S2", calc: ["实际收到 R2 = −6","G0、G1 仍无法确定。"], result: "账本：R = [+2, −6]，V 表不变", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","未知"],["G1","未知"],["G2","未知"]], auxActive: "", auxNote: "账本：R = [+2, −6]" },
+      { badge: "抵达终局", x: 565, V: [10,20,40], prevV: [10,20,40], updated: [], changed: [], waiting: [0,1,2], arc: "", sceneLabel: "账本收齐 · 开始从后往前倒推", calcTitle: "第 3 步 · S2 → 宝箱", calc: ["实际收到 R3 = +100，轨迹已经完整。","账本 R = [+2, −6, +100]"], result: "下一步依次计算 G2、G1、G0", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","待算"],["G1","待算"],["G2","待算"]], auxActive: "", auxNote: "已有全部奖励，可以倒推" },
+      { badge: "回算 S2", x: 405, V: [10,20,70], prevV: [10,20,40], updated: [2], changed: [2], waiting: [0,1], arc: "M 565 140 Q 485 153 405 140", sceneLabel: "G2 = 100.0 · 更新 V(S2)", calcTitle: "回算第 1 站 · S2", calc: ["G2 = R3 = 100.0","G2 − V(S2) = 100.0 − 40.0 = 60.0"], result: "V(S2) = 40.0 + 0.5 × 60.0 = 70.0", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","待算"],["G1","待算"],["G2","100.0"]], auxActive: "G2", auxNote: "G2 = R3 = 100.0" },
+      { badge: "回算 S1", x: 245, V: [10,52,70], prevV: [10,20,70], updated: [1,2], changed: [1], waiting: [0], arc: "M 405 140 Q 325 153 245 140", sceneLabel: "G1 = 84.0 · 更新 V(S1)", calcTitle: "回算第 2 站 · S1", calc: ["G1 = R2 + γG2 = −6 + 0.9 × 100 = 84.0","G1 − V(S1) = 84.0 − 20.0 = 64.0"], result: "V(S1) = 20.0 + 0.5 × 64.0 = 52.0", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","待算"],["G1","84.0"],["G2","100.0"]], auxActive: "G1", auxNote: "G1 = −6 + 0.9 × 100 = 84.0" },
+      { badge: "回算 S0", x: 85, V: [43.8,52,70], prevV: [10,52,70], updated: [0,1,2], changed: [0], waiting: [], arc: "M 245 140 Q 165 153 85 140", sceneLabel: "G0 = 77.6 · 本局更新完成", calcTitle: "回算第 3 站 · S0", calc: ["G0 = R1 + γG1 = 2 + 0.9 × 84 = 77.6","G0 − V(S0) = 77.6 − 10.0 = 67.6"], result: "V(S0) = 10.0 + 0.5 × 67.6 = 43.8", auxTitle: "G 回报表 · 真实总回报", aux: [["G0","77.6"],["G1","84.0"],["G2","100.0"]], auxActive: "G0", auxNote: "G0 = 2 + 0.9 × 84 = 77.6" }
+    ];
+  }
+
+  function td0Steps() {
+    return [
+      { badge: "起点", x: 85, V: [10,20,40], prevV: [10,20,40], updated: [], changed: [], arc: "", sceneLabel: "每走一步，立刻更新刚刚离开的状态", calcTitle: "准备出发", calc: ["不需要等待终局。","每次用 R + γV(s′) 构造 TD 目标。"], result: "初始 V = [10.0, 20.0, 40.0]", auxTitle: "本步 TD 计算表", aux: [["当前 s","—"],["下一状态 s′","—"],["奖励 R","—"],["TD 目标","—"],["误差 δ","—"]], auxActive: "", auxNote: "等待迈出第一步" },
+      { badge: "更新 S0", x: 245, V: [15,20,40], prevV: [10,20,40], updated: [0], changed: [0], arc: "M 245 140 Q 165 153 85 140", sceneLabel: "查 V(S1) = 20.0 · 当场更新 V(S0)", calcTitle: "第 1 步 · S0 → S1", calc: ["TD 目标 = 2 + 0.9 × 20.0 = 20.0","δ = 20.0 − 10.0 = +10.0"], result: "V(S0) = 10.0 + 0.5 × 10.0 = 15.0", auxTitle: "本步 TD 计算表", aux: [["当前 s","S0"],["下一状态 s′","S1"],["奖励 R","+2"],["TD 目标","20.0"],["误差 δ","+10.0"]], auxActive: "误差 δ", auxNote: "TD 目标 = R + γV(s′)" },
+      { badge: "更新 S1", x: 405, V: [15,25,40], prevV: [15,20,40], updated: [0,1], changed: [1], arc: "M 405 140 Q 325 153 245 140", sceneLabel: "查 V(S2) = 40.0 · 当场更新 V(S1)", calcTitle: "第 2 步 · S1 → S2", calc: ["TD 目标 = −6 + 0.9 × 40.0 = 30.0","δ = 30.0 − 20.0 = +10.0"], result: "V(S1) = 20.0 + 0.5 × 10.0 = 25.0", auxTitle: "本步 TD 计算表", aux: [["当前 s","S1"],["下一状态 s′","S2"],["奖励 R","−6"],["TD 目标","30.0"],["误差 δ","+10.0"]], auxActive: "误差 δ", auxNote: "TD 目标 = R + γV(s′)" },
+      { badge: "更新 S2", x: 565, V: [15,25,70], prevV: [15,25,40], updated: [0,1,2], changed: [2], arc: "M 565 140 Q 485 153 405 140", sceneLabel: "终局 V = 0 · 更新 V(S2) 后结束", calcTitle: "第 3 步 · S2 → 宝箱", calc: ["TD 目标 = 100 + 0.9 × 0 = 100.0","δ = 100.0 − 40.0 = +60.0"], result: "V(S2) = 40.0 + 0.5 × 60.0 = 70.0", auxTitle: "本步 TD 计算表", aux: [["当前 s","S2"],["下一状态 s′","宝箱"],["奖励 R","+100"],["TD 目标","100.0"],["误差 δ","+60.0"]], auxActive: "误差 δ", auxNote: "本局不再回算 S0、S1" }
+    ];
+  }
+
+  function tdlSteps() {
+    var d = 0.9 * lambda;
+    var e2 = [d,1,0], e3 = [d*d,d,1];
+    var dv = e3.map(function (e) { return 50 * e; });
+    return [
+      { badge: "起点", x: 85, V: [0,0,0], prevV: [0,0,0], E: [0,0,0], updated: [], changed: [], arc: "", sceneLabel: "足迹 E(s) 初始化为 0", calcTitle: "准备出发", calc: ["当前衰减因子 γλ = 0.9 × " + lambda.toFixed(1) + " = " + d.toFixed(2),"前两步奖励为 0，先观察足迹如何保留。"], result: "V = [0, 0, 0]，E = [0, 0, 0]", auxTitle: "E 资格迹表 · 足迹记忆", aux: [["E(S0)","0.00"],["E(S1)","0.00"],["E(S2)","0.00"],["误差 δ","0.0"]], auxActive: "", auxNote: "每步：E(s) ← γλE(s)，当前状态置 1" },
+      { badge: "踩下 S0", x: 245, V: [0,0,0], prevV: [0,0,0], E: [1,0,0], updated: [], changed: [], arc: "", sceneLabel: "S0 留下足迹 · δ = 0，V 不变", calcTitle: "第 1 步 · S0 → S1", calc: ["当前状态 S0 的资格迹置为 1。","δ = 0 + 0.9 × V(S1) − V(S0) = 0"], result: "V 表不变，E(S0) = 1.00", auxTitle: "E 资格迹表 · 足迹记忆", aux: [["E(S0)","1.00"],["E(S1)","0.00"],["E(S2)","0.00"],["误差 δ","0.0"]], auxActive: "E(S0)", auxNote: "留下足迹，但暂时没有奖励误差" },
+      { badge: "踩下 S1", x: 405, V: [0,0,0], prevV: [0,0,0], E: e2, updated: [], changed: [], arc: "", sceneLabel: "旧足迹变淡 · 新足迹置为 1", calcTitle: "第 2 步 · S1 → S2", calc: ["E(S0) = 1 × " + d.toFixed(2) + " = " + e2[0].toFixed(2), "当前状态 S1 置 1；本步 δ 仍为 0。"], result: "V 表不变，E = [" + e2[0].toFixed(2) + ", 1.00, 0.00]", auxTitle: "E 资格迹表 · 足迹记忆", aux: [["E(S0)",e2[0].toFixed(2)],["E(S1)","1.00"],["E(S2)","0.00"],["误差 δ","0.0"]], auxActive: "E(S1)", auxNote: "越早经过的状态，足迹越淡" },
+      { badge: "奖励回传", x: 565, V: dv, prevV: [0,0,0], E: e3, updated: [0,1,2], changed: [0,1,2], arc: "M 565 140 L 85 140", sceneLabel: "δ = +100 · 按 E(s) 同时回传", calcTitle: "第 3 步 · S2 → 宝箱", calc: ["E = [" + e3[0].toFixed(2) + ", " + e3[1].toFixed(2) + ", 1.00]", "δ = 100 + 0.9 × 0 − 0 = +100"], result: "ΔV：S0 +" + dv[0].toFixed(1) + " · S1 +" + dv[1].toFixed(1) + " · S2 +" + dv[2].toFixed(1), auxTitle: "E 资格迹表 · 足迹记忆", aux: [["E(S0)",e3[0].toFixed(2)],["E(S1)",e3[1].toFixed(2)],["E(S2)","1.00"],["误差 δ","+100.0"]], auxActive: "误差 δ", auxNote: "每个状态的 ΔV = 0.5 × 100 × E(s)" }
+    ];
+  }
+
+  function list() { return mode === "mc" ? mcSteps() : mode === "td0" ? td0Steps() : tdlSteps(); }
+  function has(arr, value) { return arr && arr.indexOf(value) >= 0; }
+
+  function formulaHtml() {
+    if (mode === "mc") return '<div class="rl-formula-eq">V(s) ← V(s) + α [ G<sub>t</sub> − V(s) ]</div><div class="rl-formula-note">G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub><br>终局：G<sub>T</sub> = 0</div>';
+    if (mode === "td0") return '<div class="rl-formula-eq">δ = R + γV(s′) − V(s)<br>V(s) ← V(s) + αδ</div><div class="rl-formula-note">TD 目标 = R + γV(s′)<br>用下一状态的旧估值进行自举</div>';
+    return '<div class="rl-formula-eq">δ = R + γV(s′) − V(s)<br>V(s) ← V(s) + αδE(s)</div><div class="rl-formula-note">E(s) ← γλE(s)，当前状态 E(s<sub>t</sub>) ← 1<br>所有有足迹的状态同时更新</div>';
+  }
+
+  function buildProgress() {
+    var wrap = document.getElementById("rlProgress");
+    wrap.innerHTML = "";
+    progressButtons = [];
+    list().forEach(function (st, i) {
+      var b = document.createElement("button");
+      b.className = "rl-prog";
+      b.type = "button";
+      b.title = st.calcTitle;
+      b.setAttribute("aria-label", "跳转到" + st.calcTitle);
+      b.onclick = function () { pauseNow(); idx = i; renderStep(); moveAgent(1); };
+      wrap.appendChild(b);
+      progressButtons.push(b);
+    });
+  }
+
+  function renderProgress() {
+    progressButtons.forEach(function (b, i) {
+      b.classList.toggle("done", i < idx);
+      b.classList.toggle("current", i === idx);
+    });
+  }
+
+  function renderStep() {
+    var steps = list();
+    if (idx >= steps.length) idx = steps.length - 1;
+    var st = steps[idx], prev = steps[Math.max(0, idx - 1)];
+    fromX = idx === 0 ? st.x : prev.x;
+    toX = st.x;
+
+    document.getElementById("rlStepBadge").textContent = idx + " / " + (steps.length - 1) + " · " + st.badge;
+    document.getElementById("rlFormula").innerHTML = formulaHtml();
+    document.getElementById("rlCalcTitle").textContent = st.calcTitle;
+    document.getElementById("rlCalcLines").textContent = st.calc.join("\n");
+    document.getElementById("rlResult").textContent = st.result;
+    document.getElementById("rlArcLabel").textContent = st.sceneLabel;
+    document.getElementById("rlArcLabel").setAttribute("fill", st.arc ? "var(--mode-text)" : "var(--text-secondary)");
+
+    var arc = document.getElementById("rlArc");
+    arc.setAttribute("d", st.arc);
+    arc.setAttribute("opacity", st.arc ? "1" : "0");
+
+    var vHtml = "";
+    for (var i = 0; i < 3; i++) {
+      document.getElementById("rlNV" + i).textContent = "V = " + st.V[i].toFixed(1);
+      var box = document.getElementById("rlB" + i);
+      var status = "";
+      box.setAttribute("fill", "var(--surface-2)");
+      box.setAttribute("stroke", "var(--border-strong)");
+      box.setAttribute("stroke-width", "1.5");
+      box.removeAttribute("stroke-dasharray");
+
+      if (mode === "tdl") {
+        status = "E = " + st.E[i].toFixed(2);
+        if (st.E[i] > 0 && !has(st.updated, i)) {
+          box.setAttribute("stroke", "var(--mode-stroke)");
+          box.setAttribute("stroke-dasharray", "4 3");
+        }
+      } else if (has(st.waiting, i)) {
+        status = "已记账";
+        box.setAttribute("stroke-dasharray", "4 3");
+      }
+
+      if (has(st.updated, i)) {
+        box.setAttribute("fill", "var(--mode-fill)");
+        box.setAttribute("stroke", "var(--mode-stroke)");
+        status = has(st.changed, i) ? "本步更新" : "已更新";
+      }
+      if (has(st.changed, i)) box.setAttribute("stroke-width", "2.5");
+      var statusEl = document.getElementById("rlNS" + i);
+      statusEl.textContent = status;
+      statusEl.setAttribute("fill", has(st.updated, i) ? "var(--mode-text)" : "var(--text-muted)");
+
+      var diff = st.V[i] - st.prevV[i];
+      var diffText = Math.abs(diff) < 0.005 ? "—" : (diff > 0 ? "+" : "") + diff.toFixed(1);
+      vHtml += '<tr class="' + (has(st.changed, i) ? "row-active" : "") + '"><td>' + names[i] + '</td><td>' + st.prevV[i].toFixed(1) + '</td><td>' + st.V[i].toFixed(1) + '</td><td>' + diffText + '</td></tr>';
+    }
+    document.getElementById("rlVTable").innerHTML = vHtml;
+
+    document.getElementById("rlAuxTitle").textContent = st.auxTitle;
+    var auxHtml = "";
+    st.aux.forEach(function (row) {
+      auxHtml += '<tr class="' + (st.auxActive === row[0] ? "row-active" : "") + '"><td>' + row[0] + '</td><td>' + row[1] + '</td></tr>';
+    });
+    document.getElementById("rlAuxTable").innerHTML = auxHtml;
+    document.getElementById("rlAuxNote").textContent = st.auxNote;
+    renderProgress();
+  }
+
+  function moveAgent(t) {
+    if (reduceMotion) t = 1;
+    var ease = t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
+    var x = fromX + (toX - fromX) * ease;
+    document.getElementById("rlAgent").setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!stepStart) stepStart = ts;
+    var elapsed = ts - stepStart;
+    moveAgent(Math.min(1, elapsed / 550));
+    if (elapsed >= STEP_MS) {
+      idx = (idx + 1) % list().length;
+      stepStart = ts;
+      renderStep();
+      moveAgent(0);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function pauseNow() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    document.getElementById("rlPlay").textContent = "播放";
+  }
+
+  function applyMode() {
+    var p = palettes[mode], n = p.name;
+    root.style.setProperty("--mode", "var(--c-" + n + ")");
+    root.style.setProperty("--mode-fill", "var(--c-" + n + "-fill)");
+    root.style.setProperty("--mode-stroke", "var(--c-" + n + "-stroke)");
+    root.style.setProperty("--mode-text", "var(--c-" + n + "-text)");
+    document.getElementById("rlModeDesc").textContent = p.desc;
+    document.getElementById("rlSceneTitle").textContent = p.scene;
+    document.getElementById("rlLambdaWrap").style.display = mode === "tdl" ? "flex" : "none";
+    document.getElementById("rlR0").textContent = mode === "tdl" ? "R1 = 0" : "R1 = +2";
+    document.getElementById("rlR1").textContent = mode === "tdl" ? "R2 = 0" : "R2 = −6";
+    document.querySelectorAll(".rl-tab").forEach(function (b) {
+      var active = b.getAttribute("data-mode") === mode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".rl-tab").forEach(function (b) {
+    b.onclick = function () {
+      cancelAnimationFrame(rafId);
+      mode = b.getAttribute("data-mode");
+      idx = 0;
+      stepStart = 0;
+      applyMode();
+      buildProgress();
+      renderStep();
+      moveAgent(1);
+      if (playing) rafId = requestAnimationFrame(tick);
+    };
+  });
+
+  document.getElementById("rlPlay").textContent = playing ? "暂停" : "播放";
+  document.getElementById("rlPlay").onclick = function () {
+    if (playing) { pauseNow(); return; }
+    playing = true;
+    stepStart = 0;
+    this.textContent = "暂停";
+    rafId = requestAnimationFrame(tick);
+  };
+  document.getElementById("rlNext").onclick = function () {
+    pauseNow();
+    idx = (idx + 1) % list().length;
+    renderStep();
+    moveAgent(1);
+  };
+  document.getElementById("rlPrev").onclick = function () {
+    pauseNow();
+    idx = (idx - 1 + list().length) % list().length;
+    renderStep();
+    moveAgent(1);
+  };
+  document.getElementById("rlReset").onclick = function () {
+    pauseNow();
+    idx = 0;
+    renderStep();
+    moveAgent(1);
+  };
+  document.getElementById("rlLambda").oninput = function () {
+    pauseNow();
+    lambda = parseFloat(this.value);
+    document.getElementById("rlLambdaVal").textContent = lambda.toFixed(1);
+    document.getElementById("rlDecay").textContent = "γλ=" + (0.9 * lambda).toFixed(2);
+    renderStep();
+    moveAgent(1);
+  };
+
+  applyMode();
+  buildProgress();
+  renderStep();
+  moveAgent(1);
+  if (playing) rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

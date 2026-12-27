@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>groundingagent_3d_linked_demo</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">方案一：可旋转 3D 客厅场景与 GroundingAgent 四步流程联动</h2>
+<style>
+  .ga3-wrap{display:grid;gap:10px}
+  .ga3-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .ga3-tab{padding:5px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;cursor:pointer}
+  .ga3-tab.active{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text);font-weight:500}
+  .ga3-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:stretch}
+  @media(max-width:620px){.ga3-grid{grid-template-columns:1fr}}
+  .ga3-panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .ga3-steps{display:grid;gap:6px}
+  .ga3-step{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-0);font-size:12px;line-height:1.5;cursor:pointer;text-align:left;color:var(--text-secondary)}
+  .ga3-step.active{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--text-primary)}
+  .ga3-step b{display:block;font-size:13px;font-weight:500;margin-bottom:2px}
+  #ga3-scene{position:relative;width:100%;min-height:320px}
+  .ga3-lbl{padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);font:500 11px var(--font-sans);white-space:nowrap}
+  .ga3-lbl.teal{border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+  .ga3-lbl.purple{border-color:var(--c-purple-stroke);color:var(--c-purple-text)}
+  .ga3-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-secondary)}
+</style>
+<div class="ga3-wrap">
+  <div class="ga3-tabs" id="ga3-tabs">
+    <button class="ga3-tab active" data-s="0">1. 全局理解</button>
+    <button class="ga3-tab" data-s="1">2. 概念与出框</button>
+    <button class="ga3-tab" data-s="2">3. 主候选描述</button>
+    <button class="ga3-tab" data-s="3">4. 推理锁目标</button>
+  </div>
+  <div class="ga3-grid">
+    <div class="card ga3-panel">
+      <div class="ga3-steps" id="ga3-steps">
+        <button class="ga3-step active" data-s="0"><b>① MLLM 提取全局描述</b>T_global：温馨客厅、砖砌壁炉、沙发与白色椅子</button>
+        <button class="ga3-step" data-s="1"><b>② 概念词表 + 检测出框</b>{couch, table, fireplace, chair} → NMS 过滤排序</button>
+        <button class="ga3-step" data-s="2"><b>③ 分流：P^main vs P^other</b>Top-10 主候选生成描述 d_i；其余仅保留坐标</button>
+        <button class="ga3-step" data-s="3"><b>④ LLM 四步 CoT 选定</b>核对白色外观 + 壁炉左侧坐标 → 选定 b_2</button>
+      </div>
+      <div class="ga3-foot">
+        <button id="ga3-prev">上一步</button>
+        <span id="ga3-prog">1 / 4</span>
+        <button id="ga3-next" class="primary">下一步</button>
+      </div>
+    </div>
+    <div id="ga3-scene" role="img" aria-label="可拖动旋转的三维客厅场景，随步骤高亮候选框与壁炉旁的白色椅子"></div>
+  </div>
+</div>
+<p class="muted" style="margin:6px 0 0"><span class="chip c-purple">全局/推理上下文</span> <span class="chip c-teal">主候选 / 选定目标</span> <span class="chip c-gray">其余候选 (仅坐标)</span>　拖动右侧 3D 场景可旋转视角</p>
+<script>
+var box = document.getElementById("ga3-scene");
+var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.style.display = "block";
+box.appendChild(renderer.domElement);
+
+var labelRenderer = new THREE.CSS2DRenderer();
+labelRenderer.domElement.style.position = "absolute";
+labelRenderer.domElement.style.inset = "0";
+labelRenderer.domElement.style.pointerEvents = "none";
+box.appendChild(labelRenderer.domElement);
+
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+camera.position.set(7.4, 5.2, 8.6);
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+var sun = new THREE.DirectionalLight(0xffffff, 1.75);
+sun.position.set(5, 8, 6);
+scene.add(sun);
+
+var themed = [];
+function matStd(varName, rough) {
+  var m = new THREE.MeshStandardMaterial({ color: cssVar(varName), roughness: rough || 0.8, metalness: 0 });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+function matLine(varName, op) {
+  var m = new THREE.LineBasicMaterial({ color: cssVar(varName), transparent: op < 1, opacity: op });
+  themed.push({ m: m, v: varName });
+  return m;
+}
+
+var floorMat = matStd("--surface-1", 0.92);
+var wallMat = matStd("--surface-0", 0.96);
+var stoneMat = matStd("--surface-2", 0.88);
+var whiteMat = matStd("--surface-0", 0.98);
+var grayMat = matStd("--c-gray", 0.92);
+var darkMat = matStd("--text-secondary", 0.82);
+var flameMat = matStd("--c-amber", 0.65);
+
+var linePurple = matLine("--c-purple", 0.9);
+var lineTeal = matLine("--c-teal", 0.98);
+var lineGray = matLine("--c-gray", 0.45);
+
+function blk(parent, w, h, d, x, y, z, m, round) {
+  var r = Math.min(0.06, Math.min(w, h, d) / 4);
+  var geo = round ? new THREE.RoundedBoxGeometry(w, h, d, 4, r) : new THREE.BoxGeometry(w, h, d);
+  var mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+blk(scene, 8.4, 0.16, 6.2, 0, -0.08, 0, floorMat, false);
+blk(scene, 8.4, 4.0, 0.14, 0, 2.0, -3.1, wallMat, false);
+blk(scene, 0.14, 4.0, 6.2, -4.2, 2.0, 0, wallMat, false);
+blk(scene, 4.2, 0.03, 3.0, -0.4, 0.02, -0.6, stoneMat, true);
+
+var fireplace = new THREE.Group();
+blk(fireplace, 2.1, 2.2, 0.44, 0, 1.1, 0, stoneMat, true);
+blk(fireplace, 1.15, 1.15, 0.12, 0, 0.7, 0.25, darkMat, true);
+blk(fireplace, 2.36, 0.18, 0.66, 0, 2.24, 0.06, stoneMat, true);
+var flameGeo = new THREE.ConeGeometry(0.16, 0.52, 18);
+[-0.25, 0, 0.25].forEach(function (fx, i) {
+  var fl = new THREE.Mesh(flameGeo, flameMat);
+  fl.position.set(fx, 0.42 + (i === 1 ? 0.1 : 0), 0.34);
+  fireplace.add(fl);
+});
+fireplace.position.set(1.15, 0, -2.76);
+scene.add(fireplace);
+
+var legGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.7, 10);
+function addChair(fabric, x, z, rot) {
+  var g = new THREE.Group();
+  blk(g, 1.25, 0.24, 1.05, 0, 0.78, 0, fabric, true);
+  var back = blk(g, 1.25, 1.24, 0.22, 0, 1.45, -0.44, fabric, true);
+  back.rotation.x = -0.08;
+  blk(g, 0.16, 0.22, 0.9, -0.66, 1.06, 0, fabric, true);
+  blk(g, 0.16, 0.22, 0.9, 0.66, 1.06, 0, fabric, true);
+  [[-0.44,-0.32],[0.44,-0.32],[-0.44,0.32],[0.44,0.32]].forEach(function (p) {
+    var leg = new THREE.Mesh(legGeo, darkMat);
+    leg.position.set(p[0], 0.37, p[1]);
+    g.add(leg);
+  });
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  scene.add(g);
+  return g;
+}
+
+var whiteChair = addChair(whiteMat, -0.85, -1.25, -0.1);
+var grayCouch = new THREE.Group();
+blk(grayCouch, 2.2, 0.36, 1.05, 0, 0.48, 0, grayMat, true);
+blk(grayCouch, 2.2, 0.95, 0.26, 0, 0.92, -0.4, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, -1.0, 0.75, 0, grayMat, true);
+blk(grayCouch, 0.22, 0.65, 1.05, 1.0, 0.75, 0, grayMat, true);
+grayCouch.position.set(-2.5, 0, 1.15);
+grayCouch.rotation.y = 0.65;
+scene.add(grayCouch);
+
+var sideTable = new THREE.Group();
+blk(sideTable, 0.75, 0.08, 0.75, 0, 0.76, 0, stoneMat, true);
+[[-0.26,-0.26],[0.26,-0.26],[-0.26,0.26],[0.26,0.26]].forEach(function (p) {
+  var leg = new THREE.Mesh(legGeo, darkMat);
+  leg.position.set(p[0], 0.36, p[1]);
+  sideTable.add(leg);
+});
+sideTable.position.set(-2.05, 0, -1.15);
+scene.add(sideTable);
+
+scene.updateMatrixWorld(true);
+function makeBox(obj, lineMat, pad) {
+  var b = new THREE.Box3().setFromObject(obj);
+  b.expandByScalar(pad);
+  var h = new THREE.Box3Helper(b, lineMat.color);
+  h.material = lineMat;
+  h.visible = false;
+  scene.add(h);
+  return h;
+}
+var boxGlobal = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-4.1, 0, -3.0), new THREE.Vector3(4.1, 3.6, 3.0)), linePurple.color);
+boxGlobal.material = linePurple;
+scene.add(boxGlobal);
+
+var boxChair = makeBox(whiteChair, lineTeal, 0.14);
+var boxFire = makeBox(fireplace, lineTeal, 0.14);
+var boxCouch = makeBox(grayCouch, lineGray, 0.12);
+var boxTable = makeBox(sideTable, lineGray, 0.12);
+
+var relLineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-0.2, 1.2, -1.25),
+  new THREE.Vector3(1.15, 1.35, -2.55)
+]);
+var relLine = new THREE.Line(relLineGeo, lineTeal);
+relLine.visible = false;
+scene.add(relLine);
+
+var lblObjects = [];
+function makeLbl(text, pos, cls) {
+  var el = document.createElement("div");
+  el.className = "ga3-lbl" + (cls ? " " + cls : "");
+  el.textContent = text;
+  var obj = new THREE.CSS2DObject(el);
+  obj.position.copy(pos);
+  obj.visible = false;
+  scene.add(obj);
+  lblObjects.push(obj);
+  return obj;
+}
+var lGlobal = makeLbl("T_global：客厅、壁炉与白色椅子", new THREE.Vector3(0, 3.65, -1.8), "purple");
+var lChair = makeLbl("b_2 [0.192, 0.418] · P^main 浅色椅子", new THREE.Vector3(-0.85, 2.5, -1.25), "teal");
+var lFire = makeLbl("b_1 · P^main 传统壁炉", new THREE.Vector3(1.15, 2.75, -2.65), "teal");
+var lTable = makeLbl("b_3 · P^other 小边桌(仅坐标)", new THREE.Vector3(-2.1, 1.35, -1.15), "");
+var lCouch = makeLbl("b_4 · P^other 沙发(仅坐标)", new THREE.Vector3(-2.5, 1.75, 1.15), "");
+var lFinal = makeLbl("选中 b_pred = b_2（壁炉左侧）", new THREE.Vector3(0.1, 2.95, -1.7), "teal");
+
+var stepIdx = 0;
+function applyStep(idx) {
+  stepIdx = idx;
+  boxGlobal.visible = (idx === 0);
+  boxChair.visible = (idx >= 1);
+  boxFire.visible = (idx >= 1 && idx <= 3);
+  boxCouch.visible = (idx === 1 || idx === 2);
+  boxTable.visible = (idx === 1 || idx === 2);
+  relLine.visible = (idx === 3);
+
+  lGlobal.visible = (idx === 0);
+  lChair.visible = (idx === 1 || idx === 2);
+  lFire.visible = (idx === 2 || idx === 3);
+  lTable.visible = (idx === 2);
+  lCouch.visible = (idx === 2);
+  lFinal.visible = (idx === 3);
+
+  document.querySelectorAll("#ga3-tabs .ga3-tab").forEach(function (t, i) { t.classList.toggle("active", i === idx); });
+  document.querySelectorAll("#ga3-steps .ga3-step").forEach(function (b, i) { b.classList.toggle("active", i === idx); });
+  document.getElementById("ga3-prog").textContent = (idx + 1) + " / 4";
+  draw();
+}
+
+var controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.3, 1.0, -0.8);
+controls.enablePan = false;
+controls.minPolarAngle = 0.4;
+controls.maxPolarAngle = Math.PI / 2.08;
+controls.minDistance = 5;
+controls.maxDistance = 18;
+
+function draw() {
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+function resize() {
+  var w = box.clientWidth;
+  var h = isExpanded() ? window.innerHeight - 60 : Math.min(410, Math.max(300, Math.round(w * 0.65)));
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  controls.enableZoom = isExpanded();
+  draw();
+}
+controls.addEventListener("change", draw);
+window.addEventListener("resize", resize);
+window.addEventListener("themechange", function () {
+  themed.forEach(function (it) {
+    it.m.color.set(cssVar(it.v));
+    it.m.needsUpdate = true;
+  });
+  draw();
+});
+document.querySelectorAll("#ga3-tabs .ga3-tab, #ga3-steps .ga3-step").forEach(function (el) {
+  el.onclick = function () { applyStep(Number(el.getAttribute("data-s"))); };
+});
+document.getElementById("ga3-prev").onclick = function () { applyStep((stepIdx + 3) % 4); };
+document.getElementById("ga3-next").onclick = function () { applyStep((stepIdx + 1) % 4); };
+resize();
+controls.update();
+applyStep(0);
+</script>
+</body>
+</html>

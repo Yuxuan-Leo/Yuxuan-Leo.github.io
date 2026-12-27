@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trpo_to_ppo_latex_animated</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">从传统策略梯度到 TRPO 再到 PPO 的标准 LaTeX 数学排版与动态演示</h2>
+<style>
+.ppo-wrap{display:flex;flex-direction:column;gap:12px}
+.ppo-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ppo-tabs button{font-size:13px;padding:6px 12px}
+.ppo-canvas{display:block;width:100%;height:264px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1)}
+.ppo-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ppo-ctrl-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.math-box{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);overflow-x:auto;display:flex;align-items:center;justify-content:center;min-height:54px}
+.tex{font-family:"Latin Modern Math","STIX Two Math","Cambria Math","Times New Roman",Georgia,serif;font-size:16px;line-height:1.4;color:var(--text-primary);white-space:nowrap}
+.tex i{font-style:italic}
+.tex .rm{font-style:normal}
+.tex .op{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 2px}
+.tex .op-main{font-size:18px;font-style:normal}
+.tex .op-sub{font-size:11px;margin-top:2px}
+.tex .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13.5px;line-height:1.15}
+.tex .frac-num{padding:0 3px 2px;border-bottom:1.2px solid var(--text-primary)}
+.tex .frac-den{padding:2px 3px 0}
+.tex .hat{position:relative;display:inline-block}
+.tex .hat::before{content:"^";position:absolute;top:-0.42em;left:0.12em;font-style:normal;font-size:0.85em}
+.tex sub,.tex sup{font-size:11px;line-height:0}
+.tex .note{font-family:var(--font-sans);font-size:13px;color:var(--text-secondary);margin-left:10px}
+</style>
+
+<div class="ppo-wrap">
+  <div class="ppo-tabs">
+    <button id="tab-0" class="primary">1. 为什么 A2C 会崩溃？</button>
+    <button id="tab-1">2. 重要性采样 + TRPO 信任域</button>
+    <button id="tab-2">3. PPO-Clip 动画机制</button>
+    <button id="tab-3">4. PPO 训练闭环动画</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <div id="scene-title" style="font-weight:500;font-size:15px">1 / 4 · 传统 PG / A2C 的两大困境：步长失控与数据浪费</div>
+      <span id="scene-badge" class="chip c-coral">课件第 5-6 页</span>
+    </div>
+    <p id="scene-desc" class="muted" style="margin:0 0 10px;font-size:13px">拖动步长对比：大步长让 θ′ 越过峰顶直接掉下悬崖（新数据也坏掉无法回头）；小步长太慢，且每次改 θ 数据分布就变，旧数据必须扔掉。</p>
+
+    <canvas id="ppo-cv" class="ppo-canvas"></canvas>
+
+    <div id="scene-formula" class="math-box" style="margin-top:10px"></div>
+
+    <div class="ppo-controls" style="margin-top:10px">
+      <div class="ppo-ctrl-group">
+        <button id="btn-play" class="primary">暂停动画</button>
+        <button id="btn-reset">重播本节</button>
+        <label id="lbl-slider" style="display:inline-flex;align-items:center;gap:6px">
+          <span id="slider-name">更新步长:</span>
+          <input id="ctrl-slider" type="range" min="0.3" max="2.2" step="0.1" value="1.5" style="width:110px">
+          <span id="slider-val" style="min-width:56px">1.5 (过猛)</span>
+        </label>
+        <button id="btn-toggle-adv" style="display:none">切换优势符号（当前 &gt; 0）</button>
+      </div>
+      <div class="ppo-ctrl-group">
+        <button id="btn-prev">上一步</button>
+        <button id="btn-next">下一步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("ppo-cv");
+  var ctx = cv.getContext("2d");
+  var scene = 0;
+  var playing = true;
+  var animStart = null;
+  var pausedTime = 0;
+  var clipAdvSign = 1;
+  var stepSize = 1.5;
+
+  var MATH_FONT = 'italic 13px "Times New Roman", Georgia, serif';
+  var SUB_FONT = 'italic 10px "Times New Roman", Georgia, serif';
+  var RM_SUB_FONT = '10px "Times New Roman", Georgia, serif';
+
+  var scenes = [
+    {
+      title: "1 / 4 · 传统 PG / A2C 的两大困境：步长失控与数据浪费",
+      badge: "课件第 5-6 页",
+      badgeClass: "chip c-coral",
+      desc: "拖动步长对比：大步长让 θ′ 越过峰顶直接掉下悬崖（新数据也坏掉无法回头）；小步长太慢，且每次改 θ 数据分布就变，旧数据必须扔掉。",
+      formulaHtml:
+        '<span class="tex">' +
+        '<i>L</i><sup><span class="rm">PG</span></sup>(<i>θ</i>) = ' +
+        '<span class="op"><span class="op-main">𝔼</span><span class="op-sub"><i>a</i><sub><i>t</i></sub> ~ <i>π</i><sub><i>θ</i></sub></span></span>' +
+        '<span class="rm">[</span> <span class="rm">log</span> <i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub> | <i>s</i><sub><i>t</i></sub>) · <span class="hat"><i>A</i></span><sub><i>t</i></sub> <span class="rm">]</span>' +
+        '<span class="note">⇒ 每批数据仅能更新 1 次，用完即弃</span>' +
+        '</span>'
+    },
+    {
+      title: "2 / 4 · 重要性采样 + TRPO 信任域（Trust Region）",
+      badge: "课件第 7-8, 20-23 页",
+      badgeClass: "chip c-purple",
+      desc: "用旧策略采样，通过比值复用到新策略；但在 KL 散度 ≤ δ 的可信域内，理论下界才保证真实回报 J(π) 单调不降。",
+      formulaHtml:
+        '<span class="tex">' +
+        '<span class="op"><span class="op-main rm">max</span><span class="op-sub"><i>θ</i></span></span> ' +
+        '<span class="op"><span class="op-main">𝔼</span><span class="op-sub"><i>s</i>~<i>d</i><sub>old</sub>, <i>a</i>~<i>π</i><sub>old</sub></span></span>' +
+        '<span class="rm">[</span>' +
+        '<span class="frac"><span class="frac-num"><i>π</i><sub><i>θ</i></sub>(<i>a</i> | <i>s</i>)</span><span class="frac-den"><i>π</i><sub><i>θ</i><sub><span class="rm">old</span></sub></sub>(<i>a</i> | <i>s</i>)</span></span>' +
+        '<span class="hat"><i>A</i></span><sub>old</sub>(<i>s</i>, <i>a</i>)' +
+        '<span class="rm">]</span>' +
+        '&nbsp;&nbsp;<span class="rm">s.t.</span>&nbsp;&nbsp;' +
+        '<i>D</i><sub><span class="rm">KL</span></sub>(<i>π</i><sub><i>θ</i><sub><span class="rm">old</span></sub></sub> ∥ <i>π</i><sub><i>θ</i></sub>) ≤ <i>δ</i>' +
+        '</span>'
+    },
+    {
+      title: "3 / 4 · PPO-Clip：用区间裁剪替代复杂 KL 约束",
+      badge: "课件第 24-25 页",
+      badgeClass: "chip c-teal",
+      desc: "把 TRPO 的二阶 KL 硬约束简化为区间 [1−ε, 1+ε] 裁剪：好动作涨超 1+ε 就截停；坏动作跌破 1−ε 就截停，跑偏则保留梯度拉回。",
+      formulaHtml:
+        '<span class="tex">' +
+        '<i>L</i><sup><span class="rm">CLIP</span></sup>(<i>θ</i>) = ' +
+        '<span class="op"><span class="op-main">𝔼</span><span class="op-sub"><i>t</i></span></span>' +
+        '<span class="rm">[</span> <span class="rm">min</span>(<i>r</i><sub><i>t</i></sub>(<i>θ</i>)<span class="hat"><i>A</i></span><sub><i>t</i></sub>, <span class="rm">clip</span>(<i>r</i><sub><i>t</i></sub>(<i>θ</i>), 1−<i>ε</i>, 1+<i>ε</i>)<span class="hat"><i>A</i></span><sub><i>t</i></sub>) <span class="rm">]</span>,&nbsp;&nbsp;' +
+        '<i>r</i><sub><i>t</i></sub>(<i>θ</i>) = ' +
+        '<span class="frac"><span class="frac-num"><i>π</i><sub><i>θ</i></sub>(<i>a</i><sub><i>t</i></sub> | <i>s</i><sub><i>t</i></sub>)</span><span class="frac-den"><i>π</i><sub><i>θ</i><sub><span class="rm">old</span></sub></sub>(<i>a</i><sub><i>t</i></sub> | <i>s</i><sub><i>t</i></sub>)</span></span>' +
+        '</span>'
+    },
+    {
+      title: "4 / 4 · PPO 工业实践闭环：采样一次，多轮 Epoch 安全更新",
+      badge: "课件第 24-25 页 · 完整循环",
+      badgeClass: "chip c-gray",
+      desc: "课件伪代码闭环：(1) 用旧策略采样 N 条轨迹；(2) 算好全部优势 Â_t；(3) 对 L^CLIP 做多轮 Epoch 的 Adam 优化，再同步参数。",
+      formulaHtml:
+        '<span class="tex">' +
+        '<span class="rm">Loop:</span>&nbsp;&nbsp;' +
+        '<i>π</i><sub><i>θ</i><sub><span class="rm">old</span></sub></sub> <span class="note" style="margin:0 6px 0 2px">采样</span> → ' +
+        '<span class="hat"><i>A</i></span><sub><i>t</i></sub> <span class="note" style="margin:0 6px 0 2px">估计</span> → ' +
+        '<span class="rm">SGD/Adam</span>(<i>L</i><sup><span class="rm">CLIP</span></sup>(<i>θ</i>)) <span class="note" style="margin:0 6px 0 2px">多轮 Epoch</span> → ' +
+        '<i>θ</i><sub><span class="rm">old</span></sub> ← <i>θ</i>' +
+        '</span>'
+    }
+  ];
+
+  function c(name) { return cssVar(name); }
+
+  // Helper to draw clean LaTeX-style symbol with optional hat & subscript on canvas
+  function drawSym(base, sub, x, y, color, opts) {
+    opts = opts || {};
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.font = (opts.italic === false ? "" : "italic ") + (opts.size || 13) + 'px "Times New Roman", Georgia, serif';
+    ctx.fillText(base, x, y);
+    var bw = ctx.measureText(base).width;
+    if (opts.hat) {
+      ctx.font = '11px "Times New Roman", Georgia, serif';
+      ctx.fillText("^", x + bw * 0.25, y - 6);
+    }
+    if (sub) {
+      ctx.font = (opts.subItalic === false ? "" : "italic ") + '9.5px "Times New Roman", Georgia, serif';
+      ctx.fillText(sub, x + bw + 0.5, y + 3);
+      bw += ctx.measureText(sub).width + 1;
+    }
+    ctx.restore();
+    return x + bw;
+  }
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 640;
+    var h = cv.clientHeight || 264;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function setScene(idx) {
+    scene = (idx + scenes.length) % scenes.length;
+    pausedTime = 0;
+    animStart = null;
+    for (var i = 0; i < 4; i++) {
+      document.getElementById("tab-" + i).className = (i === scene) ? "primary" : "";
+    }
+    var s = scenes[scene];
+    document.getElementById("scene-title").textContent = s.title;
+    var b = document.getElementById("scene-badge");
+    b.textContent = s.badge;
+    b.className = s.badgeClass;
+    document.getElementById("scene-desc").textContent = s.desc;
+    document.getElementById("scene-formula").innerHTML = s.formulaHtml;
+
+    var lbl = document.getElementById("lbl-slider");
+    var tog = document.getElementById("btn-toggle-adv");
+    if (scene === 0) {
+      lbl.style.display = "inline-flex";
+      document.getElementById("slider-name").textContent = "更新步长:";
+      var sl = document.getElementById("ctrl-slider");
+      sl.min = "0.3"; sl.max = "2.2"; sl.step = "0.1"; sl.value = String(stepSize);
+      document.getElementById("slider-val").textContent = stepSize.toFixed(1) + (stepSize > 1.3 ? " (过猛)" : " (稳)");
+      tog.style.display = "none";
+    } else if (scene === 2) {
+      lbl.style.display = "none";
+      tog.style.display = "inline-block";
+    } else {
+      lbl.style.display = "none";
+      tog.style.display = "none";
+    }
+  }
+
+  function drawScene0(t, w, h) {
+    var padL = 44, padR = 24, padT = 32, padB = 34;
+    var gw = w - padL - padR, gh = h - padT - padB;
+    function perf(u) {
+      if (u <= 0.52) return 0.2 + 0.72 * Math.exp(-Math.pow((u - 0.43) / 0.24, 2));
+      var drop = (u - 0.52) / 0.48;
+      return Math.max(0.05, 0.2 + 0.72 * Math.exp(-Math.pow(0.09 / 0.24, 2)) - 0.85 * Math.pow(drop, 1.35));
+    }
+    function sx(u) { return padL + u * gw; }
+    function sy(v) { return padT + (1 - v) * gh; }
+
+    ctx.strokeStyle = c("--border-strong");
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    ctx.fillStyle = c("--text-secondary");
+    ctx.textAlign = "left";
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText("策略回报", padL + 8, padT + 11);
+    drawSym("J", null, padL + 60, padT + 11, c("--text-secondary"));
+    ctx.fillText("( )", padL + 66, padT + 11);
+    drawSym("θ", null, padL + 71, padT + 11, c("--text-secondary"));
+
+    ctx.fillText("策略参数", w - padR - 66, h - padB + 18);
+    drawSym("θ", null, w - padR - 14, h - padB + 18, c("--text-secondary"));
+
+    // Cliff hazard zone starts at u = 0.54
+    ctx.fillStyle = c("--c-coral-fill");
+    ctx.fillRect(sx(0.54), padT, sx(1) - sx(0.54), gh);
+    ctx.fillStyle = c("--c-coral-text");
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText("策略悬崖区 (Crash!)", sx(0.64), padT + 20);
+    ctx.fillText("劣质新数据导致无法恢复", sx(0.60), padT + 38);
+
+    ctx.strokeStyle = c("--c-teal");
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i <= 80; i++) {
+      var u = i / 80;
+      var px = sx(u), py = sy(perf(u));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    var loopT = (t % 3.4) / 3.4;
+    var u0 = 0.22;
+    var targetU = Math.min(0.92, u0 + 0.25 * stepSize);
+    var p = loopT < 0.6 ? (loopT / 0.6) : 1;
+    var ease = 1 - Math.pow(1 - p, 2);
+    var curU = u0 + (targetU - u0) * ease;
+
+    ctx.fillStyle = c("--text-muted");
+    ctx.beginPath(); ctx.arc(sx(u0), sy(perf(u0)), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText("旧", sx(u0) - 18, sy(perf(u0)) - 12);
+    drawSym("θ", null, sx(u0) - 4, sy(perf(u0)) - 12, c("--text-muted"));
+
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = targetU > 0.54 ? c("--c-coral") : c("--c-purple");
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(sx(u0), sy(perf(u0)));
+    ctx.quadraticCurveTo(sx((u0 + curU) / 2), sy(Math.max(perf(u0), perf(curU)) + 0.14), sx(curU), sy(perf(curU)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var isCrash = curU > 0.54;
+    ctx.fillStyle = isCrash ? c("--c-coral") : c("--c-purple");
+    ctx.beginPath(); ctx.arc(sx(curU), sy(perf(curU)), 7, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = "12px " + c("--font-sans");
+    var msgX = Math.min(w - 175, Math.max(padL + 10, sx(curU) - 52));
+    var msgY = sy(perf(curU)) - 14;
+    var col = isCrash ? c("--c-coral-text") : c("--c-purple-text");
+    var endX = drawSym("θ′", null, msgX, msgY, col);
+    ctx.fillStyle = col;
+    ctx.fillText(isCrash ? " 步子太大，跌落悬崖！" : (stepSize < 0.7 ? " 步子太小，收敛极慢" : " 恰当逼近最优峰顶"), endX + 2, msgY);
+
+    ctx.fillStyle = c("--surface-2");
+    ctx.strokeStyle = c("--border");
+    ctx.lineWidth = 1;
+    ctx.fillRect(padL + 10, h - padB - 32, 236, 24);
+    ctx.strokeRect(padL + 10, h - padB - 32, 236, 24);
+    ctx.fillStyle = c("--text-secondary");
+    ctx.fillText("分布已变：旧采样数据只能用 1 次即作废", padL + 18, h - padB - 16);
+  }
+
+  function drawScene1(t, w, h) {
+    var leftCx = w * 0.25, cy = h * 0.52, maxR = 80;
+    var loopT = (t % 4.0) / 4.0;
+
+    ctx.fillStyle = c("--c-teal-fill");
+    ctx.strokeStyle = c("--c-teal-stroke");
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(leftCx, cy, maxR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = c("--c-teal-text");
+    ctx.font = "12px " + c("--font-sans");
+    ctx.textAlign = "center";
+    ctx.fillText("Trust Region 可信域", leftCx, cy - maxR - 12);
+
+    // D_KL(π_old || π_θ) ≤ δ centered
+    var dx = leftCx - 54, dy = cy + maxR + 18;
+    var nx0 = drawSym("D", "KL", dx, dy, c("--c-teal-text"), { subItalic: false });
+    ctx.fillStyle = c("--c-teal-text");
+    ctx.textAlign = "left";
+    ctx.fillText("(", nx0, dy);
+    nx0 = drawSym("π", "old", nx0 + 5, dy, c("--c-teal-text"), { subItalic: false });
+    ctx.fillText(" ∥ ", nx0, dy);
+    nx0 = drawSym("π", "θ", nx0 + 13, dy, c("--c-teal-text"));
+    ctx.fillText(") ≤ ", nx0, dy);
+    drawSym("δ", null, nx0 + 18, dy, c("--c-teal-text"));
+
+    // Center θ_old
+    ctx.fillStyle = c("--text-primary");
+    ctx.beginPath(); ctx.arc(leftCx, cy, 5, 0, Math.PI * 2); ctx.fill();
+    var tx0 = drawSym("θ", "old", leftCx - 36, cy + 18, c("--text-primary"), { subItalic: false });
+    ctx.fillStyle = c("--text-secondary");
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText(" (采样点)", tx0 + 2, cy + 18);
+
+    var ang = -0.55;
+    var safeR = maxR * 0.78 * Math.min(1, loopT / 0.55);
+    var nx = leftCx + Math.cos(ang) * safeR;
+    var ny = cy + Math.sin(ang) * safeR;
+
+    var outX = leftCx + Math.cos(0.45) * (maxR + 34);
+    var outY = cy + Math.sin(0.45) * (maxR + 34);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = c("--c-coral");
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(leftCx, cy); ctx.lineTo(outX, outY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c("--c-coral-text");
+    ctx.textAlign = "center";
+    ctx.fillText("越界步长 ×", outX, outY + 14);
+
+    ctx.strokeStyle = c("--c-purple");
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(leftCx, cy); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.fillStyle = c("--c-purple");
+    ctx.beginPath(); ctx.arc(nx, ny, 6, 0, Math.PI * 2); ctx.fill();
+    drawSym("θ", "new", nx + 8, ny - 5, c("--c-purple-text"), { subItalic: false });
+
+    // Right chart
+    ctx.textAlign = "left";
+    var rx = w * 0.52, rw = w * 0.43, ry = 36, rh = h - 74;
+    ctx.strokeStyle = c("--border-strong");
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.stroke();
+    ctx.fillStyle = c("--text-secondary");
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText("目标值", rx + 6, ry + 10);
+    ctx.fillText("偏离旧策略 Δ", rx + rw - 82, ry + rh + 18);
+    drawSym("θ", null, rx + rw - 11, ry + rh + 18, c("--text-secondary"));
+
+    // Surrogate L(π)
+    ctx.strokeStyle = c("--text-muted");
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(rx, ry + rh * 0.72);
+    ctx.lineTo(rx + rw * 0.92, ry + rh * 0.14);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c("--text-muted");
+    ctx.fillText("替代目标", rx + rw * 0.56, ry + rh * 0.22);
+    var lx = drawSym("L", null, rx + rw * 0.56 + 52, ry + rh * 0.22, c("--text-muted"));
+    ctx.fillText("(", lx, ry + rh * 0.22);
+    lx = drawSym("π", null, lx + 4, ry + rh * 0.22, c("--text-muted"));
+    ctx.fillText(")", lx, ry + rh * 0.22);
+
+    // Lower bound
+    ctx.strokeStyle = c("--c-purple");
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (var i = 0; i <= 50; i++) {
+      var u = i / 50;
+      var lbVal = 0.28 + 0.58 * u - 0.88 * u * u;
+      var px = rx + u * rw * 0.92;
+      var py = ry + (1 - lbVal) * rh;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = c("--c-purple-text");
+    ctx.fillText("理论下界", rx + rw * 0.28, ry + rh * 0.78);
+    var px0 = drawSym("L", null, rx + rw * 0.28 + 52, ry + rh * 0.78, c("--c-purple-text"));
+    ctx.fillText(" − ", px0, ry + rh * 0.78);
+    px0 = drawSym("C·D", "KL", px0 + 16, ry + rh * 0.78, c("--c-purple-text"), { subItalic: false });
+
+    // True J(π)
+    ctx.strokeStyle = c("--c-teal");
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (var j = 0; j <= 50; j++) {
+      var u2 = j / 50;
+      var jVal = 0.28 + 0.58 * u2 - 0.52 * u2 * u2;
+      var px2 = rx + u2 * rw * 0.92;
+      var py2 = ry + (1 - jVal) * rh;
+      if (j === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    ctx.stroke();
+    ctx.fillStyle = c("--c-teal-text");
+    ctx.fillText("真实目标", rx + rw * 0.48, ry + rh * 0.45);
+    var jx = drawSym("J", null, rx + rw * 0.48 + 52, ry + rh * 0.45, c("--c-teal-text"));
+    ctx.fillText("(", jx, ry + rh * 0.45);
+    jx = drawSym("π", null, jx + 4, ry + rh * 0.45, c("--c-teal-text"));
+    ctx.fillText(") ≥ 下界", jx, ry + rh * 0.45);
+
+    var pu = 0.36 * Math.min(1, loopT / 0.65);
+    var pVal = 0.28 + 0.58 * pu - 0.88 * pu * pu;
+    ctx.fillStyle = c("--c-purple");
+    ctx.beginPath(); ctx.arc(rx + pu * rw * 0.92, ry + (1 - pVal) * rh, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawScene2(t, w, h) {
+    var padL = 56, padR = 30, padT = 34, padB = 38;
+    var gw = w - padL - padR, gh = h - padT - padB;
+    function rx(r) { return padL + ((r - 0.4) / 1.2) * gw; }
+    function jy(val) { return padT + ((1.8 - val) / 3.6) * gh; }
+
+    ctx.fillStyle = c("--c-teal-fill");
+    ctx.fillRect(rx(0.8), padT, rx(1.2) - rx(0.8), gh);
+    ctx.fillStyle = c("--c-teal-text");
+    ctx.font = "12px " + c("--font-sans");
+    ctx.textAlign = "center";
+    ctx.fillText("安全区间 [1−ε, 1+ε]", rx(1.0), padT + 14);
+
+    ctx.strokeStyle = c("--border-strong");
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+    ctx.stroke();
+
+    ctx.strokeStyle = c("--border");
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, jy(0)); ctx.lineTo(w - padR, jy(0)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = c("--text-secondary");
+    [0.8, 1.0, 1.2].forEach(function (rv, idx) {
+      var x = rx(rv);
+      ctx.beginPath(); ctx.moveTo(x, h - padB - 4); ctx.lineTo(x, h - padB + 4); ctx.stroke();
+      ctx.fillText(["1−ε (0.8)", "1.0", "1+ε (1.2)"][idx], x, h - padB + 16);
+    });
+    ctx.textAlign = "left";
+    var rlx = drawSym("r", "t", w - padR - 42, h - padB + 16, c("--text-secondary"));
+    ctx.fillStyle = c("--text-secondary");
+    ctx.fillText("(", rlx, h - padB + 16);
+    rlx = drawSym("θ", null, rlx + 4, h - padB + 16, c("--text-secondary"));
+    ctx.fillText(")", rlx, h - padB + 16);
+
+    ctx.fillText(clipAdvSign > 0 ? "好动作" : "坏动作", padL + 8, padT + 14);
+    var ax = drawSym("A", "t", padL + 48, padT + 14, c("--text-primary"), { hat: true });
+    ctx.fillStyle = c("--text-primary");
+    ctx.fillText(clipAdvSign > 0 ? " = +1" : " = −1", ax + 2, padT + 14);
+
+    ctx.strokeStyle = c("--text-muted");
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(rx(0.45), jy(0.45 * clipAdvSign));
+    ctx.lineTo(rx(1.55), jy(1.55 * clipAdvSign));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = c("--c-coral");
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (var i = 0; i <= 60; i++) {
+      var rv = 0.45 + (1.10 * i / 60);
+      var cr = Math.max(0.8, Math.min(1.2, rv));
+      var val = Math.min(rv * clipAdvSign, cr * clipAdvSign);
+      var px = rx(rv), py = jy(val);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    var phase = (t % 4.5) / 4.5;
+    var rCur = 0.55 + 0.90 * (0.5 - 0.5 * Math.cos(phase * Math.PI * 2));
+    var crCur = Math.max(0.8, Math.min(1.2, rCur));
+    var valCur = Math.min(rCur * clipAdvSign, crCur * clipAdvSign);
+    var isFlat = (clipAdvSign > 0 && rCur > 1.2) || (clipAdvSign < 0 && rCur < 0.8);
+
+    ctx.fillStyle = isFlat ? c("--c-coral") : c("--c-teal");
+    ctx.beginPath(); ctx.arc(rx(rCur), jy(valCur), 7, 0, Math.PI * 2); ctx.fill();
+
+    var statusTxt = isFlat
+      ? ("=" + rCur.toFixed(2) + " 已裁剪：梯度 = 0 (踩刹车)")
+      : ((rCur >= 0.8 && rCur <= 1.2)
+          ? ("=" + rCur.toFixed(2) + " 安全区内：正常更新")
+          : ("=" + rCur.toFixed(2) + " 跑偏：保留梯度强力拉回"));
+    ctx.fillStyle = c("--surface-2");
+    ctx.strokeStyle = isFlat ? c("--c-coral-stroke") : c("--c-teal-stroke");
+    ctx.lineWidth = 1.2;
+    var bx = Math.min(w - 236, Math.max(padL + 10, rx(rCur) - 90));
+    var by = isFlat ? jy(valCur) + 16 : jy(valCur) - 38;
+    ctx.fillRect(bx, by, 220, 24);
+    ctx.strokeRect(bx, by, 220, 24);
+    var col = isFlat ? c("--c-coral-text") : c("--c-teal-text");
+    var sx1 = drawSym("r", "t", bx + 8, by + 16, col);
+    ctx.fillStyle = col;
+    ctx.font = "12px " + c("--font-sans");
+    ctx.fillText(statusTxt, sx1 + 2, by + 16);
+  }
+
+  function drawScene3(t, w, h) {
+    var nodes = [
+      { x: 0.16, y: 0.34, title: "1. 采样 Rollout", ramp: "gray", sym: "π", sub: "old", prefix: "用 ", suffix: " 跑 N 条轨迹" },
+      { x: 0.50, y: 0.34, title: "2. 估计优势", ramp: "teal", sym: "A", sub: "t", hat: true, prefix: "固定 GAE 与 ", suffix: " 目标" },
+      { x: 0.84, y: 0.34, title: "3. 多轮 Epoch 更新", ramp: "coral", sym: "L", sup: "CLIP", prefix: "Adam 优化 ", suffix: "(θ)" },
+      { x: 0.50, y: 0.76, title: "4. 同步旧策略", ramp: "purple", sym: "θ", sub: "old", prefix: "执行 ", suffix: " ← θ 后清空" }
+    ];
+    var bw = Math.min(176, w * 0.27), bh = 60;
+    var cycle = 6.0;
+    var cur = t % cycle;
+    var activeIdx = cur < 1.3 ? 0 : (cur < 2.5 ? 1 : (cur < 4.7 ? 2 : 3));
+    var epochNum = activeIdx === 2 ? Math.min(5, Math.floor((cur - 2.5) / 0.44) + 1) : 0;
+
+    function boxCenter(n) { return { x: n.x * w, y: n.y * h }; }
+    var p0 = boxCenter(nodes[0]), p1 = boxCenter(nodes[1]), p2 = boxCenter(nodes[2]), p3 = boxCenter(nodes[3]);
+
+    function arrow(x1, y1, x2, y2, active) {
+      ctx.strokeStyle = active ? c("--accent") : c("--border-strong");
+      ctx.lineWidth = active ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      var ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+      ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+      ctx.closePath(); ctx.fill();
+    }
+
+    arrow(p0.x + bw / 2, p0.y, p1.x - bw / 2 - 2, p1.y, activeIdx === 0);
+    arrow(p1.x + bw / 2, p1.y, p2.x - bw / 2 - 2, p2.y, activeIdx === 1);
+    arrow(p2.x, p2.y + bh / 2, p3.x + bw / 2 + 2, p3.y, activeIdx === 2);
+    arrow(p3.x - bw / 2, p3.y, p0.x, p0.y + bh / 2 + 2, activeIdx === 3);
+
+    if (activeIdx === 2) {
+      ctx.strokeStyle = c("--c-coral");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p2.x, p2.y - bh / 2 - 14, 10, 0.3, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.fillStyle = c("--c-coral-text");
+      ctx.font = "12px " + c("--font-sans");
+      ctx.textAlign = "center";
+      ctx.fillText("复用同一批数据: Epoch " + epochNum + " / 5", p2.x, p2.y - bh / 2 - 30);
+    }
+
+    nodes.forEach(function (n, idx) {
+      var cx = n.x * w, cy = n.y * h;
+      var x = cx - bw / 2, y = cy - bh / 2;
+      var isAct = idx === activeIdx;
+      ctx.fillStyle = c("--c-" + n.ramp + "-fill");
+      ctx.strokeStyle = isAct ? c("--c-" + n.ramp) : c("--c-" + n.ramp + "-stroke");
+      ctx.lineWidth = isAct ? 2.6 : 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, bw, bh, 8);
+      ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = c("--c-" + n.ramp + "-text");
+      ctx.font = "500 13px " + c("--font-sans");
+      ctx.fillText(n.title, cx, cy - 7);
+
+      ctx.font = "11.5px " + c("--font-sans");
+      ctx.fillStyle = c("--text-secondary");
+      var line = n.prefix + "   " + n.suffix;
+      ctx.textAlign = "left";
+      var tw = ctx.measureText(line).width + (n.sup ? 22 : 12);
+      var sx = cx - tw / 2;
+      ctx.fillText(n.prefix, sx, cy + 14);
+      var afterPrefix = sx + ctx.measureText(n.prefix).width;
+      var afterSym = drawSym(n.sym, n.sub || null, afterPrefix, cy + 14, c("--c-" + n.ramp + "-text"), {
+        hat: !!n.hat,
+        subItalic: n.sub !== "old",
+        size: 12.5
+      });
+      if (n.sup) {
+        ctx.font = '8.5px "Times New Roman", Georgia, serif';
+        ctx.fillStyle = c("--c-" + n.ramp + "-text");
+        ctx.fillText(n.sup, afterSym, cy + 9);
+        afterSym += ctx.measureText(n.sup).width + 1;
+      }
+      ctx.font = "11.5px " + c("--font-sans");
+      ctx.fillStyle = c("--text-secondary");
+      ctx.fillText(n.suffix, afterSym + 1, cy + 14);
+    });
+
+    var dotX, dotY;
+    if (activeIdx === 0) {
+      var f0 = cur / 1.3;
+      dotX = p0.x + (p1.x - p0.x) * f0; dotY = p0.y;
+    } else if (activeIdx === 1) {
+      var f1 = (cur - 1.3) / 1.2;
+      dotX = p1.x + (p2.x - p1.x) * f1; dotY = p1.y;
+    } else if (activeIdx === 2) {
+      var f2 = (cur - 2.5) / 2.2;
+      dotX = p2.x + Math.cos(f2 * Math.PI * 10) * 14;
+      dotY = p2.y;
+    } else {
+      var f3 = (cur - 4.7) / 1.3;
+      dotX = p3.x + (p0.x - p3.x) * f3;
+      dotY = p3.y + (p0.y - p3.y) * f3;
+    }
+    ctx.fillStyle = c("--accent");
+    ctx.beginPath(); ctx.arc(dotX, dotY - bh / 2 - 4, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function frame(ts) {
+    if (animStart === null) animStart = ts - pausedTime * 1000;
+    var elapsed = playing ? (ts - animStart) / 1000 : pausedTime;
+    if (playing) pausedTime = elapsed;
+
+    var w = cv.clientWidth || 640;
+    var h = cv.clientHeight || 264;
+    ctx.clearRect(0, 0, w, h);
+
+    if (scene === 0) drawScene0(elapsed, w, h);
+    else if (scene === 1) drawScene1(elapsed, w, h);
+    else if (scene === 2) drawScene2(elapsed, w, h);
+    else drawScene3(elapsed, w, h);
+
+    requestAnimationFrame(frame);
+  }
+
+  for (var i = 0; i < 4; i++) {
+    (function (idx) {
+      document.getElementById("tab-" + idx).onclick = function () { setScene(idx); };
+    })(i);
+  }
+  document.getElementById("btn-prev").onclick = function () { setScene(scene - 1); };
+  document.getElementById("btn-next").onclick = function () { setScene(scene + 1); };
+  document.getElementById("btn-play").onclick = function () {
+    playing = !playing;
+    if (playing) animStart = null;
+    this.textContent = playing ? "暂停动画" : "继续播放";
+  };
+  document.getElementById("btn-reset").onclick = function () {
+    pausedTime = 0; animStart = null; playing = true;
+    document.getElementById("btn-play").textContent = "暂停动画";
+  };
+  document.getElementById("ctrl-slider").oninput = function () {
+    stepSize = parseFloat(this.value);
+    document.getElementById("slider-val").textContent = stepSize.toFixed(1) + (stepSize > 1.3 ? " (过猛)" : " (稳)");
+  };
+  document.getElementById("btn-toggle-adv").onclick = function () {
+    clipAdvSign = -clipAdvSign;
+    this.textContent = "切换优势符号（当前 " + (clipAdvSign > 0 ? "> 0" : "< 0") + "）";
+  };
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("themechange", function () {});
+  resize();
+  setScene(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

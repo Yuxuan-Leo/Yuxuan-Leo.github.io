@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>full_rlhf_python_debugger</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">整份 PPO RLHF Python 代码的类调试器动画，包含跨函数源码高亮、断点跳转、调用栈、变量监视以及生成、GAE 和训练循环动画</h2>
+<style>
+.dbg-wrap{max-width:760px;margin:0 auto}.dbg-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}.dbg-spacer{flex:1}.dbg-track{height:4px;background:var(--surface-2);border-radius:8px;overflow:hidden;margin:4px 0 10px}.dbg-track>div{height:100%;background:var(--accent);transform-origin:left center;transform:scaleX(.025)}
+.dbg-phases{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.dbg-phase{font-size:11px;padding:4px 8px}.dbg-phase.active{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}.dbg-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(205px,.85fr);gap:10px;align-items:start}.dbg-side{display:grid;gap:10px}
+.dbg-source-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.dbg-source-head select{max-width:100%;font-size:12px}.dbg-range{font-size:11px;color:var(--text-muted);margin-left:auto}.dbg-code{font-family:var(--font-mono);font-size:11px;line-height:1.6}.dbg-line{display:flex;align-items:flex-start;gap:6px;min-height:18px;padding:0 4px 0 2px;border-left:3px solid transparent;opacity:.64}.dbg-line.active{background:var(--bg-accent);border-left-color:var(--accent);opacity:1}.dbg-line.has-event{cursor:pointer}.dbg-gutter{display:flex;align-items:center;gap:5px;min-width:34px;color:var(--text-muted);user-select:none}.dbg-bp{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}.has-event .dbg-bp{background:var(--danger)}.dbg-arrow{width:8px;color:var(--accent)}.dbg-src{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary)}
+.dbg-panel-title{font-size:12px;font-weight:500;margin:0 0 7px}.dbg-stack{font-family:var(--font-mono);font-size:11px;line-height:1.7}.dbg-frame{padding:2px 5px;color:var(--text-secondary);overflow-wrap:anywhere}.dbg-frame.current{color:var(--accent);background:var(--bg-accent);border-radius:4px}.dbg-watch{font-family:var(--font-mono);font-size:11px}.dbg-watch-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:7px;padding:4px 3px;border-bottom:1px solid var(--border)}.dbg-watch-row:last-child{border-bottom:0}.dbg-watch-row.changed{background:var(--bg-accent)}.dbg-watch-name{color:var(--text-secondary);overflow-wrap:anywhere}.dbg-watch-value{overflow-wrap:anywhere;text-align:right}
+.dbg-viz-label{font-size:11px;color:var(--text-secondary);margin-bottom:6px}.dbg-viz-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.dbg-viz-cell{height:9px;border:1px solid var(--border);border-radius:2px;background:var(--surface-2);opacity:.25;transition:opacity .15s,transform .15s}.dbg-viz-cell.done{opacity:.85;background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}.dbg-viz-cell.now{opacity:1;background:var(--c-coral-fill);border-color:var(--c-coral-stroke);transform:scaleY(1.45)}.dbg-console{margin-top:10px;font-family:var(--font-mono);font-size:11px}.dbg-console-title{font-family:var(--font-sans);font-size:12px;font-weight:500;margin-bottom:5px}.dbg-console-line{color:var(--text-secondary);line-height:1.6;overflow-wrap:anywhere}.dbg-event-title{font-size:13px;font-weight:500;margin:0 0 6px;color:var(--text-primary)}
+@media(max-width:650px){.dbg-grid{grid-template-columns:1fr}.dbg-side{grid-template-columns:1fr 1fr}.dbg-viz-wrap{grid-column:1/-1}}@media(max-width:430px){.dbg-side{grid-template-columns:1fr}}
+</style>
+<div class="dbg-wrap">
+  <div class="dbg-toolbar">
+    <span id="dbg-status" class="chip">断点 1 / 40</span><span class="dbg-spacer"></span>
+    <button id="dbg-prev" type="button">上一断点</button><button id="dbg-play" class="primary" type="button">暂停</button><button id="dbg-next" type="button">下一断点</button><button id="dbg-speed" type="button">1×</button>
+  </div>
+  <input id="dbg-timeline" type="range" min="0" max="39" value="0" step="1" aria-label="调试断点时间轴" style="width:100%;margin:0">
+  <div class="dbg-track"><div id="dbg-progress"></div></div>
+  <div id="dbg-phases" class="dbg-phases" aria-label="执行阶段"></div>
+  <div class="dbg-grid">
+    <div class="card">
+      <div class="dbg-source-head"><select id="dbg-source-select" aria-label="选择源码段"><option>初始化与配置</option></select><button id="dbg-page-prev" type="button">上一段</button><button id="dbg-page-next" type="button">下一段</button><span id="dbg-range" class="dbg-range">行 1–15</span></div>
+      <div id="dbg-code" class="dbg-code"><div class="dbg-line active"><span class="dbg-gutter">1</span><span class="dbg-src">device = 'cuda' if torch.cuda.is_available() else 'cpu'</span></div><div class="dbg-line"><span class="dbg-gutter">2</span><span class="dbg-src">episodes = 3</span></div><div class="dbg-line"><span class="dbg-gutter">3</span><span class="dbg-src">max_epochs = 5</span></div></div>
+    </div>
+    <div class="dbg-side">
+      <div class="card"><p class="dbg-panel-title">调用栈</p><div id="dbg-stack" class="dbg-stack"><div class="dbg-frame current">__main__</div></div></div>
+      <div class="card"><p id="dbg-event-title" class="dbg-event-title">确定设备与全局超参数</p><p class="dbg-panel-title">监视变量</p><div id="dbg-watch" class="dbg-watch"><div class="dbg-watch-row"><span>device</span><span class="dbg-watch-value">cuda / cpu</span></div></div></div>
+      <div id="dbg-viz-wrap" class="card dbg-viz-wrap" style="display:none"><div id="dbg-viz-label" class="dbg-viz-label">执行动画</div><div id="dbg-viz-grid" class="dbg-viz-grid"></div></div>
+    </div>
+  </div>
+  <div class="card dbg-console"><div class="dbg-console-title">调试控制台</div><div id="dbg-console-line" class="dbg-console-line">[__main__] 配置完成，准备加载模型。</div></div>
+</div>
+<script>
+(function(){
+  var sources={
+    imports:`from transformers import AutoModelForCausalLM, AutoModel, AutoModelForSequenceClassification, AutoTokenizer
+from dataclasses import dataclass
+from typing import Optional, Union, Tuple
+import random
+import torch
+import torch.nn.functional as F
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader
+from torch.utils.tensorboard import SummaryWriter`,
+    main:`device = 'cuda' if torch.cuda.is_available() else 'cpu'
+episodes = 3
+max_epochs = 5
+rollout_batch_size = 8
+micro_rollout_batch_size = 2
+n_samples_per_prompt = 2
+max_new_tokens = 50
+max_length = 256
+micro_train_batch_size = 2
+writer = SummaryWriter('./runs')
+actor_model = AutoModelForCausalLM.from_pretrained('Qwen2.5-0.5B-Instruct').to(device)
+ref_model = AutoModelForCausalLM.from_pretrained('Qwen2.5-0.5B-Instruct').to(device)
+reward_model = AutoModelForSequenceClassification.from_pretrained('reward-model-deberta-v3-large-v2').to(device)
+actor_tokenizer = AutoTokenizer.from_pretrained('Qwen2.5-0.5B-Instruct')
+reward_tokenizer = AutoTokenizer.from_pretrained('reward-model-deberta-v3-large-v2')
+critic_model = Critic(actor_model.base_model).to(device)
+optimizer_actor = torch.optim.Adam(actor_model.parameters(), lr=0.00005)
+optimizer_critic = torch.optim.Adam(critic_model.parameters(), lr=0.00005)
+actor_tokenizer.padding_side = 'left'
+eos_token_id = actor_tokenizer.eos_token_id
+pad_token_id = actor_tokenizer.pad_token_id
+prompt_list = ['请问1+1等于多少？', 'PowerShell，如何知道BIOS中的虚拟化是否已禁用', '为什么人们喜欢在水族馆里游泳，而不是在游泳池里？', '你是一位营销专家。为Instagram reels写30个带有营销技巧的脚本。', '你是一位营销专家。为Instagram reels写30个带有营销技巧的脚本。', '你是一位营销专家。为Instagram reels写30个带有营销技巧的脚本。', '为什么所有的镜子都是矩形的？', '我们在受感染的植物根部可以找到哪一种，臭氧还是金子？']
+prompts_dataset = PromptDataset(prompt_list, actor_tokenizer, apply_chat_template=True)
+prompts_dataloader = DataLoader(prompts_dataset, batch_size=rollout_batch_size, shuffle=True)
+train()`,
+    prompt:`class PromptDataset(Dataset):
+    def __init__(self, prompts, tokenizer, apply_chat_template=False):
+        self.prompts = prompts
+        self.tokenizer = tokenizer
+        self.final_prompts = []
+        for prompt in prompts:
+            if apply_chat_template:
+                content = [{"role": "user", "content": prompt}]
+                prompt = self.tokenizer.apply_chat_template(content, tokenize=False, add_generation_prompt=True)
+            else:
+                prompt = self.tokenizer.bos_token + prompt
+            self.final_prompts.append(prompt)
+    def __len__(self):
+        return len(self.prompts)
+    def __getitem__(self, index):
+        return self.final_prompts[index]`,
+    critic:`class Critic(nn.Module):
+    def __init__(self, base_model):
+        super().__init__()
+        self.base_model = base_model
+        self.base_model.eval()
+        self.value_head = nn.Linear(base_model.config.hidden_size, 1)
+    def forward(self, input_ids, attention_mask, num_actions):
+        hidden_state = self.base_model(input_ids, attention_mask=attention_mask).last_hidden_state
+        value_model_output = self.value_head(hidden_state)
+        values = value_model_output.squeeze(-1)[:, :-1][:, -num_actions:]
+        return values`,
+    rollout:`def generate_samples(prompts, model, max_length, max_new_tokens, n_samples_per_prompt, micro_rollout_batch_size):
+    samples_list = []
+    model.eval()
+    all_prompts = sum([[prompt] * n_samples_per_prompt for prompt in prompts], [])
+    for i in range(0, len(all_prompts), micro_rollout_batch_size):
+        prompts = all_prompts[i:i + micro_rollout_batch_size]
+        inputs = actor_tokenizer(prompts, padding='max_length', max_length=max_length, truncation=True, return_tensors='pt')
+        input_ids = inputs['input_ids']
+        seqs = model.generate(**inputs.to(device), max_new_tokens=max_new_tokens, eos_token_id=eos_token_id, pad_token_id=pad_token_id)
+        if seqs.size(1) >= max_new_tokens + max_length:
+            seqs = seqs[:, :max_new_tokens + max_length]
+        else:
+            seqs = torch.cat([seqs, torch.full((seqs.size(0), max_new_tokens + max_length - seqs.size(1)), fill_value=pad_token_id, device=seqs.device)], dim=1)
+        attention_mask = seqs.ne(pad_token_id).to(dtype=torch.long)
+        ans = seqs[:, input_ids.size(1):]
+        action_mask = ans.ne(pad_token_id).to(dtype=torch.long)
+        samples = Samples(seqs=seqs, attention_mask=attention_mask, action_mask=action_mask, num_actions=action_mask.size(1), packed_seq_lens=None, response_length=action_mask.float().sum(dim=-1), total_length=attention_mask.float().sum(dim=-1))
+        samples_list.append(samples)
+    return samples_list`,
+    experience:`def generate_experiences(samples_list):
+    actor_model.eval()
+    ref_model.eval()
+    reward_model.eval()
+    critic_model.eval()
+    experiences = []
+    for samples in samples_list:
+        seqs = samples.seqs
+        attention_mask = samples.attention_mask
+        action_mask = samples.action_mask
+        num_actions = samples.num_actions
+        with torch.no_grad():
+            output = actor_model(seqs, attention_mask=attention_mask)
+            logits = output.logits
+            log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+            log_probs_labels = log_probs.gather(dim=-1, index=seqs[:, 1:].unsqueeze(-1))
+            action_log_probs = log_probs_labels.squeeze(-1)[:, -num_actions:]
+            ref_output = ref_model(seqs, attention_mask=attention_mask)
+            ref_logits = ref_output.logits
+            ref_log_probs = F.log_softmax(ref_logits[:, :-1, :], dim=-1)
+            ref_log_probs_labels = ref_log_probs.gather(dim=-1, index=seqs[:, 1:].unsqueeze(-1))
+            ref_action_log_probs = ref_log_probs_labels.squeeze(-1)[:, -num_actions:]
+            value = critic_model.forward(seqs, attention_mask, num_actions).to(device)
+            seq_texts = actor_tokenizer.batch_decode(seqs, skip_special_tokens=True)
+            reward_model_inputs = reward_tokenizer(seq_texts, return_tensors='pt', padding=True)
+            r = reward_model(**reward_model_inputs.to(device)).logits
+            kl = compute_approx_kl(action_log_probs, ref_action_log_probs, action_mask=action_mask).to(device)
+            rewards = compute_rewards(kl, r, action_mask, kl_ctl=0.1, clip_reward_value=0.2)
+            advantages, returns = get_advantages_and_returns(value, rewards, action_mask, gamma=0.1, lambd=0.2)
+        experiences.append(Experience(seqs, action_log_probs.detach(), value.detach(), returns.detach(), advantages.detach(), attention_mask, action_mask, r.detach(), samples.response_length, samples.total_length, num_actions, kl.detach()))
+    return experiences`,
+    kl:`def compute_approx_kl(log_probs, ref_log_probs, action_mask=None):
+    log_ratio = log_probs.float() - ref_log_probs.float()
+    if action_mask is not None:
+        log_ratio = log_ratio * action_mask
+    return log_ratio`,
+    rewards:`def compute_rewards(kl, r, action_mask, kl_ctl, clip_reward_value):
+    kl_divergence_estimate = -kl_ctl * kl
+    rewards = kl_divergence_estimate
+    ends = action_mask.sum(1)
+    if not isinstance(clip_reward_value, torch.Tensor):
+        clip_reward_value = torch.tensor(clip_reward_value).to(r.device)
+    reward_clip = torch.clamp(r, -clip_reward_value, clip_reward_value)
+    batch_size = r.size(0)
+    for j in range(batch_size):
+        rewards[j, :ends[j]][-1] += reward_clip[j, 0]
+    return rewards`,
+    gae:`def get_advantages_and_returns(values, rewards, action_mask, gamma, lambd):
+    lastgaelam = 0
+    advantages_reversed = []
+    response_length = rewards.size(1)
+    if action_mask is not None:
+        values = action_mask * values
+        rewards = action_mask * rewards
+    for t in reversed(range(response_length)):
+        nextvalues = values[:, t + 1] if t < response_length - 1 else 0.0
+        delta = rewards[:, t] + gamma * nextvalues - values[:, t]
+        lastgaelam = delta + gamma * lambd * lastgaelam
+        advantages_reversed.append(lastgaelam)
+    advantages = torch.stack(advantages_reversed[::-1], dim=1)
+    returns = advantages + values
+    return advantages.detach(), returns`,
+    buffer:`class ExperienceBuffer:
+    def __init__(self, limit):
+        self.limit = limit
+        self.buffer = []
+    def append(self, experiences):
+        batch = [{} for _ in range(len(experiences))]
+        keys = ('seqs', 'action_log_probs', 'values', 'returns', 'advantages', 'attention_mask', 'action_mask', 'num_actions')
+        for key in keys:
+            for i, experience in enumerate(experiences):
+                value = getattr(experience, key)
+                batch[i][key] = value
+        self.buffer.extend(batch)
+        if len(self.buffer) >= self.limit:
+            self.buffer = self.buffer[len(self.buffer) - self.limit:]
+    def get_batches(self, batch_size):
+        return random.sample(self.buffer, batch_size)
+    def clear(self):
+        self.buffer = []
+    def __len__(self):
+        return len(self.buffer)
+    def __getitem__(self, index):
+        return self.buffer[index]`,
+    structs:`@dataclass
+class Samples:
+    seqs: torch.Tensor
+    attention_mask: Optional[torch.LongTensor]
+    action_mask: Optional[torch.BoolTensor]
+    num_actions: Union[int, torch.Tensor]
+    packed_seq_lens: Optional[torch.Tensor]
+    response_length: torch.Tensor
+    total_length: torch.Tensor
+
+@dataclass
+class Experience:
+    seqs: torch.Tensor
+    action_log_probs: torch.Tensor
+    values: torch.Tensor
+    returns: Optional[torch.Tensor]
+    advantages: Optional[torch.Tensor]
+    attention_mask: Optional[torch.LongTensor]
+    action_mask: Optional[torch.BoolTensor]
+    reward: torch.Tensor
+    response_length: torch.Tensor
+    total_length: torch.Tensor
+    num_actions: Union[int, torch.Tensor]
+    kl: Optional[torch.Tensor] = None
+
+@dataclass
+class BufferItem:
+    seqs: torch.Tensor
+    action_log_probs: torch.Tensor
+    values: torch.Tensor
+    returns: torch.Tensor
+    advantages: torch.Tensor
+    attention_mask: torch.Tensor
+    action_mask: torch.Tensor
+    num_actions: Union[int, torch.Tensor]`,
+    collate:`def collate_fn(batch):
+    seqs, action_log_probs, values = [], [], []
+    returns, advantages, attention_mask, action_mask = [], [], [], []
+    for x in batch:
+        seqs.append(x['seqs'])
+        action_log_probs.append(x['action_log_probs'])
+        values.append(x['values'])
+        returns.append(x['returns'])
+        advantages.append(x['advantages'])
+        attention_mask.append(x['attention_mask'])
+        action_mask.append(x['action_mask'])
+    seqs = torch.cat(seqs, dim=0)
+    action_log_probs = torch.cat(action_log_probs, dim=0)
+    values = torch.cat(values, dim=0)
+    returns = torch.cat(returns, dim=0)
+    advantages = torch.cat(advantages, dim=0)
+    attention_mask = torch.cat(attention_mask, dim=0)
+    action_mask = torch.cat(action_mask, dim=0)
+    return BufferItem(seqs, action_log_probs, values, returns, advantages, attention_mask, action_mask, action_mask.size(1))`,
+    trainstep:`def train_step(experience, steps):
+    actor_model.train()
+    optimizer_actor.zero_grad()
+    sequences = experience.seqs
+    old_action_log_probs = experience.action_log_probs
+    advantages = experience.advantages
+    num_actions = experience.num_actions
+    attention_mask = experience.attention_mask
+    action_mask = experience.action_mask
+    old_values = experience.values
+    returns = experience.returns
+    logits = actor_model(sequences, attention_mask=attention_mask).logits
+    log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+    log_probs_labels = log_probs.gather(dim=-1, index=sequences[:, 1:].unsqueeze(-1))
+    action_log_probs = log_probs_labels.squeeze(-1)[:, -num_actions:]
+    policy_loss = compute_policy_loss(action_log_probs, old_action_log_probs, advantages, action_mask=action_mask)
+    policy_loss.backward()
+    optimizer_actor.step()
+    writer.add_scalar('policy_loss', policy_loss.item(), steps)
+    critic_model.train()
+    optimizer_critic.zero_grad()
+    values = critic_model.forward(sequences, attention_mask, num_actions)
+    value_loss = compute_value_loss(values, old_values, returns, action_mask)
+    value_loss.backward()
+    optimizer_critic.step()
+    writer.add_scalar('value_loss', value_loss.item(), steps)
+    print(f"step: {steps}  policy_loss: {policy_loss.item():.4f}  value_loss: {value_loss.item():.4f}")`,
+    policyloss:`def compute_policy_loss(log_probs, old_log_probs, advantages, action_mask=None, clip_eps=0.2):
+    ratio = (log_probs - old_log_probs).exp()
+    surr1 = ratio * advantages
+    surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * advantages
+    loss = -torch.min(surr1, surr2)
+    if action_mask is None:
+        return loss.mean(-1).mean()
+    return ((loss * action_mask).sum(-1) / action_mask.sum(-1)).mean()`,
+    valueloss:`def compute_value_loss(values, old_values, returns, action_mask=None, clip_eps=None):
+    if clip_eps is not None:
+        values_clipped = old_values + (values - old_values).clamp(-clip_eps, clip_eps)
+        surr1 = (values_clipped - returns) ** 2
+        surr2 = (values - returns) ** 2
+        loss = torch.max(surr1, surr2)
+    else:
+        loss = (values - returns) ** 2
+    if action_mask is None:
+        return loss.mean(-1).mean()
+    return ((loss * action_mask).sum(-1) / action_mask.sum(-1)).mean()`,
+    train:`def train():
+    buffer = ExperienceBuffer(limit=100)
+    steps = 0
+    for episode in range(episodes):
+        for rand_prompts in prompts_dataloader:
+            samples = generate_samples(rand_prompts, actor_model, max_length, max_new_tokens, n_samples_per_prompt, micro_rollout_batch_size)
+            experiences = generate_experiences(samples)
+            buffer.append(experiences)
+            dataloader = DataLoader(buffer, batch_size=micro_train_batch_size, shuffle=True, collate_fn=collate_fn)
+            torch.cuda.empty_cache()
+            for epoch in range(max_epochs):
+                for experience in dataloader:
+                    train_step(experience, steps)
+                    steps += 1
+            buffer.clear()
+            torch.cuda.empty_cache()`
+  };
+  var names={imports:'导入依赖',main:'初始化与配置',prompt:'PromptDataset',critic:'Critic',rollout:'generate_samples',experience:'generate_experiences',kl:'compute_approx_kl',rewards:'compute_rewards',gae:'优势与回报 GAE',buffer:'ExperienceBuffer',structs:'Samples / Experience / BufferItem',collate:'collate_fn',trainstep:'train_step',policyloss:'compute_policy_loss',valueloss:'compute_value_loss',train:'train'};
+  var phases=['初始化','数据与外层循环','Rollout 采样','经验与优势','经验池与拼接','Actor 更新','Critic 更新','循环收尾'];
+  function E(sec,mark,phase,title,stack,watch,log,anim){return{sec:sec,mark:mark,phase:phase,title:title,stack:stack,watch:watch,log:log,anim:anim||''};}
+  var events=[
+    E('main','device =',0,'确定设备与全局超参数',['__main__'],[['device','cuda（可用时）'],['episodes','3'],['max_epochs','5'],['rollout_batch','8']],'配置完成，准备加载模型。'),
+    E('main','actor_model =',0,'加载策略模型 Actor',['__main__'],[['actor','Qwen2.5-0.5B'],['max_length','256'],['max_new_tokens','50'],['lr','5e-5']],'Actor 同时承担 rollout 与后续策略更新。'),
+    E('main','ref_model =',0,'加载参考模型 Reference',['__main__'],[['ref','独立模型副本'],['初始权重','与 Actor 相同'],['用途','KL 基准']],'Reference 提供 ref_action_log_probs。'),
+    E('main','reward_model =',0,'加载序列奖励模型',['__main__'],[['reward_model','DeBERTa-v3-large'],['task','SequenceClassification'],['输出','序列标量奖励']],'奖励模型对完整 prompt + response 打分。'),
+    E('critic','self.base_model = base_model',0,'构造 Critic，并接入价值回归头',['__main__','Critic.__init__'],[['base_model','actor.base_model'],['共享底座','True'],['value_head','Linear(H, 1)']],'注意：Critic 与 Actor 在这里共享底层参数。'),
+    E('main','optimizer_actor =',0,'创建两个 Adam 优化器',['__main__'],[['optimizer_actor','Adam(lr=5e-5)'],['optimizer_critic','Adam(lr=5e-5)'],['padding_side','left']],'两个优化器都包含共享底座参数，各自维护独立状态。'),
+    E('prompt','apply_chat_template',1,'PromptDataset 拼接对话模板',['__main__','PromptDataset.__init__'],[['prompts','8'],['apply_chat_template','True'],['final_prompts','8'],['add_generation_prompt','True']],'每条用户提示词被转换成模型可生成的对话格式。'),
+    E('prompt','return self.final_prompts[index]',1,'DataLoader 通过 __getitem__ 取提示词',['__main__','DataLoader','PromptDataset.__getitem__'],[['dataset.__len__','8'],['batch_size','8'],['shuffle','True'],['批数 / episode','1']],'当前配置下，每个 episode 只产生一个 rand_prompts 批次。'),
+    E('train','buffer = ExperienceBuffer',1,'进入 train：初始化经验池与 steps',['__main__','train'],[['buffer.limit','100'],['len(buffer)','0'],['steps','0']],'buffer 和 steps 只在整个训练开始时初始化一次。'),
+    E('train','for rand_prompts',1,'进入 episode 与 prompt 双层循环',['__main__','train'],[['episode','0 / 3'],['rand_prompts','8 条'],['n_samples','2'],['待生成任务','16']],'取出一个 prompt 批次，开始一次 rollout。'),
+    E('rollout','all_prompts =',2,'复制提示词，准备多回答采样',['train','generate_samples'],[['len(all_prompts)','16'],['micro_rollout_batch','2'],['Samples 组数','8'],['model.training','False']],'每条 prompt 连续复制两次，再按 2 条一组推理。'),
+    E('rollout','inputs = actor_tokenizer',2,'分词并进行左侧定长填充',['train','generate_samples'],[['input_ids','[2, 256]'],['attention_mask','[2, 256]'],['padding','max_length'],['truncation','True']],'本组两条提示词被编码为定长输入。'),
+    E('rollout','seqs = model.generate',2,'Actor 自回归生成回答 token',['train','generate_samples','model.generate'],[['max_new_tokens','50'],['eos_token_id','已设置'],['pad_token_id','已设置'],['生成方式','自回归']],'逐个预测下一个 token，直到 EOS 或达到 50。','tokens'),
+    E('rollout','seqs = torch.cat',2,'裁剪或补齐到统一序列长度',['train','generate_samples'],[['seqs','[2, 306]'],['总长度','256 + 50'],['pad_token_id','用于补齐']],'不同生成长度被统一为 max_length + max_new_tokens。'),
+    E('structs','class Samples',2,'构造 Samples：保存序列、掩码与长度',['train','generate_samples','Samples'],[['seqs','[2, 306]'],['action_mask','[2, 50]'],['num_actions','50'],['response_length','[2]']],'ans 只取提示词之后的 50 个动作位置。'),
+    E('experience','with torch.no_grad()',3,'四个模型切换评估模式并关闭梯度',['train','generate_experiences'],[['actor.eval','True'],['ref.eval','True'],['reward.eval','True'],['critic.eval','True']],'经验构造阶段只做前向推理，不保存梯度图。'),
+    E('experience','output = actor_model',3,'计算旧策略的动作对数概率',['train','generate_experiences'],[['logits','[2, 306, V]'],['log_probs','[2, 305, V]'],['old_action_logp','[2, 50]']],'右移一位预测下一个 token，再截取最后 50 个动作位置。'),
+    E('experience','ref_output = ref_model',3,'用 Reference 计算相同动作的概率',['train','generate_experiences'],[['ref_logits','[2, 306, V]'],['ref_action_logp','[2, 50]'],['输入 seqs','完全一致']],'Actor 与 Reference 对同一批动作分别打分。'),
+    E('critic','values = value_model_output',3,'Critic 回归每个动作位置的价值',['train','generate_experiences','Critic.forward'],[['hidden_state','[2, 306, H]'],['value_head 输出','[2, 306, 1]'],['values','[2, 50]']],' squeeze、去掉最后位置，再截取动作区间。'),
+    E('experience','r = reward_model',3,'解码文本并计算序列标量奖励',['train','generate_experiences'],[['seq_texts','2 条完整文本'],['reward padding','动态补齐'],['r','[2, 1]']],'结果奖励模型只给每条完整序列一个标量分。'),
+    E('kl','log_ratio =',3,'估计每个动作位置的 KL 对数比',['train','generate_experiences','compute_approx_kl'],[['kl','[2, 50]'],['公式','logπθ − logπref'],['无效位置','乘 action_mask']],'这里使用的是采样式对数比，而非完整词表 KL。'),
+    E('rewards','kl_divergence_estimate',3,'将 KL 惩罚写入逐 token 奖励',['train','generate_experiences','compute_rewards'],[['kl_ctl','0.1'],['rewards','[2, 50]'],['rₜ（初始）','−0.1 × kl']],'每个有效动作位置先获得 KL 惩罚。'),
+    E('rewards','rewards[j, :ends[j]][-1] +=',3,'把标量结果奖励加到最后一个响应 token',['train','generate_experiences','compute_rewards'],[['ends','action_mask.sum(1)'],['clip_reward_value','0.2'],['末端奖励','reward_clip[j, 0]']],'只修改每条样本最后一个有效动作位置。'),
+    E('gae','for t in reversed',3,'从后往前递推 GAE',['train','generate_experiences','get_advantages_and_returns'],[['γ','0.1'],['λ','0.2'],['t','49 → 0'],['lastgaelam','反向累积']],'δₜ = rₜ + γVₜ₊₁ − Vₜ；Aₜ = δₜ + γλAₜ₊₁。','gae'),
+    E('gae','returns = advantages + values',3,'由优势还原回报目标',['train','generate_experiences','get_advantages_and_returns'],[['advantages','[2, 50]'],['returns','[2, 50]'],['advantages.grad','None'],['returns','A + V']],'优势被 detach，作为后续 PPO 的固定权重。'),
+    E('structs','class Experience',3,'封装一条 micro-rollout 经验',['train','generate_experiences','Experience'],[['seqs','[2, 306]'],['logp / V / A / R','[2, 50]'],['reward','[2, 1]'],['全部组数','8 Experience']],'8 个 Samples 全部转换为 8 个 Experience。'),
+    E('buffer','self.buffer.extend(batch)',4,'把 Experience 拆成可索引字典并写入经验池',['train','ExperienceBuffer.append'],[['buffer items','0 → 8'],['每项字段','8 个'],['limit','100'],['是否截断','否']],'每项仍保存一个大小为 2 的张量批次。'),
+    E('train','dataloader = DataLoader',4,'基于经验池构建训练 DataLoader',['train'],[['batch_size','2 Experience'],['shuffle','True'],['批数 / epoch','4'],['max_epochs','5']],'接下来重复利用同一批经验，不重新 rollout。'),
+    E('buffer','return self.buffer[index]',4,'RandomSampler 索引经验项',['train','DataLoader','ExperienceBuffer.__getitem__'],[['len(buffer)','8'],['采样方式','随机排列'],['每次索引数','2'],['返回类型','dict']],'DataLoader 先取两个字典，再交给 collate_fn。'),
+    E('collate','return BufferItem',4,'collate_fn 沿 batch 维拼接张量',['train','DataLoader','collate_fn'],[['seqs','[4, 306]'],['old_logp / V / A / R','[4, 50]'],['num_actions','50'],['实际序列 batch','4']],'2 个 Experience × 每个 2 条序列 = 4 条训练序列。'),
+    E('trainstep','actor_model.train()',5,'进入 train_step：准备 Actor 更新',['train','train_step'],[['sequences','[4, 306]'],['old_action_logp','[4, 50]'],['advantages','[4, 50]'],['actor.training','True']],'先清空 Actor 优化器梯度，再重新前向当前策略。'),
+    E('trainstep','log_probs = F.log_softmax',5,'重新计算当前策略动作对数概率',['train','train_step'],[['logits','[4, 306, V]'],['action_log_probs','[4, 50]'],['old_action_logp','[4, 50]']],'新旧概率对应相同 sequences 和动作位置。'),
+    E('policyloss','ratio =',5,'计算 PPO 概率比与裁剪替代损失',['train','train_step','compute_policy_loss'],[['ratio','[4, 50]'],['clip_eps','0.2'],['ratio 公式','exp(logp − old_logp)'],['policy_loss','标量']],'按 action_mask 对每个响应求平均，再对 batch 求平均。'),
+    E('trainstep','optimizer_actor.step()',5,'Actor 反向传播并更新参数',['train','train_step'],[['policy_loss.backward','完成'],['optimizer_actor.step','完成'],['TensorBoard','policy_loss vs steps'],['steps 传入值','当前全局步数']],'此次更新会改变共享底座以及 Actor 的 lm_head。'),
+    E('trainstep','values = critic_model.forward',6,'重新前向 Critic，计算训练期价值',['train','train_step'],[['critic.training','True'],['values','[4, 50]'],['old_values','[4, 50]'],['returns','[4, 50]']],'训练 values 用于拟合 rollout 时固定的 returns。'),
+    E('valueloss','loss = (values - returns) ** 2',6,'计算未裁剪的价值 MSE',['train','train_step','compute_value_loss'],[['clip_eps','None'],['value_loss','标量'],['mask 归一化','每个响应'],['优化目标','values → returns']],'当前调用没有启用 value clipping。'),
+    E('trainstep','optimizer_critic.step()',6,'Critic 反向传播并记录日志',['train','train_step'],[['value_loss.backward','完成'],['optimizer_critic.step','完成'],['TensorBoard','value_loss vs steps'],['控制台','打印两项 loss']],'Critic 更新也会改变与 Actor 共享的底座。'),
+    E('train','steps += 1',7,'完成一个 minibatch，继续嵌套训练循环',['train'],[['本批 train_step','0 → 20'],['epoch','5'],['minibatch / epoch','4'],['是否重新采样','否']],'每格代表一次 Actor + Critic 更新；本批结束后 steps 增加 20。','updates'),
+    E('buffer','self.buffer = []',7,'清空本批经验并进入下一批',['train','ExperienceBuffer.clear'],[['buffer items','8 → 0'],['本批步数增量','+20'],['下一动作','下一 prompt / episode'],['empty_cache','释放未用缓存'],'经验不会跨 prompt 批次保留。'),
+    E('main','train()',7,'所有循环结束，train 返回',['__main__'],[['episodes 完成','3 / 3'],['train_step 总数','60'],['Actor 更新','60'],['Critic 更新','60'],['最终 steps','60']],'3 episodes × 1 prompt 批 × 5 epochs × 4 minibatches = 60。')
+  ];
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,current=0,playing=!reduced,completed=false,speed=1,speedIndex=1,speeds=[0.75,1,1.5,2],elapsed=0,duration=1800,viewSec='main',viewStart=0,previousWatch={},lastAnimKey='';
+  var codeEl=document.getElementById('dbg-code'),select=document.getElementById('dbg-source-select'),status=document.getElementById('dbg-status'),play=document.getElementById('dbg-play'),timeline=document.getElementById('dbg-timeline'),progress=document.getElementById('dbg-progress'),vizWrap=document.getElementById('dbg-viz-wrap'),vizGrid=document.getElementById('dbg-viz-grid');
+  Object.keys(sources).forEach(function(sec){var o=document.createElement('option');o.value=sec;o.textContent=names[sec];select.appendChild(o);});select.value='main';
+  events.forEach(function(e){var lines=sources[e.sec].split('\n');e._line=lines.findIndex(function(line){return line.indexOf(e.mark)>=0;});if(e._line<0)e._line=0;});
+  var phaseBar=document.getElementById('dbg-phases');phases.forEach(function(name,i){var b=document.createElement('button');b.type='button';b.className='dbg-phase';b.textContent=name;b.onclick=function(){jump(events.findIndex(function(e){return e.phase===i;}));};phaseBar.appendChild(b);});
+  var vizCells=[];for(var i=0;i<50;i++){var cell=document.createElement('i');cell.className='dbg-viz-cell';vizGrid.appendChild(cell);vizCells.push(cell);}
+  function showSource(sec,activeLine,forcedStart){
+    var lines=sources[sec].split('\n'),size=15,start=forcedStart==null?(lines.length<=size?0:Math.max(0,Math.min(activeLine-6,lines.length-size))):Math.max(0,Math.min(forcedStart,Math.max(0,lines.length-size))),end=Math.min(lines.length,start+size);
+    viewSec=sec;viewStart=start;select.value=sec;document.getElementById('dbg-range').textContent='行 '+(start+1)+'–'+end+' / '+lines.length;codeEl.innerHTML='';
+    for(var i=start;i<end;i++)(function(idx){var has=events.some(function(e){return e.sec===sec&&e._line===idx;}),line=document.createElement('div');line.className='dbg-line'+(idx===activeLine?' active':'')+(has?' has-event':'');
+      var gutter=document.createElement('span');gutter.className='dbg-gutter';var bp=document.createElement('i');bp.className='dbg-bp';var num=document.createElement('span');num.textContent=String(idx+1);gutter.appendChild(bp);gutter.appendChild(num);
+      var arrow=document.createElement('span');arrow.className='dbg-arrow';arrow.textContent=idx===activeLine?'›':'';var src=document.createElement('span');src.className='dbg-src';src.textContent=lines[idx]||' ';
+      line.appendChild(gutter);line.appendChild(arrow);line.appendChild(src);if(has)line.onclick=function(){jump(events.findIndex(function(e){return e.sec===sec&&e._line===idx;}));};codeEl.appendChild(line);
+    })(i);
+    document.getElementById('dbg-page-prev').disabled=start===0;document.getElementById('dbg-page-next').disabled=end===lines.length;
+  }
+  function renderWatch(watch){var box=document.getElementById('dbg-watch');box.innerHTML='';var next={};watch.forEach(function(pair){next[pair[0]]=pair[1];var row=document.createElement('div');row.className='dbg-watch-row'+(previousWatch[pair[0]]!==undefined&&previousWatch[pair[0]]!==pair[1]?' changed':'');var n=document.createElement('span');n.className='dbg-watch-name';n.textContent=pair[0];var v=document.createElement('span');v.className='dbg-watch-value';v.textContent=pair[1];row.appendChild(n);row.appendChild(v);box.appendChild(row);});previousWatch=next;}
+  function render(){var e=events[current];showSource(e.sec,e._line);document.getElementById('dbg-event-title').textContent=e.title;document.getElementById('dbg-console-line').textContent='['+e.stack[e.stack.length-1]+'] '+e.log;renderWatch(e.watch);
+    var stack=document.getElementById('dbg-stack');stack.innerHTML='';e.stack.slice().reverse().forEach(function(frame,i){var d=document.createElement('div');d.className='dbg-frame'+(i===0?' current':'');d.textContent=frame;stack.appendChild(d);});
+    Array.prototype.forEach.call(phaseBar.children,function(b,i){b.classList.toggle('active',i===e.phase);});timeline.max=events.length-1;timeline.value=current;status.textContent=(completed?'执行完成':(reduced?'减少动态':(playing?'运行中':'已暂停')))+' · 断点 '+(current+1)+' / '+events.length;play.textContent=reduced?'单步':(completed?'重新播放':(playing?'暂停':'继续'));lastAnimKey='';
+  }
+  function paintViz(frac,count,total,mode){var key=current+':'+count+':'+mode;if(key===lastAnimKey)return;lastAnimKey=key;vizWrap.style.display=total?'block':'none';if(!total)return;var label=mode==='tokens'?'自回归生成 · '+count+' / 50 tokens':(mode==='gae'?'GAE 反向递推 · 已处理 '+count+' / 50 个位置':'本批参数更新 · '+count+' / 20 次 train_step');document.getElementById('dbg-viz-label').textContent=label;
+    vizCells.forEach(function(c,i){c.style.display=i<total?'block':'none';var done=mode==='gae'?(i>=total-count):(i<count),now=mode==='gae'?(count>0&&i===total-count):(count<total&&i===count);c.classList.toggle('done',done);c.classList.toggle('now',now);});
+  }
+  function paint(frac){progress.style.transform='scaleX('+((current+frac)/events.length)+')';var mode=events[current].anim,total=mode==='updates'?20:(mode?50:0),count=mode?Math.min(total,Math.floor(frac*(total+1))):0;paintViz(frac,count,total,mode);}
+  function jump(i){current=(i+events.length)%events.length;elapsed=0;playing=false;completed=false;render();paint(reduced?.65:0);}
+  document.getElementById('dbg-prev').onclick=function(){jump(current-1);};document.getElementById('dbg-next').onclick=function(){jump(current+1);};
+  play.onclick=function(){if(reduced){jump(current+1);return;}if(completed){current=0;elapsed=0;completed=false;playing=true;}else playing=!playing;render();};
+  document.getElementById('dbg-speed').onclick=function(){speedIndex=(speedIndex+1)%speeds.length;speed=speeds[speedIndex];this.textContent=speed+'×';};timeline.oninput=function(){jump(Number(this.value));};
+  select.onchange=function(){playing=false;completed=false;status.textContent='浏览源码 · 断点 '+(current+1)+' / '+events.length;play.textContent=reduced?'单步':'继续';showSource(this.value,-1,0);};
+  document.getElementById('dbg-page-prev').onclick=function(){var active=viewSec===events[current].sec?events[current]._line:-1;showSource(viewSec,active,viewStart-15);};document.getElementById('dbg-page-next').onclick=function(){var active=viewSec===events[current].sec?events[current]._line:-1;showSource(viewSec,active,viewStart+15);};
+  render();paint(0);
+  if(!reduced){var last=performance.now();function frame(now){var dt=Math.min(now-last,80);last=now;if(playing){elapsed+=dt*speed;if(elapsed>=duration){if(current===events.length-1){current=events.length-1;elapsed=0;playing=false;completed=true;render();paint(1);}else{current++;elapsed=elapsed%duration;render();}}if(playing)paint(elapsed/duration);}requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+})();
+</script>
+</body>
+</html>

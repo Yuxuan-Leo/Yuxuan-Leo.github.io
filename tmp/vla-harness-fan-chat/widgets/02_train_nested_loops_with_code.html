@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>train_nested_loops_with_code</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">train 函数执行流程动画，源码随流程同步高亮，并展示经验池、嵌套训练循环和 steps 计数器的变化</h2>
+<style>
+.trn-wrap{max-width:740px;margin:0 auto}.trn-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.trn-spacer{flex:1}.trn-track{height:4px;background:var(--surface-2);border-radius:8px;overflow:hidden;margin:4px 0 12px}.trn-track>div{height:100%;background:var(--accent);transform-origin:left center;transform:scaleX(.0625)}
+.trn-svg text{font-family:var(--font-sans);fill:var(--text-primary)}.trn-svg .th{font-size:14px;font-weight:500}.trn-svg .ts{font-size:12px;fill:var(--text-secondary)}.trn-node{cursor:pointer;transition:opacity .25s,transform .25s;transform-box:fill-box;transform-origin:center}.trn-node rect{stroke-width:1.5}.trn-node.dim{opacity:.38}.trn-node.active{opacity:1;transform:scale(1.025)}.trn-node.active rect{stroke-width:2.5}
+.trn-link{fill:none;stroke:var(--border-strong);stroke-width:1.5;opacity:.25}.trn-link.active{stroke:var(--accent);opacity:1}.trn-packet{pointer-events:none;fill:var(--accent)}
+.trn-panels{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(200px,.85fr);gap:12px;align-items:start}.trn-code{font-family:var(--font-mono);font-size:11px;line-height:1.55}.trn-code-line{display:flex;gap:7px;padding:1px 4px;border-left:3px solid transparent;border-radius:3px;cursor:pointer;opacity:.64}.trn-code-line.active{background:var(--bg-accent);border-left-color:var(--accent);opacity:1}.trn-ln{color:var(--text-muted);min-width:19px;text-align:right;user-select:none}.trn-src{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary)}
+.trn-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.trn Metric{display:block}.trn-metric{background:var(--surface-2);border-radius:var(--radius);padding:7px 9px}.trn-metric span{display:block;font-size:11px;color:var(--text-muted)}.trn-metric strong{display:block;font-size:15px;font-weight:500;margin-top:2px}.trn-state-title{font-size:14px;font-weight:500;margin:0}.trn-state-detail{font-size:12px;line-height:1.65;margin:7px 0 0;color:var(--text-secondary)}
+.trn-epoch-row{display:grid;grid-template-columns:51px 1fr;gap:7px;align-items:center;margin-top:7px}.trn-epoch-label{font-size:11px;color:var(--text-muted)}.trn-minis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.trn-mini{height:17px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);opacity:.3;transition:opacity .18s,transform .18s}.trn-mini.done{opacity:.8;background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}.trn-mini.now{opacity:1;background:var(--c-coral-fill);border-color:var(--c-coral-stroke);transform:scale(1.1)}
+@media(max-width:640px){.trn-panels{grid-template-columns:1fr}}
+</style>
+<div class="trn-wrap">
+  <div class="trn-toolbar">
+    <span id="trn-status" class="chip">自动播放 · 1 / 8</span><span class="trn-spacer"></span>
+    <button id="trn-prev" type="button">上一步</button><button id="trn-play" class="primary" type="button">暂停</button><button id="trn-next" type="button">下一步</button><button id="trn-speed" type="button" title="切换播放速度">1×</button>
+  </div>
+  <input id="trn-timeline" type="range" min="0" max="7" value="0" step="1" aria-label="选择 train 执行阶段" style="width:100%;margin:0">
+  <div class="trn-track"><div id="trn-progress"></div></div>
+  <svg id="trn-svg" class="trn-svg" width="100%" viewBox="0 0 680 464" role="img" aria-label="train 函数嵌套循环流程">
+    <title>train 函数的执行顺序</title>
+    <desc>初始化后依次进入 episode 和提示词批次循环，生成样本与经验，建立训练加载器，在五轮训练中对四个小批次执行更新，最后清空经验池。</desc>
+    <path id="trn-p01" class="trn-link" d="M200 51 L256 51" marker-end="url(#arrow)"/>
+    <path id="trn-p12" class="trn-link" d="M420 51 L476 51" marker-end="url(#arrow)"/>
+    <path id="trn-p23" class="trn-link" d="M550 77 L550 116" marker-end="url(#arrow)"/>
+    <path id="trn-p34" class="trn-link" d="M480 150 L424 150" marker-end="url(#arrow)"/>
+    <path id="trn-p45" class="trn-link" d="M260 150 L204 150" marker-end="url(#arrow)"/>
+    <path id="trn-p56" class="trn-link" d="M120 180 L120 200 L140 200 L140 261" marker-end="url(#arrow)"/>
+    <path id="trn-p67" class="trn-link" d="M215 295 L261 295" marker-end="url(#arrow)"/>
+    <path id="trn-p78" class="trn-link" d="M415 295 L461 295" marker-end="url(#arrow)"/>
+    <path id="trn-p8back" class="trn-link" d="M540 325 L540 341 L340 341 L340 329" marker-end="url(#arrow)"/>
+    <path id="trn-p89" class="trn-link" d="M590 325 L590 366 L540 366 L540 386" marker-end="url(#arrow)"/>
+    <path id="trn-p90" class="trn-link" d="M620 415 L640 415 L640 51 L624 51" marker-end="url(#arrow)"/>
+    <g class="trn-node" data-node="init" data-step="0"><rect x="40" y="25" width="160" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)"/><text class="th" x="120" y="44" text-anchor="middle">初始化</text><text class="ts" x="120" y="63" text-anchor="middle">buffer · steps = 0</text></g>
+    <g class="trn-node" data-node="episode" data-step="1"><rect x="260" y="25" width="160" height="52" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text class="th" x="340" y="44" text-anchor="middle">episode 循环</text><text class="ts" x="340" y="63" text-anchor="middle">range(3)</text></g>
+    <g class="trn-node" data-node="prompt" data-step="2"><rect x="480" y="25" width="140" height="52" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text class="th" x="550" y="44" text-anchor="middle">prompt 批次</text><text class="ts" x="550" y="63" text-anchor="middle">batch 8 · 每轮 1 批</text></g>
+    <g class="trn-node" data-node="samples" data-step="3"><rect x="480" y="120" width="140" height="60" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text class="th" x="550" y="140" text-anchor="middle">生成 Samples</text><text class="ts" x="550" y="162" text-anchor="middle">16 条响应 · 8 组</text></g>
+    <g class="trn-node" data-node="experiences" data-step="4"><rect x="260" y="120" width="160" height="60" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text class="th" x="340" y="140" text-anchor="middle">生成 Experience</text><text class="ts" x="340" y="162" text-anchor="middle">logp · V · A · returns</text></g>
+    <g class="trn-node" data-node="buffer" data-step="5"><rect x="40" y="120" width="160" height="60" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text class="th" x="120" y="140" text-anchor="middle">经验池 + DataLoader</text><text class="ts" x="120" y="162" text-anchor="middle">8 items · 4 批 / epoch</text></g>
+    <rect x="40" y="215" width="600" height="140" rx="16" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text class="th" x="60" y="241">训练内层循环</text><text class="ts" x="198" y="241">5 epochs × 4 minibatches = 20 次 train_step</text>
+    <g class="trn-node" data-node="epoch" data-step="6"><rect x="65" y="265" width="150" height="60" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text class="th" x="140" y="285" text-anchor="middle">epoch 循环</text><text class="ts" x="140" y="307" text-anchor="middle">0 → 4 · 共 5 轮</text></g>
+    <g class="trn-node" data-node="minibatch" data-step="6"><rect x="265" y="265" width="150" height="60" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text class="th" x="340" y="285" text-anchor="middle">minibatch 循环</text><text class="ts" x="340" y="307" text-anchor="middle">0 → 3 · 每轮 4 批</text></g>
+    <g class="trn-node" data-node="train" data-step="6"><rect x="465" y="265" width="150" height="60" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text class="th" x="540" y="285" text-anchor="middle">train_step()</text><text class="ts" x="540" y="307" text-anchor="middle">双模型更新 · steps+1</text></g>
+    <g class="trn-node" data-node="clear" data-step="7"><rect x="460" y="390" width="160" height="50" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)"/><text class="th" x="540" y="408" text-anchor="middle">buffer.clear()</text><text class="ts" x="540" y="427" text-anchor="middle">释放本批经验</text></g>
+  </svg>
+  <div class="trn-panels">
+    <div class="card">
+      <div class="trn-code" aria-label="train 函数源码">
+        <div class="trn-code-line" data-stage="0"><span class="trn-ln">1</span><span class="trn-src">def train():</span></div>
+        <div class="trn-code-line" data-stage="0"><span class="trn-ln">2</span><span class="trn-src">    buffer = ExperienceBuffer(limit=100)</span></div>
+        <div class="trn-code-line" data-stage="0"><span class="trn-ln">3</span><span class="trn-src">    steps = 0</span></div>
+        <div class="trn-code-line" data-stage="1"><span class="trn-ln">4</span><span class="trn-src">    for episode in range(episodes):</span></div>
+        <div class="trn-code-line" data-stage="2"><span class="trn-ln">5</span><span class="trn-src">        for rand_prompts in prompts_dataloader:</span></div>
+        <div class="trn-code-line" data-stage="3"><span class="trn-ln">6</span><span class="trn-src">            samples = generate_samples(</span></div>
+        <div class="trn-code-line" data-stage="3"><span class="trn-ln">7</span><span class="trn-src">                rand_prompts, actor_model, max_length, max_new_tokens,</span></div>
+        <div class="trn-code-line" data-stage="3"><span class="trn-ln">8</span><span class="trn-src">                n_samples_per_prompt, micro_rollout_batch_size</span></div>
+        <div class="trn-code-line" data-stage="3"><span class="trn-ln">9</span><span class="trn-src">            )</span></div>
+        <div class="trn-code-line" data-stage="4"><span class="trn-ln">10</span><span class="trn-src">            experiences = generate_experiences(samples)</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">11</span><span class="trn-src">            buffer.append(experiences)</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">12</span><span class="trn-src">            dataloader = DataLoader(</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">13</span><span class="trn-src">                buffer, batch_size=micro_train_batch_size,</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">14</span><span class="trn-src">                shuffle=True, collate_fn=collate_fn</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">15</span><span class="trn-src">            )</span></div>
+        <div class="trn-code-line" data-stage="5"><span class="trn-ln">16</span><span class="trn-src">            torch.cuda.empty_cache()</span></div>
+        <div class="trn-code-line" data-stage="6"><span class="trn-ln">17</span><span class="trn-src">            for epoch in range(max_epochs):</span></div>
+        <div class="trn-code-line" data-stage="6"><span class="trn-ln">18</span><span class="trn-src">                for experience in dataloader:</span></div>
+        <div class="trn-code-line" data-stage="6"><span class="trn-ln">19</span><span class="trn-src">                    train_step(experience, steps)</span></div>
+        <div class="trn-code-line" data-stage="6"><span class="trn-ln">20</span><span class="trn-src">                    steps += 1</span></div>
+        <div class="trn-code-line" data-stage="7"><span class="trn-ln">21</span><span class="trn-src">            buffer.clear()</span></div>
+        <div class="trn-code-line" data-stage="7"><span class="trn-ln">22</span><span class="trn-src">            torch.cuda.empty_cache()</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <p id="trn-state-title" class="trn-state-title">1. 初始化，只执行一次</p>
+      <p id="trn-state-detail" class="trn-state-detail">创建容量为 100 的经验池，并将全局训练日志计数器 steps 设为 0。</p>
+      <div class="trn-metrics">
+        <div class="trn-metric"><span>episode</span><strong id="trn-m-episode">—</strong></div>
+        <div class="trn-metric"><span>buffer items</span><strong id="trn-m-buffer">0</strong></div>
+        <div class="trn-metric"><span>epoch</span><strong id="trn-m-epoch">—</strong></div>
+        <div class="trn-metric"><span>minibatch</span><strong id="trn-m-mini">—</strong></div>
+        <div class="trn-metric" style="grid-column:1/-1"><span>steps · 已完成的 train_step</span><strong id="trn-m-steps">0</strong></div>
+      </div>
+      <div id="trn-loop-grid" aria-label="五轮训练，每轮四个小批次">
+        <div class="trn-epoch-row"><span class="trn-epoch-label">epoch 0</span><div class="trn-minis"><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i></div></div>
+        <div class="trn-epoch-row"><span class="trn-epoch-label">epoch 1</span><div class="trn-minis"><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i></div></div>
+        <div class="trn-epoch-row"><span class="trn-epoch-label">epoch 2</span><div class="trn-minis"><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i></div></div>
+        <div class="trn-epoch-row"><span class="trn-epoch-label">epoch 3</span><div class="trn-minis"><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i></div></div>
+        <div class="trn-epoch-row"><span class="trn-epoch-label">epoch 4</span><div class="trn-minis"><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i><i class="trn-mini"></i></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var svg=document.getElementById('trn-svg'),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stages=[
+    {title:'1. 初始化，只执行一次',detail:'创建容量为 100 的经验池，并将全局训练日志计数器 steps 设为 0。',nodes:['init'],paths:[]},
+    {title:'2. 进入最外层 episode 循环',detail:'当前 episodes = 3。每个 episode 都会重新遍历 prompts_dataloader。',nodes:['episode'],paths:['trn-p01']},
+    {title:'3. 取出一个 prompt 批次',detail:'当前有 8 条提示词且 rollout_batch_size = 8，所以每个 episode 只有 1 个 rand_prompts 批次。',nodes:['prompt'],paths:['trn-p12']},
+    {title:'4. generate_samples：生成回答',detail:'8 条 prompt 各生成 2 个回答，共 16 条；按 micro_rollout_batch_size = 2 分组推理，得到 8 个 Samples。',nodes:['samples'],paths:['trn-p23']},
+    {title:'5. generate_experiences：补齐训练信号',detail:'逐组计算 old_log_probs、values、奖励、advantages 和 returns，得到 8 个 Experience。',nodes:['experiences'],paths:['trn-p34']},
+    {title:'6. 写入经验池并构建训练加载器',detail:'buffer 中有 8 个 Experience；DataLoader 每次取 2 个，因此每个 epoch 产生 4 个训练 minibatch。',nodes:['buffer'],paths:['trn-p45']},
+    {title:'7. 同一批经验训练 5 个 epoch',detail:'每个 epoch 重新遍历 4 个 minibatch。每格代表一次 train_step：Actor 和 Critic 各更新一次，然后 steps += 1。',nodes:['epoch','minibatch','train'],paths:['trn-p56','trn-p67','trn-p78','trn-p8back']},
+    {title:'8. 清空本批经验，继续外层循环',detail:'完成 5 × 4 = 20 次 train_step 后清空 buffer，再进入下一个 prompt 批次；若没有则进入下一 episode。',nodes:['clear'],paths:['trn-p89','trn-p90']}
+  ];
+  var current=0,playing=!reduced,speed=1,speedIndex=1,speeds=[0.75,1,1.5,2],elapsed=0,duration=2000,activePaths=stages[0].paths,lastGridKey='';
+  var status=document.getElementById('trn-status'),play=document.getElementById('trn-play'),timeline=document.getElementById('trn-timeline'),progress=document.getElementById('trn-progress');
+  var cells=Array.prototype.slice.call(document.querySelectorAll('.trn-mini')),particles={};
+  Array.prototype.forEach.call(svg.querySelectorAll('.trn-link'),function(path){
+    var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.style.display='none';
+    for(var j=0;j<2;j++){var c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',j===0?'4.5':'3');c.setAttribute('class','trn-packet');g.appendChild(c);}
+    svg.appendChild(g);particles[path.id]={path:path,g:g,len:path.getTotalLength()};
+  });
+  function render(){
+    var s=stages[current];activePaths=s.paths;lastGridKey='';
+    document.getElementById('trn-state-title').textContent=s.title;document.getElementById('trn-state-detail').textContent=s.detail;
+    timeline.value=current;status.textContent=(reduced?'减少动态':(playing?'自动播放':'已暂停'))+' · '+(current+1)+' / 8';play.textContent=reduced?'单步':(playing?'暂停':'播放');
+    Array.prototype.forEach.call(svg.querySelectorAll('.trn-node'),function(n){var on=s.nodes.indexOf(n.getAttribute('data-node'))>=0;n.classList.toggle('active',on);n.classList.toggle('dim',!on);});
+    Array.prototype.forEach.call(svg.querySelectorAll('.trn-link'),function(p){p.classList.toggle('active',activePaths.indexOf(p.id)>=0);});
+    Array.prototype.forEach.call(document.querySelectorAll('.trn-code-line'),function(line){line.classList.toggle('active',Number(line.getAttribute('data-stage'))===current);});
+    Object.keys(particles).forEach(function(id){particles[id].g.style.display=activePaths.indexOf(id)>=0?'inline':'none';});
+  }
+  function updateGrid(cursor){
+    document.getElementById('trn-m-episode').textContent=current>=1?'0 / 3':'—';
+    document.getElementById('trn-m-buffer').textContent=(current===5||current===6)?'8':'0';
+    document.getElementById('trn-m-steps').textContent=current===6?String(cursor):(current===7?'20':'0');
+    document.getElementById('trn-m-epoch').textContent=current===6?Math.floor(cursor/4)+' / 5':(current===7?'5 / 5':'—');
+    document.getElementById('trn-m-mini').textContent=current===6?(cursor%4)+' / 4':(current===7?'4 / 4':'—');
+    cells.forEach(function(cell,i){cell.classList.toggle('done',current===7||(current===6&&i<cursor));cell.classList.toggle('now',current===6&&i===cursor);});
+  }
+  function paint(frac){
+    progress.style.transform='scaleX('+((current+frac)/8)+')';
+    var cursor=current===6?Math.min(19,Math.floor(frac*20)):0,key=current+':'+cursor;
+    if(key!==lastGridKey){updateGrid(cursor);lastGridKey=key;}
+    activePaths.forEach(function(id,k){var e=particles[id];if(!e)return;for(var j=0;j<e.g.children.length;j++){var c=e.g.children[j],phase=(frac+j*.46+k*.08)%1,p=e.path.getPointAtLength(phase*e.len);c.setAttribute('transform','translate('+p.x+' '+p.y+')');c.setAttribute('opacity',j===0?'.95':'.55');}});
+  }
+  function jump(i){current=(i+8)%8;elapsed=0;playing=false;render();paint(reduced?.65:0);}
+  document.getElementById('trn-prev').onclick=function(){jump(current-1);};document.getElementById('trn-next').onclick=function(){jump(current+1);};
+  play.onclick=function(){if(reduced){jump(current+1);return;}playing=!playing;render();};
+  document.getElementById('trn-speed').onclick=function(){speedIndex=(speedIndex+1)%speeds.length;speed=speeds[speedIndex];this.textContent=speed+'×';};
+  timeline.oninput=function(){jump(Number(this.value));};
+  Array.prototype.forEach.call(svg.querySelectorAll('.trn-node'),function(n){n.setAttribute('tabindex','0');n.setAttribute('role','button');n.onclick=function(){jump(Number(n.getAttribute('data-step')));};n.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(Number(n.getAttribute('data-step')));}};});
+  Array.prototype.forEach.call(document.querySelectorAll('.trn-code-line'),function(line){line.onclick=function(){jump(Number(line.getAttribute('data-stage')));};});
+  render();paint(reduced?.65:0);
+  if(!reduced){var last=performance.now();function frame(now){var dt=Math.min(now-last,80);last=now;if(playing){elapsed+=dt*speed;if(elapsed>=duration){current=(current+1)%8;elapsed=elapsed%duration;render();}paint(elapsed/duration);}requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+})();
+</script>
+</body>
+</html>

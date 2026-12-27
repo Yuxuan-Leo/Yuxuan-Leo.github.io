@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_step5_retrain_knowledge_insulation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 第五步离线重训与知识隔离互动动画：展示三源混池样本经 4B 大脑与 860M 小脑动作专家前向运算，以及 Stop-Gradient 红叉如何阻断流匹配噪声梯度只更新小脑而不伤大脑。</h2>
+<style>
+.r5-wrap{max-width:860px;display:grid;gap:10px}
+.r5-box{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);padding:10px 12px;display:grid;gap:8px}
+.r5-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.r5-row button{cursor:pointer;font-size:12px;padding:5px 10px}
+.r5-hd{font-size:14px;font-weight:500}
+.r5-note{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.r5-eq{text-align:center;margin:3px 0}
+.r5-eq math{font-size:13.5px}
+math{font-family:"Cambria Math","Times New Roman",Georgia,serif}
+.r5-vec{font-weight:500;font-style:normal}
+.r5-mono{font-family:var(--font-mono);font-size:11.5px}
+.r5-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.r5-card{border:1px solid var(--border);border-radius:9px;background:var(--surface-2);padding:9px 11px;display:grid;gap:6px;align-content:start}
+.r5-card.is-teal{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+.r5-card.is-coral{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+.r5-card.is-blue{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+.r5-card.is-amber{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+.r5-svg-t{font-family:var(--font-sans);fill:var(--text-secondary);font-size:11px}
+.r5-svg-b{font-family:var(--font-sans);fill:var(--text-primary);font-size:12px;font-weight:500}
+.r5-svg-m{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:680px){.r5-two{grid-template-columns:1fr}}
+</style>
+
+<div class="r5-wrap">
+  <!-- 控制条 -->
+  <div class="r5-box">
+    <div class="r5-row">
+      <strong class="r5-hd" style="margin-right:auto">第 5/6 步｜拿着贴好标签的录像离线重训 <math><msubsup><mi>π</mi><mn>0.6</mn><mo>∗</mo></msubsup></math></strong>
+      <button id="r5Sc0" class="primary" type="button">👍 好样本 (<math><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn></math>)</button>
+      <button id="r5Sc1" type="button">👎 差样本 (<math><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></math>)</button>
+      <button id="r5Sc2" type="button">∅ 丢弃标签 (无条件)</button>
+    </div>
+    <div class="r5-row">
+      <button id="r5Ph0" class="primary" type="button">① 前向推理 (大脑→小脑)</button>
+      <button id="r5Ph1" type="button">② 算 Loss (<math><msub><mi>ℒ</mi><mi>FM</mi></msub><mo>+</mo><msub><mi>ℒ</mi><mi>CE</mi></msub></math>)</button>
+      <button id="r5Ph2" type="button">③ 反向传播 (红叉挡梯度)</button>
+      <button id="r5Play" class="primary" type="button" style="margin-left:auto">暂停动画</button>
+    </div>
+    <div id="r5Banner" class="r5-note" style="color:var(--text-primary)">
+      当前：① 前向推理 —— 4B 大脑先看画面定子任务，再把拨片 I=1 贴到后面，生成只读 KV 缓存送给 860M 小脑。
+    </div>
+  </div>
+
+  <!-- 核心动画 SVG：还原截图内部结构并具象化动态过程 -->
+  <div class="r5-box" style="padding:10px">
+    <svg width="100%" viewBox="0 0 820 356" role="img">
+      <title>第 5 步离线重训与知识隔离动态流程图</title>
+      <desc>展示带优势开关标签的离线录像如何经过 4B Gemma 3 大脑 VLM 生成子任务规划和只读 KV 缓存，再由 860M 小脑动作专家通过流匹配去噪预测动作速度场，以及反向传播时 Stop-Gradient 红叉如何阻断流匹配噪声梯度回传到大脑。</desc>
+
+      <!-- 顶部背景：真机停机，670M 裁判 V 已退场 -->
+      <rect x="10" y="6" width="800" height="28" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="r5-svg-t" x="410" y="24" text-anchor="middle">
+        离线状态：真机已停机 ｜ 670M 裁判 <tspan class="r5-svg-m">V</tspan> 已在第 4 步贴完 <tspan class="r5-svg-m">I</tspan><tspan class="r5-svg-m" font-size="8" dy="2">t</tspan><tspan dy="-2"> 标签并冻结退场</tspan>
+      </text>
+
+      <!-- 1. 现场输入块 -->
+      <rect x="10" y="48" width="146" height="148" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <text class="r5-svg-b" x="83" y="69" text-anchor="middle">① 离线样本输入</text>
+      <text class="r5-svg-t" x="83" y="88" text-anchor="middle">3 路相机 224×224</text>
+      <text class="r5-svg-t" x="83" y="106" text-anchor="middle">关节分桶状态 <tspan class="r5-svg-m">q</tspan><tspan class="r5-svg-m" font-size="8" dy="2">t</tspan></text>
+      <text class="r5-svg-t" x="83" y="124" text-anchor="middle">任务: "make espresso"</text>
+      <rect x="20" y="136" width="126" height="48" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="r5SampleId" class="r5-svg-t" x="83" y="154" text-anchor="middle" style="fill:var(--c-teal-text);font-weight:500">好样本 t=722 (快稳)</text>
+      <text id="r5SampleAct" class="r5-svg-t" x="83" y="172" text-anchor="middle">真值 Δa=[+0.08, −0.12]</text>
+
+      <!-- 箭头 1 -> 2 -->
+      <line x1="158" y1="122" x2="184" y2="122" stroke="var(--c-teal)" stroke-width="2.2" marker-end="url(#arrow)"/>
+      <circle id="r5DotIn" cx="164" cy="122" r="4" fill="var(--c-teal)"/>
+
+      <!-- 2. 4B 大脑 VLM -->
+      <rect id="r5BrainBox" x="188" y="48" width="184" height="148" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.6"/>
+      <text class="r5-svg-b" x="280" y="69" text-anchor="middle" style="fill:var(--c-teal-text)">② 4B 大脑 VLM</text>
+      <text class="r5-svg-t" x="280" y="86" text-anchor="middle">Gemma 3 (语义与规划中枢)</text>
+      <rect x="200" y="96" width="160" height="24" rx="5" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text class="r5-svg-t" x="280" y="112" text-anchor="middle">先吐子任务 <tspan class="r5-svg-m">ℓ</tspan><tspan dy="-3">^</tspan><tspan dy="3">="移杯"</tspan></text>
+      <rect x="200" y="126" width="160" height="24" rx="5" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text class="r5-svg-t" x="280" y="142" text-anchor="middle">顺便预测 FAST token <tspan class="r5-svg-m">a</tspan><tspan font-size="8" dy="-4">ℓ</tspan></text>
+      <!-- 大脑温和更新标签 -->
+      <rect id="r5BrainGradPill" x="200" y="158" width="160" height="28" rx="5" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)"/>
+      <text id="r5BrainGradTxt" class="r5-svg-t" x="280" y="176" text-anchor="middle" style="fill:var(--c-blue-text)">只收离散 ℒ_CE 温和微调</text>
+
+      <!-- 箭头 2 -> 3 -->
+      <line x1="374" y1="122" x2="398" y2="122" stroke="var(--c-teal)" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+      <!-- 3. 好坏拨片 I_t -->
+      <rect id="r5DialBox" x="402" y="58" width="118" height="128" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.6"/>
+      <text class="r5-svg-b" x="461" y="80" text-anchor="middle">③ 好坏拨片 <tspan class="r5-svg-m">I</tspan><tspan class="r5-svg-m" font-size="9" dy="2">t</tspan></text>
+      <text class="r5-svg-t" x="461" y="98" text-anchor="middle">接在 <tspan class="r5-svg-m">ℓ</tspan><tspan dy="-3">^</tspan><tspan dy="3"> 之后</tspan></text>
+      <rect id="r5DialPill" x="412" y="110" width="98" height="32" rx="6" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text id="r5DialVal" class="r5-svg-b" x="461" y="131" text-anchor="middle" style="fill:var(--c-teal-text)">👍 I = 1</text>
+      <text id="r5DialSub" class="r5-svg-t" x="461" y="160" text-anchor="middle">Adv: positive</text>
+      <text class="r5-svg-t" x="461" y="176" text-anchor="middle">(不逆改前方规划)</text>
+
+      <!-- 4. 中间双通道：上方前向 KV 缓存，下方反向红叉挡梯度 -->
+      <!-- 前向通道 -->
+      <path d="M522 92 L584 92" fill="none" stroke="var(--c-teal)" stroke-width="2.4" marker-end="url(#arrow)"/>
+      <circle id="r5DotFwd" cx="534" cy="92" r="4.5" fill="var(--c-teal)"/>
+      <text class="r5-svg-t" x="553" y="74" text-anchor="middle" style="fill:var(--c-teal-text);font-weight:500">前向只读</text>
+      <text class="r5-svg-t" x="553" y="86" text-anchor="middle">KV 缓存 <tspan class="r5-svg-m">h</tspan><tspan class="r5-svg-m" font-size="8" dy="2">t</tspan></text>
+
+      <!-- 反向梯度与红叉阻断 -->
+      <path d="M586 154 L524 154" fill="none" stroke="var(--c-coral)" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+      <circle id="r5DotBwd" cx="578" cy="154" r="4.5" fill="var(--c-coral)"/>
+      <!-- Stop-Gradient 红叉 -->
+      <g id="r5CrossGrp">
+        <circle cx="553" cy="154" r="13" fill="var(--surface-1)" stroke="var(--c-coral)" stroke-width="2"/>
+        <line x1="546" y1="147" x2="560" y2="161" stroke="var(--c-coral)" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="560" y1="147" x2="546" y2="161" stroke="var(--c-coral)" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+      <text class="r5-svg-t" x="553" y="180" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500">Stop-Grad 阻断</text>
+
+      <!-- 5. 860M 小脑动作专家 -->
+      <rect id="r5ExpertBox" x="588" y="48" width="222" height="148" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.8"/>
+      <text class="r5-svg-b" x="699" y="69" text-anchor="middle" style="fill:var(--c-coral-text)">④ 860M 小脑动作专家</text>
+      <text class="r5-svg-t" x="699" y="86" text-anchor="middle">Flow Matching · 50 Hz 动作块</text>
+
+      <!-- 小脑内部流匹配示波器 -->
+      <rect x="602" y="96" width="194" height="58" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <path d="M614 134 L632 114 L650 138 L668 118 L686 132" fill="none" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <text class="r5-svg-t" x="646" y="149" text-anchor="middle">噪声 <tspan class="r5-svg-m">ω</tspan></text>
+      <path id="r5FlowCurve" d="M696 130 Q742 102 786 126" fill="none" stroke="var(--c-teal)" stroke-width="2.6"/>
+      <text id="r5FlowLabel" class="r5-svg-t" x="742" y="149" text-anchor="middle" style="fill:var(--c-teal-text)">输出速度场 <tspan class="r5-svg-m" style="fill:var(--c-teal-text)">f</tspan><tspan class="r5-svg-m" font-size="8" dy="2" style="fill:var(--c-teal-text)">θ</tspan><tspan dy="-2" style="fill:var(--c-teal-text)"> (快稳)</tspan></text>
+
+      <rect id="r5ExpGradPill" x="602" y="160" width="194" height="26" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text id="r5ExpGradTxt" class="r5-svg-t" x="699" y="177" text-anchor="middle" style="fill:var(--c-coral-text);font-weight:500">接收完整 ∇ℒ_FM 更新小脑权重 ✓</text>
+
+      <!-- 下方对照图：咖啡机离线回放 + AWR vs RECAP 对比 -->
+      <rect x="10" y="212" width="430" height="134" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="r5-svg-b" x="24" y="233">回放第 2 步录像：同一画面下用 <tspan class="r5-svg-m">I</tspan><tspan class="r5-svg-m" font-size="9" dy="2">t</tspan><tspan dy="-2"> 拉开好坏动作流形</tspan></text>
+
+      <!-- 取杯处 -> 咖啡机 -->
+      <rect x="34" y="308" width="66" height="22" rx="4" fill="var(--surface-1)" stroke="var(--border-strong)"/>
+      <text class="r5-svg-t" x="67" y="323" text-anchor="middle">取杯处</text>
+      <rect x="336" y="266" width="84" height="64" rx="7" fill="var(--surface-1)" stroke="var(--border-strong)"/>
+      <text class="r5-svg-t" x="378" y="302" text-anchor="middle">咖啡机</text>
+      <circle cx="378" cy="252" r="9" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <path d="M374 252 L377 255 L383 249" fill="none" stroke="var(--c-teal)" stroke-width="1.8"/>
+
+      <!-- 3 条对比轨迹 -->
+      <path id="r5TrajGood" d="M67 308 Q202 246 336 298" fill="none" stroke="var(--c-teal)" stroke-width="3"/>
+      <text class="r5-svg-t" x="202" y="266" text-anchor="middle" style="fill:var(--c-teal-text)">I=1：快稳推进 / 救场弧线</text>
+
+      <path id="r5TrajBad" d="M67 308 Q160 338 235 316 Q285 304 336 306" fill="none" stroke="var(--c-coral)" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <text class="r5-svg-t" x="202" y="335" text-anchor="middle" style="fill:var(--c-coral-text)">I=0：磨蹭折返 (留作负样本对比)</text>
+
+      <!-- 移动中的杯子示踪点 -->
+      <circle id="r5CupDot" cx="202" cy="276" r="6" fill="var(--c-amber)" stroke="var(--surface-1)" stroke-width="1.5"/>
+
+      <!-- 右下：训练公式与传统方法对比 -->
+      <rect x="454" y="212" width="356" height="134" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text class="r5-svg-b" x="470" y="233">为什么这样训又稳又快？</text>
+      <text class="r5-svg-t" x="470" y="255">1. 纯监督流匹配 Loss：<tspan style="fill:var(--text-primary)">ℒ_FM = ‖(ω−a) − f_θ(a^η, I_t, h_t)‖²</tspan></text>
+      <text class="r5-svg-t" x="470" y="276">2. <tspan style="fill:var(--c-teal-text);font-weight:500">好坏等权进批</tspan>：不像 AWR 把 I=0 删掉，小脑分清好坏边界</text>
+      <text class="r5-svg-t" x="470" y="297">3. <tspan style="fill:var(--c-coral-text);font-weight:500">红叉知识隔离 (π0.5 KI)</tspan>：不让加噪动作梯度洗坏 4B 大脑</text>
+      <text class="r5-svg-t" x="470" y="318">4. <tspan style="fill:var(--text-primary)">30% 随机丢弃 I_t</tspan>：同时学平均先验，供第 6 步上机 / CFG</text>
+      <text id="r5LossLive" class="r5-svg-t" x="470" y="337" style="fill:var(--c-blue-text);font-weight:500">当前示例 ℒ_FM = 0.0412（不含 A_t 乘子，极稳）</text>
+    </svg>
+  </div>
+
+  <!-- 底部两张精准对照卡：左看知识隔离（来自 π0.5），右看 RECAP 离线重训 -->
+  <div class="r5-two">
+    <section class="r5-card is-coral">
+      <div class="r5-hd">为什么激活“红叉挡梯度”？（源自 <math><msub><mi>π</mi><mn>0.5</mn></msub></math> 知识隔离）</div>
+      <div class="r5-note" style="color:var(--text-primary)">
+        860M 小脑在训练时往动作里掺了随机高斯噪声 <math><mi>ω</mi></math>，早期速度场误差梯度很“脏”。若不阻断，这股梯度顺着 KV 缓存倒灌进 4B Gemma 3，会破坏它从网页图文和子任务里学来的<strong>语言遵循与语义理解能力</strong>（<math><msub><mi>π</mi><mn>0.5</mn></msub></math> 论文实测掉点明显）。
+      </div>
+      <div class="r5-eq">
+        <math display="block">
+          <msub><mi>E</mi><mi>a</mi></msub><mo>=</mo>
+          <msub><mi>P</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mspace width="0.2em"></mspace><mi>sg</mi><mo>(</mo><msub><mi>V</mi><mi>b</mi></msub><mo>(</mo><msub><mi>X</mi><mi>b</mi></msub><mo>)</mo><mo>)</mo>
+          <mo>+</mo><msub><mi>P</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><msub><mi>V</mi><mi>a</mi></msub><mo>(</mo><msub><mi>X</mi><mi>a</mi></msub><mo>)</mo>
+        </math>
+      </div>
+      <div class="r5-note">
+        用 <math><mi>sg</mi><mo>(</mo><mo>⋅</mo><mo>)</mo></math>（Stop-Gradient）挡住流匹配梯度，同时让 4B 大脑靠<strong>离散 FAST 动作 token</strong> 的交叉熵继续学习控制表征。
+      </div>
+    </section>
+
+    <section class="r5-card is-blue">
+      <div class="r5-hd">第 5 步重训的输入、标签与输出是什么？</div>
+      <div class="r5-note" style="color:var(--text-primary)">
+        <strong>输入：</strong>离线样本 <math><mo>(</mo><msub><mi class="r5-vec">o</mi><mi>t</mi></msub><mo>,</mo><mi>ℓ</mi><mo>,</mo><msub><mi>I</mi><mi>t</mi></msub><mo>)</mo></math>（来自人类示范 + 真机录像 + 专家救场）；<br>
+        <strong>监督真值：</strong>真实动作块 <math><msub><mi class="r5-vec">a</mi><mrow><mi>t</mi><mo>:</mo><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub></math>（及其 FAST 离散编码 <math><msubsup><mi>a</mi><mrow><mi>t</mi><mo>:</mo><mi>t</mi><mo>+</mo><mn>50</mn></mrow><mi>ℓ</mi></msubsup></math>）；<br>
+        <strong>更新结果：</strong>一套分得清“快稳好动作 (<math><mi>I</mi><mo>=</mo><mn>1</mn></math>)”和“磨蹭错题 (<math><mi>I</mi><mo>=</mo><mn>0</mn></math>)”的新策略权重 <math><mi>θ</mi></math>，为<strong>第 6 步锁定 <math><mi>I</mi><mo>≡</mo><mn>1</mn></math> 上机起飞</strong>做好准备。
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var sc=0,ph=0,playing=true,acc=0,last=0,raf=0;
+  function id(x){return document.getElementById(x);}
+  var scBtns=[id("r5Sc0"),id("r5Sc1"),id("r5Sc2")];
+  var phBtns=[id("r5Ph0"),id("r5Ph1"),id("r5Ph2")];
+
+  function applyState(){
+    for(var i=0;i<3;i++){
+      scBtns[i].classList.toggle("primary",i===sc);
+      phBtns[i].classList.toggle("primary",i===ph);
+    }
+    if(sc===0){
+      id("r5SampleId").textContent="好样本 t=722 (快稳)";
+      id("r5SampleId").setAttribute("fill","var(--c-teal-text)");
+      id("r5SampleAct").textContent="真值 Δa=[+0.08, −0.12]";
+      id("r5DialVal").textContent="👍 I = 1";
+      id("r5DialVal").setAttribute("fill","var(--c-teal-text)");
+      id("r5DialSub").textContent="Adv: positive";
+      id("r5DialBox").setAttribute("fill","var(--c-teal-fill)");
+      id("r5DialBox").setAttribute("stroke","var(--c-teal-stroke)");
+      id("r5FlowCurve").setAttribute("d","M696 130 Q742 100 786 124");
+      id("r5FlowCurve").setAttribute("stroke","var(--c-teal)");
+      id("r5FlowLabel").textContent="预测速度场 f_θ (快稳直达)";
+      id("r5TrajGood").setAttribute("opacity","1");
+      id("r5TrajBad").setAttribute("opacity","0.35");
+      id("r5LossLive").textContent="当前示例 ℒ_FM = 0.0412（等权拟合 I=1 正分支）";
+    }else if(sc===1){
+      id("r5SampleId").textContent="差样本 t=510 (磨蹭)";
+      id("r5SampleId").setAttribute("fill","var(--c-coral-text)");
+      id("r5SampleAct").textContent="真值 Δa=[+0.01, +0.02]";
+      id("r5DialVal").textContent="👎 I = 0";
+      id("r5DialVal").setAttribute("fill","var(--c-coral-text)");
+      id("r5DialSub").textContent="Adv: negative";
+      id("r5DialBox").setAttribute("fill","var(--c-coral-fill)");
+      id("r5DialBox").setAttribute("stroke","var(--c-coral-stroke)");
+      id("r5FlowCurve").setAttribute("d","M696 130 Q725 144 750 128 Q770 118 786 134");
+      id("r5FlowCurve").setAttribute("stroke","var(--c-coral)");
+      id("r5FlowLabel").textContent="预测速度场 f_θ (隔离磨蹭)";
+      id("r5TrajGood").setAttribute("opacity","0.35");
+      id("r5TrajBad").setAttribute("opacity","1");
+      id("r5LossLive").textContent="当前示例 ℒ_FM = 0.0580（不删样本，等权归入 I=0 负分支）";
+    }else{
+      id("r5SampleId").textContent="30% 随机丢弃标签";
+      id("r5SampleId").setAttribute("fill","var(--c-amber-text)");
+      id("r5SampleAct").textContent="不喂 Advantage 文本";
+      id("r5DialVal").textContent="∅ 无标签";
+      id("r5DialVal").setAttribute("fill","var(--c-amber-text)");
+      id("r5DialSub").textContent="随机丢弃 (30%)";
+      id("r5DialBox").setAttribute("fill","var(--c-amber-fill)");
+      id("r5DialBox").setAttribute("stroke","var(--c-amber-stroke)");
+      id("r5FlowCurve").setAttribute("d","M696 130 Q742 120 786 128");
+      id("r5FlowCurve").setAttribute("stroke","var(--c-amber)");
+      id("r5FlowLabel").textContent="平均先验速度场 f_uncond";
+      id("r5TrajGood").setAttribute("opacity","0.75");
+      id("r5TrajBad").setAttribute("opacity","0.75");
+      id("r5LossLive").textContent="当前示例 ℒ_FM = 0.0490（教会模型平均行为，供第6步 CFG）";
+    }
+
+    var msgs=[
+      "当前：① 前向推理 —— 4B 大脑先看画面定子任务，再在后面接好坏拨片，生成只读 KV 缓存 h_t 送入 860M 小脑。",
+      "当前：② 算 Loss —— 小脑算流匹配误差 ℒ_FM（等权、不乘 A_t），大脑只算离散 FAST token 交叉熵 ℒ_CE。",
+      "当前：③ 反向传播 —— 860M 小脑接收完整 ∇ℒ_FM 更新动作权重；中间红叉挡住噪声梯度，4B 大脑完好无损！"
+    ];
+    id("r5Banner").textContent=msgs[ph];
+
+    id("r5BrainBox").setAttribute("opacity",ph===0?"1":"0.86");
+    id("r5ExpertBox").setAttribute("opacity",ph>=1?"1":"0.75");
+    id("r5CrossGrp").setAttribute("transform",ph===2?"scale(1.18)":"scale(1)");
+    id("r5CrossGrp").style.transformOrigin="553px 154px";
+    id("r5ExpGradPill").setAttribute("opacity",ph===2?"1":"0.45");
+    id("r5BrainGradPill").setAttribute("opacity",ph===2?"1":"0.45");
+  }
+
+  function loop(now){
+    if(!last)last=now;
+    var dt=Math.min(80,now-last);last=now;
+    if(playing){
+      acc+=dt;
+      if(acc>=2500){acc=0;ph=(ph+1)%3;applyState();}
+    }
+
+    // 输入 & 前向 KV 小球
+    var t1=(now%1200)/1200;
+    id("r5DotIn").setAttribute("cx",(160+t1*20).toFixed(1));
+    id("r5DotIn").setAttribute("opacity",ph===0?"1":"0.25");
+    id("r5DotFwd").setAttribute("cx",(524+t1*54).toFixed(1));
+    id("r5DotFwd").setAttribute("opacity",ph<=1?"1":"0.2");
+
+    // 反向梯度碰撞红叉反弹消失动画
+    var t2=(now%1000)/1000;
+    if(ph===2){
+      id("r5DotBwd").setAttribute("opacity",t2<0.55?"1":"0");
+      id("r5DotBwd").setAttribute("cx",(584-Math.min(0.55,t2)*56).toFixed(1));
+    }else{
+      id("r5DotBwd").setAttribute("opacity","0.15");
+    }
+
+    // 下方咖啡杯沿对应轨迹移动
+    var tc=(now%2200)/2200;
+    var cx,cy;
+    if(sc===1){
+      // 沿红色磨蹭折返轨迹
+      var u=tc;
+      cx=67+(336-67)*u;
+      cy=308+Math.sin(u*Math.PI*2)*16-2*u;
+    }else{
+      // 沿绿色直达二次贝塞尔 Q(67,308)-(202,246)-(336,298)
+      var inv=1-tc;
+      cx=inv*inv*67+2*inv*tc*202+tc*tc*336;
+      cy=inv*inv*308+2*inv*tc*246+tc*tc*298;
+    }
+    id("r5CupDot").setAttribute("cx",cx.toFixed(1));
+    id("r5CupDot").setAttribute("cy",cy.toFixed(1));
+
+    raf=requestAnimationFrame(loop);
+  }
+
+  scBtns.forEach(function(b,i){b.onclick=function(){sc=i;applyState();};});
+  phBtns.forEach(function(b,i){b.onclick=function(){playing=false;id("r5Play").textContent="播放动画";id("r5Play").classList.remove("primary");ph=i;applyState();};});
+  id("r5Play").onclick=function(){
+    playing=!playing;
+    id("r5Play").textContent=playing?"暂停动画":"播放动画";
+    id("r5Play").classList.toggle("primary",playing);
+  };
+
+  applyState();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    playing=false;id("r5Play").textContent="播放动画";ph=2;applyState();
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

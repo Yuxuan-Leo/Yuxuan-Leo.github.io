@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`33a1b6e2-d7b6-4adb-84d4-5fcceae9e71d`
-- 导出时间：2026-12-27 08:00（北京时间）
-- 规模：38 轮提问、34 次回答、52 个交互图、26 个附件
+- 导出时间：2026-12-27 13:09（北京时间）
+- 规模：40 轮提问、36 次回答、54 个交互图、27 个附件
 - 使用过的模型：kimi-k3.1-pro、gemini-4-hydrogen
 
 ## 文件
@@ -72,6 +72,8 @@
 | `50_pi06_two_views_toggle_v2.html` | pi06_two_views_toggle_v2 | gemini-4-hydrogen |
 | `51_recap_step46_advantage_animation.html` | recap_step46_advantage_animation | kimi-k3.1-pro |
 | `52_recap_step46_advantage_animation_fixed.html` | recap_step46_advantage_animation_fixed | kimi-k3.1-pro |
+| `53_pi06_step5_retrain_knowledge_insulation.html` | pi06_step5_retrain_knowledge_insulation | gemini-4-hydrogen |
+| `54_pi06_action_expert_internals.html` | pi06_action_expert_internals | gemini-4-hydrogen |
 
 ## 查看方式
 

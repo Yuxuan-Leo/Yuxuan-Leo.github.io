@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mc_vs_td_process_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">蒙特卡罗与 TD(0) 逐步代入计算与价值表更新动画</h2>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
+  .svg-box { width: 100%; display: block; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+  .proc { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; line-height: 1.55; }
+  .proc-h { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+  .math { font-family: var(--font-mono); font-size: 12px; white-space: pre-line; color: var(--text-primary); }
+  .prog { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .prog-in { height: 100%; background: var(--accent); width: 0%; }
+</style>
+<div class="card">
+  <div class="bar">
+    <button id="m1-play" class="primary">暂停</button>
+    <button id="m1-prev">上一步</button>
+    <button id="m1-next">下一步</button>
+    <button id="m1-reset">重头看</button>
+    <span id="m1-step-badge" class="pill">第 0 / 6 步 · 准备出发</span>
+    <span class="pill">折扣 γ=0.9 · 步长 α=0.5</span>
+  </div>
+  <div class="prog"><div id="m1-prog" class="prog-in"></div></div>
+
+  <svg id="m1-svg" class="svg-box" viewBox="0 0 640 248" role="img">
+    <title>MC 记账回算与 TD(0) 实时偷瞄动画</title>
+    <desc>对比同一条寻宝路径上 MC 收集轨迹到终局后倒推计算回报，与 TD(0) 每走一步立即偷瞄下一状态估值进行更新的完整过程。</desc>
+
+    <text x="10" y="18" font-size="13" font-weight="500" fill="var(--c-purple-text)">方法 1：MC（蒙特卡罗）—— 先记账，到宝箱后倒推结算</text>
+    <rect x="448" y="4" width="182" height="22" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text id="m1-notebook" x="539" y="19" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">账本: [空]</text>
+
+    <line x1="70" y1="68" x2="454" y2="68" stroke="var(--border-strong)" stroke-width="2"/>
+    <text x="134" y="58" font-size="11" text-anchor="middle" fill="var(--text-muted)">R1=+2</text>
+    <text x="262" y="58" font-size="11" text-anchor="middle" fill="var(--text-muted)">R2=-6</text>
+    <text x="390" y="58" font-size="11" text-anchor="middle" fill="var(--c-coral-text)" font-weight="500">R3=+100</text>
+
+    <g id="m1-mc-nodes">
+      <rect id="m1-mc-b0" x="32" y="42" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="70" y="60" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S0 家</text>
+      <text id="m1-mc-v0" x="70" y="80" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=10.0</text>
+
+      <rect id="m1-mc-b1" x="160" y="42" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="198" y="60" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S1 路口</text>
+      <text id="m1-mc-v1" x="198" y="80" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=20.0</text>
+
+      <rect id="m1-mc-b2" x="288" y="42" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="326" y="60" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S2 桥边</text>
+      <text id="m1-mc-v2" x="326" y="80" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=40.0</text>
+
+      <rect id="m1-mc-b3" x="416" y="42" width="76" height="52" rx="8" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.5"/>
+      <text x="454" y="60" font-size="12" font-weight="500" text-anchor="middle" fill="var(--c-amber-text)">宝箱</text>
+      <text x="454" y="80" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--c-amber-text)">终局 V=0</text>
+    </g>
+    <rect id="m1-mc-tag" x="508" y="50" width="122" height="36" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text id="m1-mc-tag-t" x="569" y="72" font-size="11" text-anchor="middle" fill="var(--text-secondary)">等待出发</text>
+
+    <path id="m1-mc-arc" d="" fill="none" stroke="var(--c-purple)" stroke-width="2" stroke-dasharray="4 3" opacity="0"/>
+    <text id="m1-mc-arclbl" x="300" y="114" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--c-purple-text)"></text>
+    <circle id="m1-mc-agent" cx="70" cy="33" r="7" fill="var(--c-purple)"/>
+
+    <line x1="10" y1="126" x2="630" y2="126" stroke="var(--border)" stroke-width="1"/>
+
+    <text x="10" y="148" font-size="13" font-weight="500" fill="var(--c-teal-text)">方法 2：TD(0)（时间差分）—— 走一步偷瞄下格估值，当场改表</text>
+
+    <line x1="70" y1="196" x2="454" y2="196" stroke="var(--border-strong)" stroke-width="2"/>
+    <text x="134" y="186" font-size="11" text-anchor="middle" fill="var(--text-muted)">R1=+2</text>
+    <text x="262" y="186" font-size="11" text-anchor="middle" fill="var(--text-muted)">R2=-6</text>
+    <text x="390" y="186" font-size="11" text-anchor="middle" fill="var(--c-coral-text)" font-weight="500">R3=+100</text>
+
+    <g id="m1-td-nodes">
+      <rect id="m1-td-b0" x="32" y="170" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="70" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S0 家</text>
+      <text id="m1-td-v0" x="70" y="208" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=10.0</text>
+
+      <rect id="m1-td-b1" x="160" y="170" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="198" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S1 路口</text>
+      <text id="m1-td-v1" x="198" y="208" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=20.0</text>
+
+      <rect id="m1-td-b2" x="288" y="170" width="76" height="52" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5"/>
+      <text x="326" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="var(--text-primary)">S2 桥边</text>
+      <text id="m1-td-v2" x="326" y="208" font-size="12" font-family="var(--font-mono)" text-anchor="middle" fill="var(--text-secondary)">V=40.0</text>
+
+      <rect id="m1-td-b3" x="416" y="170" width="76" height="52" rx="8" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.5"/>
+      <text x="454" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="var(--c-amber-text)">宝箱</text>
+      <text x="454" y="208" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--c-amber-text)">终局 V=0</text>
+    </g>
+    <rect id="m1-td-tag" x="508" y="178" width="122" height="36" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text id="m1-td-tag-t" x="569" y="200" font-size="11" text-anchor="middle" fill="var(--text-secondary)">等待出发</text>
+
+    <path id="m1-td-arc" d="" fill="none" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="4 3" opacity="0"/>
+    <text id="m1-td-arclbl" x="300" y="242" font-size="11" font-family="var(--font-mono)" text-anchor="middle" fill="var(--c-teal-text)"></text>
+    <circle id="m1-td-agent" cx="70" cy="161" r="7" fill="var(--c-teal)"/>
+  </svg>
+
+  <div class="panels">
+    <div class="proc c-purple">
+      <div class="proc-h">MC 当前计算过程</div>
+      <div id="m1-mc-math" class="math"></div>
+    </div>
+    <div class="proc c-teal">
+      <div class="proc-h">TD(0) 当前计算过程</div>
+      <div id="m1-td-math" class="math"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var steps = [
+    {
+      badge: "第 0 / 6 步 · 初始价值表",
+      mcX: 70, tdX: 70,
+      mcV: [10.0, 20.0, 40.0], tdV: [10.0, 20.0, 40.0],
+      mcLit: [], mcWait: [], tdLit: [],
+      nb: "账本: [空]", mcTag: "准备出发", tdTag: "准备出发",
+      mcArc: "", mcArcLbl: "", tdArc: "", tdArcLbl: "",
+      mcMath: "还没出发，先看初始表：\nV(S0)=10.0, V(S1)=20.0, V(S2)=40.0\nMC 规则：走完一局才改表。",
+      tdMath: "还没出发，先看初始表：\nV(S0)=10.0, V(S1)=20.0, V(S2)=40.0\nTD 规则：每走一步就当场改表。"
+    },
+    {
+      badge: "第 1 / 6 步 · S0 → S1 (拿到 R1=+2)",
+      mcX: 198, tdX: 198,
+      mcV: [10.0, 20.0, 40.0], tdV: [15.0, 20.0, 40.0],
+      mcLit: [], mcWait: [0], tdLit: [0],
+      nb: "账本: [(S0,+2)]", mcTag: "只记账，不改表", tdTag: "当场改 V(S0)!",
+      mcArc: "", mcArcLbl: "",
+      tdArc: "M 198 224 Q 134 236 70 224", tdArcLbl: "偷瞄 V(S1)=20，回传改 V(S0)",
+      mcMath: "动作：在 S0 走一步到 S1，收到 R1 = +2\n因还没见到终局，不知道总回报 G0\n→ 暂不修改 V(S0)，先记进账本。",
+      tdMath: "① 偷瞄下格估值：V(S1) = 20.0\n② TD目标 = R1 + γ·V(S1) = 2 + 0.9×20 = 20.0\n③ 误差 δ = 20.0 - 10.0 = +10.0\n④ 更新：V(S0) = 10.0 + 0.5×10.0 = 15.0"
+    },
+    {
+      badge: "第 2 / 6 步 · S1 → S2 (拿到 R2=-6)",
+      mcX: 326, tdX: 326,
+      mcV: [10.0, 20.0, 40.0], tdV: [15.0, 25.0, 40.0],
+      mcLit: [], mcWait: [0, 1], tdLit: [1],
+      nb: "账本: [S0:+2, S1:-6]", mcTag: "继续记账，等待终局", tdTag: "当场改 V(S1)!",
+      mcArc: "", mcArcLbl: "",
+      tdArc: "M 326 224 Q 262 236 198 224", tdArcLbl: "偷瞄 V(S2)=40，回传改 V(S1)",
+      mcMath: "动作：从 S1 走到 S2，遇到小坑 R2 = -6\n依然不知道后面能拿多少\n→ 继续记账，V(S0)、V(S1) 仍未动。",
+      tdMath: "① 偷瞄下格估值：V(S2) = 40.0\n② TD目标 = R2 + γ·V(S2) = -6 + 0.9×40 = 30.0\n③ 误差 δ = 30.0 - 20.0 = +10.0\n④ 更新：V(S1) = 20.0 + 0.5×10.0 = 25.0"
+    },
+    {
+      badge: "第 3 / 6 步 · S2 → 宝箱 (拿到 R3=+100)",
+      mcX: 454, tdX: 454,
+      mcV: [10.0, 20.0, 40.0], tdV: [15.0, 25.0, 70.0],
+      mcLit: [], mcWait: [0, 1, 2], tdLit: [2],
+      nb: "账本收齐! 准备倒推", mcTag: "到达终局！开算", tdTag: "更新 V(S2)，本局结束",
+      mcArc: "", mcArcLbl: "",
+      tdArc: "M 454 224 Q 390 236 326 224", tdArcLbl: "宝箱 V=0，直接用 R3=+100 改 V(S2)",
+      mcMath: "动作：从 S2 进宝箱！拿到 R3 = +100\n账本已集齐全部 3 步奖励：\n[S0:+2, S1:-6, S2:+100] → 准备从后往前算！",
+      tdMath: "① 终局估值 V(宝箱) = 0\n② TD目标 = 100 + 0.9×0 = 100.0\n③ 误差 δ = 100.0 - 40.0 = +60.0\n④ 更新：V(S2) = 40.0 + 0.5×60.0 = 70.0（完毕）"
+    },
+    {
+      badge: "第 4 / 6 步 · MC 倒推结算第 1 站：S2",
+      mcX: 326, tdX: 454,
+      mcV: [10.0, 20.0, 70.0], tdV: [15.0, 25.0, 70.0],
+      mcLit: [2], mcWait: [0, 1], tdLit: [],
+      nb: "G2 = 100.0", mcTag: "回算更新 V(S2)", tdTag: "TD 已完工(原地待命)",
+      mcArc: "M 454 96 Q 390 108 326 96", mcArcLbl: "从宝箱倒推：G2 = 100.0",
+      tdArc: "", tdArcLbl: "",
+      mcMath: "① 算出 S2 真实总回报：\n   G2 = R3 = 100.0\n② 误差 = 100.0 - 40.0 = +60.0\n③ V(S2) = 40.0 + 0.5×60.0 = 70.0",
+      tdMath: "TD(0) 早在每一步走完时就改完表了。\n注意：TD 此时不会回头重算 S0、S1，\n要等下一局再经过 S1 时，70.0 才会往前传一格。"
+    },
+    {
+      badge: "第 5 / 6 步 · MC 倒推结算第 2 站：S1",
+      mcX: 198, tdX: 454,
+      mcV: [10.0, 52.0, 70.0], tdV: [15.0, 25.0, 70.0],
+      mcLit: [1, 2], mcWait: [0], tdLit: [],
+      nb: "G1 = 84.0", mcTag: "回算更新 V(S1)", tdTag: "TD 已完工",
+      mcArc: "M 326 96 Q 262 108 198 96", mcArcLbl: "把 G2=100 打折带回：G1 = -6 + 0.9×100 = 84",
+      tdArc: "", tdArcLbl: "",
+      mcMath: "① 算出 S1 真实总回报：\n   G1 = R2 + γ·G2 = -6 + 0.9×100 = 84.0\n② 误差 = 84.0 - 20.0 = +64.0\n③ V(S1) = 20.0 + 0.5×64.0 = 52.0",
+      tdMath: "对比一下 V(S1)：\nMC 已经直接感受到了后面的 +100 (升到 52.0)；\nTD(0) 当时只看到老表里的 V(S2)=40 (只升到 25.0)。"
+    },
+    {
+      badge: "第 6 / 6 步 · MC 倒推结算第 3 站：S0（全剧终）",
+      mcX: 70, tdX: 454,
+      mcV: [43.8, 52.0, 70.0], tdV: [15.0, 25.0, 70.0],
+      mcLit: [0, 1, 2], mcWait: [], tdLit: [],
+      nb: "G0 = 77.6 · 结算完成", mcTag: "全部更新完毕", tdTag: "全部更新完毕",
+      mcArc: "M 198 96 Q 134 108 70 96", mcArcLbl: "把 G1=84 打折带回：G0 = 2 + 0.9×84 = 77.6",
+      tdArc: "", tdArcLbl: "",
+      mcMath: "① 算出 S0 真实总回报：\n   G0 = R1 + γ·G1 = 2 + 0.9×84 = 77.6\n② 误差 = 77.6 - 10.0 = +67.6\n③ V(S0) = 10.0 + 0.5×67.6 = 43.8",
+      tdMath: "总结：\n• MC 一步到位传回起点，但必须等终局（无终局不能用）。\n• TD(0) 边走边改、不靠终局，但大奖励每局只往前传一格。"
+    }
+  ];
+
+  var idx = 0, playing = true, rafId = 0, stepStart = 0;
+  var STEP_MS = 2800;
+
+  function setBox(prefix, i, mode) {
+    var el = document.getElementById("m1-" + prefix + "-b" + i);
+    if (mode === "lit") {
+      el.setAttribute("fill", prefix === "mc" ? "var(--c-purple-fill)" : "var(--c-teal-fill)");
+      el.setAttribute("stroke", prefix === "mc" ? "var(--c-purple-stroke)" : "var(--c-teal-stroke)");
+    } else if (mode === "wait") {
+      el.setAttribute("fill", "var(--c-amber-fill)");
+      el.setAttribute("stroke", "var(--c-amber-stroke)");
+    } else {
+      el.setAttribute("fill", "var(--surface-2)");
+      el.setAttribute("stroke", "var(--border-strong)");
+    }
+  }
+
+  function render(tMove) {
+    var st = steps[idx];
+    var prev = steps[Math.max(0, idx - 1)];
+    var ease = tMove < 1 ? (1 - Math.pow(1 - tMove, 3)) : 1;
+    var cxMc = idx === 0 ? st.mcX : prev.mcX + (st.mcX - prev.mcX) * ease;
+    var cxTd = idx === 0 ? st.tdX : prev.tdX + (st.tdX - prev.tdX) * ease;
+
+    document.getElementById("m1-mc-agent").setAttribute("cx", cxMc.toFixed(1));
+    document.getElementById("m1-td-agent").setAttribute("cx", cxTd.toFixed(1));
+    document.getElementById("m1-step-badge").textContent = st.badge;
+    document.getElementById("m1-prog").style.width = ((idx / (steps.length - 1)) * 100).toFixed(1) + "%";
+    document.getElementById("m1-notebook").textContent = st.nb;
+    document.getElementById("m1-mc-tag-t").textContent = st.mcTag;
+    document.getElementById("m1-td-tag-t").textContent = st.tdTag;
+    document.getElementById("m1-mc-math").textContent = st.mcMath;
+    document.getElementById("m1-td-math").textContent = st.tdMath;
+
+    for (var i = 0; i < 3; i++) {
+      document.getElementById("m1-mc-v" + i).textContent = "V=" + st.mcV[i].toFixed(1);
+      document.getElementById("m1-td-v" + i).textContent = "V=" + st.tdV[i].toFixed(1);
+      setBox("mc", i, st.mcLit.indexOf(i) >= 0 ? "lit" : (st.mcWait.indexOf(i) >= 0 ? "wait" : "idle"));
+      setBox("td", i, st.tdLit.indexOf(i) >= 0 ? "lit" : "idle");
+    }
+
+    var mcArc = document.getElementById("m1-mc-arc");
+    mcArc.setAttribute("d", st.mcArc);
+    mcArc.setAttribute("opacity", st.mcArc ? "1" : "0");
+    document.getElementById("m1-mc-arclbl").textContent = st.mcArcLbl;
+
+    var tdArc = document.getElementById("m1-td-arc");
+    tdArc.setAttribute("d", st.tdArc);
+    tdArc.setAttribute("opacity", st.tdArc ? "1" : "0");
+    document.getElementById("m1-td-arclbl").textContent = st.tdArcLbl;
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!stepStart) stepStart = ts;
+    var elapsed = ts - stepStart;
+    render(Math.min(1, elapsed / 600));
+    if (elapsed >= STEP_MS) {
+      idx = (idx + 1) % steps.length;
+      stepStart = ts;
+      render(0);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function pauseNow() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    document.getElementById("m1-play").textContent = "播放";
+  }
+
+  document.getElementById("m1-play").onclick = function () {
+    if (playing) {
+      pauseNow();
+    } else {
+      playing = true;
+      stepStart = 0;
+      this.textContent = "暂停";
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+  document.getElementById("m1-next").onclick = function () {
+    pauseNow();
+    idx = (idx + 1) % steps.length;
+    render(1);
+  };
+  document.getElementById("m1-prev").onclick = function () {
+    pauseNow();
+    idx = (idx - 1 + steps.length) % steps.length;
+    render(1);
+  };
+  document.getElementById("m1-reset").onclick = function () {
+    pauseNow();
+    idx = 0;
+    render(1);
+  };
+
+  render(1);
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

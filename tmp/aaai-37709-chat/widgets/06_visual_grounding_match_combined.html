@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>visual_grounding_match_combined</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<style>
+  #combo-wrap { width: 100%; overflow-x: auto; }
+  #combo {
+    min-width: 620px;
+    display: grid;
+    grid-template-columns: 250px 34px minmax(0, 1fr);
+    align-items: center;
+  }
+  #combo-scene { position: relative; width: 100%; }
+  .combo-bridge { position: relative; height: 2px; background: var(--c-teal); }
+  .combo-bridge::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -5px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 9px solid var(--c-teal);
+  }
+  .combo-label {
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: 500 12px var(--font-sans);
+    white-space: nowrap;
+  }
+  .combo-label.target { border-color: var(--c-teal-stroke); color: var(--c-teal-text); }
+  .combo-legend { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary); }
+</style>
+<h2 class="sr-only">文本查询与三维场景结合图：将类别、属性和空间关系与壁炉旁的白色椅子匹配</h2>
+<div id="combo-wrap">
+  <div id="combo">
+    <svg width="250" height="420" viewBox="0 0 250 420" aria-hidden="true">
+      <g class="c-purple">
+        <rect x="10" y="25" width="210" height="66" rx="8"/>
+        <text class="th" x="115" y="49" text-anchor="middle" dominant-baseline="central">文本查询</text>
+        <text class="t" x="115" y="73" text-anchor="middle" dominant-baseline="central">壁炉旁的白色椅子</text>
+        <text class="ts" x="115" y="113" text-anchor="middle" dominant-baseline="central">拆解文本线索</text>
+        <rect x="10" y="135" width="140" height="46" rx="8"/>
+        <text class="t" x="80" y="158" text-anchor="middle" dominant-baseline="central">类别：椅子</text>
+        <rect x="10" y="202" width="140" height="46" rx="8"/>
+        <text class="t" x="80" y="225" text-anchor="middle" dominant-baseline="central">属性：白色</text>
+        <rect x="10" y="269" width="140" height="46" rx="8"/>
+        <text class="t" x="80" y="292" text-anchor="middle" dominant-baseline="central">关系：壁炉旁</text>
+      </g>
+      <path class="arr" d="M150 158 L160 158 L160 196 L166 196" marker-end="url(#arrow)"/>
+      <line class="arr" x1="150" y1="225" x2="166" y2="225" marker-end="url(#arrow)"/>
+      <path class="arr" d="M150 292 L160 292 L160 252 L166 252" marker-end="url(#arrow)"/>
+      <g class="c-teal">
+        <rect x="170" y="183" width="70" height="82" rx="8"/>
+        <text class="th" x="205" y="211" text-anchor="middle" dominant-baseline="central">匹配</text>
+        <text class="ts" x="205" y="240" text-anchor="middle" dominant-baseline="central">语义+空间</text>
+      </g>
+    </svg>
+    <div class="combo-bridge" aria-hidden="true"></div>
+    <div id="combo-scene" role="img" aria-label="可拖动旋转的三维客厅，壁炉旁的白色目标椅子用青色线框标出"></div>
+  </div>
+</div>
+<p class="combo-legend"><span class="chip c-purple">文本线索</span> <span class="chip c-teal">正确匹配</span> <span class="chip c-gray">其他候选</span>　拖动右侧场景旋转查看</p>
+<script>
+var comboBox = document.getElementById("combo-scene");
+var comboRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+comboRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+comboRenderer.domElement.style.display = "block";
+comboBox.appendChild(comboRenderer.domElement);
+
+var comboLabels = new THREE.CSS2DRenderer();
+comboLabels.domElement.style.position = "absolute";
+comboLabels.domElement.style.inset = "0";
+comboLabels.domElement.style.pointerEvents = "none";
+comboBox.appendChild(comboLabels.domElement);
+
+var comboScene = new THREE.Scene();
+var comboCamera = new THREE.PerspectiveCamera(41, 1, 0.1, 100);
+comboCamera.position.set(8.3, 5.8, 9.8);
+comboScene.add(new THREE.AmbientLight(0xffffff, 1.15));
+var comboSun = new THREE.DirectionalLight(0xffffff, 1.8);
+comboSun.position.set(4, 7, 5);
+comboScene.add(comboSun);
+
+var comboThemed = [];
+function comboMaterial(variable, roughness) {
+  var m = new THREE.MeshStandardMaterial({
+    color: cssVar(variable),
+    roughness: roughness || 0.78,
+    metalness: 0
+  });
+  comboThemed.push({ material: m, variable: variable });
+  return m;
+}
+function comboLineMaterial(variable, opacity) {
+  var m = new THREE.LineBasicMaterial({
+    color: cssVar(variable),
+    transparent: opacity < 1,
+    opacity: opacity
+  });
+  comboThemed.push({ material: m, variable: variable });
+  return m;
+}
+
+var comboFloor = comboMaterial("--surface-1", 0.92);
+var comboWall = comboMaterial("--surface-0", 0.95);
+var comboStone = comboMaterial("--surface-2", 0.88);
+var comboWhite = comboMaterial("--surface-0", 0.98);
+var comboGray = comboMaterial("--c-gray", 0.94);
+var comboDark = comboMaterial("--text-secondary", 0.82);
+var comboFlame = comboMaterial("--c-amber", 0.68);
+var comboTealLine = comboLineMaterial("--c-teal", 0.95);
+var comboGrayLine = comboLineMaterial("--c-gray", 0.34);
+
+function comboBlock(parent, w, h, d, x, y, z, mat, rounded) {
+  var radius = Math.min(0.065, Math.min(w, h, d) / 4);
+  var geometry = rounded
+    ? new THREE.RoundedBoxGeometry(w, h, d, 4, radius)
+    : new THREE.BoxGeometry(w, h, d);
+  var mesh = new THREE.Mesh(geometry, mat);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+comboBlock(comboScene, 8, 0.16, 6, 0, -0.08, 0, comboFloor, false);
+comboBlock(comboScene, 8, 4.2, 0.14, 0, 2.1, -3, comboWall, false);
+comboBlock(comboScene, 0.14, 4.2, 6, -4, 2.1, 0, comboWall, false);
+comboBlock(comboScene, 8, 0.12, 0.12, 0, 0.08, -2.88, comboStone, false);
+comboBlock(comboScene, 0.12, 0.12, 6, -3.88, 0.08, 0, comboStone, false);
+comboBlock(comboScene, 3.6, 0.035, 2.65, -0.55, 0.025, -0.75, comboStone, true);
+
+var comboLegGeometry = new THREE.CylinderGeometry(0.045, 0.055, 0.72, 12);
+function comboLeg(group, x, z) {
+  var leg = new THREE.Mesh(comboLegGeometry, comboDark);
+  leg.position.set(x, 0.38, z);
+  group.add(leg);
+}
+function comboLounge(fabric, x, z, rotation) {
+  var group = new THREE.Group();
+  comboBlock(group, 1.25, 0.25, 1.06, 0, 0.79, 0, fabric, true);
+  var back = comboBlock(group, 1.25, 1.28, 0.23, 0, 1.48, -0.45, fabric, true);
+  back.rotation.x = -0.10;
+  comboBlock(group, 0.16, 0.22, 0.93, -0.68, 1.08, 0, fabric, true);
+  comboBlock(group, 0.16, 0.22, 0.93, 0.68, 1.08, 0, fabric, true);
+  comboLeg(group, -0.45, -0.34);
+  comboLeg(group, 0.45, -0.34);
+  comboLeg(group, -0.45, 0.34);
+  comboLeg(group, 0.45, 0.34);
+  group.position.set(x, 0, z);
+  group.rotation.y = rotation;
+  comboScene.add(group);
+  return group;
+}
+function comboDining(x, z, rotation) {
+  var group = new THREE.Group();
+  comboBlock(group, 1.0, 0.16, 0.92, 0, 0.78, 0, comboGray, true);
+  comboBlock(group, 0.12, 1.35, 0.12, -0.4, 1.35, -0.36, comboDark, true);
+  comboBlock(group, 0.12, 1.35, 0.12, 0.4, 1.35, -0.36, comboDark, true);
+  comboBlock(group, 0.76, 0.16, 0.12, 0, 1.87, -0.36, comboGray, true);
+  comboBlock(group, 0.76, 0.13, 0.12, 0, 1.52, -0.36, comboGray, true);
+  comboLeg(group, -0.38, -0.32);
+  comboLeg(group, 0.38, -0.32);
+  comboLeg(group, -0.38, 0.32);
+  comboLeg(group, 0.38, 0.32);
+  group.position.set(x, 0, z);
+  group.rotation.y = rotation;
+  comboScene.add(group);
+  return group;
+}
+
+var comboTarget = comboLounge(comboWhite, -0.85, -1.15, -0.12);
+var comboOtherA = comboLounge(comboGray, -2.75, -0.85, 0.38);
+var comboOtherB = comboDining(2.55, 0.55, -0.52);
+
+var comboFireplace = new THREE.Group();
+comboBlock(comboFireplace, 2.0, 2.2, 0.42, 0, 1.1, 0, comboStone, true);
+comboBlock(comboFireplace, 1.12, 1.18, 0.10, 0, 0.74, 0.25, comboDark, true);
+comboBlock(comboFireplace, 2.3, 0.18, 0.66, 0, 2.24, 0.06, comboStone, true);
+comboBlock(comboFireplace, 2.2, 0.12, 0.82, 0, 0.06, 0.18, comboStone, true);
+var comboFlameGeometry = new THREE.ConeGeometry(0.16, 0.55, 20);
+[-0.28, 0, 0.28].forEach(function(x, i) {
+  var flame = new THREE.Mesh(comboFlameGeometry, comboFlame);
+  flame.position.set(x, 0.43 + (i === 1 ? 0.10 : 0), 0.34);
+  flame.scale.set(1, i === 1 ? 1.25 : 0.9, 1);
+  comboFireplace.add(flame);
+});
+comboFireplace.position.set(0.95, 0, -2.69);
+comboScene.add(comboFireplace);
+
+comboScene.updateMatrixWorld(true);
+function comboCandidate(object, mat, padding) {
+  var bounds = new THREE.Box3().setFromObject(object);
+  bounds.expandByScalar(padding);
+  var helper = new THREE.Box3Helper(bounds, mat.color);
+  helper.material = mat;
+  comboScene.add(helper);
+}
+comboCandidate(comboTarget, comboTealLine, 0.15);
+comboCandidate(comboOtherA, comboGrayLine, 0.12);
+comboCandidate(comboOtherB, comboGrayLine, 0.12);
+
+function comboLabel(text, position, isTarget) {
+  var element = document.createElement("div");
+  element.className = "combo-label" + (isTarget ? " target" : "");
+  element.textContent = text;
+  var object = new THREE.CSS2DObject(element);
+  object.position.copy(position);
+  comboScene.add(object);
+}
+comboLabel("正确匹配", new THREE.Vector3(-0.85, 2.65, -1.15), true);
+comboLabel("壁炉", new THREE.Vector3(0.95, 2.65, -2.40), false);
+
+var comboControls = new THREE.OrbitControls(comboCamera, comboRenderer.domElement);
+comboControls.target.set(0, 1.05, -0.65);
+comboControls.enablePan = false;
+comboControls.minPolarAngle = 0.45;
+comboControls.maxPolarAngle = Math.PI / 2.08;
+comboControls.minDistance = 5;
+comboControls.maxDistance = 20;
+
+function comboDraw() {
+  comboRenderer.render(comboScene, comboCamera);
+  comboLabels.render(comboScene, comboCamera);
+}
+function comboResize() {
+  var w = comboBox.clientWidth;
+  var h = isExpanded() ? window.innerHeight - 48 : 420;
+  comboRenderer.setSize(w, h);
+  comboLabels.setSize(w, h);
+  comboCamera.aspect = w / h;
+  comboCamera.updateProjectionMatrix();
+  comboControls.enableZoom = isExpanded();
+  comboDraw();
+}
+comboControls.addEventListener("change", comboDraw);
+window.addEventListener("resize", comboResize);
+window.addEventListener("themechange", function() {
+  comboThemed.forEach(function(entry) {
+    entry.material.color.set(cssVar(entry.variable));
+    entry.material.needsUpdate = true;
+  });
+  comboDraw();
+});
+comboResize();
+comboControls.update();
+comboDraw();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>planner_memory_action_robot_loop</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">规划器利用任务记忆、全局记忆和基础动作库控制机器人的闭环动画，以把锅放进新水槽为例展示观察、检索、决策、执行、记忆写入和反馈</h2>
+<style>
+.rba-wrap{max-width:740px;margin:0 auto}.rba-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}.rba-sp{flex:1}.rba-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.rba-tab{font-size:11px;padding:4px 8px}.rba-tab.on{color:var(--accent);border-color:var(--accent);background:var(--bg-accent)}.rba-track{height:4px;background:var(--surface-2);border-radius:8px;overflow:hidden;margin-bottom:8px}.rba-track>div{height:100%;background:var(--accent);transform-origin:left center}
+.rba-svg text{font-family:var(--font-sans);fill:var(--text-primary)}.rba-svg .th{font-size:14px;font-weight:500}.rba-svg .ts{font-size:12px;fill:var(--text-secondary)}.rba-svg .tiny{font-size:11px;fill:var(--text-secondary)}.rba-node{transition:opacity .25s}.rba-node.dim{opacity:.42}.rba-node .box{stroke-width:1.5}.rba-node.on .box{stroke-width:2.5}.rba-link{fill:none;stroke:var(--border-strong);stroke-width:1.6;opacity:.2}.rba-link.active{opacity:1;stroke-width:2.4}.rba-dash{stroke-dasharray:5 4}.rba-teal{stroke:var(--c-teal-stroke)}.rba-coral{stroke:var(--c-coral-stroke)}.rba-purple{stroke:var(--c-c-purple-stroke)}.rba-packet{pointer-events:none}.rba-cap{margin-top:8px}.rba-cap h3{font-size:15px;font-weight:500;margin:0 0 6px}.rba-cap p{font-size:13px;line-height:1.65;margin:0;color:var(--text-secondary)}
+</style>
+<div class="rba-wrap">
+  <div class="rba-bar"><span id="rba-status" class="chip">1 / 7 · 输入</span><span class="rba-sp"></span><button id="rba-prev" type="button">上一步</button><button id="rba-play" class="primary" type="button">暂停</button><button id="rba-next" type="button">下一步</button><button id="rba-speed" type="button">1×</button></div>
+  <div id="rba-tabs" class="rba-tabs"></div><div class="rba-track"><div id="rba-progress"></div></div>
+  <svg id="rba-svg" class="rba-svg" width="100%" viewBox="0 0 680 470" role="img" aria-label="规划器、记忆、动作库和机器人闭环">
+    <title>规划器借助记忆与动作库控制机器人</title>
+    <desc>任务和 RGB-D 观测进入规划器，规划器检索任务记忆与全局记忆后输出下一步动作，执行框架调用动作库，机器人移动锅到水槽，结果写入记忆并反馈新观测。</desc>
+    <path id="rba-feedback" class="rba-link rba-dash rba-teal" data-packet="var(--c-teal)" d="M580 70 L580 34 L260 34 L260 66" marker-end="url(#arrow)"/>
+    <text class="ts" x="423" y="25" text-anchor="middle">执行后返回最新观测，开始下一步</text>
+    <path id="rba-input-plan" class="rba-link rba-teal" data-packet="var(--c-teal)" d="M155 135 L171 135" marker-end="url(#arrow)"/>
+    <path id="rba-plan-exec" class="rba-link rba-purple" data-packet="var(--c-purple)" d="M345 135 L361 135" marker-end="url(#arrow)"/>
+    <path id="rba-task-get" class="rba-link rba-dash rba-teal" data-packet="var(--c-teal)" d="M125 300 L125 246 L235 246 L235 204" marker-end="url(#arrow)"/>
+    <path id="rba-global-get" class="rba-link rba-dash rba-teal" data-packet="var(--c-teal)" d="M325 300 L325 254 L285 254 L285 204" marker-end="url(#arrow)"/>
+    <path id="rba-exec-action" class="rba-link rba-purple" data-packet="var(--c-purple)" d="M460 200 L460 260 L520 260 L520 296" marker-end="url(#arrow)"/>
+    <path id="rba-action-robot" class="rba-link rba-coral" data-packet="var(--c-coral)" d="M580 300 L580 250 L580 204" marker-end="url(#arrow)"/>
+    <path id="rba-write-task" class="rba-link rba-dash rba-coral" data-packet="var(--c-coral)" d="M390 200 L390 268 L125 268 L125 296" marker-end="url(#arrow)"/>
+    <path id="rba-write-global" class="rba-link rba-dash rba-coral" data-packet="var(--c-coral)" d="M415 200 L415 278 L325 278 L325 296" marker-end="url(#arrow)"/>
+    <g class="rba-node c-teal" data-node="input">
+      <rect class="box" x="40" y="70" width="115" height="130" rx="12"/>
+      <text class="th" x="97" y="95" text-anchor="middle">当前输入</text>
+      <text class="ts" x="97" y="121" text-anchor="middle">任务：锅→新水槽</text>
+      <text class="ts" x="97" y="147" text-anchor="middle">RGB-D 观测</text>
+      <text class="ts" x="97" y="172" text-anchor="middle">机器人状态 qₜ</text>
+      <text class="tiny" x="97" y="191" text-anchor="middle">此刻看到什么</text>
+    </g>
+    <g class="rba-node c-purple" data-node="planner">
+      <rect class="box" x="175" y="70" width="170" height="130" rx="12"/>
+      <text class="th" x="260" y="95" text-anchor="middle">智能体规划器</text>
+      <text class="ts" x="192" y="122">① 读取任务与观测</text>
+      <text class="ts" x="192" y="146">② 检索两类记忆</text>
+      <text class="ts" x="192" y="170">③ 判断下一步</text>
+      <text id="rba-plan-output" class="ts" x="260" y="191" text-anchor="middle">输出：下一步决策</text>
+    </g>
+    <g class="rba-node c-purple" data-node="executor">
+      <rect class="box" x="365" y="70" width="135" height="130" rx="12"/>
+      <text class="th" x="432" y="95" text-anchor="middle">执行框架</text>
+      <text class="ts" x="432" y="123" text-anchor="middle">决策 → JSON</text>
+      <text class="ts" x="432" y="148" text-anchor="middle">JSON → 工具调用</text>
+      <text class="ts" x="432" y="173" text-anchor="middle">记录执行结果</text>
+      <text class="tiny" x="432" y="191" text-anchor="middle">不直接“思考”</text>
+    </g>
+    <g class="rba-node c-coral" data-node="robot">
+      <rect class="box" x="520" y="70" width="120" height="130" rx="12"/>
+      <text class="th" x="580" y="94" text-anchor="middle">物理环境</text>
+      <rect x="535" y="151" width="40" height="22" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+      <rect x="542" y="156" width="26" height="10" rx="2" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text class="tiny" x="555" y="188" text-anchor="middle">新水槽</text>
+      <line x1="532" y1="176" x2="632" y2="176" stroke="var(--border-strong)"/>
+      <g id="rba-pot">
+        <path d="M596 143 L601 162 L619 162 L624 143 Z" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+        <line x1="624" y1="148" x2="632" y2="144" stroke="var(--border-strong)" stroke-width="2"/>
+      </g>
+      <g id="rba-gripper">
+        <line x1="603" y1="112" x2="603" y2="141" stroke="var(--c-coral)" stroke-width="3"/>
+        <line x1="617" y1="112" x2="617" y2="141" stroke="var(--c-coral)" stroke-width="3"/>
+        <line x1="603" y1="112" x2="617" y2="112" stroke="var(--c-coral)" stroke-width="3"/>
+      </g>
+      <circle id="rba-camera" cx="624" cy="116" r="6" fill="var(--surface-2)" stroke="var(--c-teal-stroke)"/>
+    </g>
+    <g class="rba-node c-teal" data-node="task">
+      <rect class="box" x="40" y="300" width="170" height="115" rx="12"/>
+      <text class="th" x="125" y="325" text-anchor="middle">任务记忆｜本任务</text>
+      <text class="ts" x="125" y="350" text-anchor="middle">当前轨迹与执行进度</text>
+      <text class="tiny" x="125" y="375" text-anchor="middle">move_to → vla_act</text>
+      <text id="rba-task-new" class="tiny" x="125" y="399" text-anchor="middle" style="opacity:0">＋ 最近一次执行结果</text>
+    </g>
+    <g class="rba-node c-teal" data-node="global">
+      <rect class="box" x="240" y="300" width="170" height="115" rx="12"/>
+      <text class="th" x="325" y="325" text-anchor="middle">全局记忆｜跨任务</text>
+      <text class="ts" x="325" y="350" text-anchor="middle">可复用的规则与教训</text>
+      <text class="tiny" x="325" y="375" text-anchor="middle">空抓 → 先调整位姿</text>
+      <text id="rba-global-new" class="tiny" x="325" y="399" text-anchor="middle" style="opacity:0">＋ 提炼后的新经验</text>
+    </g>
+    <g class="rba-node c-purple" data-node="actions">
+      <rect class="box" x="465" y="300" width="175" height="115" rx="12"/>
+      <text class="th" x="552" y="325" text-anchor="middle">基础动作库｜工具</text>
+      <rect id="rba-tool-move" x="477" y="340" width="72" height="27" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text class="tiny" x="513" y="358" text-anchor="middle">move_to</text>
+      <rect x="558" y="340" width="69" height="27" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text class="tiny" x="592" y="358" text-anchor="middle">rotate</text>
+      <rect x="477" y="376" width="91" height="27" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text class="tiny" x="522" y="394" text-anchor="middle">set_gripper</text>
+      <rect x="577" y="376" width="50" height="27" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text class="tiny" x="602" y="394" text-anchor="middle">vla_act</text>
+    </g>
+    <line x1="62" y1="447" x2="98" y2="447" stroke="var(--c-purple)" stroke-width="2"/><text class="tiny" x="106" y="451">决策 / 调用</text>
+    <line x1="225" y1="447" x2="261" y2="447" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="5 4"/><text class="tiny" x="269" y="451">检索 / 反馈</text>
+    <line x1="407" y1="447" x2="443" y2="447" stroke="var(--c-coral)" stroke-width="2" stroke-dasharray="5 4"/><text class="tiny" x="451" y="451">执行 / 写入</text>
+  </svg>
+  <div class="card rba-cap"><h3 id="rba-title">先获得任务和当前观测</h3><p id="rba-body">规划器看到的是“把锅放进新水槽”、当前 RGB-D 图像和机器人状态，而不是直接控制电机。</p></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  try{
+    var steps=[
+      {tab:'输入',title:'先获得任务和当前观测',body:'规划器拿到任务文本、RGB-D 图像和机器人当前状态。RGB-D 同时包含颜色与深度，qₜ 表示第 t 步的关节等状态。',nodes:['input'],paths:['rba-input-plan']},
+      {tab:'检索',title:'先回忆，再决定',body:'任务记忆回答“这次任务已经做到哪一步”；全局记忆提供“过去类似情况怎么做更好”。两者一起作为规划依据。',nodes:['planner','task','global'],paths:['rba-task-get','rba-global-get']},
+      {tab:'决策',title:'规划器每一步只输出下一个动作',body:'例如先输出 move_to，让机器人靠近锅。规划器负责选择动作，不负责把动作翻译成底层工具调用。',nodes:['planner','executor'],paths:['rba-plan-exec']},
+      {tab:'调用',title:'执行框架把决策翻译成工具调用',body:'执行框架将结构化决策整理成 JSON，再从动作库选择对应工具，并记录调用是否成功、失败或空抓。',nodes:['executor','actions'],paths:['rba-exec-action']},
+      {tab:'执行',title:'动作库驱动物理机器人',body:'move_to 负责移动，rotate 负责旋转，set_gripper 控制夹爪开合，vla_act 调用视觉-语言-动作模型处理更复杂的操作。',nodes:['actions','robot'],paths:['rba-action-robot'],robot:true},
+      {tab:'写入',title:'执行结果分别进入两种记忆',body:'本任务的执行轨迹写入任务记忆；可跨任务复用的经验经提炼后写入全局记忆，而不是简单保存所有原始日志。',nodes:['executor','task','global'],paths:['rba-write-task','rba-write-global'],write:true},
+      {tab:'反馈',title:'最新观测返回规划器，形成闭环',body:'执行后相机和机器人状态都会变化。规划器读取新观测，判断锅是否已进水槽；若没有，就继续选择下一个动作。',nodes:['robot','planner'],paths:['rba-feedback'],feedback:true}
+    ];
+    var svg=document.getElementById('rba-svg'),tabs=document.getElementById('rba-tabs'),cur=0,playing=true,elapsed=0,duration=2300,speed=1,speedIndex=1,speeds=[0.75,1,1.5],activePaths=steps[0].paths,particles={};
+    var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)playing=false;
+    steps.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='rba-tab';b.textContent=s.tab;b.onclick=function(){jump(i);};tabs.appendChild(b);});
+    Array.prototype.forEach.call(svg.querySelectorAll('.rba-link'),function(path){var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.style.display='none';for(var j=0;j<2;j++){var c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',j===0?'4':'2.7');c.setAttribute('class','rba-packet');c.setAttribute('fill',path.getAttribute('data-packet')||'var(--accent)');g.appendChild(c);}svg.appendChild(g);particles[path.id]={path:path,g:g,len:path.getTotalLength()};});
+    function render(){var s=steps[cur];activePaths=s.paths;document.getElementById('rba-title').textContent=s.title;document.getElementById('rba-body').textContent=s.body;document.getElementById('rba-status').textContent=(cur+1)+' / 7 · '+s.tab+(reduced?' · 静态':(playing?'':' · 已暂停'));document.getElementById('rba-play').textContent=reduced?'单步':(playing?'暂停':'继续');Array.prototype.forEach.call(tabs.children,function(b,i){b.classList.toggle('on',i===cur);});Array.prototype.forEach.call(svg.querySelectorAll('.rba-node'),function(n){var on=s.nodes.indexOf(n.getAttribute('data-node'))>=0;n.classList.toggle('on',on);n.classList.toggle('dim',!on);});Array.prototype.forEach.call(svg.querySelectorAll('.rba-link'),function(p){p.classList.toggle('active',activePaths.indexOf(p.id)>=0);});Object.keys(particles).forEach(function(id){particles[id].g.style.display=activePaths.indexOf(id)>=0?'inline':'none';});document.getElementById('rba-plan-output').textContent=cur>=2?'输出：move_to':'输出：下一步决策';}
+    function paint(frac){document.getElementById('rba-progress').style.transform='scaleX('+((cur+frac)/steps.length)+')';activePaths.forEach(function(id,k){var e=particles[id];for(var j=0;j<e.g.children.length;j++){var phase=(frac+j*0.48+k*0.05)%1,p=e.path.getPointAtLength(phase*e.len),c=e.g.children[j];c.setAttribute('transform','translate('+p.x+' '+p.y+')');c.setAttribute('opacity',j===0?'1':'.6');}});var rp=cur<4?0:(cur===4?Math.min(1,frac*1.15):1),dx=-55*rp;document.getElementById('rba-pot').setAttribute('transform','translate('+dx+' '+(rp>0.85?4:0)+')');var lift=cur===4&&frac>0.82?-(frac-0.82)*65:0;document.getElementById('rba-gripper').setAttribute('transform','translate('+dx+' '+lift+')');document.getElementById('rba-pot').style.opacity=cur===4?String(0.45+0.55*Math.min(1,frac*3)):'1';document.getElementById('rba-task-new').style.opacity=cur===5?String(Math.min(1,frac*2)):(cur>5?'1':'0');document.getElementById('rba-global-new').style.opacity=cur===5?String(Math.max(0,(frac-0.3)*1.6)):(cur>5?'1':'0');document.getElementById('rba-camera').setAttribute('stroke-width',cur===6?String(1+3*Math.sin(frac*Math.PI)):'1');document.getElementById('rba-tool-move').setAttribute('stroke-width',cur===3||cur===4?'3':'1');}
+    function jump(i){cur=(i+steps.length)%steps.length;elapsed=0;playing=false;render();paint(reduced?0.7:0.15);}
+    document.getElementById('rba-prev').onclick=function(){jump(cur-1);};document.getElementById('rba-next').onclick=function(){jump(cur+1);};document.getElementById('rba-play').onclick=function(){if(reduced){jump(cur+1);return;}playing=!playing;render();};document.getElementById('rba-speed').onclick=function(){speedIndex=(speedIndex+1)%speeds.length;speed=speeds[speedIndex];this.textContent=speed+'×';};
+    render();paint(reduced?0.7:0.05);
+    if(!reduced){var last=performance.now();function frame(now){var dt=Math.min(now-last,80);last=now;if(playing){elapsed+=dt*speed;if(elapsed>=duration){cur=(cur+1)%steps.length;elapsed=elapsed%duration;render();}paint(elapsed/duration);}requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+  }catch(err){document.getElementById('rba-body').textContent='动画初始化失败：'+err.message;document.getElementById('rba-body').style.color='var(--danger)';}
+})();
+</script>
+</body>
+</html>
