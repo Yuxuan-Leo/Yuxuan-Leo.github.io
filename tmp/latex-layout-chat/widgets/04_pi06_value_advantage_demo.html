@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_value_advantage_demo</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 分布式价值函数与 50 步优势计算交互演示</h2>
+<style>
+.demo-wrap{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.col{flex:1;min-width:210px}
+.pill-btn{padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.pill-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.stat{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2)}
+.stat-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.stat-val{font-size:16px;font-weight:500;font-family:var(--font-mono)}
+.slider-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+input[type=range]{width:100%}
+</style>
+
+<div class="demo-wrap">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <span style="font-size:13px;font-weight:500">选择轨迹场景或拖动滑块调整状态</span>
+      <div class="row" style="gap:6px">
+        <button id="btn-good" class="pill-btn active">好动作：快稳推进</button>
+        <button id="btn-rescue" class="pill-btn">救场：转危为安</button>
+        <button id="btn-bad" class="pill-btn">差动作：磨蹭失误</button>
+      </div>
+    </div>
+
+    <div class="row" style="gap:16px">
+      <div class="col">
+        <div class="slider-row"><span>起点预期剩余步数 (t 时刻)</span><span id="lbl-s0" style="font-family:var(--font-mono)">300 步</span></div>
+        <input id="rng-s0" type="range" min="100" max="800" step="10" value="300">
+      </div>
+      <div class="col">
+        <div class="slider-row"><span>1 秒后预期剩余步数 (t+50 时刻)</span><span id="lbl-s1" style="font-family:var(--font-mono)">150 步</span></div>
+        <input id="rng-s1" type="range" min="20" max="900" step="10" value="150">
+      </div>
+      <div class="col">
+        <div class="slider-row"><span>判决门槛 ε_ℓ</span><span id="lbl-eps" style="font-family:var(--font-mono)">+0.030</span></div>
+        <input id="rng-eps" type="range" min="-0.02" max="0.12" step="0.005" value="0.03">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <svg id="viz" width="100%" viewBox="0 0 640 245" role="img">
+      <title>201 个分桶概率分布与进度对比图</title>
+      <desc>上半部分展示 t 时刻与 t+50 时刻在 201 个价值桶上的分布与均值，下半部分展示归一化进度线与优势对账结果</desc>
+      <text class="th" x="20" y="18">201 个价值分桶分布 p_φ(V | o, ℓ)（区间 -1.0 → 0.0）</text>
+      <g id="bars-t0"></g>
+      <g id="bars-t1"></g>
+      <line x1="25" y1="120" x2="615" y2="120" stroke="currentColor" stroke-opacity="0.3"/>
+      <text class="ts" x="25" y="135" text-anchor="start">-1.0（远离成功/失败）</text>
+      <text class="ts" x="320" y="135" text-anchor="middle">-0.5</text>
+      <text class="ts" x="615" y="135" text-anchor="end">0.0（成功完成）</text>
+
+      <line id="mark-v0" x1="430" y1="28" x2="430" y2="120" stroke-width="2" stroke-dasharray="4 3" class="c-amber"/>
+      <text id="txt-v0" class="ts" x="430" y="42" text-anchor="middle">V(o_t) = -0.300</text>
+      <line id="mark-v1" x1="520" y1="28" x2="520" y2="120" stroke-width="2" class="c-green"/>
+      <text id="txt-v1" class="ts" x="520" y="28" text-anchor="middle">V(o_t+50) = -0.150</text>
+
+      <text class="th" x="20" y="164">50 帧时间线对账（T_max = 1000 步，50 帧成本 = -0.050）</text>
+      <rect x="40" y="182" width="560" height="10" rx="5" fill="currentColor" fill-opacity="0.08"/>
+      <rect id="prog-bar" x="40" y="182" width="390" height="10" rx="5" class="c-green"/>
+      <circle id="dot-v0" cx="430" cy="187" r="6" class="c-amber"/>
+      <circle id="dot-v1" cx="520" cy="187" r="6" class="c-green"/>
+      <path id="jump-arc" class="arr" d="M 430 180 Q 475 156 520 180" marker-end="url(#arrow)"/>
+      <text id="txt-dv" class="ts" x="475" y="216" text-anchor="middle">ΔV = +0.150（净推进）</text>
+      <text id="txt-cost" class="ts" x="160" y="216" text-anchor="middle">50 帧实际成本 Σr_k = -0.050</text>
+    </svg>
+
+    <div class="stat-grid" style="margin-top:8px">
+      <div class="stat">
+        <div class="stat-label">起点期望 V(o_t, ℓ)</div>
+        <div class="stat-val" id="val-v0">-0.300</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">1 秒后期望 V(o_{t+50}, ℓ)</div>
+        <div class="stat-val" id="val-v1">-0.150</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">优势 A_t = Σr_k + ΔV</div>
+        <div class="stat-val" id="val-adv">+0.100</div>
+      </div>
+      <div class="stat" id="box-label">
+        <div class="stat-label">条件标签 I_t 判定</div>
+        <div class="stat-val" id="val-label">I_t = 1 (positive)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var Tmax = 1000;
+  var stepCost = -50 / Tmax;
+  var rngS0 = document.getElementById("rng-s0");
+  var rngS1 = document.getElementById("rng-s1");
+  var rngEps = document.getElementById("rng-eps");
+  var btns = {
+    good: document.getElementById("btn-good"),
+    rescue: document.getElementById("btn-rescue"),
+    bad: document.getElementById("btn-bad")
+  };
+
+  function setActive(key) {
+    Object.keys(btns).forEach(function (k) {
+      btns[k].className = k === key ? "pill-btn active" : "pill-btn";
+    });
+  }
+
+  btns.good.onclick = function () {
+    rngS0.value = 300; rngS1.value = 150; setActive("good"); render();
+  };
+  btns.rescue.onclick = function () {
+    rngS0.value = 720; rngS1.value = 480; setActive("rescue"); render();
+  };
+  btns.bad.onclick = function () {
+    rngS0.value = 300; rngS1.value = 380; setActive("bad"); render();
+  };
+
+  function gauss(x, mu, sig) {
+    var d = (x - mu) / sig;
+    return Math.exp(-0.5 * d * d);
+  }
+
+  function buildDist(mu, sig) {
+    var n = 45;
+    var arr = [], sum = 0;
+    for (var i = 0; i < n; i++) {
+      var v = -1 + (i + 0.5) / n;
+      var w = gauss(v, mu, sig);
+      arr.push({ v: v, w: w });
+      sum += w;
+    }
+    arr.forEach(function (d) { d.p = d.w / sum; });
+    return arr;
+  }
+
+  function renderBars(groupId, dist, colorVar, opacity) {
+    var g = document.getElementById(groupId);
+    while (g.firstChild) g.removeChild(g.firstChild);
+    var n = dist.length;
+    var x0 = 25, wTotal = 590, bw = wTotal / n;
+    var maxP = 0;
+    dist.forEach(function (d) { if (d.p > maxP) maxP = d.p; });
+    dist.forEach(function (d, i) {
+      var h = (d.p / maxP) * 74;
+      var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", (x0 + i * bw + 1).toFixed(1));
+      rect.setAttribute("y", (120 - h).toFixed(1));
+      rect.setAttribute("width", Math.max(2, bw - 2).toFixed(1));
+      rect.setAttribute("height", h.toFixed(1));
+      rect.setAttribute("rx", "1.5");
+      rect.setAttribute("fill", "var(" + colorVar + ")");
+      rect.setAttribute("fill-opacity", opacity);
+      g.appendChild(rect);
+    });
+  }
+
+  function mapX(v) {
+    return 25 + (v + 1) * 590;
+  }
+
+  function mapBarX(v) {
+    return 40 + (v + 1) * 560;
+  }
+
+  function render() {
+    var s0 = Number(rngS0.value);
+    var s1 = Number(rngS1.value);
+    var eps = Number(rngEps.value);
+    var v0 = -s0 / Tmax;
+    var v1 = -s1 / Tmax;
+    var dv = v1 - v0;
+    var adv = stepCost + dv;
+    var isGood = adv > eps;
+
+    document.getElementById("lbl-s0").textContent = s0 + " 步";
+    document.getElementById("lbl-s1").textContent = s1 + " 步";
+    document.getElementById("lbl-eps").textContent = (eps >= 0 ? "+" : "") + eps.toFixed(3);
+
+    var d0 = buildDist(v0, 0.055);
+    var d1 = buildDist(v1, 0.045);
+    renderBars("bars-t0", d0, "--c-amber", "0.45");
+    renderBars("bars-t1", d1, isGood ? "--c-green" : "--c-red", "0.55");
+
+    var x0 = mapX(v0);
+    var x1 = mapX(v1);
+    var m0 = document.getElementById("mark-v0");
+    var m1 = document.getElementById("mark-v1");
+    var t0 = document.getElementById("txt-v0");
+    var t1 = document.getElementById("txt-v1");
+
+    m0.setAttribute("x1", x0); m0.setAttribute("x2", x0);
+    m0.setAttribute("stroke", "var(--c-amber)");
+    t0.setAttribute("x", Math.min(545, Math.max(85, x0)));
+    t0.textContent = "V(o_t) = " + v0.toFixed(3);
+
+    m1.setAttribute("x1", x1); m1.setAttribute("x2", x1);
+    m1.setAttribute("stroke", isGood ? "var(--c-green)" : "var(--c-red)");
+    t1.setAttribute("x", Math.min(545, Math.max(85, x1)));
+    t1.textContent = "V(o_t+50) = " + v1.toFixed(3);
+
+    var bx0 = mapBarX(v0);
+    var bx1 = mapBarX(v1);
+    document.getElementById("dot-v0").setAttribute("cx", bx0);
+    document.getElementById("dot-v1").setAttribute("cx", bx1);
+    document.getElementById("dot-v1").setAttribute("class", isGood ? "c-green" : "c-red");
+    document.getElementById("prog-bar").setAttribute("width", Math.max(8, bx1 - 40));
+    document.getElementById("prog-bar").setAttribute("class", isGood ? "c-green" : "c-red");
+
+    var midX = (bx0 + bx1) / 2;
+    var arcY = Math.abs(bx1 - bx0) < 25 ? 166 : 156;
+    document.getElementById("jump-arc").setAttribute("d", "M " + bx0 + " 180 Q " + midX + " " + arcY + " " + bx1 + " 180");
+
+    document.getElementById("txt-dv").textContent = "ΔV = " + (dv >= 0 ? "+" : "") + dv.toFixed(3) + (dv >= 0 ? "（推进）" : "（倒退）");
+    document.getElementById("val-v0").textContent = v0.toFixed(3);
+    document.getElementById("val-v1").textContent = v1.toFixed(3);
+    document.getElementById("val-adv").textContent = (adv >= 0 ? "+" : "") + adv.toFixed(3);
+    document.getElementById("val-adv").style.color = isGood ? "var(--success)" : "var(--danger)";
+
+    var lbl = document.getElementById("val-label");
+    var box = document.getElementById("box-label");
+    if (isGood) {
+      lbl.textContent = "I_t = 1 (positive)";
+      lbl.style.color = "var(--success)";
+      box.style.borderColor = "var(--c-green-stroke)";
+      box.style.background = "var(--c-green-fill)";
+    } else {
+      lbl.textContent = "I_t = 0 (negative)";
+      lbl.style.color = "var(--danger)";
+      box.style.borderColor = "var(--c-red-stroke)";
+      box.style.background = "var(--c-red-fill)";
+    }
+  }
+
+  rngS0.oninput = function () { setActive(""); render(); };
+  rngS1.oninput = function () { setActive(""); render(); };
+  rngEps.oninput = function () { render(); };
+  render();
+})();
+</script>
+</body>
+</html>

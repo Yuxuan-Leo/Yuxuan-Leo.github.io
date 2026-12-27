@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_full_pipeline_six_steps</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 优势计算六阶段完整流水线：从录像切片、信息隔离、670M模型、201桶期望到50帧对账</h2>
+<style>
+.pw{display:flex;flex-direction:column;gap:10px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pbtn{padding:5px 11px;border-radius:8px;cursor:pointer;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.pbtn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.mi{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.math{font-family:Georgia,'Times New Roman',serif}
+.mi sub,.math sub{font-size:74%;line-height:0}
+.stage-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stage-tab{padding:6px 4px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);text-align:center;font-size:11px;cursor:pointer;color:var(--text-secondary)}
+.stage-tab.on{border-color:var(--accent);color:var(--accent);background:var(--bg-accent);font-weight:500}
+.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.ncard{padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2)}
+.ncard-lbl{font-size:11px;color:var(--text-muted);margin-bottom:3px}
+.ncard-val{font-size:14px;font-weight:500}
+</style>
+
+<div class="pw">
+  <div class="card">
+    <div class="prow">
+      <div class="prow" style="gap:6px">
+        <button id="btn-play" class="primary" style="font-size:12px;padding:5px 12px">播放流水线</button>
+        <button id="btn-prev" class="pbtn">上一步</button>
+        <button id="btn-next" class="pbtn">下一步</button>
+      </div>
+      <span class="math" style="font-size:12px;color:var(--text-secondary)" id="step-indicator">第 1 / 6 阶段 · 录像切片与遮蔽</span>
+    </div>
+    <div class="stage-tabs" id="tabs">
+      <div class="stage-tab on" data-i="0">1 抽帧与信息隔离</div>
+      <div class="stage-tab" data-i="1">2 五路输入拼装</div>
+      <div class="stage-tab" data-i="2">3 670M Gemma 3 前向</div>
+      <div class="stage-tab" data-i="3">4 201 桶 Softmax 期望</div>
+      <div class="stage-tab" data-i="4">5 50 帧成本求和</div>
+      <div class="stage-tab" data-i="5">6 对账优势 A 与标签 I</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <svg width="100%" viewBox="0 0 640 368" role="img">
+      <title>π*0.6 优势计算六阶段动态流水线</title>
+      <desc>动态展示从后台 episode_0042.hdf5 录像轨迹抽取第722帧、遮蔽未来、拼装多模态输入、经过670M价值网络与201桶分类头、还原期望、累加50帧时间账并最终对账得到优势与标签的全过程</desc>
+
+      <g class="c-amber">
+        <rect x="20" y="14" width="600" height="54" rx="8"/>
+        <text class="th" x="40" y="33" text-anchor="start" dominant-baseline="central">后台录像轨迹：<tspan font-family="Georgia, serif">episode_0042.hdf5</tspan>（成功做咖啡，<tspan font-family="Georgia, serif" font-style="italic">T</tspan> = 1000，<tspan font-family="Georgia, serif" font-style="italic">T</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">max</tspan><tspan dy="-3"> = 1000</tspan>）</text>
+        <text class="ts" x="40" y="53" text-anchor="start" dominant-baseline="central">当前抽查窗口：第 <tspan font-family="Georgia, serif" font-style="italic">k</tspan> = 722 帧起（50 Hz 前瞻 50 帧至第 772 帧），终局成败标签与第 145 档答案仅后台训练可见</text>
+      </g>
+
+      <g class="c-gray">
+        <rect x="30" y="86" width="78" height="64" rx="6"/>
+        <text class="ts" x="69" y="104" text-anchor="middle" dominant-baseline="central">后台真值（遮蔽）</text>
+        <text class="ts" x="69" y="124" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">R</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">722</tspan><tspan dy="-3"> = −278</tspan></text>
+        <text class="ts" x="69" y="142" text-anchor="middle" dominant-baseline="central">→ 第 145 档</text>
+      </g>
+
+      <g class="c-teal">
+        <rect x="128" y="86" width="86" height="64" rx="6"/>
+        <text class="th" x="171" y="104" text-anchor="middle" dominant-baseline="central">第 722 帧快照</text>
+        <text class="ts" x="171" y="124" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">722</tspan><tspan dy="-3">, 指令 </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan></text>
+        <text class="ts" x="171" y="142" text-anchor="middle" dominant-baseline="central">(5 路多模态输入)</text>
+      </g>
+
+      <g class="c-gray">
+        <rect x="234" y="86" width="66" height="64" rx="6"/>
+        <text class="th" x="267" y="104" text-anchor="middle" dominant-baseline="central">隔离墙</text>
+        <text class="ts" x="267" y="124" text-anchor="middle" dominant-baseline="central">遮挡未来帧</text>
+        <text class="ts" x="267" y="142" text-anchor="middle" dominant-baseline="central">与真值答案</text>
+      </g>
+
+      <g class="c-teal">
+        <rect x="320" y="86" width="112" height="64" rx="6"/>
+        <text class="th" x="376" y="104" text-anchor="middle" dominant-baseline="central">670M Gemma 3</text>
+        <text class="ts" x="376" y="124" text-anchor="middle" dominant-baseline="central">视觉编码 + 状态对齐</text>
+        <text class="ts" x="376" y="142" text-anchor="middle" dominant-baseline="central">多模态 Transformer</text>
+      </g>
+
+      <g class="c-amber">
+        <rect x="452" y="86" width="148" height="64" rx="6"/>
+        <text class="th" x="526" y="104" text-anchor="middle" dominant-baseline="central">201 路分类头</text>
+        <text class="ts" x="526" y="124" text-anchor="middle" dominant-baseline="central">输出 <tspan font-family="Georgia, serif" font-style="italic">z</tspan> = [<tspan font-family="Georgia, serif" font-style="italic">z</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">0</tspan><tspan dy="-3">, …, </tspan><tspan font-family="Georgia, serif" font-style="italic">z</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">200</tspan><tspan dy="-3">]</tspan></text>
+        <text class="ts" x="526" y="142" text-anchor="middle" dominant-baseline="central">Softmax → <tspan font-family="Georgia, serif" font-style="italic">p</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">φ</tspan><tspan dy="-3">(</tspan><tspan font-family="Georgia, serif" font-style="italic">b</tspan>)</text></text>
+      </g>
+
+      <line class="arr" x1="108" y1="118" x2="124" y2="118" marker-end="url(#arrow)"/>
+      <line class="arr" x1="214" y1="118" x2="230" y2="118" marker-end="url(#arrow)"/>
+      <line class="arr" x1="300" y1="118" x2="316" y2="118" marker-end="url(#arrow)"/>
+      <line class="arr" x1="432" y1="118" x2="448" y2="118" marker-end="url(#arrow)"/>
+      <circle id="flow-dot" cx="40" cy="118" r="5" fill="var(--accent)"/>
+
+      <rect id="hl-rect" x="128" y="86" width="86" height="64" rx="6" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+
+      <text class="th" x="20" y="180" id="chart-title">④ 201 桶概率分布与期望还原 <tspan font-family="Georgia, serif" font-style="italic">V</tspan><tspan font-size="9" dy="3">前</tspan></text>
+      <g id="bars"></g>
+      <line x1="25" y1="288" x2="615" y2="288" stroke="currentColor" stroke-opacity="0.3"/>
+      <text class="ts" x="25" y="304" text-anchor="start"><tspan font-family="Georgia, serif" font-style="italic">b</tspan>=0 (−1.0 极差)</text>
+      <text class="ts" x="320" y="304" text-anchor="middle"><tspan font-family="Georgia, serif" font-style="italic">b</tspan>=100 (−0.50)</text>
+      <text class="ts" x="615" y="304" text-anchor="end"><tspan font-family="Georgia, serif" font-style="italic">b</tspan>=200 (0.0 完成)</text>
+
+      <line id="mk-mean" x1="390" y1="186" x2="390" y2="288" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="284" y="318" width="332" height="32" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text id="eq-txt" class="ts" x="450" y="334" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">V</tspan><tspan font-size="9" dy="3">前</tspan><tspan dy="-3"> = ∑ </tspan><tspan font-family="Georgia, serif" font-style="italic">p</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">φ</tspan><tspan dy="-3">(</tspan><tspan font-family="Georgia, serif" font-style="italic">b</tspan>)·(−1+</tspan><tspan font-family="Georgia, serif" font-style="italic">b</tspan><tspan font-family="Georgia, serif">/200) = −0.500</tspan></text>
+
+      <g id="micro-note">
+        <rect x="24" y="318" width="240" height="32" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+        <text id="note-txt" class="ts" x="144" y="334" text-anchor="middle" dominant-baseline="central">概率集中于 b=100 附近</text>
+      </g>
+    </svg>
+
+    <div class="num-grid" style="margin-top:8px">
+      <div class="ncard">
+        <div class="ncard-lbl">① 切片与答案锁</div>
+        <div class="ncard-val math" id="res-1"><span class="mi">k</span>=722，<span class="mi">R</span><sub>722</sub>=−278 → 145 档</div>
+      </div>
+      <div class="ncard">
+        <div class="ncard-lbl">② 前后期望标量</div>
+        <div class="ncard-val math" id="res-2"><span class="mi">V</span><sub>前</sub>=−0.500，<span class="mi">V</span><sub>后</sub>=−0.220</div>
+      </div>
+      <div class="ncard">
+        <div class="ncard-lbl">③ 50 帧时间成本</div>
+        <div class="ncard-val math" id="res-3"><span class="math">∑</span><span class="mi">r</span> = −50 / 1000 = −0.050</div>
+      </div>
+      <div class="ncard" id="res-4-card">
+        <div class="ncard-lbl">④ 最终对账与标签</div>
+        <div class="ncard-val math" id="res-4"><span class="mi">A</span> = −0.05 − 0.22 + 0.50 = +0.23 → <span class="mi">I</span>=1</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var step = 0;
+  var playing = false;
+  var timer = null;
+  var Tmax = 1000;
+  var preV = -0.50;
+  var postV = -0.22;
+  var cost = -50;
+  var adv = cost / Tmax + postV - preV;
+
+  var stepNames = [
+    "录像切片与遮蔽",
+    "五路输入拼装",
+    "670M Gemma 3 前向",
+    "201 桶 Softmax 期望",
+    "50 帧成本求和",
+    "对账优势 A 与标签 I"
+  ];
+
+  var stepNotes = [
+    "只放行 (o_722, ℓ)，未来与真值后台锁定",
+    "三路图像 X¹,X²,X³ + 关节 q + 指令 ℓ",
+    "编码对齐多模态信息 → 提取价值隐向量 h",
+    "Softmax 输出 201 维概率 → 期望还原 V前",
+    "第 722~771 帧各记 −1，累计原始成本 −50",
+    "A = −0.050 + (−0.220) − (−0.500) = +0.230 → I=1"
+  ];
+
+  var btnPlay = document.getElementById("btn-play");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var tabs = document.querySelectorAll("#tabs .stage-tab");
+  var hl = document.getElementById("hl-rect");
+  var dot = document.getElementById("flow-dot");
+  var mkMean = document.getElementById("mk-mean");
+  var eqTxt = document.getElementById("eq-txt");
+  var noteTxt = document.getElementById("note-txt");
+  var chartTitle = document.getElementById("chart-title");
+
+  function fmt(v) {
+    return (v < 0 ? "−" : (v > 0 ? "+" : "")) + Math.abs(v).toFixed(3);
+  }
+
+  function gauss(x, mu, sig) {
+    var d = (x - mu) / sig;
+    return Math.exp(-0.5 * d * d);
+  }
+
+  function buildDist(mu, sig) {
+    var n = 50, arr = [], sum = 0;
+    for (var i = 0; i < n; i++) {
+      var v = -1 + (i + 0.5) / n;
+      var w = gauss(v, mu, sig);
+      arr.push({ v: v, w: w });
+      sum += w;
+    }
+    arr.forEach(function (d) { d.p = d.w / sum; });
+    return arr;
+  }
+
+  function drawBars(mu, sig, colorVar) {
+    var g = document.getElementById("bars");
+    while (g.firstChild) g.removeChild(g.firstChild);
+    var dist = buildDist(mu, sig);
+    var n = dist.length, x0 = 25, wTotal = 590, bw = wTotal / n, maxP = 0;
+    dist.forEach(function (d) { if (d.p > maxP) maxP = d.p; });
+    dist.forEach(function (d, i) {
+      var h = (d.p / maxP) * 88;
+      var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", (x0 + i * bw + 1).toFixed(1));
+      rect.setAttribute("y", (288 - h).toFixed(1));
+      rect.setAttribute("width", Math.max(2, bw - 2).toFixed(1));
+      rect.setAttribute("height", h.toFixed(1));
+      rect.setAttribute("rx", "1.5");
+      rect.setAttribute("fill", "var(" + colorVar + ")");
+      rect.setAttribute("fill-opacity", "0.55");
+      g.appendChild(rect);
+    });
+  }
+
+  function render() {
+    document.getElementById("step-indicator").textContent = "第 " + (step + 1) + " / 6 阶段 · " + stepNames[step];
+    tabs.forEach(function (t, i) {
+      t.className = i === step ? "stage-tab on" : "stage-tab";
+    });
+    noteTxt.textContent = stepNotes[step];
+
+    var hlPos = [
+      { x: 128, w: 172 },
+      { x: 128, w: 86 },
+      { x: 320, w: 112 },
+      { x: 452, w: 148 },
+      { x: 30, w: 184 },
+      { x: 30, w: 570 }
+    ][step];
+    hl.setAttribute("x", hlPos.x);
+    hl.setAttribute("width", hlPos.w);
+
+    if (step <= 2) {
+      drawBars(preV, 0.05, "--c-teal");
+      mkMean.setAttribute("x1", 25 + (preV + 1) * 590);
+      mkMean.setAttribute("x2", 25 + (preV + 1) * 590);
+      eqTxt.textContent = "等待前向推理 → 分类头将输出 201 桶概率分布";
+    } else if (step === 3) {
+      drawBars(preV, 0.05, "--c-teal");
+      mkMean.setAttribute("x1", 25 + (preV + 1) * 590);
+      mkMean.setAttribute("x2", 25 + (preV + 1) * 590);
+      eqTxt.textContent = "V前 = ∑ p_φ(b)·(−1+b/200) = −0.500（峰值桶 b=100）";
+    } else if (step === 4) {
+      drawBars(postV, 0.045, "--c-green");
+      mkMean.setAttribute("x1", 25 + (postV + 1) * 590);
+      mkMean.setAttribute("x2", 25 + (postV + 1) * 590);
+      eqTxt.textContent = "50 帧后：V后 = −0.220（b≈156）；时间账 ∑r = −50 → −0.050";
+    } else {
+      drawBars(postV, 0.045, "--c-green");
+      mkMean.setAttribute("x1", 25 + (postV + 1) * 590);
+      mkMean.setAttribute("x2", 25 + (postV + 1) * 590);
+      eqTxt.textContent = "A = (−0.050) + (−0.220) − (−0.500) = +0.230 > ε_ℓ → I=1";
+    }
+
+    var dotX = [69, 171, 267, 376, 526, 526][step];
+    dot.setAttribute("cx", dotX);
+    dot.setAttribute("fill", step === 5 ? "var(--success)" : "var(--accent)");
+  }
+
+  function stopPlay() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = "播放流水线";
+  }
+
+  function startPlay() {
+    playing = true;
+    btnPlay.textContent = "暂停播放";
+    if (step >= 5) step = 0;
+    render();
+    timer = setInterval(function () {
+      if (!playing) return;
+      step++;
+      if (step > 5) {
+        step = 5;
+        stopPlay();
+      }
+      render();
+    }, 1600);
+  }
+
+  btnPlay.onclick = function () {
+    if (playing) stopPlay();
+    else startPlay();
+  };
+
+  btnPrev.onclick = function () {
+    stopPlay();
+    step = (step + 5) % 6;
+    render();
+  };
+
+  btnNext.onclick = function () {
+    stopPlay();
+    step = (step + 1) % 6;
+    render();
+  };
+
+  tabs.forEach(function (t) {
+    t.onclick = function () {
+      stopPlay();
+      step = Number(t.getAttribute("data-i"));
+      render();
+    };
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_ot_ot50_exact_pipeline</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">π*0.6 中 o_t 与 o_{t+50} 从五路张量、670M 打分、201 档 Softmax 内积到 50 帧对账的精确交互演示</h2>
+<style>
+.ep-w{display:flex;flex-direction:column;gap:10px}
+.ep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ep-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ep-btn{padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.ep-btn.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.ep-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ep-tab{padding:6px 4px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);text-align:center;font-size:11px;cursor:pointer;color:var(--text-secondary)}
+.ep-tab.on{border-color:var(--accent);color:var(--accent);background:var(--bg-accent);font-weight:500}
+.ep-dual{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px}
+.ep-box{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+.ep-eq{padding:7px 9px;border-radius:6px;background:var(--surface-1);border:1px solid var(--border);font-size:12px;line-height:1.5}
+.mi{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.math{font-family:Georgia,'Times New Roman',serif}
+.mi sub,.math sub,.mi sup,.math sup{font-size:74%;line-height:0}
+@media (max-width:600px){.ep-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="ep-w">
+  <div class="card">
+    <div class="ep-bar" style="margin-bottom:8px">
+      <div class="ep-grp">
+        <button id="ep-play" class="primary" style="font-size:12px;padding:5px 12px">播放4步</button>
+        <button id="ep-prev" class="ep-btn">上一步</button>
+        <button id="ep-next" class="ep-btn">下一步</button>
+      </div>
+      <div class="ep-grp">
+        <button id="sc-fast" class="ep-btn on">案例A：萃取推进 (I=1)</button>
+        <button id="sc-tilt" class="ep-btn">案例B：杯倾12°双峰 (I=0)</button>
+        <button id="sc-slow" class="ep-btn">案例C：原地磨蹭 (I=0)</button>
+      </div>
+    </div>
+    <div class="ep-bar" style="gap:10px">
+      <span style="font-size:12px">分布不确定度 <span class="mi">σ</span>（格）：</span>
+      <input id="ep-sig" type="range" min="1.5" max="8.0" step="0.5" value="3.5" style="flex:1;min-width:140px">
+      <span id="ep-sig-lbl" class="math" style="font-size:12px;min-width:60px;text-align:right">σ = 3.5 格</span>
+    </div>
+    <div class="ep-tabs" id="ep-tabs">
+      <div class="ep-tab on" data-i="0">1. 五路输入 (o_t 与 o_{t+50})</div>
+      <div class="ep-tab" data-i="1">2. 670M 提取 → 201 维 Logits</div>
+      <div class="ep-tab" data-i="2">3. Softmax 分布 × v(b) → V</div>
+      <div class="ep-tab" data-i="3">4. +50 帧成本对账 → A_t 与 I_t</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:10px">
+    <svg id="ep-svg" width="100%" viewBox="0 0 680 436" role="img">
+      <title>o_t 与 o_{t+50} 从输入、Logits 曲线、201 档概率分布到优势对账的完整数据流</title>
+      <desc>上部展示 o_722 与 o_772 的五路具体图像与状态输入、670M 裁判网络和 201 维 logits 曲线；中部展示 201 档 Softmax 概率柱状图并支持悬停逐格查看精确概率与进度值；下部展示 50 帧成本求和与优势对账结果</desc>
+
+      <rect id="top-hl" x="14" y="10" width="212" height="156" rx="10" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <g class="c-teal">
+        <rect x="20" y="16" width="200" height="68" rx="8"/>
+        <text class="th" x="28" y="31" text-anchor="start" dominant-baseline="central">① 起点快照 (<tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">722</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>)</text>
+        <rect x="28" y="42" width="22" height="20" rx="3" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+        <rect x="34" y="47" width="10" height="12" rx="1" fill="none" stroke="var(--c-teal-text)" stroke-width="1.2"/>
+        <rect x="54" y="42" width="22" height="20" rx="3" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+        <circle cx="65" cy="52" r="6" fill="none" stroke="var(--c-teal-text)" stroke-width="1.2"/>
+        <line x1="60" y1="52" x2="70" y2="52" stroke="var(--c-teal-text)" stroke-width="1.2"/>
+        <text id="in-txt-a" class="ts" x="82" y="50" text-anchor="start" dominant-baseline="central">空杯对准, q₁₄=[0.12,..]</text>
+        <text class="ts" x="82" y="68" text-anchor="start" dominant-baseline="central">ℓ: "make espresso"</text>
+
+        <rect x="20" y="92" width="200" height="68" rx="8"/>
+        <text class="th" x="28" y="107" text-anchor="start" dominant-baseline="central">② 1秒后 (<tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">772</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>)</text>
+        <rect x="28" y="118" width="22" height="20" rx="3" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+        <rect id="cup-fill" x="34" y="126" width="10" height="8" fill="var(--c-amber)"/>
+        <rect x="34" y="122" width="10" height="12" rx="1" fill="none" stroke="var(--c-teal-text)" stroke-width="1.2"/>
+        <rect x="54" y="118" width="22" height="20" rx="3" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+        <path id="wrist-cup" d="M60 123 L70 123 L69 134 L61 134 Z" fill="var(--c-amber-fill)" stroke="var(--c-teal-text)" stroke-width="1.2"/>
+        <text id="in-txt-b" class="ts" x="82" y="126" text-anchor="start" dominant-baseline="central">萃取55%, q₁₄=[0.18,..]</text>
+        <text class="ts" x="82" y="144" text-anchor="start" dominant-baseline="central">遮蔽 773~1000 帧未来</text>
+      </g>
+
+      <line class="arr" x1="220" y1="50" x2="240" y2="50" marker-end="url(#arrow)"/>
+      <line class="arr" x1="220" y1="126" x2="240" y2="126" marker-end="url(#arrow)"/>
+
+      <g class="c-gray">
+        <rect x="244" y="16" width="176" height="144" rx="8"/>
+        <text class="th" x="332" y="33" text-anchor="middle" dominant-baseline="central">670M Gemma 3 + 201 分类头</text>
+        <text class="ts" x="332" y="51" text-anchor="middle" dominant-baseline="central">共享权重 φ → 隐向量 h → logits z</text>
+        <rect x="256" y="64" width="152" height="66" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <line x1="256" y1="112" x2="408" y2="112" stroke="currentColor" stroke-opacity="0.2"/>
+        <path id="logit-path-a" fill="none" stroke="var(--c-amber)" stroke-width="1.8"/>
+        <path id="logit-path-b" fill="none" stroke="var(--c-teal)" stroke-width="1.8"/>
+        <text id="logit-lbl" class="ts" x="332" y="145" text-anchor="middle" dominant-baseline="central">z_t 峰 b=100 · z_{t+50} 峰 b=156</text>
+      </g>
+
+      <line class="arr" x1="420" y1="88" x2="444" y2="88" marker-end="url(#arrow)"/>
+
+      <g id="res-card" class="c-green">
+        <rect x="448" y="16" width="212" height="144" rx="8"/>
+        <text class="th" x="554" y="34" text-anchor="middle" dominant-baseline="central">50 帧成本 + 对账输出</text>
+        <text id="svg-va" class="ts" x="554" y="56" text-anchor="middle" dominant-baseline="central">V(o_722, ℓ) = −0.5000</text>
+        <text id="svg-vb" class="ts" x="554" y="75" text-anchor="middle" dominant-baseline="central">V(o_772, ℓ) = −0.2200</text>
+        <text class="ts" x="554" y="94" text-anchor="middle" dominant-baseline="central">50帧成本 ∑r/1000 = −0.0500</text>
+        <line x1="464" y1="108" x2="644" y2="108" stroke="currentColor" stroke-opacity="0.2"/>
+        <text id="svg-adv" class="th" x="554" y="126" text-anchor="middle" dominant-baseline="central">A_722 = +0.2300 (&gt; +0.020)</text>
+        <text id="svg-tag" class="th" x="554" y="146" text-anchor="middle" dominant-baseline="central">→ I_722 = 1 ("positive")</text>
+      </g>
+
+      <g class="c-gray">
+        <rect x="20" y="176" width="640" height="246" rx="10"/>
+      </g>
+      <text class="th" x="32" y="196" text-anchor="start" dominant-baseline="central">201 档 Softmax 概率分布 <tspan font-family="Georgia, serif" font-style="italic">p</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="10" dy="3">φ</tspan><tspan dy="-3">(</tspan><tspan font-family="Georgia, serif" font-style="italic">V</tspan> | <tspan font-family="Georgia, serif" font-style="italic">o</tspan>, <tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>) ∈ Δ<tspan font-family="Georgia, serif" font-size="9" dy="3">201</tspan>（悬停下方柱状图可逐格检查）</text>
+      <text id="hist-exp-lbl" class="ts" x="648" y="196" text-anchor="end" dominant-baseline="central">V_722 = −0.5000 | V_772 = −0.2200</text>
+
+      <g id="hist-a"></g>
+      <g id="hist-b"></g>
+      <rect id="hover-overlay" x="45" y="212" width="590" height="148" fill="transparent" style="cursor:crosshair"/>
+
+      <line x1="45" y1="360" x2="635" y2="360" stroke="currentColor" stroke-opacity="0.3"/>
+      <text class="ts" x="45" y="376" text-anchor="start">b=0 (−1.00)</text>
+      <text class="ts" x="192" y="376" text-anchor="middle">b=50 (−0.75)</text>
+      <text class="ts" x="340" y="376" text-anchor="middle">b=100 (−0.50)</text>
+      <text class="ts" x="487" y="376" text-anchor="middle">b=150 (−0.25)</text>
+      <text class="ts" x="635" y="376" text-anchor="end">b=200 (0.00)</text>
+
+      <line id="mean-a" x1="340" y1="212" x2="340" y2="360" stroke="var(--c-amber)" stroke-width="2" stroke-dasharray="4 3"/>
+      <line id="mean-b" x1="505" y1="212" x2="505" y2="360" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="4 3"/>
+      <line id="hov-line" x1="340" y1="212" x2="340" y2="360" stroke="var(--accent)" stroke-width="1.5" opacity="0"/>
+
+      <rect id="hov-pill" x="230" y="216" width="220" height="22" rx="5" fill="var(--surface-1)" stroke="var(--accent)"/>
+      <text id="hov-txt" class="ts" x="340" y="227" text-anchor="middle" dominant-baseline="central">b=156 (v=−0.220): p_772=0.113</text>
+
+      <rect x="34" y="390" width="612" height="24" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="exact-sub" class="ts" x="340" y="402" text-anchor="middle" dominant-baseline="central">p_φ(b=156 | o_772) = e^6.00 / ∑e^z_j = 0.1131 · v(156) = 156/200 − 1 = −0.2200</text>
+    </svg>
+
+    <div class="ep-dual" style="margin-top:8px">
+      <div class="ep-box" style="border-color:var(--c-amber-stroke)">
+        <div style="font-size:12px;font-weight:500">起点支路 <span class="mi">t</span> = 722 实时计算明细</div>
+        <div class="ep-eq math" id="det-a"></div>
+      </div>
+      <div class="ep-box" style="border-color:var(--c-teal-stroke)">
+        <div style="font-size:12px;font-weight:500">1 秒后支路 <span class="mi">t</span>+50 = 772 与最终对账</div>
+        <div class="ep-eq math" id="det-b"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stage = 0;
+  var scKey = "fast";
+  var sigma = 3.5;
+  var hovBin = 156;
+  var playing = false;
+  var timer = null;
+  var Tmax = 1000;
+  var eps = 0.020;
+
+  var scenarios = {
+    fast: {
+      inA: "空杯对准, q₁₄=[0.12, −0.45, ..]",
+      inB: "萃取55%, q₁₄=[0.18, −0.62, ..]",
+      cupH: 8, cupTilt: false,
+      peaksA: [[100, 1.0]],
+      peaksB: [[156, 1.0]],
+      logLbl: "z_722 峰 b=100 · z_772 峰 b=156",
+      defaultBin: 156,
+      colB: "--c-teal",
+      why: "顺利推进：分布右移，净进步远超 50 帧成本"
+    },
+    tilt: {
+      inA: "手靠手柄, q₁₄=[0.10, −0.40, ..]",
+      inB: "杯倾12°! q₁₄=[0.41, −0.89, ..]",
+      cupH: 5, cupTilt: true,
+      peaksA: [[100, 1.0]],
+      peaksB: [[12, 1.0], [120, 0.94]],
+      logLbl: "z_772 双峰: 打翻峰 b=12 与救回峰 b=120",
+      defaultBin: 12,
+      colB: "--c-red",
+      why: "杯倾 12°：分布呈双峰，左端打翻峰把期望拉低"
+    },
+    slow: {
+      inA: "空杯对准, q₁₄=[0.12, −0.45, ..]",
+      inB: "原地晃动, q₁₄=[0.13, −0.46, ..]",
+      cupH: 1, cupTilt: false,
+      peaksA: [[100, 1.0]],
+      peaksB: [[104, 1.0]],
+      logLbl: "z_722 峰 b=100 · z_772 峰 b=104 (几乎没动)",
+      defaultBin: 104,
+      colB: "--c-amber",
+      why: "磨蹭推进：只前进 4 档(+0.02)，不够抵消 −0.05 耗时"
+    }
+  };
+
+  function computeBins(peaks, sig) {
+    var z = [], maxZ = -1e9;
+    for (var b = 0; b <= 200; b++) {
+      var val = 0;
+      for (var i = 0; i < peaks.length; i++) {
+        var d = (b - peaks[i][0]) / sig;
+        val = Math.max(val, peaks[i][1] * Math.exp(-0.5 * d * d));
+      }
+      var zb = -2.0 + 8.0 * val;
+      z.push(zb);
+      if (zb > maxZ) maxZ = zb;
+    }
+    var exps = [], sumE = 0;
+    for (var b = 0; b <= 200; b++) {
+      var e = Math.exp(z[b] - maxZ);
+      exps.push(e);
+      sumE += e;
+    }
+    var p = [], meanV = 0;
+    for (var b = 0; b <= 200; b++) {
+      var pb = exps[b] / sumE;
+      var vb = -1 + b / 200;
+      p.push(pb);
+      meanV += pb * vb;
+    }
+    var sumRawE = 0;
+    for (var b = 0; b <= 200; b++) sumRawE += Math.exp(z[b]);
+    return { z: z, p: p, meanV: meanV, sumRawE: sumRawE };
+  }
+
+  function fmt(v, d) {
+    return (v < 0 ? "−" : (v > 0 ? "+" : "")) + Math.abs(v).toFixed(d);
+  }
+
+  function drawLogitPath(id, z) {
+    var pts = [];
+    for (var b = 0; b <= 200; b += 2) {
+      var x = 258 + (b / 200) * 148;
+      var y = 112 - ((z[b] + 2.0) / 8.0) * 40;
+      pts.push((b === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1));
+    }
+    document.getElementById(id).setAttribute("d", pts.join(" "));
+  }
+
+  function drawHist(groupId, p, colorVar, op, maxP) {
+    var g = document.getElementById(groupId);
+    while (g.firstChild) g.removeChild(g.firstChild);
+    var x0 = 45, w = 590, bw = w / 201;
+    for (var b = 0; b <= 200; b++) {
+      var h = (p[b] / maxP) * 128;
+      if (h < 0.6) continue;
+      var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", (x0 + b * bw).toFixed(2));
+      rect.setAttribute("y", (360 - h).toFixed(1));
+      rect.setAttribute("width", Math.max(1.8, bw - 0.3).toFixed(2));
+      rect.setAttribute("height", h.toFixed(1));
+      rect.setAttribute("fill", "var(" + colorVar + ")");
+      rect.setAttribute("fill-opacity", op);
+      g.appendChild(rect);
+    }
+  }
+
+  var stageHL = [
+    { x: 14, w: 212 },
+    { x: 238, w: 188 },
+    { x: 20, w: 640 },
+    { x: 442, w: 224 }
+  ];
+
+  function render() {
+    var sc = scenarios[scKey];
+    var resA = computeBins(sc.peaksA, sigma);
+    var resB = computeBins(sc.peaksB, sigma);
+
+    var dv = resB.meanV - resA.meanV;
+    var cost = -50 / Tmax;
+    var adv = cost + dv;
+    var isPos = adv > eps;
+
+    document.getElementById("ep-sig-lbl").textContent = "σ = " + sigma.toFixed(1) + " 格";
+    document.getElementById("in-txt-a").textContent = sc.inA;
+    document.getElementById("in-txt-b").textContent = sc.inB;
+    document.getElementById("cup-fill").setAttribute("y", 134 - sc.cupH);
+    document.getElementById("cup-fill").setAttribute("height", sc.cupH);
+    document.getElementById("wrist-cup").setAttribute("transform", sc.cupTilt ? "rotate(-12 65 129)" : "");
+
+    drawLogitPath("logit-path-a", resA.z);
+    drawLogitPath("logit-path-b", resB.z);
+    document.getElementById("logit-lbl").textContent = sc.logLbl;
+
+    var maxP = 0;
+    for (var b = 0; b <= 200; b++) {
+      if (resA.p[b] > maxP) maxP = resA.p[b];
+      if (resB.p[b] > maxP) maxP = resB.p[b];
+    }
+    drawHist("hist-a", resA.p, "--c-amber", "0.42", maxP);
+    drawHist("hist-b", resB.p, sc.colB, "0.62", maxP);
+
+    var xa = 45 + (resA.meanV + 1) * 590;
+    var xb = 45 + (resB.meanV + 1) * 590;
+    document.getElementById("mean-a").setAttribute("x1", xa.toFixed(1));
+    document.getElementById("mean-a").setAttribute("x2", xa.toFixed(1));
+    document.getElementById("mean-b").setAttribute("x1", xb.toFixed(1));
+    document.getElementById("mean-b").setAttribute("x2", xb.toFixed(1));
+    document.getElementById("mean-b").setAttribute("stroke", "var(" + sc.colB + ")");
+
+    document.getElementById("hist-exp-lbl").textContent =
+      "V_722 = " + fmt(resA.meanV, 4) + " | V_772 = " + fmt(resB.meanV, 4);
+
+    document.getElementById("svg-va").textContent = "V(o_722, ℓ) = " + fmt(resA.meanV, 4);
+    document.getElementById("svg-vb").textContent = "V(o_772, ℓ) = " + fmt(resB.meanV, 4);
+    document.getElementById("svg-adv").textContent = "A_722 = " + fmt(adv, 4) + (isPos ? " (> +0.02)" : " (≤ +0.02)");
+    document.getElementById("svg-tag").textContent = "→ I_722 = " + (isPos ? '1 ("positive")' : '0 ("negative")');
+    document.getElementById("res-card").setAttribute("class", isPos ? "c-green" : "c-red");
+
+    var hx = 45 + (hovBin / 200) * 590;
+    var hv = -1 + hovBin / 200;
+    document.getElementById("hov-line").setAttribute("x1", hx.toFixed(1));
+    document.getElementById("hov-line").setAttribute("x2", hx.toFixed(1));
+    document.getElementById("hov-line").setAttribute("opacity", "0.9");
+    var pillX = Math.max(155, Math.min(525, hx));
+    document.getElementById("hov-pill").setAttribute("x", (pillX - 115).toFixed(1));
+    document.getElementById("hov-pill").setAttribute("width", "230");
+    document.getElementById("hov-txt").setAttribute("x", pillX.toFixed(1));
+    document.getElementById("hov-txt").textContent =
+      "b=" + hovBin + " (v=" + fmt(hv, 3) + "): p_772=" + resB.p[hovBin].toFixed(4);
+
+    document.getElementById("exact-sub").textContent =
+      "p_φ(b=" + hovBin + " | o_772) = e^(" + resB.z[hovBin].toFixed(2) + ") / " + resB.sumRawE.toFixed(1) +
+      " = " + resB.p[hovBin].toFixed(4) + " · 贡献 p·v = " + (resB.p[hovBin] * hv).toFixed(5);
+
+    var hl = document.getElementById("top-hl");
+    if (stage === 2) {
+      hl.setAttribute("x", "20"); hl.setAttribute("y", "176");
+      hl.setAttribute("width", "640"); hl.setAttribute("height", "246");
+    } else {
+      hl.setAttribute("y", "10"); hl.setAttribute("height", "156");
+      hl.setAttribute("x", stageHL[stage].x); hl.setAttribute("width", stageHL[stage].w);
+    }
+
+    var tabs = document.querySelectorAll("#ep-tabs .ep-tab");
+    tabs.forEach(function (t, i) { t.className = i === stage ? "ep-tab on" : "ep-tab"; });
+
+    var peakA = sc.peaksA[0][0];
+    var peakB = sc.peaksB[0][0];
+    if (stage === 0) {
+      document.getElementById("det-a").innerHTML =
+        "输入：3 路相机图 <span class='mi'>X</span><sup>1,2,3</sup><sub>722</sub> (224×224×3) + 14 维关节 <span class='mi'>q</span><sub>722</sub> + 指令 \"make espresso\"<br>" +
+        "隔离：严禁带入第 723~1000 帧画面与终局成败答案。";
+      document.getElementById("det-b").innerHTML =
+        "输入：向后取 <span class='mi'>N</span>=50 帧（1秒后）的 3 路图像 <span class='mi'>X</span><sup>1,2,3</sup><sub>772</sub> + <span class='mi'>q</span><sub>772</sub> + 同一指令<br>" +
+        "旁路查表：第 722~771 帧单步奖励均为 −1，留待第 4 步汇总。";
+    } else if (stage === 1) {
+      document.getElementById("det-a").innerHTML =
+        "670M Gemma 3 融合后经线性头 <span class='mi'>W<sub>v</sub>h</span><sub>722</sub> 输出 201 维 logits <span class='mi'>z</span><sub>722</sub>：<br>" +
+        "最高档 <span class='mi'>z</span><sub>" + peakA + "</sub> = <b>" + resA.z[peakA].toFixed(2) + "</b>（其余远端档位最低 −2.00）";
+      document.getElementById("det-b").innerHTML =
+        "同一个 670M 网络处理第 772 帧输出 201 维 logits <span class='mi'>z</span><sub>772</sub>：<br>" +
+        "主峰 <span class='mi'>z</span><sub>" + peakB + "</sub> = <b>" + resB.z[peakB].toFixed(2) + "</b> · " + sc.why;
+    } else if (stage === 2) {
+      document.getElementById("det-a").innerHTML =
+        "Softmax 归一化：<span class='mi'>p</span><sub>722</sub>(<span class='mi'>b</span>) = e<sup><span class='mi'>z<sub>b</sub></span></sup> / ∑e<sup><span class='mi'>z<sub>j</sub></span></sup>（如 <span class='mi'>p</span><sub>" + peakA + "</sub>=" + resA.p[peakA].toFixed(4) + "）<br>" +
+        "全 201 档内积 ∑<sub><span class='mi'>b</span>=0..200</sub> <span class='mi'>p</span><sub>722</sub>(<span class='mi'>b</span>)·(−1+<span class='mi'>b</span>/200) = <b>" + fmt(resA.meanV, 4) + "</b>";
+      document.getElementById("det-b").innerHTML =
+        "Softmax 归一化：<span class='mi'>p</span><sub>772</sub>(<span class='mi'>b</span>)（当前悬停 <span class='mi'>b</span>=" + hovBin + " 处概率 " + resB.p[hovBin].toFixed(4) + "）<br>" +
+        "全 201 档内积 ∑<sub><span class='mi'>b</span>=0..200</sub> <span class='mi'>p</span><sub>772</sub>(<span class='mi'>b</span>)·(−1+<span class='mi'>b</span>/200) = <b>" + fmt(resB.meanV, 4) + "</b>";
+    } else {
+      document.getElementById("det-a").innerHTML =
+        "1. 50 帧时间成本：∑<span class='mi'>r<sub>k</sub></span> / 1000 = −50 / 1000 = <b>−0.0500</b><br>" +
+        "2. 价值净变化：Δ<span class='mi'>V</span> = (" + fmt(resB.meanV, 4) + ") − (" + fmt(resA.meanV, 4) + ") = <b>" + fmt(dv, 4) + "</b>";
+      document.getElementById("det-b").innerHTML =
+        "3. 优势：<span class='mi'>A</span><sub>722</sub> = (−0.0500) + (" + fmt(dv, 4) + ") = <b>" + fmt(adv, 4) + "</b><br>" +
+        "4. 对比门槛 <span class='mi'>ε<sub>ℓ</sub></span>=+0.0200 → 贴开关 <b><span class='mi'>I</span><sub>722</sub> = " + (isPos ? "1 (positive)" : "0 (negative)") + "</b>";
+    }
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    document.getElementById("ep-play").textContent = "播放4步";
+  }
+
+  document.getElementById("ep-play").onclick = function () {
+    if (playing) { stop(); return; }
+    playing = true;
+    document.getElementById("ep-play").textContent = "暂停";
+    if (stage >= 3) stage = 0;
+    render();
+    timer = setInterval(function () {
+      stage++;
+      if (stage > 3) { stage = 3; stop(); }
+      render();
+    }, 2400);
+  };
+  document.getElementById("ep-prev").onclick = function () { stop(); stage = (stage + 3) % 4; render(); };
+  document.getElementById("ep-next").onclick = function () { stop(); stage = (stage + 1) % 4; render(); };
+
+  document.querySelectorAll("#ep-tabs .ep-tab").forEach(function (t) {
+    t.onclick = function () { stop(); stage = Number(t.getAttribute("data-i")); render(); };
+  });
+
+  function setSc(key) {
+    scKey = key;
+    hovBin = scenarios[key].defaultBin;
+    ["fast", "tilt", "slow"].forEach(function (k) {
+      document.getElementById("sc-" + k).className = k === key ? "ep-btn on" : "ep-btn";
+    });
+    render();
+  }
+  document.getElementById("sc-fast").onclick = function () { setSc("fast"); };
+  document.getElementById("sc-tilt").onclick = function () { setSc("tilt"); };
+  document.getElementById("sc-slow").onclick = function () { setSc("slow"); };
+
+  document.getElementById("ep-sig").oninput = function () {
+    sigma = Number(this.value);
+    render();
+  };
+
+  var hovOverlay = document.getElementById("hover-overlay");
+  hovOverlay.addEventListener("mousemove", function (e) {
+    var rect = hovOverlay.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    hovBin = Math.max(0, Math.min(200, Math.round(ratio * 200)));
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

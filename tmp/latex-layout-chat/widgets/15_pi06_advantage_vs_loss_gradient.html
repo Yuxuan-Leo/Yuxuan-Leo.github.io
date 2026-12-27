@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_advantage_vs_loss_gradient</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 356" role="img">
+  <title>传统 RL 与 π*0.6 对优势值 A 的不同用法对比</title>
+  <desc>上半部分展示传统 PPO 直接将优势 A 乘进策略梯度损失函数；下半部分展示 π*0.6 只用 A 生成输入端开关文本 I_t，真正的梯度来自 Flow Matching 监督损失，且只更新 860M 动作专家，不回传给 A</desc>
+
+  <text class="th" x="40" y="26" text-anchor="start" dominant-baseline="central">常见误区（传统 PPO 做法）：<tspan font-family="Georgia, serif" font-style="italic">A</tspan> 直接进 Loss 当权重（<tspan font-family="Georgia, serif" font-style="italic">π</tspan>*<tspan font-family="Georgia, serif" font-size="10" dy="3">0.6</tspan><tspan dy="-3"> 不用这种）</tspan></text>
+
+  <g class="c-amber">
+    <rect x="40" y="46" width="150" height="50" rx="8"/>
+    <text class="th" x="115" y="63" text-anchor="middle" dominant-baseline="central">优势值 <tspan font-family="Georgia, serif" font-style="italic">A</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+    <text class="ts" x="115" y="83" text-anchor="middle" dominant-baseline="central">(直接当作加权系数)</text>
+  </g>
+
+  <line class="arr" x1="190" y1="71" x2="222" y2="71" marker-end="url(#arrow)"/>
+
+  <g class="c-red">
+    <rect x="226" y="46" width="204" height="50" rx="8"/>
+    <text class="th" x="328" y="63" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">L</tspan> = −<tspan font-family="Georgia, serif" font-style="italic">A</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> · log </tspan><tspan font-family="Georgia, serif" font-style="italic">π</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan><tspan dy="-3">(<tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">|<tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">)</tspan></tspan></tspan></text>
+    <text class="ts" x="328" y="83" text-anchor="middle" dominant-baseline="central">(<tspan font-family="Georgia, serif" font-style="italic">A</tspan> 直接乘进梯度推力)</text>
+  </g>
+
+  <line class="arr" x1="430" y1="71" x2="462" y2="71" marker-end="url(#arrow)"/>
+
+  <g class="c-gray">
+    <rect x="466" y="46" width="174" height="50" rx="8"/>
+    <text class="th" x="553" y="63" text-anchor="middle" dominant-baseline="central">流匹配难算 log <tspan font-family="Georgia, serif" font-style="italic">π</tspan></text>
+    <text class="ts" x="553" y="83" text-anchor="middle" dominant-baseline="central">(在大模型上极易训崩)</text>
+  </g>
+
+  <line x1="40" y1="116" x2="640" y2="116" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4"/>
+
+  <text class="th" x="40" y="138" text-anchor="start" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">π</tspan>*<tspan font-family="Georgia, serif" font-size="10" dy="3">0.6</tspan><tspan dy="-3"> (RECAP) 真实做法：</tspan><tspan font-family="Georgia, serif" font-style="italic">A</tspan> 只负责生成输入开关 <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">，梯度来自监督模仿 Loss</tspan></text>
+
+  <g class="c-amber">
+    <rect x="40" y="160" width="118" height="56" rx="8"/>
+    <text class="th" x="99" y="179" text-anchor="middle" dominant-baseline="central">优势标量 <tspan font-family="Georgia, serif" font-style="italic">A</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+    <text class="ts" x="99" y="199" text-anchor="middle" dominant-baseline="central">(例：+0.230)</text>
+  </g>
+
+  <line class="arr" x1="158" y1="188" x2="188" y2="188" marker-end="url(#arrow)"/>
+
+  <g class="c-amber">
+    <rect x="192" y="160" width="168" height="56" rx="8"/>
+    <text class="th" x="276" y="179" text-anchor="middle" dominant-baseline="central">过门槛变成文本 <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan></text>
+    <text class="ts" x="276" y="199" text-anchor="middle" dominant-baseline="central">“Advantage: positive”</text>
+  </g>
+
+  <line class="arr" x1="360" y1="188" x2="390" y2="188" marker-end="url(#arrow)"/>
+
+  <g class="c-teal">
+    <rect x="394" y="160" width="246" height="56" rx="8"/>
+    <text class="th" x="517" y="179" text-anchor="middle" dominant-baseline="central">860M 小脑动作专家</text>
+    <text class="ts" x="517" y="199" text-anchor="middle" dominant-baseline="central">把 <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 当普通条件输入 (</tspan><tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>, <tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">)</tspan></text>
+  </g>
+
+  <line class="arr" x1="450" y1="216" x2="450" y2="254" marker-end="url(#arrow)"/>
+  <text class="ts" x="442" y="236" text-anchor="end" dominant-baseline="central">前向输出速度场 <tspan font-family="Georgia, serif" font-style="italic">f</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan></text>
+
+  <line class="arr" x1="560" y1="258" x2="560" y2="220" stroke="var(--c-green)" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text class="ts" x="568" y="236" text-anchor="start" dominant-baseline="central">梯度 ∇<tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan><tspan dy="-3"> 更新动作</tspan></text>
+
+  <g class="c-green">
+    <rect x="394" y="258" width="246" height="62" rx="8"/>
+    <text class="th" x="517" y="278" text-anchor="middle" dominant-baseline="central">真正的 Loss：Flow Matching 误差</text>
+    <text class="ts" x="517" y="300" text-anchor="middle" dominant-baseline="central">‖(<tspan font-family="Georgia, serif" font-style="italic">ω</tspan> − <tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">) − </tspan><tspan font-family="Georgia, serif" font-style="italic">f</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">θ</tspan><tspan dy="-3">(<tspan font-family="Georgia, serif" font-style="italic">a</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3">)</tspan>‖²</text>
+  </g>
+
+  <g class="c-gray">
+    <rect x="40" y="258" width="320" height="62" rx="8"/>
+    <text class="th" x="200" y="278" text-anchor="middle" dominant-baseline="central">没有任何梯度流回 <tspan font-family="Georgia, serif" font-style="italic">A</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 或裁判模型 </tspan><tspan font-family="Georgia, serif" font-style="italic">V</tspan></text>
+    <text class="ts" x="200" y="300" text-anchor="middle" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">I</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">t</tspan><tspan dy="-3"> 在求导时是纯常数输入，跟图像、指令文本一样</tspan></text>
+  </g>
+</svg>
+</body>
+</html>

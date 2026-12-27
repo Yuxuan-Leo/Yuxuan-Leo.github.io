@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi06_p2_vf_training_clean</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">P2：π*0.6 裁判模型 V 如何从历史录像生成 201 档真值目标并做交叉熵训练</h2>
+<style>
+.vf-wrap{display:flex;flex-direction:column;gap:10px}
+.vf-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.vf-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vf-pill{padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+.vf-pill.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.vf-main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:10px;align-items:start}
+.vf-cards{display:flex;flex-direction:column;gap:8px}
+.vf-card{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:5px}
+.vf-chead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:500}
+.vf-badge{font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary)}
+.vf-desc{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.vf-eq{padding:7px 9px;border-radius:6px;background:var(--surface-1);border:1px solid var(--border);font-size:12px;line-height:1.55}
+.mi{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.math{font-family:Georgia,'Times New Roman',serif}
+.mi sub,.math sub,.mi sup,.math sup{font-size:74%;line-height:0}
+@media (max-width:620px){.vf-main{grid-template-columns:1fr}}
+</style>
+
+<div class="vf-wrap">
+  <div class="card">
+    <div class="vf-bar" style="margin-bottom:8px">
+      <div class="vf-grp">
+        <button id="vf-play" class="primary" style="font-size:12px;padding:5px 12px">播放扫描</button>
+        <button id="vf-suc" class="vf-pill on">成功录像 (<span class="mi">T</span>=1000, <span class="mi">r<sub>T</sub></span>=0)</button>
+        <button id="vf-fail" class="vf-pill">失败录像 (<span class="mi">T</span>=800, <span class="mi">r<sub>T</sub></span>=−700)</button>
+        <button id="vf-k722" class="vf-pill">例：成功 <span class="mi">k</span>=722</button>
+        <button id="vf-k182" class="vf-pill">例：成功 <span class="mi">k</span>=182</button>
+      </div>
+    </div>
+    <div class="vf-bar" style="gap:10px">
+      <span style="font-size:12px">抽取起点 <span class="mi">k</span>：</span>
+      <input id="vf-slider" type="range" min="10" max="990" step="1" value="722" style="flex:1;min-width:150px">
+      <span id="vf-klbl" class="math" style="font-size:12px;min-width:64px;text-align:right"><span class="mi">k</span> = 722</span>
+    </div>
+    <div id="vf-topline" style="margin-top:6px;font-size:12px;color:var(--text-secondary)"></div>
+  </div>
+
+  <div class="vf-main">
+    <div class="card" style="padding:10px">
+      <svg width="100%" viewBox="0 0 360 472" role="img">
+        <title>从录像轨迹生成裁判真值目标并做交叉熵训练</title>
+        <desc>展示第 k 步往后累加到终点 T 得到回报 R_k，除以 T_max 归一化到 [-1, 0]，离散化为 201 档 One-Hot 标签，并作为交叉熵损失监督 670M 裁判网络</desc>
+
+        <g class="c-gray">
+          <rect x="12" y="10" width="336" height="88" rx="8"/>
+        </g>
+        <text id="s-t1" class="ts" x="22" y="26" text-anchor="start" dominant-baseline="central">1. 从第 722 步往后累加到终点 <tspan font-family="Georgia, serif" font-style="italic">T</tspan> = 1000</text>
+        <text id="s-rt" class="ts" x="338" y="26" text-anchor="end" dominant-baseline="central">成功: <tspan font-family="Georgia, serif" font-style="italic">r</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">T</tspan><tspan dy="-3"> = 0</tspan></text>
+        <rect x="22" y="40" width="316" height="18" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <rect id="s-past" x="22" y="40" width="218" height="18" rx="4" fill="var(--c-gray-fill)" stroke="var(--c-gray-stroke)"/>
+        <rect id="s-rem" x="240" y="40" width="84" height="18" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <rect id="s-end" x="324" y="40" width="14" height="18" rx="3" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+        <line id="s-cur" x1="240" y1="36" x2="240" y2="62" stroke="var(--accent)" stroke-width="2"/>
+        <text id="s-past-txt" class="ts" x="131" y="49" text-anchor="middle" dominant-baseline="central">已过去 0~721</text>
+        <text id="s-end-txt" class="ts" x="331" y="49" text-anchor="middle" dominant-baseline="central">0</text>
+        <text id="s-rsum" class="ts" x="180" y="79" text-anchor="middle" dominant-baseline="central"></text>
+
+        <line class="arr" x1="180" y1="98" x2="180" y2="124" marker-end="url(#arrow)"/>
+        <rect x="86" y="102" width="188" height="19" rx="9" fill="var(--surface-1)" stroke="var(--border)"/>
+        <text class="ts" x="180" y="112" text-anchor="middle" dominant-baseline="central">除以最大步长 <tspan font-family="Georgia, serif" font-style="italic">T</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">max</tspan><tspan dy="-3"> = 1000</tspan></text>
+
+        <g class="c-gray">
+          <rect x="12" y="128" width="160" height="72" rx="8"/>
+        </g>
+        <text class="ts" x="92" y="146" text-anchor="middle" dominant-baseline="central">2. 归一化并截断 [−1, 0]</text>
+        <text id="s-clip" class="ts" x="92" y="167" text-anchor="middle" dominant-baseline="central">clip(−278/1000, −1, 0)</text>
+        <text id="s-rnorm" class="th" x="92" y="186" text-anchor="middle" dominant-baseline="central">= −0.278</text>
+
+        <line class="arr" x1="172" y1="164" x2="186" y2="164" marker-end="url(#arrow)"/>
+
+        <g class="c-amber">
+          <rect x="190" y="128" width="158" height="72" rx="8"/>
+        </g>
+        <text class="ts" x="269" y="146" text-anchor="middle" dominant-baseline="central">3. 映射到 201 档标准格</text>
+        <text id="s-bcalc" class="ts" x="269" y="167" text-anchor="middle" dominant-baseline="central">round((−0.278+1)×200)</text>
+        <text id="s-bval" class="th" x="269" y="186" text-anchor="middle" dominant-baseline="central">= 144 (第 145 格)</text>
+
+        <line class="arr" x1="180" y1="200" x2="180" y2="224" marker-end="url(#arrow)"/>
+
+        <g class="c-gray">
+          <rect x="12" y="228" width="336" height="118" rx="8"/>
+        </g>
+        <text class="ts" x="22" y="245" text-anchor="start" dominant-baseline="central"><tspan font-family="Georgia, serif" font-style="italic">B</tspan> = 201 档刻度尺 (<tspan font-family="Georgia, serif" font-style="italic">b</tspan> = 0 ~ 200) · 独热真值 <tspan font-family="Georgia, serif" font-style="italic">R</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">k</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="-6">B</tspan><tspan dy="3">(<tspan font-family="Georgia, serif" font-style="italic">τ</tspan>)</tspan></text>
+        <text class="ts" x="22" y="263" text-anchor="start" dominant-baseline="central">命中格 = 1，其余 200 格 = 0</text>
+        <rect id="s-pill-bg" x="192" y="275" width="112" height="19" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+        <text id="s-bin-pill" class="ts" x="248" y="285" text-anchor="middle" dominant-baseline="central">b = 144 (−0.280)</text>
+        <rect x="22" y="300" width="316" height="16" rx="4" fill="var(--surface-1)" stroke="var(--border)"/>
+        <rect id="s-bin-bar" x="245" y="297" width="6" height="22" rx="2" fill="var(--c-amber)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text class="ts" x="22" y="333" text-anchor="start">0 (−1.00)</text>
+        <text class="ts" x="180" y="333" text-anchor="middle">100 (−0.50)</text>
+        <text class="ts" x="338" y="333" text-anchor="end">200 (0.00)</text>
+
+        <line class="arr" x1="180" y1="346" x2="180" y2="370" marker-end="url(#arrow)"/>
+
+        <g class="c-teal">
+          <rect x="12" y="374" width="336" height="84" rx="8"/>
+        </g>
+        <text class="th" x="180" y="393" text-anchor="middle" dominant-baseline="central">4. 遮蔽未来训练 670M 裁判 <tspan font-family="Georgia, serif" font-style="italic">V</tspan></text>
+        <text class="ts" x="180" y="415" text-anchor="middle" dominant-baseline="central">输入 (<tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">k</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>) → 输出分布 <tspan font-family="Georgia, serif" font-style="italic">p</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">φ</tspan><tspan dy="-3">(<tspan font-family="Georgia, serif" font-style="italic">V</tspan> | <tspan font-family="Georgia, serif" font-style="italic">o</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">k</tspan><tspan dy="-3">, </tspan><tspan font-family="Georgia, serif" font-style="italic">ℓ</tspan>)</tspan></text>
+        <text id="s-ce" class="ts" x="180" y="438" text-anchor="middle" dominant-baseline="central"></text>
+      </svg>
+    </div>
+
+    <div class="vf-cards">
+      <div class="vf-card">
+        <div class="vf-chead"><span>1. 从第 <span class="mi">k</span> 步往后累加到终点 <span class="mi">T</span></span><span class="vf-badge">只算未来剩余耗时</span></div>
+        <div class="vf-desc">只累加第 <span class="mi">k</span> 步到终点 <span class="mi">T</span> 的奖励，已走过的 0 ~ <span class="mi">k</span>−1 步不计入：</div>
+        <div class="vf-eq math" id="c-eq1"></div>
+      </div>
+
+      <div class="vf-card">
+        <div class="vf-chead"><span>2. 按最大步长 <span class="mi">T</span><sub>max</sub> 归一化到 [−1, 0]</span><span class="vf-badge">跨任务统一标尺</span></div>
+        <div class="vf-desc">不同任务耗时不同（叠衣服 vs 做咖啡），除以 <span class="mi">T</span><sub>max</sub>=1000 并截断：</div>
+        <div class="vf-eq math" id="c-eq2"></div>
+      </div>
+
+      <div class="vf-card">
+        <div class="vf-chead"><span>3. 离散映射到 <span class="mi">B</span> = 201 档刻度尺</span><span class="vf-badge">独热目标 <span class="mi">R<sub>k</sub><sup>B</sup></span>(<span class="mi">τ</span>)</span></div>
+        <div class="vf-desc">[−1, 0] 等分为 201 格（每格宽 0.005），命中格概率为 1，其余为 0：</div>
+        <div class="vf-eq math" id="c-eq3"></div>
+      </div>
+
+      <div class="vf-card">
+        <div class="vf-chead"><span>4. 交叉熵更新 670M 参数 <span class="mi">φ</span></span><span class="vf-badge">训练阶段监督</span></div>
+        <div class="vf-desc">模型只看快照 (<span class="mi">o<sub>k</sub></span>, <span class="mi">ℓ</span>)，逼着它预测分布中第 <span class="mi">b</span>* 档的概率尽量大：</div>
+        <div class="vf-eq math" id="c-eq4"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var isSuccess = true;
+  var k = 722;
+  var Tmax = 1000;
+  var Cfail = 700;
+  var playing = false;
+  var timer = null;
+
+  var slider = document.getElementById("vf-slider");
+  var btnPlay = document.getElementById("vf-play");
+  var btnSuc = document.getElementById("vf-suc");
+  var btnFail = document.getElementById("vf-fail");
+
+  function fmt(v, d) {
+    return (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  }
+
+  function render() {
+    var T = isSuccess ? 1000 : 800;
+    if (k > T - 2) k = T - 2;
+    slider.max = T - 2;
+    slider.value = k;
+    document.getElementById("vf-klbl").innerHTML = "<span class='mi'>k</span> = " + k;
+
+    var rem = T - k;
+    var rawR = isSuccess ? (-rem) : (-rem - Cfail);
+    var normR = Math.max(-1, Math.min(0, rawR / Tmax));
+    var bExact = (normR + 1) * 200;
+    var b = Math.round(bExact);
+    var vb = -1 + b / 200;
+
+    document.getElementById("vf-topline").innerHTML =
+      (isSuccess ? "成功录像" : "失败录像") + " <span class='mi'>k</span>=" + k +
+      "：往后剩 " + rem + " 步" + (isSuccess ? "" : (" + 失败罚金 −" + Cfail)) +
+      " 得 <span class='mi'>R</span><sub>" + k + "</sub>=" + (rawR < 0 ? "−" : "") + Math.abs(rawR) +
+      "，归一化 <span class='mi'>R̃</span><sub>" + k + "</sub>=" + fmt(normR, 3) +
+      "，落在第 <b>" + (b + 1) + "</b> 格（<span class='mi'>b</span>=" + b + "）。";
+
+    document.getElementById("s-t1").innerHTML =
+      '1. 从第 ' + k + ' 步往后累加到终点 <tspan font-family="Georgia, serif" font-style="italic">T</tspan> = ' + T;
+    document.getElementById("s-rt").innerHTML = isSuccess ?
+      '成功: <tspan font-family="Georgia, serif" font-style="italic">r</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">T</tspan><tspan dy="-3"> = 0</tspan>' :
+      '失败: <tspan font-family="Georgia, serif" font-style="italic">r</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">T</tspan><tspan dy="-3"> = −' + Cfail + '</tspan>';
+
+    var wPast = Math.max(18, (k / T) * 302);
+    var wRem = Math.max(10, 302 - wPast);
+    document.getElementById("s-past").setAttribute("width", wPast.toFixed(1));
+    document.getElementById("s-rem").setAttribute("x", (22 + wPast).toFixed(1));
+    document.getElementById("s-rem").setAttribute("width", wRem.toFixed(1));
+    document.getElementById("s-rem").setAttribute("fill", isSuccess ? "var(--c-amber-fill)" : "var(--c-red-fill)");
+    document.getElementById("s-rem").setAttribute("stroke", isSuccess ? "var(--c-amber-stroke)" : "var(--c-red-stroke)");
+    document.getElementById("s-end").setAttribute("fill", isSuccess ? "var(--c-green-fill)" : "var(--c-red-fill)");
+    document.getElementById("s-end").setAttribute("stroke", isSuccess ? "var(--c-green-stroke)" : "var(--c-red-stroke)");
+    document.getElementById("s-cur").setAttribute("x1", (22 + wPast).toFixed(1));
+    document.getElementById("s-cur").setAttribute("x2", (22 + wPast).toFixed(1));
+    document.getElementById("s-past-txt").setAttribute("x", (22 + wPast / 2).toFixed(1));
+    document.getElementById("s-past-txt").textContent = wPast > 76 ? ("已过去 0~" + (k - 1)) : "";
+    document.getElementById("s-end-txt").textContent = isSuccess ? "0" : "×";
+    document.getElementById("s-rsum").innerHTML =
+      '<tspan font-family="Georgia, serif" font-style="italic">R</tspan><tspan font-family="Georgia, serif" font-size="9" dy="3">' + k + '</tspan><tspan dy="-3">(<tspan font-family="Georgia, serif" font-style="italic">τ</tspan>) = ' + rem + '×(−1) + ' + (isSuccess ? '0' : ('(−' + Cfail + ')')) + ' = ' + (rawR < 0 ? '−' : '') + Math.abs(rawR) + '</tspan>';
+
+    document.getElementById("s-clip").textContent = "clip(" + rawR + "/1000, −1, 0)";
+    document.getElementById("s-rnorm").textContent = "= " + fmt(normR, 3);
+    document.getElementById("s-bcalc").textContent = "round((" + fmt(normR, 3) + "+1)×200)";
+    document.getElementById("s-bval").textContent = "= " + b + " (第 " + (b + 1) + " 格)";
+
+    var bx = 22 + (b / 200) * 310;
+    document.getElementById("s-bin-bar").setAttribute("x", bx.toFixed(1));
+    var pillX = Math.max(78, Math.min(282, bx + 3));
+    document.getElementById("s-pill-bg").setAttribute("x", (pillX - 56).toFixed(1));
+    document.getElementById("s-bin-pill").setAttribute("x", pillX.toFixed(1));
+    document.getElementById("s-bin-pill").innerHTML =
+      '<tspan font-family="Georgia, serif" font-style="italic">b</tspan> = ' + b + ' (' + fmt(vb, 3) + ')';
+    document.getElementById("s-ce").innerHTML =
+      '交叉熵 Loss = −log <tspan font-family="Georgia, serif" font-style="italic">p</tspan><tspan font-family="Georgia, serif" font-style="italic" font-size="9" dy="3">φ</tspan><tspan dy="-3">(<tspan font-family="Georgia, serif" font-style="italic">b</tspan>=' + b + ') → 更新 <tspan font-family="Georgia, serif" font-style="italic">φ</tspan></tspan>';
+
+    document.getElementById("c-eq1").innerHTML =
+      "<span class='mi'>R</span><sub>" + k + "</sub>(<span class='mi'>τ</span>) = " + rem + "×(−1) + " +
+      (isSuccess ? "0" : ("(−" + Cfail + ")")) + " = <b>" + (rawR < 0 ? "−" : "") + Math.abs(rawR) + "</b>";
+    document.getElementById("c-eq2").innerHTML =
+      "<span class='mi'>R̃</span><sub>" + k + "</sub>(<span class='mi'>τ</span>) = clip(" + rawR + " / 1000, −1, 0) = <b>" + fmt(normR, 3) + "</b>";
+    document.getElementById("c-eq3").innerHTML =
+      "<span class='mi'>b</span>* = round((" + fmt(normR, 3) + " + 1)×200) = " + bExact.toFixed(1) + " ≈ <b>" + b + "</b> (第 " + (b + 1) + " 格)";
+    document.getElementById("c-eq4").innerHTML =
+      "<span class='mi'>H</span>(<span class='mi'>R</span><sub>" + k + "</sub><sup><span class='mi'>B</span></sup>, <span class='mi'>p<sub>φ</sub></span>) = −log <span class='mi'>p<sub>φ</sub></span>(<span class='mi'>b</span>=<b>" + b + "</b> | <span class='mi'>o</span><sub>" + k + "</sub>, <span class='mi'>ℓ</span>) → ∇<sub><span class='mi'>φ</span></sub> 更新裁判";
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = "播放扫描";
+  }
+
+  btnPlay.onclick = function () {
+    if (playing) { stop(); return; }
+    playing = true;
+    btnPlay.textContent = "暂停";
+    var T = isSuccess ? 1000 : 800;
+    if (k >= T - 20) k = 40;
+    timer = setInterval(function () {
+      k += 16;
+      if (k >= T - 2) { k = T - 2; stop(); }
+      render();
+    }, 100);
+  };
+
+  function setMode(suc, newK) {
+    stop();
+    isSuccess = suc;
+    k = newK;
+    btnSuc.className = suc ? "vf-pill on" : "vf-pill";
+    btnFail.className = !suc ? "vf-pill on" : "vf-pill";
+    render();
+  }
+
+  btnSuc.onclick = function () { setMode(true, 722); };
+  btnFail.onclick = function () { setMode(false, 520); };
+  document.getElementById("vf-k722").onclick = function () { setMode(true, 722); };
+  document.getElementById("vf-k182").onclick = function () { setMode(true, 182); };
+  slider.oninput = function () { stop(); k = Number(slider.value); render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>
