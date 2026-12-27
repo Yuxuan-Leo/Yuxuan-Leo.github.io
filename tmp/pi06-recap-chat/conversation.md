@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`d222ee58-a188-4ae6-8977-95d2c64d0938`  
-> 导出时间：2026-12-26 18:00（北京时间）  
-> 最后更新：2026-12-26 17:39:34（北京时间）  
-> 14 轮提问、18 次回答（1 次出错、2 次中止）、15 个交互图、11 个附件
+> 导出时间：2026-12-27 08:16（北京时间）  
+> 最后更新：2026-12-26 19:45:48（北京时间）  
+> 18 轮提问、23 次回答（1 次出错、3 次中止）、15 个交互图、14 个附件
 
 ---
 
@@ -1330,3 +1330,457 @@ I_t
 本轮生成的交互图：
 
 - [pi06_after_step4_1_flow_latex](widgets/15_pi06_after_step4_1_flow_latex.html)
+---
+
+## 第 15 轮 · 提问 · 2026-12-26 18:07:29
+
+讲讲这两个4.1 4.2的流程 详细讲解
+
+![msg32_1_95dce5c3.png](attachments/msg32_1_95dce5c3.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-26 18:07:29 → 2026-12-26 18:08:32
+
+先用一张时间轴对照图把 **4.1** 和 **4.2** 的分工与对齐关系摆清楚，再逐条拆解每一步的细节。
+
+```html
+<show_widget>
+<title>pi06_step4_1_vs_4_2_timeline</title>
+<loading_messages>["正在绘制 4.1 与 4.2 并行时间轴"]</loading_messages>
+<widget_code>
+<h2 class="sr-only">第4.1步与第4.2步在时间轴上的并行分工与下标对齐关系</h2>
+<style>
+.tl{font-family:var(--font-sans);color:var(--text-primary);font-size:13px}
+.tl *{box-sizing:border-box}
+.tl math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:13px}
+.tl-svg{display:block;width:100%;height:auto}
+.tl-svg .th{font:500 13px var(--font-sans);fill:var(--text-primary)}
+.tl-svg .t{font:400 12px var(--font-sans);fill:var(--text-primary)}
+.tl-svg .ts{font:400 11px var(--font-sans);fill:var(--text-secondary)}
+.tl-svg .m{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-style:italic}
+.tl-svg .mb{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-weight:700}
+.tl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tl-box{border-radius:8px;padding:9px 11px;border:1px solid}
+.tl-box h3{font-size:12.5px;font-weight:500;margin:0 0 4px}
+.tl-box p{font-size:12px;margin:2px 0}
+@media(max-width:600px){.tl-row{grid-template-columns:1fr}}
+</style>
+<div class="tl">
+  <svg class="tl-svg" viewBox="0 0 680 286" role="img">
+    <title>4.1 与 4.2 并行时间轴对照</title>
+    <desc>4.1只评估起点t和1秒后t+50两帧快照，4.2对中间50个动作间隔k=t到t+49的即时奖励求和，最终在4.3汇合</desc>
+
+    <rect x="20" y="14" width="530" height="82" rx="10" fill="var(--bg-accent)" stroke="var(--c-teal)"/>
+    <text class="th" x="34" y="34">4.1 线（神经网络估值）：只看头尾两帧静照，各投 201 档求重心</text>
+    <rect x="34" y="46" width="142" height="40" rx="6" fill="var(--surface-0)" stroke="var(--c-teal)"/>
+    <text class="t" x="105" y="62" text-anchor="middle">输入 <tspan class="mb">o</tspan><tspan class="m" dy="3" font-size="9">t</tspan><tspan dy="-3"> → 裁判 </tspan><tspan class="m">V</tspan><tspan class="m" dy="3" font-size="9">φ</tspan></text>
+    <text class="ts" x="105" y="79" text-anchor="middle">输出起点估值 <tspan class="m">V</tspan>(<tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t</tspan><tspan dy="-2">)</tspan></text>
+
+    <rect x="394" y="46" width="142" height="40" rx="6" fill="var(--surface-0)" stroke="var(--c-teal)"/>
+    <text class="t" x="465" y="62" text-anchor="middle">输入 <tspan class="mb">o</tspan><tspan class="m" dy="3" font-size="9">t+50</tspan><tspan dy="-3"> → 裁判 </tspan><tspan class="m">V</tspan><tspan class="m" dy="3" font-size="9">φ</tspan></text>
+    <text class="ts" x="465" y="79" text-anchor="middle">输出终点估值 <tspan class="m">V</tspan>(<tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t+50</tspan><tspan dy="-2">)</tspan></text>
+
+    <path d="M176 66 L390 66" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text class="ts" x="285" y="60" text-anchor="middle" fill="var(--c-teal)">相减得净进展 Δ<tspan class="m">V</tspan> = <tspan class="m">V</tspan>(<tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t+50</tspan><tspan dy="-2">) − </tspan><tspan class="m">V</tspan>(<tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t</tspan><tspan dy="-2">)</tspan></text>
+
+    <line x1="105" y1="86" x2="105" y2="128" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="465" y1="86" x2="465" y2="128" stroke="var(--c-teal)" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <rect x="20" y="114" width="530" height="58" rx="8" fill="var(--surface-1)" stroke="var(--border-strong)"/>
+    <text class="ts" x="34" y="131">50 Hz 控制时间轴（共 1 秒 = 50 步动作，51 个观测时刻）</text>
+    <line x1="90" y1="150" x2="480" y2="150" stroke="var(--border-strong)" stroke-width="2"/>
+    <circle cx="105" cy="150" r="5" fill="var(--c-teal)"/>
+    <circle cx="165" cy="150" r="3.5" fill="var(--text-muted)"/>
+    <circle cx="225" cy="150" r="3.5" fill="var(--text-muted)"/>
+    <circle cx="345" cy="150" r="3.5" fill="var(--text-muted)"/>
+    <circle cx="405" cy="150" r="3.5" fill="var(--text-muted)"/>
+    <circle cx="465" cy="150" r="5" fill="var(--c-teal)"/>
+    <text class="ts" x="105" y="166" text-anchor="middle"><tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t</tspan></text>
+    <text class="ts" x="165" y="166" text-anchor="middle"><tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t+1</tspan></text>
+    <text class="ts" x="285" y="166" text-anchor="middle">…</text>
+    <text class="ts" x="405" y="166" text-anchor="middle"><tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t+49</tspan></text>
+    <text class="ts" x="465" y="166" text-anchor="middle"><tspan class="mb">o</tspan><tspan class="m" dy="2" font-size="9">t+50</tspan></text>
+
+    <line x1="135" y1="154" x2="135" y2="190" stroke="var(--c-amber)" stroke-width="1.4"/>
+    <line x1="195" y1="154" x2="195" y2="190" stroke="var(--c-amber)" stroke-width="1.4"/>
+    <line x1="375" y1="154" x2="375" y2="190" stroke="var(--c-amber)" stroke-width="1.4"/>
+    <line x1="435" y1="154" x2="435" y2="190" stroke="var(--c-amber)" stroke-width="1.4"/>
+
+    <rect x="20" y="190" width="530" height="82" rx="10" fill="var(--bg-warning)" stroke="var(--c-amber)"/>
+    <text class="th" x="34" y="210">4.2 线（硬规则账本累加）：不经过任何模型，直接把中间 50 步奖励求和</text>
+    <rect x="114" y="220" width="44" height="24" rx="4" fill="var(--surface-0)" stroke="var(--c-amber)"/>
+    <text class="ts" x="136" y="236" text-anchor="middle"><tspan class="m">r</tspan><tspan class="m" dy="2" font-size="9">t</tspan></text>
+    <rect x="172" y="220" width="48" height="24" rx="4" fill="var(--surface-0)" stroke="var(--c-amber)"/>
+    <text class="ts" x="196" y="236" text-anchor="middle"><tspan class="m">r</tspan><tspan class="m" dy="2" font-size="9">t+1</tspan></text>
+    <text class="t" x="285" y="236" text-anchor="middle">+  ⋯  +</text>
+    <rect x="350" y="220" width="52" height="24" rx="4" fill="var(--surface-0)" stroke="var(--c-amber)"/>
+    <text class="ts" x="376" y="236" text-anchor="middle"><tspan class="m">r</tspan><tspan class="m" dy="2" font-size="9">t+48</tspan></text>
+    <rect x="410" y="220" width="52" height="24" rx="4" fill="var(--surface-0)" stroke="var(--c-amber)"/>
+    <text class="ts" x="436" y="236" text-anchor="middle"><tspan class="m">r</tspan><tspan class="m" dy="2" font-size="9">t+49</tspan></text>
+    <text class="ts" x="285" y="261" text-anchor="middle">共 50 项（k = t 到 t+49），严禁求平均</text>
+
+    <path d="M550 55 L574 55 L574 128" fill="none" stroke="var(--c-teal)" stroke-width="1.8"/>
+    <path d="M550 231 L574 231 L574 158" fill="none" stroke="var(--c-amber)" stroke-width="1.8"/>
+    <rect x="568" y="106" width="96" height="74" rx="10" fill="var(--surface-1)" stroke="var(--border-strong)"/>
+    <text class="th" x="616" y="129" text-anchor="middle">4.3 汇合</text>
+    <text class="t" x="616" y="150" text-anchor="middle">算 <tspan class="m">A</tspan><tspan class="m" dy="2" font-size="9">t</tspan></text>
+    <text class="ts" x="616" y="168" text-anchor="middle">Σ<tspan class="m">r</tspan><tspan class="m" dy="2" font-size="9">k</tspan><tspan dy="-2"> + Δ</tspan><tspan class="m">V</tspan></text>
+  </svg>
+
+  <div class="tl-row">
+    <div class="tl-box c-teal">
+      <h3>4.1 在算什么？（评估“头尾局面”）</h3>
+      <p>输入：<math display="inline"><msub><mi mathvariant="bold">o</mi><mi>t</mi></msub></math> 和 <math display="inline"><msub><mi mathvariant="bold">o</mi><mrow><mi>t</mi><mo>+</mo><mn>50</mn></mrow></msub></math> 两帧快照</p>
+      <p>工具：<math display="inline"><mn>670\mathrm{M}</mn></math> 裁判模型 <math display="inline"><msub><mi>V</mi><mi>φ</mi></msub></math>（离线推理两次）</p>
+    </div>
+    <div class="tl-box c-amber">
+      <h3>4.2 在算什么？（结算“过程账本”）</h3>
+      <p>输入：第 <math display="inline"><mn>2</mn></math> 步真机录像里写死的 <math display="inline"><msub><mi>r</mi><mi>k</mi></msub></math></p>
+      <p>工具：纯加法累加器（不经过任何神经网络）</p>
+    </div>
+  </div>
+</div>
+</widget_code>
+</show_widget>
+```
+
+截图最上方这两个框之所以**并排画在一起**，是因为它们是**两条完全独立的数据流**——4.1 靠神经网络“看头尾两张照片打分”，4.2 靠硬规则“翻中间 50 帧的账本算花销”，最后才在 4.3 步汇合成优势 $A_t$。
+
+下面按“输入 $\to$ 怎么算 $\to$ 为什么这样设计 $\to$ 边界情况”把两条线彻底讲透。
+
+---
+
+## 一、4.1 流程：输出起点与 1 秒后的连续进度分 $V$
+
+### 1. 它要解决什么问题？
+我们要评价机械臂从第 $t$ 帧到第 $t+50$ 帧（$50\,\mathrm{Hz}$ 下正好 $1$ 秒钟）干得好不好，就必须先知道**“第 $t$ 帧时局面离成功多远”**以及**“1 秒后的第 $t+50$ 帧离成功多远”**。  
+第 3 步训练好的裁判模型 $V_\varphi$（$670\mathrm{M}$ 参数）专门干这个，但它的输出是一个 **201 档的离散概率分布**，没法直接相减，所以 4.1 步要做两次完全相同的“查表+求重心”操作：
+
+### 2. 具体怎么跑？（共 3 个子步骤，跑两次）
+
+假设现在抽查第 $t = 500$ 帧，那么 4.1 会**并行或先后对两帧**做完全相同的计算：
+
+1. **取两帧现场快照（只看画面和本体状态，不给动作）**
+   - **起点快照**：$\mathbf{o}_{500} = [\mathbf{X}_{500}^1, \mathbf{X}_{500}^2, \mathbf{X}_{500}^3, \mathbf{q}_{500}]$
+   - **1 秒后快照**：$\mathbf{o}_{550} = [\mathbf{X}_{550}^1, \mathbf{X}_{550}^2, \mathbf{X}_{550}^3, \mathbf{q}_{550}]$
+   - 同时带上文字指令 $\ell$（例如 `"make me an espresso"`）。
+
+2. **让裁判 $V_\varphi$ 分别做“201 选 1”概率打分**
+   把归一化的进度尺 $[-1, 0]$ 等距切成 $201$ 个格子（编号 $b \in \{0, 1, \dots, 200\}$），每个格子的真实分值是：
+   $$v(b) = \frac{b}{200} - 1 \in [-1, 0]$$
+   裁判看完 $\mathbf{o}_{500}$ 后吐出一组和为 $1$ 的概率票 $p_\varphi(V = b \mid \mathbf{o}_{500}, \ell)$；看完 $\mathbf{o}_{550}$ 后吐出另一组概率票 $p_\varphi(V = b \mid \mathbf{o}_{550}, \ell)$。
+
+3. **加权平均（找重心），输出两个实数**
+   $$V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{500}, \ell) = \sum_{b=0}^{200} p_\varphi(V = b \mid \mathbf{o}_{500}, \ell) \cdot v(b)$$
+   $$V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{550}, \ell) = \sum_{b=0}^{200} p_\varphi(V = b \mid \mathbf{o}_{550}, \ell) \cdot v(b)$$
+   - **为什么是加权平均而不是取最高柱（$\arg\max$）？** 因为真机画面经常处于“可能救回、也可能砸杯”的双峰不确定状态；加权期望会把砸杯风险连续折算进来，不会在 $50\%$ 临界点发生估值断崖跳变。
+   - **代入数字例子**（以 $T_{\max}=1000$ 步为例）：
+     - 起点 $t=500$：算出 $V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{500}, \ell) = -0.500$（等效还差 $500$ 步）。
+     - 1 秒后 $t=550$：假设机械臂快稳推进，算出 $V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{550}, \ell) = -0.320$（等效只差 $320$ 步）。
+     - 在接下来的 4.3 步，两者一减就是净进展 $\Delta V = (-0.320) - (-0.500) = +0.180$（推进了 $180$ 步）。
+
+### 3. 细节边界：如果任务还没撑到 $t+50$ 就提前结束了呢？
+例如整条录像在第 $T = 535$ 帧就成功做完、或者砸杯失败停机了，根本没有 $\mathbf{o}_{550}$：
+- 此时**终点不再取 $t+50$，而是截断到结局帧 $T$**（即取 $V(\mathbf{o}_T, \ell)$，成功终态为 $0$，失败终态接近 $-1$ 或被终点大罚金直接主导），后面的奖励也只加到第 $T$ 帧为止。
+
+---
+
+## 二、4.2 流程：50 帧成本求和 $\sum_{k=t}^{t+49} r_k$
+
+### 1. 它要解决什么问题？
+只看 4.1 算出“1 秒后好像离成功近了一点”，是不够的——你必须把**为了换取这点进展，真实付出了多少时间和代价**算进去！  
+这一步**完全不需要神经网络**，只从第 2 步真机保存好的录像账本里，把这一秒的流水账取出来直接相加。
+
+### 2. 为什么下标是 $k = t$ 到 $t+49$，而 4.1 取的是 $\mathbf{o}_{t+50}$？
+这是强化学习时间下标里最容易晕、但其实非常严密的一步：
+- 在第 $t$ 帧观测 $\mathbf{o}_t$ 下执行动作 $\mathbf{a}_t$，环境转移到下一帧 $\mathbf{o}_{t+1}$，**同时结算出 1 笔即时奖励 $r_t$**；
+- 连续走 $50$ 步转移：
+  $$\mathbf{o}_t \xrightarrow{\,r_t\,} \mathbf{o}_{t+1} \xrightarrow{\,r_{t+1}\,} \cdots \xrightarrow{\,r_{t+49}\,} \mathbf{o}_{t+50}$$
+- 数一数箭头数量：从 $r_t, r_{t+1}, \dots, r_{t+49}$，**不多不少正好 $50$ 笔账**（$(t+49) - t + 1 = 50$），走完这 $50$ 步刚好站到状态 $\mathbf{o}_{t+50}$ 上！所以 4.1 评估的是两端状态 $\mathbf{o}_t, \mathbf{o}_{t+50}$，4.2 累加的是中间这 $50$ 步的奖励 $r_t \dots r_{t+49}$。
+
+### 3. 每帧的 $r_k$ 怎么记账？（死规则，按 $T_{\max}$ 归一化）
+在第 2 步跑真机录数据时，程序就按下面三条写死的规则给每一帧记账（以 $T_{\max}=1000$ 归一化，与 $v(b)\in[-1,0]$ 对齐尺度；演示总图里未归一化时的 $-0.016$ 和 $-\eta$ 是同一套思想）：
+
+$$r_k = \begin{cases} 0, & k = T \text{ 且任务成功（停表，后面不再扣时间）} \\ -C_{\mathrm{fail}}, & k = T \text{ 且任务失败（比如重罚 } -0.950\text{，当场停表）} \\ -\dfrac{1}{T_{\max}} = -0.001, & \text{任务尚未结束的普通帧（纯时间成本）} \end{cases}$$
+
+### 4. 为什么必须“直接求和”，绝对不能“求平均”？
+把这 $50$ 帧的 $r_k$ 直接加起来：
+$$\sum_{k=500}^{549} r_k$$
+- **如果错算成平均值**：只要没结束，每帧都是 $-0.001$，你不管走了 $5$ 帧还是磨蹭了 $50$ 帧，平均值永远都是 $-0.001$，时间成本彻底被消掉了！
+- **直接求和的物理意义**：实打实累计你在这段窗口里**一共烧掉了多少预算**。
+  - **情况 A（正常跑满 50 帧未结束）**：$50 \times (-0.001) = -0.050$，表示实实在在花掉了 $50$ 步时间成本。
+  - **情况 B（第 535 帧碰倒杯子失败）**：前 $35$ 帧（$k=500\dots 534$）每帧耗时 $-0.001$ 共 $-0.035$，第 $535$ 帧触发失败重罚 $-0.950$ 并当场结束，后 $14$ 帧不再记账，总成本直接暴跌为：
+    $$35 \times (-0.001) + (-0.950) = -0.985$$
+  - **情况 C（第 520 帧提前成功完成）**：前 $20$ 帧耗时 $-0.020$，第 $520$ 帧成功记 $0$ 且停表，总成本只花掉 $-0.020$——**做得越快，扣得越少**。
+
+---
+
+## 三、把 4.1 和 4.2 合起来看：为什么缺一不可？
+
+在 **4.3 步**，两条线正式汇合：
+$$A_t = \underbrace{\sum_{k=t}^{t+49} r_k}_{\text{4.2：花了多少真实成本}} + \underbrace{V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{t+50}, \ell) - V^{\pi_{\mathrm{ref}}}(\mathbf{o}_t, \ell)}_{\text{4.1：净推进了多少进度}}$$
+
+如果**砍掉其中任何一条线**，整个系统就会立刻失效：
+
+| 如果只留一条线 | 会出什么致命问题 |
+| :--- | :--- |
+| **只有 4.1（$\Delta V$），没有 4.2（$\sum r_k$）** | 只要动作没倒退，就算花了整整 $1$ 秒才往前挪 $20$ 步（$\Delta V = +0.020$），没有 4.2 扣除 $-0.050$ 的时间账，算法也会误以为它是正收益，导致学出一堆**慢吞吞的磨蹭动作**。 |
+| **只有 4.2（$\sum r_k$），没有 4.1（$\Delta V$）** | 只要任务没到终点，无论是“飞速把杯子放好”还是“原地卡壳发呆”，50 帧的账本求和全都是 $-0.050$，算法**完全看不出中间过程谁在有效推进**。 |
+
+所以两者的本质分工是：**4.1 负责衡量“状态变好了多少”（收益端），4.2 负责结清“过程花了多少代价”（成本端）**——一收一支，才能在 4.3 步算出真正的“净盈利” $A_t$，进而贴出好坏开关 $I_t$。
+
+
+---
+
+## 第 16 轮 · 提问 · 2026-12-26 18:11:33
+
+这两步都在做什么具体说明方法 是怎么做的
+
+![msg34_1_95dce5c3.png](attachments/msg34_1_95dce5c3.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-26 18:11:33 → 2026-12-26 18:12:14
+
+图里这两个并排的框，本质上是在为下一步（4.3 步算优势 $A_t$）准备**“收益”和“成本”两本账**：
+
+- **左边绿框（4.1 步）算“收益端”**：用裁判模型看动作前后两帧画面，评估这 $1$ 秒让局面离成功**推进了多少**。
+- **右边黄框（4.2 步）算“成本端”**：查真机日志，把这 $1$ 秒（$50$ 帧）实打实**花掉的时间和失败罚金**加起来。
+
+下面把每一步**具体干什么、用什么方法算、为什么这么算**拆开讲透。
+
+---
+
+## 一、左边绿框：4.1 步在做什么？怎么做的？
+
+### 1. 它在做什么
+这一步要把第 $t$ 帧（起点）和第 $t+50$ 帧（$1$ 秒后）的现场，分别压缩成一个**可以做加减法的连续进度分**：
+$$V^{\pi_{\mathrm{ref}}}(\mathbf{o}_t, \ell) \quad \text{和} \quad V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{t+50}, \ell)$$
+因为控制频率是 $50\,\text{Hz}$，$50$ 帧恰好对应 $1$ 秒后的现场。
+
+### 2. 具体计算方法（4 小步）
+
+1. **取两帧静态观测喂给裁判模型 $V_\varphi$**
+   - 起点快照 $\mathbf{o}_t = [\mathbf{X}_t^1, \mathbf{X}_t^2, \mathbf{X}_t^3, \mathbf{q}_t]$（$3$ 路相机图像 + 关节/夹爪读数）与语言指令 $\ell$；
+   - $1$ 秒后快照 $\mathbf{o}_{t+50}$ 与同一条指令 $\ell$。
+   - 注意：670M 的裁判模型**只看单帧静照和指令**，不看中间做了什么动作 $\mathbf{a}_t$。
+
+2. **裁判输出 201 个格子的概率分布（Softmax 投票）**
+   - 裁判不会直接吐一个小数，而是把归一化进度区间 $[-1, 0]$ 切成 $201$ 格，编号 $b \in \{0, 1, \dots, 200\}$；
+   - 每格对应一个固定刻度分值：
+     $$v(b) = \frac{b}{200} - 1 \in [-1, 0]$$
+     （$-1$ 表示刚起步或快失败，$0$ 表示成功完成）。
+   - 裁判对每格给出概率 $p_\varphi(V = b \mid \mathbf{o}, \ell)$，所有格概率相加等于 $1$。
+
+3. **做概率加权平均（求数学期望）**
+   - 对起点和 $1$ 秒后分别计算期望：
+     $$V^{\pi_{\mathrm{ref}}}(\mathbf{o}_t, \ell) = \sum_{b=0}^{200} p_\varphi(V = b \mid \mathbf{o}_t, \ell) \cdot v(b)$$
+     $$V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{t+50}, \ell) = \sum_{b=0}^{200} p_\varphi(V = b \mid \mathbf{o}_{t+50}, \ell) \cdot v(b)$$
+   - **为什么不直接取最高柱（$\arg\max$）？** 如果画面里“$70\%$ 能做完、$30\%$ 要砸杯”，只取最高柱会完全无视那 $30\%$ 风险；一旦风险跨过 $50\%$ 还会断崖跳变。加权平均能把风险连续折算进去。
+
+4. **边界情况处理**
+   - 如果 $t+50$ 已经超出或正好到达任务成功终点 $T$，则不再越界取后面不存在的帧，终点估值按成功终局 $0$ 计。
+
+### 3. 具体数字例子（设 $T_{\max}=1000$ 帧，$t=500$）
+- **起点第 $500$ 帧**：裁判投票加权算出 $V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{500}, \ell) = -0.500$（等效还差约 $500$ 步）。
+- **$1$ 秒后第 $550$ 帧**：裁判投票加权算出 $V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{550}, \ell) = -0.320$（等效只差约 $320$ 步）。
+- 这一步的产出交给下面 4.3 步相减，就能看出这 $1$ 秒的**净进展**：
+  $$\Delta V = (-0.320) - (-0.500) = +0.180 \quad (\text{等效推进了 } 180 \text{ 步})$$
+
+---
+
+## 二、右边黄框：4.2 步在做什么？怎么做的？
+
+### 1. 它在做什么
+这一步不需要神经网络推理，而是**查真机跑批时按死规则记下的奖励账本**，算出从第 $t$ 帧到第 $t+49$ 帧这 $50$ 帧里，机器人**一共消耗了多少时间成本，以及有没有发生失败事故**。
+
+### 2. 具体计算方法（2 小步）
+
+1. **按帧查表获取每帧即时奖励 $r_k$**
+   在第 2 步真机存录像时，程序已经按任务最大步长 $T_{\max}$ 把每帧记好账（保持和 $V \in [-1,0]$ 同一个尺度）：
+   $$r_k = \begin{cases}
+   0, & k = T \text{ 且任务成功（到达终点，停表不再扣分）} \\
+   -C_{\mathrm{fail}}, & k = T \text{ 且任务失败（比如重罚 } -0.950\text{，随后结束）} \\
+   -\dfrac{1}{T_{\max}}, & \text{任务尚未结束的普通帧（如 } T_{\max}=1000 \text{ 时每帧 } -0.001\text{）}
+   \end{cases}$$
+
+2. **把这 50 帧的 $r_k$ 直接累加求和**
+   $$\sum_{k=t}^{\min(t+49,\, T)} r_k$$
+   - **为什么必须“直接求和”，绝不能“求平均”？**
+     - 如果求平均，不管你干了 $50$ 帧还是 $5$ 帧，平均值都是 $-0.001$，时间长短的差异会被彻底抹掉；
+     - 只有直接相加，成本才和 4.1 步的 $\Delta V$ 在**同一把尺子**上对账：每拖延 $1$ 帧就实打实扣 $0.001$，推进速度必须跑赢这个时间流速才能净赚。
+
+### 3. 具体数字例子
+- **情况 A：正常跑满 $50$ 帧任务还没结束**
+  $$\sum_{k=500}^{549} r_k = 50 \times (-0.001) = -0.050$$
+  物理含义：这一秒实打实耗掉了 $50$ 步的时间成本。
+
+- **情况 B：跑到第 $535$ 帧把杯子碰倒砸了（触发失败终点并停表）**
+  $$\sum_{k=500}^{535} r_k = \underbrace{35 \times (-0.001)}_{\text{前 35 帧耗时}} + \underbrace{(-0.950)}_{\text{失败重罚}} = -0.985$$
+  物理含义：不仅白花 $35$ 步时间，还吃了一笔重罚金（第 $536\sim 549$ 帧已终止不再扣分）。
+
+---
+
+## 三、两步为什么必须同时存在？
+
+| 对比项 | 4.1 步（绿框） | 4.2 步（黄框） |
+|---|---|---|
+| **算什么** | 局面进步量（收益）：$V(\mathbf{o}_{t+50}) - V(\mathbf{o}_t)$ | 实际开销（成本）：$\sum_{k=t}^{t+49} r_k$ |
+| **怎么算** | 裁判 $V$ 投 201 档票 → **加权平均** | 查每帧确定性记账 → **直接累加** |
+| **只用它会怎样** | 不算成本就分不出“同样推进 $50$ 步，谁更快” | 不算估值就分不出“同样耗了 $50$ 帧，是在推进还是在原地磨蹭” |
+
+两股箭头汇入下方 **4.3 步**，合并成一句话对账公式：
+$$A_t = \underbrace{\sum_{k=t}^{t+49} r_k}_{\text{4.2 步：花了多少代价}} + \underbrace{V^{\pi_{\mathrm{ref}}}(\mathbf{o}_{t+50}, \ell) - V^{\pi_{\mathrm{ref}}}(\mathbf{o}_t, \ell)}_{\text{4.1 步：画面离成功近了多少}}$$
+- 推进 $180$ 步、花 $50$ 步时间 $\Rightarrow -0.050 + 0.180 = +0.130$（**净赚，快稳好动作**）；
+- 推进 $20$ 步、花 $50$ 步时间 $\Rightarrow -0.050 + 0.020 = -0.030$（**入不敷出，磨蹭坏动作**）。
+
+
+---
+
+## 第 17 轮 · 提问 · 2026-12-26 19:09:38
+
+没看懂
+
+### 回答 · gemini-4-hydrogen · 2026-12-26 19:09:38 → 2026-12-26 19:10:16
+
+刚才那张图信息太密、公式太多，确实容易看晕。我们把所有公式和术语先扔掉，用**“教机器人学徒做咖啡”**把整件事从头串一遍，你立马就能看懂。
+
+---
+
+### 一句话看懂整张图
+> **先让人手把手教个大概 → 放它自己去真机干活并全程录像 → 事后看录像回放挑出“哪些 1 秒干得快稳、哪些在磨蹭砸锅” → 关起门来只改它的手脚肌肉记忆（不改脑子） → 以后上场锁死只走好动作那一套。**
+
+---
+
+### 先认清 3 个角色是谁
+1. **大脑（4B VLM）= 眼睛 + 懂常识的脑子**  
+   负责看相机画面、听懂“做咖啡”这句话，知道杯子在哪、歪没歪、下一步该干嘛。
+2. **小脑（860M 动作专家）= 手脚肌肉记忆**  
+   不负责思考人生，只管每秒 50 次（50Hz）直接控制机械臂怎么移动、夹爪怎么抓。
+3. **裁判 $V$（670M）= 事后看录像复盘的打分教练**  
+   干活时它不在场；等干完活看回放时，它负责看一眼画面就估算：“离做成这杯咖啡大概还差多远？”
+
+---
+
+### 六步到底在干嘛（全大白话版）
+
+#### 第 1 步：看人类示范，先动起来
+先找人拿着遥控器，手把手带它做几遍咖啡，让它勉强学会基本动作。
+- **问题在哪**：纯模仿有个硬伤——真机一遇到意外（比如杯子摆歪了一点），它就慌了，**越错越远**（初始成功率只有 ~45%）；而且手速上限被人类遥控器锁死了，快不起来。
+
+#### 第 2 步：放手让它自己跑，全程录下来
+干脆让小脑自己上真机跑一整批任务，把过程全存进录像池。
+- **人类偷懒了，只干两件极轻的活**：
+  1. 这一杯最后是**成了**还是**砸了**；
+  2. 快砸的时候人类用手柄**救一把**（系统自动记下这一段是救场）。
+- 同时系统像打车计价器一样，**每走 1 帧就记一笔时间成本**（一共 1000 帧就记 1000 笔账）。
+
+#### 第 3 步：拿录像回放，“上帝视角”教裁判 $V$ 打分
+为什么刚才不敢打分？因为干活的当下谁也不知道后面会不会砸。  
+现在录像已经跑完了，可以开**上帝视角**：
+- 比如这杯一共 1000 帧做成，那倒推回去，第 620 帧的时候其实还剩 380 步；
+- 于是把第 620 帧的画面拿给裁判 $V$ 看（不告诉它后面发生了啥），考它一道填空题：**把进度条 $[-1, 0]$ 切成 201 格，你猜这帧画面落在哪一格？**
+- 这么拿海量录像训练完，裁判 $V$ 就练成了“只看一眼单帧画面，就能看出局面好坏、还差几步”的火眼金睛。
+
+#### 第 4 步：算总账，把“快稳动作”和“磨蹭翻车”劈开
+有了会打分的裁判 $V$，就可以回头批改刚才录像里的每 1 秒钟（50 帧）干得值不值：
+- **看进展**：对比“这 1 秒后”和“这 1 秒前”裁判打的分，看离成功近了多少；
+- **算成本**：把这 1 秒里的 50 笔时间账（或者砸杯大罚金）全加起来；
+- **一加一减**：
+  - 推进很明显，扣掉时间还大赚 $\rightarrow$ 贴上 **`I = 1`（👍 好动作）**；
+  - 原地磨蹭半天没怎么推进，或者把杯子碰倒了 $\rightarrow$ 贴上 **`I = 0`（👎 错题）**。
+  *(注：人类用手柄救场的片段，直接强制算 👍。)*
+
+#### 第 5 步：关门重训（关键：红叉护脑、错题留着）
+真机停下来，拿着贴好 👍 和 👎 的录像在后台重训。这里有两个最巧的设计：
+1. **为什么有个红叉挡着不往回传？**  
+   因为“眼睛和常识（大脑）”本来就没毛病，笨的是“手脚太慢、遇歪不会躲（小脑）”。红叉的意思就是：**只许更新小脑的肌肉记忆，不许把大脑改乱了。**
+2. **为什么不直接把 `I = 0` 的坏数据删掉？**  
+   - 如果好坏混在一起直接学：模型会学出“不快不慢的平庸动作”，还是会磨蹭；  
+   - 如果直接删掉 `I = 0`：小脑一辈子没见过“杯子快歪了会怎么翻车”，真机稍微偏一点还是撞；  
+   - 所以留着 `I = 0` 当**错题回收桶**，让小脑同时记住“什么是好套路（`I = 1`）”和“什么是坑（`I = 0`）”。
+
+#### 第 6 步：锁死 `I = 1` 上场干活，越干越快
+练完重新上真机！
+- 把条件拨片**死死锁在 `I = 1`**（永远只要求它做高分动作，并刻意避开 `I = 0` 那些磨蹭套路）；
+- 这时候**裁判 $V$ 可以直接下班**，真机运行时完全不用它，没有任何额外延迟；
+- 结果是：**干活速度翻倍以上（2.2x+），成功率飙到 90%+**；而且它新跑出来的录像，又可以存回第 2 步的录像池，循环升级下一版模型。
+
+---
+
+### 如果你还是卡在某个地方，最有可能是这 3 个之一：
+1. **“201 档、1000 帧、50 帧总是搞混”** $\rightarrow$ 它们分别是：进度条刻度份数（201）、整段录像长度（1000）、评估一小段动作的窗口（50 帧 = 1 秒）。
+2. **“第 4 步那一堆加权平均公式到底在算啥”** $\rightarrow$ 其实就是为了把裁判“有 30% 可能砸杯、70% 可能做成”的犹豫，折算成一个综合分数。
+3. **“为什么重训要 `I=0`，上机却不用”** $\rightarrow$ 就像考前复习既看“满分范文”也看“错题本”，上考场只按“满分范文”答题。
+
+你可以直接告诉我**上面哪一步 / 哪句话没绕过来**，我单独把那一点用最直观的例子给你拆开讲。
+
+
+---
+
+## 第 18 轮 · 提问 · 2026-12-26 19:38:36
+
+这个怎么算的呢
+
+![msg38_1_be852d17.png](attachments/msg38_1_be852d17.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-26 19:38:36 → 2026-12-26 19:45:21 · aborted
+
+（本次回答已中止，无内容）
+
+### 回答 · gemini-4-hydrogen · 2026-12-26 19:45:19 → 2026-12-26 19:45:48
+
+截图里这个框看着有两个式子，其实**用的是完全一样的算法，只不过算了两次**：
+
+- 第 1 次：给录像里的 **第 $t$ 帧** 算一个进度分 $V(\mathbf{o}_t, \ell)$；
+- 第 2 次：给 **1 秒后（第 $t+50$ 帧）** 算一个进度分 $V(\mathbf{o}_{t+50}, \ell)$。
+
+之所以隔 **50 帧**，是因为机械臂控制频率是 $50\,\text{Hz}$，也就是 $1$ 秒钟正好拍 $50$ 帧。
+
+---
+
+### 一、单次是怎么算出来的？（3 步搞定）
+
+假设现在抽查录像里的第 $t=500$ 帧：
+
+#### 第 1 步：把这一帧的“现场照片”喂给裁判 $V$
+从录像里取出第 $500$ 帧的 $\mathbf{o}_{500}$（$3$ 路相机画面 + 机械臂关节/夹爪读数）和任务指令 $\ell$（比如 `"make coffee"`），喂给第 3 步训好的裁判模型 $V$（670M）。
+
+#### 第 2 步：裁判给出 201 个格子的概率票
+裁判不会直接报一个数，而是把进度条 $[-1, 0]$ 切成 $201$ 格（编号 $b = 0, 1, \dots, 200$）：
+- 每格代表一个固定分值：$v(b) = \dfrac{b}{200} - 1$（越接近 $0$ 越快做完，越接近 $-1$ 越远或越可能砸杯）；
+- 裁判给每一格输出一个概率 $p_b$，所有格子的概率加起来等于 $1$。
+
+#### 第 3 步：每格“概率 × 分值”全部加起来（加权平均）
+$$V(\mathbf{o}_t, \ell) = \sum_{b=0}^{200} p_b \cdot \left(\frac{b}{200} - 1\right)$$
+
+---
+
+### 二、套一个具体数字，算两次给你看
+
+继续用 $t = 500$（起点）和 $t+50 = 550$（$1$ 秒后）的例子：
+
+#### 1. 算起点 $V(\mathbf{o}_{500}, \ell)$
+把**第 $500$ 帧画面**喂给裁判，假设它觉得：
+- 有 $20\%$ 的可能要砸杯（集中在 $b=20$ 格，刻度分值 $\frac{20}{200}-1 = -0.90$）
+- 有 $80\%$ 的可能顺利做到一半（集中在 $b=120$ 格，刻度分值 $\frac{120}{200}-1 = -0.40$）
+
+加权求和：
+$$V(\mathbf{o}_{500}, \ell) = 0.20 \times (-0.90) + 0.80 \times (-0.40) = -0.180 - 0.320 = \mathbf{-0.500}$$
+> 含义：综合风险后，第 $500$ 帧大约“还差 $500$ 步”做成。
+
+#### 2. 算 1 秒后 $V(\mathbf{o}_{550}, \ell)$
+把**第 $550$ 帧画面**再喂给**同一个裁判**（算法一模一样，只是画面换成了 $1$ 秒后的），这时机械臂把杯子扶正且靠近目标了，假设裁判觉得：
+- 砸杯风险还是 $20\%$，但没那么严重（集中在 $b=40$ 格，分值 $\frac{40}{200}-1 = -0.80$）
+- $80\%$ 的可能已经快做完了（集中在 $b=160$ 格，分值 $\frac{160}{200}-1 = -0.20$）
+
+同样加权求和：
+$$V(\mathbf{o}_{550}, \ell) = 0.20 \times (-0.80) + 0.80 \times (-0.20) = -0.160 - 0.160 = \mathbf{-0.320}$$
+> 含义：$1$ 秒后，局面变成大约“只差 $320$ 步”做成。
+
+---
+
+### 三、为什么要把这两个数都算出来？
+
+因为只有拿到“起点分”和“1 秒后的分”，下一步（4.3 步）才能做减法，看出这 $1$ 秒钟**到底往前推进了多少**：
+
+$$\Delta V = V(\mathbf{o}_{550}, \ell) - V(\mathbf{o}_{500}, \ell) = (-0.320) - (-0.500) = \mathbf{+0.180}$$
+
+相当于这 $1$ 秒让任务离成功近了 $180$ 步——然后再减去这 $1$ 秒花掉的 $50$ 步时间成本（$-0.050$），净赚 $+0.130$，就能判出这一秒是好动作了。
