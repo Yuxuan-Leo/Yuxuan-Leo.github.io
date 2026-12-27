@@ -1347,60 +1347,13 @@
     var b = Math.round(p(hex, 5) * (1 - amt) + p(withHex, 5) * amt);
     return '#' + [r, g, b].map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join('');
   }
-  function usageChart(days, users, metric, prefix) {
-    var W = 560, H = 224, L = 56, R = 10, T = 26, B = 30;
-    var plotW = W - L - R, plotH = H - T - B;
-    var totals = days.map(function (d) {
-      return users.reduce(function (s, u) { return s + ((u.days[d] && u.days[d][metric]) || 0); }, 0);
-    });
-    var maxV = niceMax(Math.max.apply(null, totals.concat([1])));
-    var parts = [];
-    var defs = '';
-    users.forEach(function (u, j) {
-      var base = USAGE_COLORS[j % USAGE_COLORS.length];
-      defs += '<linearGradient id="ug-' + prefix + '-' + j + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="' + mixHex(base, '#ffffff', 0.3) + '"/>' +
-        '<stop offset="1" stop-color="' + base + '"/></linearGradient>';
-    });
-    for (var gy = 0; gy <= 4; gy++) {
-      var v = maxV * gy / 4;
-      var y = T + plotH - plotH * gy / 4;
-      parts.push('<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" class="usage-grid' + (gy === 0 ? ' usage-grid-base' : '') + '"/>');
-      if (gy > 0) {
-        parts.push('<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="usage-tick">' +
-          escHtml(metric === 'cost' ? '¥' + fmtCompact(v) : fmtCompact(v)) + '</text>');
-      }
-    }
-    var slot = plotW / days.length;
-    days.forEach(function (d, i) {
-      var bw = Math.min(64, slot * 0.44);
-      var x0 = L + slot * i + (slot - bw) / 2;
-      var acc = 0;
-      users.forEach(function (u, j) {
-        var val = (u.days[d] && u.days[d][metric]) || 0;
-        if (val <= 0) return;
-        var hgt = plotH * val / maxV;
-        var yy = T + plotH - plotH * (acc + val) / maxV;
-        acc += val;
-        var hAdj = Math.max(1.5, hgt - 2);
-        var txt = metric === 'cost' ? '¥' + val.toFixed(2) : fmtCompact(val);
-        parts.push('<rect class="usage-seg" x="' + x0.toFixed(2) + '" y="' + yy.toFixed(2) + '" width="' + bw + '" height="' + hAdj.toFixed(2) +
-          '" rx="4" fill="url(#ug-' + prefix + '-' + j + ')" style="animation-delay:' + (i * 90 + j * 45) + 'ms"><title>' +
-          escHtml(u.name + ' · ' + d + ' · ' + txt) + '</title></rect>');
-      });
-      var top = T + plotH - plotH * totals[i] / maxV;
-      var totTxt = metric === 'cost' ? '¥' + totals[i].toFixed(1) : fmtCompact(totals[i]);
-      parts.push('<text x="' + (x0 + bw / 2).toFixed(2) + '" y="' + (top - 7).toFixed(2) + '" text-anchor="middle" class="usage-total">' + escHtml(totTxt) + '</text>');
-      parts.push('<text x="' + (x0 + bw / 2).toFixed(2) + '" y="' + (H - 8) + '" text-anchor="middle" class="usage-tick usage-day">' + escHtml(d.slice(5)) + '</text>');
-    });
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="usage-svg" role="img" aria-label="按日堆叠柱状图"><defs>' + defs + '</defs>' + parts.join('') + '</svg>';
-  }
-  function kpiTile(kind, label, raw, color, icon) {
+  var usageData = null, usageDay = null;
+  function kpiTile(kind, label, raw, color, icon, sub) {
     return '<div class="usage-kpi" style="--kpi:' + color + '">' +
       '<span class="kpi-ico" aria-hidden="true">' + icon + '</span>' +
       '<span class="kpi-body"><span class="kpi-label">' + label + '</span>' +
       '<strong class="kpi-num" data-kind="' + kind + '" data-raw="' + raw + '">0</strong>' +
-      '<span class="kpi-sub">5 人 · 3 天合计</span></span></div>';
+      '<span class="kpi-sub">' + (sub || '') + '</span></span></div>';
   }
   function animateKpis() {
     if (!usageBody) return;
@@ -1421,46 +1374,112 @@
     }
     if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(step);
   }
-  function renderUsage(data) {
-    var days = data.days || [], users = data.users || [];
-    usageRange.textContent = users.length + ' 位用户 · ' + (days[0] || '') + ' 至 ' + (days[days.length - 1] || '') +
-      ' · 北京时间 · ' + (data.currency || 'CNY');
-    var kTot = { tokens: 0, requests: 0, cost: 0 };
-    days.forEach(function (d) {
-      users.forEach(function (u) {
-        var x = u.days[d] || {};
-        kTot.tokens += x.tokens || 0; kTot.requests += x.requests || 0; kTot.cost += x.cost || 0;
-      });
+  function usageDayBars(day, users, metric, prefix) {
+    var W = 560, rowH = 38, pad = 10, left = 98, right = 92;
+    var H = pad * 2 + users.length * rowH;
+    var plotW = W - left - right;
+    var vals = users.map(function (u) { return (u.days[day] && u.days[day][metric]) || 0; });
+    var maxV = Math.max.apply(null, vals.concat([0])) || 1;
+    var defs = '';
+    users.forEach(function (u, j) {
+      var base = USAGE_COLORS[j % USAGE_COLORS.length];
+      defs += '<linearGradient id="uh-' + prefix + '-' + j + '" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="' + base + '"/>' +
+        '<stop offset="1" stop-color="' + mixHex(base, '#ffffff', 0.32) + '"/></linearGradient>';
     });
+    var parts = [];
+    for (var g = 0; g <= 4; g++) {
+      var gx = left + plotW * g / 4;
+      parts.push('<line x1="' + gx.toFixed(1) + '" y1="' + (pad - 2) + '" x2="' + gx.toFixed(1) + '" y2="' + (H - pad + 2) + '" class="usage-vgrid"/>');
+    }
+    users.forEach(function (u, j) {
+      var y = pad + j * rowH;
+      var val = vals[j];
+      var bh = 20;
+      var by = y + (rowH - bh) / 2;
+      var bw = val > 0 ? Math.max(4, plotW * val / maxV) : 0;
+      var txt = metric === 'cost' ? '¥' + val.toFixed(2) : metric === 'tokens' ? fmtCompact(val) : String(Math.round(val));
+      parts.push('<text x="' + (left - 10) + '" y="' + (y + rowH / 2 + 4.5) + '" text-anchor="end" class="usage-name-s">' + escHtml(u.name) + '</text>');
+      parts.push('<rect x="' + left + '" y="' + by.toFixed(1) + '" width="' + plotW.toFixed(1) + '" height="' + bh + '" rx="10" class="usage-track"/>');
+      if (val > 0) {
+        parts.push('<rect class="usage-hbar" x="' + left + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh +
+          '" rx="10" fill="url(#uh-' + prefix + '-' + j + ')" style="animation-delay:' + (j * 70) + 'ms"><title>' +
+          escHtml(u.name + ' · ' + day + ' · ' + txt) + '</title></rect>');
+      }
+      parts.push('<text x="' + (W - 4) + '" y="' + (y + rowH / 2 + 4.5) + '" text-anchor="end" class="usage-val">' + escHtml(txt) + '</text>');
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="usage-svg" role="img" aria-label="按用户条形图"><defs>' + defs + '</defs>' + parts.join('') + '</svg>';
+  }
+  function renderUsageDay(day) {
+    if (!usageData) return;
+    var days = usageData.days || [], users = usageData.users || [];
+    usageDay = day;
+    $$('.usage-tab', usageBody).forEach(function (b) {
+      var on = b.getAttribute('data-day') === day;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var idx = days.indexOf(day);
+    var prev = idx > 0 ? days[idx - 1] : null;
+    var tot = { tokens: 0, requests: 0, cost: 0 }, ptot = { tokens: 0, requests: 0, cost: 0 };
+    users.forEach(function (u) {
+      var x = (u.days && u.days[day]) || {};
+      tot.tokens += x.tokens || 0; tot.requests += x.requests || 0; tot.cost += x.cost || 0;
+      if (prev) {
+        var p = (u.days && u.days[prev]) || {};
+        ptot.tokens += p.tokens || 0; ptot.requests += p.requests || 0; ptot.cost += p.cost || 0;
+      }
+    });
+    function delta(key) {
+      if (!prev) return '当日统计（北京时间）';
+      var a = tot[key], b = ptot[key];
+      if (!b) return a > 0 ? '前日 0' : '当日无记录';
+      var d = (a - b) / b * 100;
+      return '<span class="kpi-delta ' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '↑' : '↓') + ' ' + Math.abs(d).toFixed(1) + '%</span> 较前日';
+    }
     var icoTok = '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 14l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var icoReq = '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M11 2L4 11h5l-1 7 7-9h-5l1-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     var icoCost = '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7l3 4 3-4M10 11v4M7.5 12h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     var kpis = '<div class="usage-kpis">' +
-      kpiTile('tokens', 'Token 用量', Math.round(kTot.tokens), '#185fa5', icoTok) +
-      kpiTile('requests', '请求次数', Math.round(kTot.requests), '#0f766e', icoReq) +
-      kpiTile('cost', '消费金额', kTot.cost, '#b45309', icoCost) + '</div>';
+      kpiTile('tokens', 'Token 用量', Math.round(tot.tokens), '#185fa5', icoTok, delta('tokens')) +
+      kpiTile('requests', '请求次数', Math.round(tot.requests), '#0f766e', icoReq, delta('requests')) +
+      kpiTile('cost', '消费金额', tot.cost, '#b45309', icoCost, delta('cost')) + '</div>';
     var legend = '<div class="usage-legend">' + users.map(function (u, j) {
       return '<span class="usage-key"><i style="background:' + USAGE_COLORS[j % USAGE_COLORS.length] + '"></i>' + escHtml(u.name) + '</span>';
     }).join('') + '</div>';
     var cards = [['tokens', 'Token 用量'], ['requests', '请求次数'], ['cost', '消费金额']].map(function (m) {
       var key = m[0], label = m[1];
-      var tot = days.reduce(function (s, d) {
-        return s + users.reduce(function (x, u) { return x + ((u.days[d] && u.days[d][key]) || 0); }, 0);
-      }, 0);
-      var totTxt = key === 'cost' ? '¥' + tot.toFixed(2) : key === 'tokens' ? fmtCompact(tot) + ' tokens' : Math.round(tot) + ' 次';
-      return '<section class="usage-card"><div class="usage-card-head"><h3>' + label + '</h3><b>' + escHtml(totTxt) + '</b></div>' +
-        usageChart(days, users, key, key) + '</section>';
+      var tv = key === 'cost' ? '¥' + tot.cost.toFixed(2) : key === 'tokens' ? fmtCompact(tot.tokens) + ' tokens' : Math.round(tot.requests) + ' 次';
+      return '<section class="usage-card"><div class="usage-card-head"><h3>' + label + '</h3><b>' + escHtml(tv) + '</b></div>' +
+        usageDayBars(day, users, key, key) + '</section>';
     }).join('');
     var rows = users.map(function (u, j) {
-      var tok = 0, req = 0, cost = 0;
-      days.forEach(function (d) { var x = u.days[d] || {}; tok += x.tokens || 0; req += x.requests || 0; cost += x.cost || 0; });
+      var x = (u.days && u.days[day]) || {};
       return '<tr><td><i class="usage-dot" style="background:' + USAGE_COLORS[j % USAGE_COLORS.length] + '"></i>' + escHtml(u.name) + '</td><td>' +
-        tok.toLocaleString('en-US') + '</td><td>' + req + '</td><td>¥' + cost.toFixed(2) + '</td></tr>';
+        (x.tokens || 0).toLocaleString('en-US') + '</td><td>' + (x.requests || 0) + '</td><td>¥' + (x.cost || 0).toFixed(2) + '</td></tr>';
     }).join('');
-    usageBody.innerHTML = kpis + legend + '<div class="usage-charts">' + cards + '</div>' +
-      '<table class="usage-table"><thead><tr><th>用户（3 天合计）</th><th>Token</th><th>请求</th><th>消费</th></tr></thead><tbody>' +
-      rows + '</tbody></table>' + (data.note ? '<p class="usage-note">' + escHtml(data.note) + '</p>' : '');
+    var body = $('#usageDayBody');
+    if (!body) return;
+    body.innerHTML = kpis + legend + '<div class="usage-charts">' + cards + '</div>' +
+      '<table class="usage-table"><thead><tr><th>' + escHtml(day) + ' 明细</th><th>Token</th><th>请求</th><th>消费</th></tr></thead><tbody>' +
+      rows + '</tbody></table>' + (usageData.note ? '<p class="usage-note">' + escHtml(usageData.note) + '</p>' : '');
     animateKpis();
+  }
+  function renderUsage(data) {
+    usageData = data;
+    var days = data.days || [], users = data.users || [];
+    usageRange.textContent = users.length + ' 位用户 · ' + (days[0] || '') + ' 至 ' + (days[days.length - 1] || '') +
+      ' · 北京时间 · ' + (data.currency || 'CNY');
+    usageBody.innerHTML = '<div class="usage-tabs" role="tablist" aria-label="日期">' +
+      days.map(function (d) {
+        return '<button class="usage-tab" type="button" role="tab" data-day="' + escHtml(d) + '" aria-selected="false">' + escHtml(d.slice(5)) + '</button>';
+      }).join('') + '</div><div class="usage-day-body" id="usageDayBody"></div>';
+    var tabs = $('.usage-tabs', usageBody);
+    if (tabs) tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('.usage-tab');
+      if (b) renderUsageDay(b.getAttribute('data-day'));
+    });
+    if (days.length) renderUsageDay(days[days.length - 1]);
   }
   function openUsage() {
     if (!usageDialog) return;
