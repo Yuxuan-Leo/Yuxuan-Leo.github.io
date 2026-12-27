@@ -1348,12 +1348,33 @@
     return '#' + [r, g, b].map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join('');
   }
   var usageData = null, usageDay = null;
-  function kpiTile(kind, label, raw, color, icon, sub) {
+  function usageSpark(vals, color) {
+    var W = 96, H = 34, pad = 5;
+    var maxV = Math.max.apply(null, vals.concat([1]));
+    var minV = Math.min.apply(null, vals.concat([0]));
+    var range = maxV - minV || 1;
+    function xy(v, i) {
+      var x = pad + (W - pad * 2) * (vals.length > 1 ? i / (vals.length - 1) : 0.5);
+      var y = H - pad - (H - pad * 2) * (v - minV) / range;
+      return [x, y];
+    }
+    var pts = vals.map(function (v, i) { var p = xy(v, i); return p[0].toFixed(1) + ',' + p[1].toFixed(1); });
+    var area = pts.slice().concat([(W - pad).toFixed(1) + ',' + (H - pad), pad + ',' + (H - pad)]).join(' ');
+    var dots = vals.map(function (v, i) {
+      var p = xy(v, i);
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === vals.length - 1 ? 3 : 2) + '" fill="' + color + '"/>';
+    }).join('');
+    return '<svg class="usage-spark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+      '<polygon points="' + area + '" fill="' + color + '" opacity=".12"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' + dots + '</svg>';
+  }
+  function kpiTile(kind, label, raw, color, icon, sub, spark) {
     return '<div class="usage-kpi" style="--kpi:' + color + '">' +
       '<span class="kpi-ico" aria-hidden="true">' + icon + '</span>' +
       '<span class="kpi-body"><span class="kpi-label">' + label + '</span>' +
       '<strong class="kpi-num" data-kind="' + kind + '" data-raw="' + raw + '">0</strong>' +
-      '<span class="kpi-sub">' + (sub || '') + '</span></span></div>';
+      '<span class="kpi-sub">' + (sub || '') + '</span></span>' +
+      (spark ? '<span class="kpi-spark">' + spark + '</span>' : '') + '</div>';
   }
   function animateKpis() {
     if (!usageBody) return;
@@ -1375,7 +1396,7 @@
     if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(step);
   }
   function usageDayBars(day, users, metric, prefix) {
-    var W = 560, rowH = 38, pad = 10, left = 98, right = 92;
+    var W = 900, rowH = 46, pad = 14, left = 132, right = 126;
     var H = pad * 2 + users.length * rowH;
     var plotW = W - left - right;
     var vals = users.map(function (u) { return (u.days[day] && u.days[day][metric]) || 0; });
@@ -1395,18 +1416,18 @@
     users.forEach(function (u, j) {
       var y = pad + j * rowH;
       var val = vals[j];
-      var bh = 20;
+      var bh = 26;
       var by = y + (rowH - bh) / 2;
       var bw = val > 0 ? Math.max(4, plotW * val / maxV) : 0;
       var txt = metric === 'cost' ? '¥' + val.toFixed(2) : metric === 'tokens' ? fmtCompact(val) : String(Math.round(val));
-      parts.push('<text x="' + (left - 10) + '" y="' + (y + rowH / 2 + 4.5) + '" text-anchor="end" class="usage-name-s">' + escHtml(u.name) + '</text>');
-      parts.push('<rect x="' + left + '" y="' + by.toFixed(1) + '" width="' + plotW.toFixed(1) + '" height="' + bh + '" rx="10" class="usage-track"/>');
+      parts.push('<text x="' + (left - 12) + '" y="' + (y + rowH / 2 + 5.5) + '" text-anchor="end" class="usage-name-s">' + escHtml(u.name) + '</text>');
+      parts.push('<rect x="' + left + '" y="' + by.toFixed(1) + '" width="' + plotW.toFixed(1) + '" height="' + bh + '" rx="13" class="usage-track"/>');
       if (val > 0) {
         parts.push('<rect class="usage-hbar" x="' + left + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh +
-          '" rx="10" fill="url(#uh-' + prefix + '-' + j + ')" style="animation-delay:' + (j * 70) + 'ms"><title>' +
+          '" rx="13" fill="url(#uh-' + prefix + '-' + j + ')" style="animation-delay:' + (j * 70) + 'ms"><title>' +
           escHtml(u.name + ' · ' + day + ' · ' + txt) + '</title></rect>');
       }
-      parts.push('<text x="' + (W - 4) + '" y="' + (y + rowH / 2 + 4.5) + '" text-anchor="end" class="usage-val">' + escHtml(txt) + '</text>');
+      parts.push('<text x="' + (W - 4) + '" y="' + (y + rowH / 2 + 5.5) + '" text-anchor="end" class="usage-val">' + escHtml(txt) + '</text>');
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="usage-svg" role="img" aria-label="按用户条形图"><defs>' + defs + '</defs>' + parts.join('') + '</svg>';
   }
@@ -1440,10 +1461,16 @@
     var icoTok = '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 14l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var icoReq = '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M11 2L4 11h5l-1 7 7-9h-5l1-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     var icoCost = '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 7l3 4 3-4M10 11v4M7.5 12h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    function daySeries(key) {
+      return days.map(function (d) {
+        return users.reduce(function (s, u) { return s + ((u.days && u.days[d] && u.days[d][key]) || 0); }, 0);
+      });
+    }
+    var serTok = daySeries('tokens'), serReq = daySeries('requests'), serCost = daySeries('cost');
     var kpis = '<div class="usage-kpis">' +
-      kpiTile('tokens', 'Token 用量', Math.round(tot.tokens), '#185fa5', icoTok, delta('tokens')) +
-      kpiTile('requests', '请求次数', Math.round(tot.requests), '#0f766e', icoReq, delta('requests')) +
-      kpiTile('cost', '消费金额', tot.cost, '#b45309', icoCost, delta('cost')) + '</div>';
+      kpiTile('tokens', 'Token 用量', Math.round(tot.tokens), '#185fa5', icoTok, delta('tokens'), usageSpark(serTok, '#185fa5')) +
+      kpiTile('requests', '请求次数', Math.round(tot.requests), '#0f766e', icoReq, delta('requests'), usageSpark(serReq, '#0f766e')) +
+      kpiTile('cost', '消费金额', tot.cost, '#b45309', icoCost, delta('cost'), usageSpark(serCost, '#b45309')) + '</div>';
     var legend = '<div class="usage-legend">' + users.map(function (u, j) {
       return '<span class="usage-key"><i style="background:' + USAGE_COLORS[j % USAGE_COLORS.length] + '"></i>' + escHtml(u.name) + '</span>';
     }).join('') + '</div>';
