@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`56ab93ec-a9a0-4211-8109-3a55570ecd32`
-- 导出时间：2026-12-27 22:39（北京时间）
-- 规模：8 轮提问、4 次回答、37 个交互图、1 个附件
+- 导出时间：2026-12-28 10:51（北京时间）
+- 规模：14 轮提问、10 次回答、77 个交互图、17 个附件
 - 使用过的模型：gemini-4-hydrogen
 
 ## 文件
@@ -57,6 +57,46 @@
 | `35_fast_rua_fig6_layout.html` | fast_rua_fig6_layout | gemini-4-hydrogen |
 | `36_fast_rua_fig2_layout.html` | fast_rua_fig2_layout | gemini-4-hydrogen |
 | `37_fast_rua_fig1_layout.html` | fast_rua_fig1_layout | gemini-4-hydrogen |
+| `38_fast_rua_best_fig2.html` | fast_rua_best_fig2 | gemini-4-hydrogen |
+| `39_fast_rua_best_fig3.html` | fast_rua_best_fig3 | gemini-4-hydrogen |
+| `40_fast_rua_best_fig1.html` | fast_rua_best_fig1 | gemini-4-hydrogen |
+| `41_fast_rua_best_fig4.html` | fast_rua_best_fig4 | gemini-4-hydrogen |
+| `42_fast_rua_best_fig5.html` | fast_rua_best_fig5 | gemini-4-hydrogen |
+| `43_fast_rua_best_fig6.html` | fast_rua_best_fig6 | gemini-4-hydrogen |
+| `44_fig2_fast_rua_io.html` | fig2_fast_rua_io | gemini-4-hydrogen |
+| `45_fig6_fast_rua_real_robot.html` | fig6_fast_rua_real_robot | gemini-4-hydrogen |
+| `46_fig5_fast_rua_rl_efficiency.html` | fig5_fast_rua_rl_efficiency | gemini-4-hydrogen |
+| `47_fig4_fast_rua_performance.html` | fig4_fast_rua_performance | gemini-4-hydrogen |
+| `48_fig1_fast_rua_overview.html` | fig1_fast_rua_overview | gemini-4-hydrogen |
+| `49_fig3_fast_rua_pipeline.html` | fig3_fast_rua_pipeline | gemini-4-hydrogen |
+| `50_fig6_interactive_anim.html` | fig6_interactive_anim | gemini-4-hydrogen |
+| `51_fig6_static_polished.html` | fig6_static_polished | gemini-4-hydrogen |
+| `52_fig3_polished.html` | fig3_polished | gemini-4-hydrogen |
+| `53_fig4_polished.html` | fig4_polished | gemini-4-hydrogen |
+| `54_fig2_polished.html` | fig2_polished | gemini-4-hydrogen |
+| `55_fig5_polished.html` | fig5_polished | gemini-4-hydrogen |
+| `56_fig1_polished.html` | fig1_polished | gemini-4-hydrogen |
+| `57_fast_rua_f2_final.html` | fast_rua_f2_final | gemini-4-hydrogen |
+| `58_fast_rua_f6_anim_final.html` | fast_rua_f6_anim_final | gemini-4-hydrogen |
+| `59_fast_rua_f3_final.html` | fast_rua_f3_final | gemini-4-hydrogen |
+| `60_fast_rua_f5_final.html` | fast_rua_f5_final | gemini-4-hydrogen |
+| `61_fast_rua_f4_final.html` | fast_rua_f4_final | gemini-4-hydrogen |
+| `62_fast_rua_f6_final.html` | fast_rua_f6_final | gemini-4-hydrogen |
+| `63_fast_rua_f1_final.html` | fast_rua_f1_final | gemini-4-hydrogen |
+| `64_fast_rua_f2_v4.html` | fast_rua_f2_v4 | gemini-4-hydrogen |
+| `65_fast_rua_f6_anim_v4.html` | fast_rua_f6_anim_v4 | gemini-4-hydrogen |
+| `66_fast_rua_f1_v4.html` | fast_rua_f1_v4 | gemini-4-hydrogen |
+| `67_fast_rua_f5_v4.html` | fast_rua_f5_v4 | gemini-4-hydrogen |
+| `68_fast_rua_f4_v4.html` | fast_rua_f4_v4 | gemini-4-hydrogen |
+| `69_fast_rua_f3_v4.html` | fast_rua_f3_v4 | gemini-4-hydrogen |
+| `70_fast_rua_f6_v4.html` | fast_rua_f6_v4 | gemini-4-hydrogen |
+| `71_fast_rua_f4_ordered.html` | fast_rua_f4_ordered | gemini-4-hydrogen |
+| `72_fast_rua_f2_ordered.html` | fast_rua_f2_ordered | gemini-4-hydrogen |
+| `73_fast_rua_f6_anim_ordered.html` | fast_rua_f6_anim_ordered | gemini-4-hydrogen |
+| `74_fast_rua_f5_ordered.html` | fast_rua_f5_ordered | gemini-4-hydrogen |
+| `75_fast_rua_f6_ordered.html` | fast_rua_f6_ordered | gemini-4-hydrogen |
+| `76_fast_rua_f3_ordered.html` | fast_rua_f3_ordered | gemini-4-hydrogen |
+| `77_fast_rua_f1_ordered.html` | fast_rua_f1_ordered | gemini-4-hydrogen |
 
 ## 查看方式
 
