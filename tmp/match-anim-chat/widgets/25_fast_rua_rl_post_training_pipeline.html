@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_rl_post_training_pipeline</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.2 与 3.3 节：SFT 冷启动与 GRPO 在线 RL 后训练详细过程图解</h2>
+<style>
+.rl-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rl-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.rl-top button,.rl-nav button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.rl-top button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.rl-banner{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.rl-bcopy{flex:1 1 320px}
+.rl-btitle{font-size:13.5px;font-weight:500;color:var(--text-primary);margin:0 0 3px}
+.rl-bdesc{font-size:12px;line-height:1.55;color:var(--text-secondary);margin:0}
+.rl-bdesc i,.rl-note i{font-family:Georgia,'Times New Roman',serif}
+.rl-nav{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.rl-badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:500}
+.rl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+@media(max-width:580px){.rl-grid{grid-template-columns:1fr}}
+.rl-card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.rl-chd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rl-cttl{font-size:13px;font-weight:500;color:var(--text-primary);margin:0}
+.rl-ctag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:500;white-space:nowrap}
+.rl-svg{display:block;width:100%;height:auto;background:var(--surface-0);border:1px solid var(--border);border-radius:8px}
+.rl-note{font-size:11.5px;line-height:1.55;color:var(--text-secondary);margin:0}
+sub{font-size:0.72em}
+</style>
+
+<div class="rl-top">
+  <div class="rl-tabs" id="rl-tabs">
+    <button type="button" data-step="0" class="on">1. 教师采数据</button>
+    <button type="button" data-step="1">2. 精简SFT+VQA</button>
+    <button type="button" data-step="2">3. 一组8次采样</button>
+    <button type="button" data-step="3">4. GRPO算优势</button>
+    <button type="button" data-step="4">5. 30次更新+真机</button>
+  </div>
+  <div>
+    <button type="button" id="rl-auto">手动步进</button>
+    <button type="button" id="rl-play">暂停</button>
+  </div>
+</div>
+
+<div class="rl-banner">
+  <div class="rl-bcopy">
+    <p class="rl-btitle" id="rl-title"></p>
+    <p class="rl-bdesc" id="rl-desc"></p>
+  </div>
+  <div class="rl-nav">
+    <span class="rl-badge c-purple" id="rl-badge">1 / 5</span>
+    <button type="button" id="rl-prev">上一步</button>
+    <button type="button" id="rl-next" class="primary">下一步</button>
+  </div>
+</div>
+
+<div class="rl-grid">
+  <!-- 块 A：阶段 1 —— 3.2 精简思考 SFT + VQA 联合训练 -->
+  <div class="rl-card" id="rl-card-sft">
+    <div class="rl-chd">
+      <p class="rl-cttl">阶段 1 · SFT 冷启动（3.2 节 · 公式 2）</p>
+      <span class="rl-ctag c-purple" id="rl-tag-sft">非思考短推理</span>
+    </div>
+    <svg class="rl-svg" viewBox="0 0 340 264" role="img" id="rl-svg-sft">
+      <title>Fast-RUA SFT 阶段流程：教师演示采集与 VQA 联合训练</title>
+      <desc>GPT-6 Astra 在四个仿真器中采集 2793 条成功轨迹，与 VQA 推理数据按公式 2 平衡损失联合微调 Qwen3.8-27B。</desc>
+    </svg>
+    <p class="rl-note" id="rl-note-sft"></p>
+  </div>
+
+  <!-- 块 B：阶段 2 —— 3.3 LIBERO 在线 GRPO 强化学习 -->
+  <div class="rl-card" id="rl-card-rl">
+    <div class="rl-chd">
+      <p class="rl-cttl">阶段 2 · 在线仿真 RL（3.3 节 · 公式 3）</p>
+      <span class="rl-ctag c-teal" id="rl-tag-rl">LIBERO + GRPO</span>
+    </div>
+    <svg class="rl-svg" viewBox="0 0 340 264" role="img" id="rl-svg-rl">
+      <title>Fast-RUA GRPO 在线强化学习流程</title>
+      <desc>每个任务初始状态采集 8 条轨迹，过滤全对或全错组，按组内相对奖励更新策略生成 Token。</desc>
+    </svg>
+    <p class="rl-note" id="rl-note-rl"></p>
+  </div>
+
+  <!-- 块 C：Token 级遮罩与损失/优势如何打在字上 -->
+  <div class="rl-card" id="rl-card-tok">
+    <div class="rl-chd">
+      <p class="rl-cttl">细节 · 一轮记录里到底更新哪些字？</p>
+      <span class="rl-ctag c-coral" id="rl-tag-tok">只学 VLM 写的字</span>
+    </div>
+    <svg class="rl-svg" viewBox="0 0 340 206" role="img" id="rl-svg-tok">
+      <title>Token 掩码 m_{i,t} 示意图</title>
+      <desc>展示在交替追加的上下文记录 Hk 中，工具返回的 ok+1 掩码为 0 不计算梯度，只有 VLM 生成的计划与代码 ak 掩码为 1 参与更新。</desc>
+    </svg>
+    <p class="rl-note"><b>与前面图直接对接：</b>上面讲的记录 <i>H</i><sub>k</sub> 是「VLM 写 <i>a</i><sub>k</sub> ＋ 工具回 <i>o</i><sub>k+1</sub>」交替拼接；在训练算梯度时，<b>工具返回的 <i>o</i><sub>k+1</sub>（照片/坐标/报错）掩码 <i>m</i><sub>i,t</sub> = 0 只当背景板</b>，只对 <b>VLM 自己写的 <i>a</i><sub>k</sub>（<i>m</i><sub>i,t</sub> = 1）</b>算奖励或惩罚！</p>
+  </div>
+
+  <!-- 块 D：效果对比曲线（vs PEAR / vs 直接RL） -->
+  <div class="rl-card" id="rl-card-perf">
+    <div class="rl-chd">
+      <p class="rl-cttl">效果 · 为什么比 PEAR 快 30 倍？</p>
+      <span class="rl-ctag c-teal">650 vs 30,000 GPU·h</span>
+    </div>
+    <svg class="rl-svg" viewBox="0 0 340 206" role="img" id="rl-svg-perf">
+      <title>Fast-RUA 与 PEAR 在 LIBERO 胜率、算力与耗时对比</title>
+      <desc>Fast-RUA 30 次更新达到 88.76% 胜率，耗 650 GPU 小时、耗时低于 1 秒。</desc>
+    </svg>
+    <p class="rl-note" id="rl-note-perf"><b>算力降 30 倍的秘密：</b>① 3D 工具卸掉了空间几何计算；② SFT 把每次回复从几千字压到 <b>100~300 token</b>，RL 采样跑得飞快；③ 30 次更新（约 10 小时 / 650 GPU·h）就在 LIBERO 冲到 <b>88.76%</b>，超过老师 GPT-6 Astra（80.6%），并零样本迁移到真机 <b>Franka 3（70% vs 基座 18%）</b>。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var step = 0;
+  var autoAdvance = false;
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0;
+  var stepTime = 0;
+  var lastTs = null;
+
+  var STEPS = [
+    {
+      title: "第 1 步 / 共 5 步 · 阶段 1 前半：让老师 GPT-6 Astra 用同一套工具链采成功轨迹",
+      desc: "先不用自己瞎撞！作者让闭源老师模型 GPT-6 Astra 使用<b>完全相同的 Python 工具链</b>，在 RoboDojo、LIBERO-PRO、RoboTwin 2.0、RoboCasa 四个仿真器里跑任务，只挑成功的轨迹留下来，共收集 <b>2,793 条轨迹（33,932 步决策）</b>——并且要求老师每步只写一句简短计划＋代码，去掉最后“成功/失败”的裁判词。",
+      cls: "c-purple",
+      sftNote: "<b>教师采数据：</b>4 个仿真器共 306 种任务，只留成功轨迹的 <b>(<i>H</i><sub>k</sub>, <i>a</i><sub>k</sub>)</b> 对，先教会学生“遇到什么画面该调什么工具”。",
+      rlNote: "（阶段 2 待启动：必须先有阶段 1 的 SFT 打底，否则基座模型直接 RL 会像无头苍蝇一样乱写几千字。）"
+    },
+    {
+      title: "第 2 步 / 共 5 步 · 阶段 1 后半：非思考短推理 SFT ＋ VQA 联合训练（公式 2）",
+      desc: "把老师精简后的计划＋代码（约 100~300 token）放在<b>空思考块（non-thinking 模式）</b>后面喂给 Qwen3.8-27B 微调，把每轮回答压到 <b>1 秒以内</b>。为防止模型学会写机械臂代码后把原本的看图问答能力忘光（灾难性遗忘），每步按 <b>1:1</b> 混入 FineVision / LLaVA VQA 推理题，按公式 (2) 分别归一化再等权相加。",
+      cls: "c-purple",
+      sftNote: "<b>防遗忘秘诀（公式 2）：</b>机器人样本与 VQA 样本各占一半、各自按长度平均后相加，通用基准 MMMU 仅差 0.1% 以内！",
+      rlNote: "<b>SFT 效果：</b>在完全没见过的 RoboLab-120 上，零样本成功率直接从基座+工具链的 <b>20.0% → 42.1%</b>！"
+    },
+    {
+      title: "第 3 步 / 共 5 步 · 阶段 2 前半：进入 LIBERO 在线 RL，每个初始状态试 8 次",
+      desc: "拿 SFT 模型当作起点，关掉思考模式，在 4 个 LIBERO 任务套件里自己做题。对每个采样到的任务初始状态，让模型独立跑 <b>1 组 8 条轨迹（rollout）</b>，用同一套工具链自己写 <i>a</i><sub>k</sub>、看反馈 <i>o</i><sub>k+1</sub>；跑完看仿真器给的最终得分：<b>做成 = 1，失败 = 0</b>。",
+      cls: "c-teal",
+      sftNote: "阶段 1 已完成：模型已经会用简洁代码调 <code>find</code> / <code>measure</code>，现在放进仿真场实战。",
+      rlNote: "<b>一组 8 次采样：</b>每次试验都走块 1~4 的同一个工具链循环，只是这次靠最终成败 <i>R</i><sub>i</sub> ∈ {0, 1} 自己摸索更好策略。"
+    },
+    {
+      title: "第 4 步 / 共 5 步 · 阶段 2 后半：筛掉全对/全错组，用 GRPO 算组内相对优势（公式 3）",
+      desc: "如果 8 次全成功或全失败，组内没有对比信号（标准差为 0），直接跳过不更新（而且 8 次全成的简单题以后会降低采样频率，专攻半成半败的难题！）。对<b>既有 1 又有 0 的组</b>，用公式 (3) 计算组内相对优势 <i>A</i><sub>i,t</sub>：<b>成功的轨迹给正分鼓励，失败的给负分压制</b>。",
+      cls: "c-teal",
+      sftNote: "回看块 C：虽然一轮记录 <i>H</i><sub>k</sub> 里既有 VLM 写的字又有工具吐的图，但掩码 <i>m</i><sub>i,t</sub> 只把梯度打在 VLM 写的字上。",
+      rlNote: "<b>公式 (3) 精髓：</b>不需要额外训练一个价值网络（Critic），8 条轨迹自己互相比较就能算出谁好谁坏，省下大量显存。"
+    },
+    {
+      title: "第 5 步 / 共 5 步 · 仅 30 次更新冲到 88.76%，零样本直接部署上真机 Franka 3",
+      desc: "只用了 <b>30 次 RL 更新（约 10 小时 / 650 GPU·h，比 PEAR 的 30,000 GPU·h 省 30 倍）</b>，LIBERO 训练胜率达到 <b>88.76%</b>，超过老师 GPT-6 Astra（80.6%）；在未见过的 RoboLab-120 从 42.1% 再涨到 <b>50.8%</b>；最后通过同一套 Python 工具链，<b>零真机数据</b>直接上 Franka 3（总胜率 <b>70%</b> vs 基座 18%），每轮决策 <b>&lt; 1 秒</b>。",
+      cls: "c-teal",
+      sftNote: "两阶段缺一不可：不做 SFT 直接 RL（哪怕强加长度惩罚）收敛极慢，且 RoboLab 只有 45.0%（不如 SFT+RL 的 50.8%）。",
+      rlNote: "<b>全链路闭环：</b>仿真器练 10 小时 → 得到轻量本地模型 → 换上真机适配器即刻亚秒级跑通手写算式、汉诺塔等长程任务！"
+    }
+  ];
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function mathT(parent, x, y, parts, size, opts) {
+    opts = opts || {};
+    var t = el("text", {
+      x: x, y: y,
+      style: "font-family:Georgia,'Times New Roman',serif;font-size:" + size + "px" +
+        (opts.anchor ? ";text-anchor:" + opts.anchor : "") +
+        (opts.weight ? ";font-weight:" + opts.weight : "")
+    }, parent);
+    var cur = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var txt = parts[i][0], mode = parts[i][1] || "";
+      var target = 0, fs = size, italic = mode.indexOf("i") >= 0;
+      if (mode.indexOf("s") >= 0) { target = size * 0.22; fs = size * 0.7; }
+      var dy = target - cur;
+      cur = target;
+      var span = document.createElementNS(NS, "tspan");
+      span.setAttribute("dy", dy.toFixed(1));
+      span.setAttribute("style", "font-size:" + fs.toFixed(1) + "px" + (italic ? ";font-style:italic" : ""));
+      span.textContent = txt;
+      t.appendChild(span);
+    }
+    return t;
+  }
+
+  function renderSFT() {
+    var svg = document.getElementById("rl-svg-sft");
+    clear(svg);
+
+    var g1 = el("g", { class: step === 0 ? "c-purple" : "c-gray" }, svg);
+    el("rect", { x: 12, y: 12, width: 152, height: 82, rx: 8, "stroke-width": step === 0 ? "2.2" : "1.2" }, g1);
+    el("text", { x: 20, y: 29, class: "th", style: "font-size:11px" }, g1, "① 教师采集机器人数据");
+    el("text", { x: 20, y: 46, class: "ts", style: "font-size:10px" }, g1, "GPT-6 Astra + 同款工具链");
+    el("text", { x: 20, y: 61, class: "ts", style: "font-size:10px" }, g1, "4大仿真器 · 2,793 条成功");
+    el("text", { x: 20, y: 76, class: "ts", style: "font-size:10px" }, g1, "33,932 步 · 精简100~300字");
+
+    var g2 = el("g", { class: step === 1 ? "c-teal" : "c-gray" }, svg);
+    el("rect", { x: 176, y: 12, width: 152, height: 82, rx: 8, "stroke-width": step === 1 ? "2.2" : "1.2" }, g2);
+    el("text", { x: 184, y: 29, class: "th", style: "font-size:11px" }, g2, "② 混入通用 VQA 数据");
+    el("text", { x: 184, y: 46, class: "ts", style: "font-size:10px" }, g2, "FineVision + LLaVA-OV-1.5");
+    el("text", { x: 184, y: 61, class: "ts", style: "font-size:10px" }, g2, "用原模型开启思考生成答案");
+    el("text", { x: 184, y: 76, class: "ts", style: "font-size:10px" }, g2, "按 1:1 采样，防遗忘旧本领");
+
+    // 汇流连线 + 动态光点
+    var p = (t * 0.8) % 1;
+    el("path", { d: "M88 94 L88 112 L170 112 L170 124", fill: "none", stroke: "var(--c-purple)", "stroke-width": 1.6 }, svg);
+    el("path", { d: "M252 94 L252 112 L170 112", fill: "none", stroke: "var(--c-teal)", "stroke-width": 1.6 }, svg);
+    el("polygon", { points: "166,121 174,121 170,128", fill: "var(--c-purple)" }, svg);
+    if (step <= 1) {
+      el("circle", { cx: (88 + 82 * p).toFixed(1), cy: 112, r: 3, fill: "var(--c-purple)" }, svg);
+      el("circle", { cx: (252 - 82 * p).toFixed(1), cy: 112, r: 3, fill: "var(--c-teal)" }, svg);
+    }
+
+    var g3 = el("g", { class: step === 1 ? "c-purple" : "c-gray" }, svg);
+    el("rect", { x: 12, y: 128, width: 316, height: 68, rx: 8, "stroke-width": step === 1 ? "2.2" : "1.2" }, g3);
+    el("text", { x: 22, y: 146, class: "th", style: "font-size:11.5px" }, g3, "公式 (2)：分源归一化等权 SFT 损失");
+    mathT(g3, 22, 166, [["L", "i"], ["SFT", "s"], ["(θ) = −½ ( 1/|T", ""], ["robot", "s"], ["| ∑ log p + 1/|T", ""], ["VQA", "s"], ["| ∑ log p )", ""]], 10);
+    el("text", { x: 22, y: 185, class: "ts", style: "font-size:10px" }, g3, "关键：机器人回复挂在「空思考块」后（non-thinking 模式）");
+
+    var g4 = el("g", { class: step >= 1 ? "c-teal" : "c-gray" }, svg);
+    el("rect", { x: 12, y: 206, width: 316, height: 48, rx: 8 }, g4);
+    el("text", { x: 22, y: 224, class: "th", style: "font-size:11px" }, g4, "阶段 1 产出：Fast-RUA-SFT 检查点");
+    el("text", { x: 22, y: 242, class: "ts", style: "font-size:10px" }, g4, "RoboLab-120 零样本：20.0% → 42.1% · 决策耗时 <1 秒");
+  }
+
+  function renderRL() {
+    var svg = document.getElementById("rl-svg-rl");
+    clear(svg);
+
+    var activeRL = step >= 2;
+    var gTop = el("g", { class: activeRL ? "c-teal" : "c-gray" }, svg);
+    el("rect", { x: 12, y: 12, width: 316, height: 42, rx: 8, "stroke-width": step === 2 ? "2.2" : "1.2" }, gTop);
+    el("text", { x: 22, y: 28, class: "th", style: "font-size:11px" }, gTop, "① 从 SFT 起点出发 · LIBERO 4 大套件抽题");
+    el("text", { x: 22, y: 44, class: "ts", style: "font-size:10px" }, gTop, "关闭思考模式，用同一套 Python 工具链独立跑完一回合");
+
+    // 一组 8 次采样结果格子
+    el("text", { x: 14, y: 72, class: "th", style: "font-size:11px" }, svg, "② 每个初始状态采 1 组 8 条轨迹（看终局奖励 Rᵢ）:");
+    var outcomes = [1, 0, 1, 1, 0, 1, 0, 1];
+    var pulseIdx = Math.floor(t * 2.5) % 8;
+    for (var i = 0; i < 8; i++) {
+      var bx = 14 + i * 39;
+      var ok = outcomes[i] === 1;
+      var bg = el("g", { class: !activeRL ? "c-gray" : (ok ? "c-teal" : "c-red") }, svg);
+      el("rect", {
+        x: bx, y: 80, width: 34, height: 34, rx: 6,
+        "stroke-width": (step === 2 && i === pulseIdx) ? "2.2" : "1.2"
+      }, bg);
+      el("text", { x: bx + 17, y: 93, "text-anchor": "middle", "dominant-baseline": "central", class: "th", style: "font-size:10px" }, bg, "#" + (i + 1));
+      el("text", { x: bx + 17, y: 106, "text-anchor": "middle", "dominant-baseline": "central", style: "font-size:9.5px;font-weight:500" }, bg, ok ? "R=1" : "R=0");
+    }
+
+    // 过滤与公式(3)
+    var gMid = el("g", { class: step === 3 ? "c-teal" : (activeRL ? "c-purple" : "c-gray") }, svg);
+    el("rect", { x: 12, y: 124, width: 316, height: 76, rx: 8, "stroke-width": step === 3 ? "2.2" : "1.2" }, gMid);
+    el("text", { x: 22, y: 141, class: "th", style: "font-size:11px" }, gMid, "③ 过滤无效组 ＋ GRPO 算组内相对优势（公式 3）");
+    el("text", { x: 22, y: 158, class: "ts", style: "font-size:10px" }, gMid, "• 全对(8/8)或全错(0/8) → 无对比信号跳过；全对题降低采样率");
+    mathT(gMid, 22, 178, [["A", "i"], ["i,t", "s"], [" = m", ""], ["i,t", "s"], [" · (R", ""], ["i", "s"], [" − R̄", ""], ["g", "s"], [") / (σ", ""], ["g", "s"], [" + ε)   →  成功 +0.77 / 失败 −1.29", ""]], 9.5);
+    el("text", { x: 22, y: 193, class: "ts", style: "font-size:9.5px" }, gMid, "无需额外 Critic 价值网络，组内自己比高下");
+
+    // 更新策略 + 产出
+    var gBot = el("g", { class: step === 4 ? "c-teal" : "c-gray" }, svg);
+    el("rect", { x: 12, y: 208, width: 316, height: 46, rx: 8, "stroke-width": step === 4 ? "2.2" : "1.2" }, gBot);
+    el("text", { x: 22, y: 225, class: "th", style: "font-size:11px" }, gBot, "④ 仅 30 次更新 → Fast-RUA 最终模型（零真机数据）");
+    el("text", { x: 22, y: 242, class: "ts", style: "font-size:10px" }, gBot, "LIBERO 88.76% · RoboLab 50.8% · 直接上 Franka 3 真机 70%");
+  }
+
+  function renderTokens() {
+    var svg = document.getElementById("rl-svg-tok");
+    clear(svg);
+
+    el("text", { x: 14, y: 24, class: "th", style: "font-size:11px" }, svg, "同一条记录 Hₖ 交替拼接，但训练时梯度掩码不同：");
+
+    var rows = [
+      { who: "输入 H₀", txt: "指令「块7→槽」 + 照片 I₀", m: "0", cls: "c-gray", note: "不更新 (仅背景)" },
+      { who: "VLM a₀", txt: "计划 + m7=find('块7')...", m: "1", cls: "c-purple", note: "✓ 算损失 / 乘 Aᵢ" },
+      { who: "工具 o₁", txt: "返回掩码 + 坐标 [0.42,−0.11]", m: "0", cls: "c-gray", note: "不更新 (外部结果)" },
+      { who: "VLM a₁", txt: "计划 + pick_and_place(...)", m: "1", cls: "c-teal", note: "✓ 算损失 / 乘 Aᵢ" }
+    ];
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 36 + i * 38;
+      var g = el("g", { class: r.cls }, svg);
+      el("rect", { x: 14, y: y, width: 226, height: 30, rx: 6 }, g);
+      el("text", { x: 22, y: y + 12, class: "th", style: "font-size:10px" }, g, r.who + "：");
+      el("text", { x: 74, y: y + 12, class: "ts", style: "font-size:10px" }, g, r.txt);
+      el("text", { x: 22, y: y + 24, style: "font-family:var(--font-mono);font-size:9px" }, g, "mask m = " + r.m);
+
+      var rg = el("g", { class: r.m === "1" ? "c-teal" : "c-gray" }, svg);
+      el("rect", { x: 246, y: y + 2, width: 82, height: 26, rx: 5 }, rg);
+      el("text", { x: 287, y: y + 15, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:9.5px;font-weight:" + (r.m === "1" ? "500" : "400") }, rg, r.note);
+    }
+
+    el("text", { x: 14, y: 196, class: "ts", style: "font-size:10px" }, svg, "整条轨迹所有轮次的 VLM 回复 a₀, a₁... 共享同一个终局优势 Aᵢ,ₜ");
+  }
+
+  function renderPerf() {
+    var svg = document.getElementById("rl-svg-perf");
+    clear(svg);
+
+    el("text", { x: 14, y: 24, class: "th", style: "font-size:11px" }, svg, "LIBERO RL 对比（效率与胜率）：");
+
+    var items = [
+      { name: "Fast-RUA (本文)", win: "88.76%", gpu: "650 h (1×)", lat: "< 1 s", wBar: 0.89, gBar: 0.05, cls: "c-teal" },
+      { name: "GPT-6 Astra 参考", win: "80.60%", gpu: "闭源 API", lat: "数十分钟", wBar: 0.81, gBar: 0.85, cls: "c-coral" },
+      { name: "PEAR (无工具长CoT)", win: "74.40%", gpu: "30,000 h", lat: "数秒+", wBar: 0.74, gBar: 1.00, cls: "c-purple" },
+      { name: "直接 RL (无 SFT)", win: "较慢收敛", gpu: "偏高", lat: "较长", wBar: 0.65, gBar: 0.45, cls: "c-gray" }
+    ];
+
+    el("text", { x: 122, y: 44, class: "ts", style: "font-size:9.5px" }, svg, "LIBERO 胜率");
+    el("text", { x: 238, y: 44, class: "ts", style: "font-size:9.5px" }, svg, "RL 算力 & 单步延迟");
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var y = 54 + i * 36;
+      var g = el("g", { class: it.cls }, svg);
+      el("text", { x: 14, y: y + 12, class: "th", style: "font-size:10px" }, g, it.name);
+
+      el("rect", { x: 122, y: y + 2, width: 70, height: 11, rx: 3, fill: "var(--surface-1)", stroke: "var(--border)" }, g);
+      el("rect", { x: 122, y: y + 2, width: Math.round(70 * it.wBar), height: 11, rx: 3 }, g);
+      el("text", { x: 196, y: y + 11, style: "font-size:9.5px;font-weight:500" }, g, it.win);
+
+      el("rect", { x: 238, y: y + 2, width: 88, height: 22, rx: 4 }, g);
+      el("text", { x: 282, y: y + 13, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:9.5px" }, g, it.gpu + " · " + it.lat);
+    }
+
+    el("text", { x: 14, y: 198, class: "ts", style: "font-size:10px;fill:var(--c-teal)" }, svg, "结论：先短推理 SFT 再在线 RL → 算力降 30 倍，本地 <1s 实时运行");
+  }
+
+  function syncUI() {
+    var s = STEPS[step];
+    document.getElementById("rl-title").textContent = s.title;
+    document.getElementById("rl-desc").innerHTML = s.desc;
+    var b = document.getElementById("rl-badge");
+    b.textContent = (step + 1) + " / 5";
+    b.className = "rl-badge " + s.cls;
+
+    document.getElementById("rl-note-sft").innerHTML = s.sftNote;
+    document.getElementById("rl-note-rl").innerHTML = s.rlNote;
+
+    var tabs = document.querySelectorAll("#rl-tabs button");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("on", Number(tabs[i].getAttribute("data-step")) === step);
+    }
+
+    renderSFT();
+    renderRL();
+    renderTokens();
+    renderPerf();
+  }
+
+  function goStep(next) {
+    step = (next + 5) % 5;
+    stepTime = 0;
+    syncUI();
+  }
+
+  document.getElementById("rl-tabs").onclick = function (e) {
+    var v = e.target && e.target.getAttribute("data-step");
+    if (v !== null && v !== undefined) goStep(Number(v));
+  };
+  document.getElementById("rl-prev").onclick = function () { goStep(step - 1); };
+  document.getElementById("rl-next").onclick = function () { goStep(step + 1); };
+
+  var autoBtn = document.getElementById("rl-auto");
+  autoBtn.onclick = function () {
+    autoAdvance = !autoAdvance;
+    autoBtn.textContent = autoAdvance ? "自动连播" : "手动步进";
+    autoBtn.classList.toggle("on", autoAdvance);
+  };
+
+  var plBtn = document.getElementById("rl-play");
+  plBtn.textContent = running ? "暂停" : "播放";
+  plBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    plBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) {
+        var dt = Math.min(0.1, (ts - lastTs) / 1000);
+        t += dt;
+        stepTime += dt;
+        if (autoAdvance && stepTime >= 3.6) goStep(step + 1);
+      }
+      lastTs = ts;
+      renderSFT();
+      renderRL();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
