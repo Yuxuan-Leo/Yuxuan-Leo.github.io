@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trajectory_prob_merged_guide</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">轨迹概率分解图解与四步公式推导</h2>
+<style>
+  .tp-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .tp-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .tp-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .tp-title { font-size: 13.5px; font-weight: 500; color: var(--text-primary); }
+  .tp-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--text-secondary); }
+  .tp-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .tp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .tp-step { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+  .tp-step-hd { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--text-primary); }
+  .tp-no { width: 20px; height: 20px; border-radius: 5px; background: var(--surface-2); color: var(--text-secondary); font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tp-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.75; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 9.5px; vertical-align: baseline; position: relative; top: 0.34em; line-height: 0; }
+  .tex sup { font-size: 9.5px; vertical-align: baseline; position: relative; top: -0.42em; line-height: 0; }
+  .tex-op { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 2px; }
+  .tex-op .lim { font-size: 9px; line-height: 1.15; }
+  .tex-op .sym { font-size: 16px; line-height: 1; }
+  .t-env { color: var(--c-teal-text); }
+  .t-pol { color: var(--c-purple-text); }
+  .svg-m { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .tp-zero { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; }
+  .tp-zero .strike { text-decoration: line-through; opacity: 0.7; }
+  .tp-zero .zval { font-size: 10px; color: var(--c-teal-text); font-family: var(--font-sans); }
+</style>
+
+<div class="tp-wrap">
+  <div class="tp-card">
+    <div class="tp-hd">
+      <span class="tp-title">轨迹生成过程：<span class="tex"><i>τ</i><sup><i>n</i></sup> = (<i>s</i><sub><i>n</i></sub><sup>1</sup>, <i>a</i><sub><i>n</i></sub><sup>1</sup>, <i>s</i><sub><i>n</i></sub><sup>2</sup>, <i>a</i><sub><i>n</i></sub><sup>2</sup>, …, <i>s</i><sub><i>n</i></sub><sup><i>T</i><sub><i>n</i></sub>+1</sup>)</span></span>
+      <div class="tp-legend">
+        <span><span class="tp-dot" style="background:var(--c-teal);"></span>环境决定（不含 <span class="svg-m">θ</span>）</span>
+        <span><span class="tp-dot" style="background:var(--c-purple);"></span>策略网络（依赖 <span class="svg-m">θ</span>）</span>
+      </div>
+    </div>
+
+    <svg width="100%" viewBox="0 0 640 128" role="img">
+      <title>轨迹状态与动作交替生成链</title>
+      <desc>展示状态与动作交替生成的过程，顶部标注策略概率，底部标注环境转移概率。</desc>
+
+      <text class="ts" x="62" y="18" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);"><tspan class="svg-m">P</tspan>(<tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5" font-size="12">)</tspan></text>
+      <line x1="62" y1="28" x2="62" y2="41" style="stroke:var(--c-teal-stroke);stroke-width:1.4;"/>
+      <polygon points="62,47 59,41 65,41" style="fill:var(--c-teal-stroke);"/>
+
+      <text class="ts" x="128" y="18" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-purple-text);"><tspan class="svg-m">P</tspan><tspan class="svg-m" dy="2.5" font-size="9">θ</tspan><tspan dy="-2.5" font-size="12">(</tspan><tspan class="svg-m">a</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5" font-size="12">|</tspan><tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5" font-size="12">)</tspan></text>
+      <line class="leader" x1="128" y1="29" x2="128" y2="62"/>
+
+      <text class="ts" x="384" y="18" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-purple-text);"><tspan class="svg-m">P</tspan><tspan class="svg-m" dy="2.5" font-size="9">θ</tspan><tspan dy="-2.5" font-size="12">(</tspan><tspan class="svg-m">a</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5" font-size="12">|</tspan><tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5" font-size="12">)</tspan></text>
+      <line class="leader" x1="384" y1="29" x2="384" y2="62"/>
+
+      <g class="c-teal">
+        <rect x="30" y="48" width="64" height="36" rx="8"/>
+        <text class="th" x="62" y="66" text-anchor="middle" dominant-baseline="central"><tspan class="svg-m">s</tspan><tspan dy="3" font-size="10">1</tspan></text>
+      </g>
+      <line x1="94" y1="66" x2="152" y2="66" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="158,66 152,63 152,69" style="fill:var(--text-secondary);"/>
+
+      <g class="c-purple">
+        <rect x="160" y="48" width="64" height="36" rx="8"/>
+        <text class="th" x="192" y="66" text-anchor="middle" dominant-baseline="central"><tspan class="svg-m">a</tspan><tspan dy="3" font-size="10">1</tspan></text>
+      </g>
+      <line x1="224" y1="66" x2="280" y2="66" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="286,66 280,63 280,69" style="fill:var(--text-secondary);"/>
+
+      <g class="c-teal">
+        <rect x="288" y="48" width="64" height="36" rx="8"/>
+        <text class="th" x="320" y="66" text-anchor="middle" dominant-baseline="central"><tspan class="svg-m">s</tspan><tspan dy="3" font-size="10">2</tspan></text>
+      </g>
+      <line x1="352" y1="66" x2="408" y2="66" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="414,66 408,63 408,69" style="fill:var(--text-secondary);"/>
+
+      <g class="c-purple">
+        <rect x="416" y="48" width="64" height="36" rx="8"/>
+        <text class="th" x="448" y="66" text-anchor="middle" dominant-baseline="central"><tspan class="svg-m">a</tspan><tspan dy="3" font-size="10">2</tspan></text>
+      </g>
+      <line x1="480" y1="66" x2="536" y2="66" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="542,66 536,63 536,69" style="fill:var(--text-secondary);"/>
+
+      <g class="c-teal">
+        <rect x="544" y="48" width="64" height="36" rx="8"/>
+        <text class="th" x="576" y="66" text-anchor="middle" dominant-baseline="central"><tspan class="svg-m">s</tspan><tspan dy="3" font-size="10">3</tspan></text>
+      </g>
+
+      <line class="leader" x1="256" y1="70" x2="256" y2="98"/>
+      <text class="ts" x="256" y="110" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);"><tspan class="svg-m">P</tspan>(<tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5" font-size="12">|</tspan><tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5" font-size="12">,</tspan><tspan class="svg-m">a</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5" font-size="12">)</tspan></text>
+
+      <line class="leader" x1="512" y1="70" x2="512" y2="98"/>
+      <text class="ts" x="512" y="110" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-teal-text);"><tspan class="svg-m">P</tspan>(<tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">3</tspan><tspan dy="-2.5" font-size="12">|</tspan><tspan class="svg-m">s</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5" font-size="12">,</tspan><tspan class="svg-m">a</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5" font-size="12">)</tspan></text>
+    </svg>
+  </div>
+
+  <div class="tp-grid">
+    <div class="tp-step">
+      <div class="tp-step-hd"><span class="tp-no">1</span>链式法则展开联合概率</div>
+      <div class="tex">
+        <i>P</i><sub><i>θ</i></sub>(<i>τ</i><sup><i>n</i></sup>) =
+        <span class="t-env"><i>P</i>(<i>s</i><sub><i>n</i></sub><sup>1</sup>)</span> ·
+        <span class="t-pol"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup>1</sup>|<i>s</i><sub><i>n</i></sub><sup>1</sup>)</span> ·
+        <span class="t-env"><i>P</i>(<i>s</i><sub><i>n</i></sub><sup>2</sup>|<i>s</i><sub><i>n</i></sub><sup>1</sup>,<i>a</i><sub><i>n</i></sub><sup>1</sup>)</span> ·
+        <span class="t-pol"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup>2</sup>|<i>s</i><sub><i>n</i></sub><sup>1</sup>,…,<i>s</i><sub><i>n</i></sub><sup>2</sup>)</span> …
+      </div>
+      <div class="tp-desc">按时间顺序把每一步发生的条件概率相乘。</div>
+    </div>
+
+    <div class="tp-step">
+      <div class="tp-step-hd"><span class="tp-no">2</span>马尔可夫性简化条件</div>
+      <div class="tex">
+        <i>P</i><sub><i>θ</i></sub>(<i>τ</i><sup><i>n</i></sup>) =
+        <span class="t-env"><i>P</i>(<i>s</i><sub><i>n</i></sub><sup>1</sup>)</span>
+        <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∏</span><span class="lim"><i>t</i>=1</span></span>
+        <span class="t-pol"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>|<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span> ·
+        <span class="t-env"><i>P</i>(<i>s</i><sub><i>n</i></sub><sup><i>t</i>+1</sup>|<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>,<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+      </div>
+      <div class="tp-desc">当前动作和下一状态只依赖当前 <i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>（与更早历史无关）。</div>
+    </div>
+
+    <div class="tp-step" style="border-color:var(--c-teal-stroke);">
+      <div class="tp-step-hd"><span class="tp-no">3</span>按是否依赖 <i>θ</i> 重新分组</div>
+      <div class="tex">
+        <i>P</i><sub><i>θ</i></sub>(<i>τ</i><sup><i>n</i></sup>) =
+        <span class="t-env"><i>P</i><sub>env</sub>(<i>τ</i><sup><i>n</i></sup>)</span> ·
+        <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∏</span><span class="lim"><i>t</i>=1</span></span>
+        <span class="t-pol"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>|<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+      </div>
+      <div class="tp-desc">
+        <span class="t-env"><i>P</i><sub>env</sub>(<i>τ</i><sup><i>n</i></sup>) = <i>P</i>(<i>s</i><sub><i>n</i></sub><sup>1</sup>)∏<i>P</i>(<i>s</i><sub><i>n</i></sub><sup><i>t</i>+1</sup>|<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>,<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>；无论转移确定（=1）或随机，均不含 <i>θ</i>。
+      </div>
+    </div>
+
+    <div class="tp-step" style="border-color:var(--c-purple-stroke);">
+      <div class="tp-step-hd"><span class="tp-no">4</span>取 log 求梯度，环境项归零</div>
+      <div class="tex">
+        ∇<sub><i>θ</i></sub>log <i>P</i><sub><i>θ</i></sub>(<i>τ</i><sup><i>n</i></sup>) =
+        <span class="tp-zero"><span class="strike t-env">∇<sub><i>θ</i></sub>log <i>P</i><sub>env</sub>(<i>τ</i><sup><i>n</i></sup>)</span><span class="zval">= 0（不含 θ）</span></span> +
+        <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∑</span><span class="lim"><i>t</i>=1</span></span>
+        <span class="t-pol">∇<sub><i>θ</i></sub>log <i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>|<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+      </div>
+      <div class="tp-desc">无需知道后台环境转移规律，梯度只保留策略网络项。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

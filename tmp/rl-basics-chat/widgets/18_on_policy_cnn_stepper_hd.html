@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>on_policy_cnn_stepper_hd</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">支持上一步与下一步回放的 On-policy 策略网络训练动图</h2>
+<style>
+  .onp-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .onp-top { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .onp-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.6; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.34em; line-height: 0; }
+  .tex sup { font-size: 10px; vertical-align: baseline; position: relative; top: -0.42em; line-height: 0; }
+  .tex-op { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 2px; }
+  .tex-op .lim { font-size: 9.5px; line-height: 1.15; }
+  .tex-op .sym { font-size: 16px; line-height: 1; }
+  .tex-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 11.5px; line-height: 1.12; margin: 0 2px; }
+  .tex-frac .num { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+  .tex-frac .den { padding: 1px 3px 0; }
+  .c-r { color: var(--c-blue-text); }
+  .c-p { color: var(--c-red-text); }
+  .onp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 580px) { .onp-steps { grid-template-columns: repeat(2, 1fr); } }
+  .onp-st { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 11.5px; color: var(--text-secondary); transition: border-color 0.2s, background 0.2s; }
+  .onp-st.active { border-color: var(--c-teal-stroke); background: var(--c-teal-fill); color: var(--text-primary); font-weight: 500; }
+  .onp-nar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 13px; font-size: 12.5px; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+</style>
+
+<div class="onp-wrap">
+  <div class="onp-top">
+    <div class="tex">
+      Loss = −<span class="tex-frac"><span class="num">1</span><span class="den"><i>N</i></span></span>
+      <span class="tex-op"><span class="lim"><i>N</i></span><span class="sym">∑</span><span class="lim"><i>n</i>=1</span></span>
+      <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∑</span><span class="lim"><i>t</i>=1</span></span>
+      <span class="c-r"><i>R</i>(<i>τ</i><sup><i>n</i></sup>)</span>
+      log <span class="c-p"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup> | <i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+    </div>
+    <div class="onp-ctrls">
+      <button id="op-prev">上一步</button>
+      <button id="op-play" class="primary">暂停</button>
+      <button id="op-next">下一步</button>
+      <button id="op-slow">慢速: 关</button>
+      <button id="op-reset">重置</button>
+    </div>
+  </div>
+
+  <canvas id="op-cv" width="640" height="304" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="onp-steps">
+    <div id="st-0" class="onp-st active">① CNN 处理画面 → Softmax 概率</div>
+    <div id="st-1" class="onp-st">② 按概率采样动作（非取最大）</div>
+    <div id="st-2" class="onp-st">③ 玩 N=3 场攒满 Batch 数据</div>
+    <div id="st-3" class="onp-st">④ 反向更新 θ → 丢弃旧数据重采</div>
+  </div>
+
+  <div class="onp-nar">
+    <span id="op-caption">准备开始第 1 轮 On-policy 训练……</span>
+    <span id="op-epoch-pill" class="chip c-teal">第 1 轮 · 步骤 1</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("op-cv");
+  var ctx = cv.getContext("2d");
+  var LOGICAL_W = 640, LOGICAL_H = 304;
+  var currentDpr = 0;
+
+  function syncCanvasResolution() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var targetW = Math.round(LOGICAL_W * dpr);
+    var targetH = Math.round(LOGICAL_H * dpr);
+    if (cv.width !== targetW || cv.height !== targetH || currentDpr !== dpr) {
+      cv.width = targetW;
+      cv.height = targetH;
+      currentDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = 'Georgia, "Times New Roman", serif';
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var autoPlay = !reduced;
+  var singleStepAnim = false;
+  var slowMode = false;
+
+  // Timeline of snapshots so Prev / Next can truly step backwards & forwards
+  var timeline = [];
+  var cursor = -1;
+
+  var ACT_NAMES = ["left", "up", "right"];
+  var ACT_CN = ["向左", "跳跃", "向右"];
+
+  function softmax(t) {
+    var mx = Math.max(t[0], t[1], t[2]);
+    var e = [Math.exp(t[0] - mx), Math.exp(t[1] - mx), Math.exp(t[2] - mx)];
+    var s = e[0] + e[1] + e[2];
+    return [e[0] / s, e[1] / s, e[2] / s];
+  }
+
+  function sampleAct(p) {
+    var r = Math.random();
+    if (r < p[0]) return 0;
+    if (r < p[0] + p[1]) return 1;
+    return 2;
+  }
+
+  function cloneBatch(arr) {
+    return arr.map(function (it) {
+      return { id: it.id, act: it.act, ret: it.ret, prob: it.prob };
+    });
+  }
+
+  function createNextSnapshot(prev) {
+    if (!prev) {
+      var th0 = [-0.1, -0.65, 0.75];
+      var pr0 = softmax(th0);
+      var act0 = sampleAct(pr0);
+      var ret0 = act0 === 1 ? 110 : (act0 === 0 ? -10 : -100);
+      return {
+        theta: th0,
+        probs: pr0,
+        prevProbs: pr0.slice(),
+        epoch: 1,
+        phase: "collect",
+        gameIdx: 0,
+        batch: [],
+        currentSample: { id: 1, act: act0, ret: ret0, prob: pr0[act0] },
+        lossVal: 0
+      };
+    }
+
+    if (prev.phase === "collect") {
+      var nextBatch = cloneBatch(prev.batch);
+      if (prev.currentSample) nextBatch.push(prev.currentSample);
+
+      if (prev.gameIdx < 2) {
+        var nextIdx = prev.gameIdx + 1;
+        var act = sampleAct(prev.probs);
+        if (prev.epoch === 1 && nextIdx === 2 && !nextBatch.some(function (b) { return b.act === 1; })) {
+          act = 1;
+        }
+        var ret = act === 1 ? 110 : (act === 0 ? -10 : -100);
+        return {
+          theta: prev.theta.slice(),
+          probs: prev.probs.slice(),
+          prevProbs: prev.probs.slice(),
+          epoch: prev.epoch,
+          phase: "collect",
+          gameIdx: nextIdx,
+          batch: nextBatch,
+          currentSample: { id: nextIdx + 1, act: act, ret: ret, prob: prev.probs[act] },
+          lossVal: prev.lossVal
+        };
+      } else {
+        // Enter backward phase
+        var th = prev.theta.slice();
+        var oldP = prev.probs.slice();
+        var grad = [0, 0, 0];
+        var lossSum = 0;
+        nextBatch.forEach(function (item) {
+          var pA = Math.max(0.01, item.prob);
+          lossSum += -item.ret * Math.log(pA);
+          for (var k = 0; k < 3; k++) {
+            grad[k] += item.ret * ((k === item.act ? 1 : 0) - oldP[k]);
+          }
+        });
+        var lr = 0.0068;
+        for (var k = 0; k < 3; k++) {
+          th[k] = Math.max(-3.2, Math.min(3.2, th[k] + lr * (grad[k] / nextBatch.length)));
+        }
+        var newP = softmax(th);
+        return {
+          theta: th,
+          probs: newP,
+          prevProbs: oldP,
+          epoch: prev.epoch,
+          phase: "backward",
+          gameIdx: 2,
+          batch: nextBatch,
+          currentSample: prev.currentSample,
+          lossVal: lossSum / nextBatch.length
+        };
+      }
+    }
+
+    if (prev.phase === "backward") {
+      return {
+        theta: prev.theta.slice(),
+        probs: prev.probs.slice(),
+        prevProbs: prev.probs.slice(),
+        epoch: prev.epoch,
+        phase: "discard",
+        gameIdx: 2,
+        batch: cloneBatch(prev.batch),
+        currentSample: null,
+        lossVal: prev.lossVal
+      };
+    }
+
+    // prev.phase === "discard" -> new epoch game 0
+    var newAct = sampleAct(prev.probs);
+    var newRet = newAct === 1 ? 110 : (newAct === 0 ? -10 : -100);
+    return {
+      theta: prev.theta.slice(),
+      probs: prev.probs.slice(),
+      prevProbs: prev.probs.slice(),
+      epoch: prev.epoch + 1,
+      phase: "collect",
+      gameIdx: 0,
+      batch: [],
+      currentSample: { id: 1, act: newAct, ret: newRet, prob: prev.probs[newAct] },
+      lossVal: 0
+    };
+  }
+
+  var phaseStart = 0;
+
+  function speedScale() {
+    return slowMode ? 1.85 : 1.0;
+  }
+
+  function currentSnap() {
+    return timeline[cursor];
+  }
+
+  function stepDuration(snap) {
+    if (snap.phase === "collect") return 2200 * speedScale();
+    if (snap.phase === "backward") return 2050 * speedScale();
+    return 1500 * speedScale();
+  }
+
+  function setStepHighlight(idx) {
+    for (var i = 0; i < 4; i++) {
+      var el = document.getElementById("st-" + i);
+      if (i === idx) el.classList.add("active");
+      else el.classList.remove("active");
+    }
+  }
+
+  function updateUI() {
+    var s = currentSnap();
+    document.getElementById("op-prev").disabled = cursor <= 0;
+    document.getElementById("op-play").textContent = autoPlay ? "暂停" : "自动播放";
+    document.getElementById("op-epoch-pill").textContent = "第 " + s.epoch + " 轮 · 步骤 " + (cursor + 1);
+
+    var cap = document.getElementById("op-caption");
+    if (s.phase === "collect" && s.currentSample) {
+      cap.textContent =
+        "第 " + s.currentSample.id + "/3 场游戏：CNN 读取画面 → 按概率采样出「" +
+        ACT_NAMES[s.currentSample.act] + " (" + ACT_CN[s.currentSample.act] + ")」→ 获得回报 R=" +
+        (s.currentSample.ret > 0 ? "+" : "") + s.currentSample.ret;
+    } else if (s.phase === "backward") {
+      setStepHighlight(3);
+      cap.textContent =
+        "Batch 已满 (N=3)！最小化 Loss=" + s.lossVal.toFixed(1) +
+        "：梯度反向穿过 CNN 更新参数 θ，R>0 动作概率上升！";
+    } else if (s.phase === "discard") {
+      setStepHighlight(3);
+      cap.textContent =
+        "On-policy 关键：网络 θ 已更新，丢弃旧 Batch 数据，用新策略重新玩 N 场游戏！";
+    }
+  }
+
+  function goToNext(fromUserClick) {
+    if (cursor + 1 >= timeline.length) {
+      timeline.push(createNextSnapshot(currentSnap()));
+      if (timeline.length > 80) {
+        timeline.shift();
+        cursor -= 1;
+      }
+    }
+    cursor += 1;
+    phaseStart = performance.now();
+    if (fromUserClick) {
+      autoPlay = false;
+      singleStepAnim = true;
+    }
+    updateUI();
+  }
+
+  function goToPrev() {
+    if (cursor <= 0) return;
+    cursor -= 1;
+    autoPlay = false;
+    singleStepAnim = true;
+    phaseStart = performance.now();
+    updateUI();
+  }
+
+  function resetAll() {
+    timeline = [createNextSnapshot(null)];
+    cursor = 0;
+    phaseStart = performance.now();
+    singleStepAnim = !autoPlay;
+    updateUI();
+  }
+
+  function drawRichParts(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = "italic " + weight + " " + Math.round(size * 0.76) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.22);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function drawScene(now) {
+    syncCanvasResolution();
+    var s = currentSnap();
+    if (!s) return;
+
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var blue = cssVar("--c-blue");
+    var blueF = cssVar("--c-blue-fill");
+    var red = cssVar("--c-red");
+    var redF = cssVar("--c-red-fill");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var green = cssVar("--c-green");
+    var amber = cssVar("--c-amber");
+    var purple = cssVar("--c-purple");
+    var coral = cssVar("--c-coral");
+    var coralF = cssVar("--c-coral-fill");
+
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    var dur = stepDuration(s);
+    var elapsed = now - phaseStart;
+    var p = (autoPlay || singleStepAnim) ? Math.min(1, elapsed / dur) : 1;
+
+    if (s.phase === "collect") {
+      if (p < 0.35) setStepHighlight(0);
+      else if (p < 0.62) setStepHighlight(1);
+      else setStepHighlight(2);
+    } else {
+      setStepHighlight(3);
+    }
+
+    // ============ ZONE 1: Mario Game Environment ============
+    var gx = 4, gy = 6, gw = 182, gh = 212;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, gw, gh, 8);
+    ctx.clip();
+
+    var groundY = 178;
+    ctx.fillStyle = blueF;
+    ctx.fillRect(gx, gy, gw, groundY - gy);
+    ctx.fillStyle = coralF;
+    ctx.fillRect(gx, groundY, gw, gy + gh - groundY);
+    ctx.strokeStyle = coral;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, groundY);
+    ctx.lineTo(gx + gw, groundY);
+    ctx.stroke();
+
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(gx + 8, gy + 8, 166, 22);
+    ctx.strokeRect(gx + 8, gy + 8, 166, 22);
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px " + FONT_SANS;
+    var gLabel = s.phase === "collect" ? ("第 " + (s.gameIdx + 1) + " / 3 场游戏 (状态 s)") : "环境等待新策略采样";
+    ctx.fillText(gLabel, gx + 14, gy + 23);
+
+    var coinX = gx + 100, coinY = 114;
+    var gotCoin = s.phase === "collect" && s.currentSample.act === 1 && p > 0.68;
+    if (!gotCoin) {
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.arc(coinX, coinY + Math.sin(now * 0.006) * 2, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = textS;
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.fillText("+10", coinX - 10, coinY - 12);
+    }
+
+    var mxMonster = gx + 104;
+    ctx.fillStyle = purple;
+    ctx.beginPath();
+    ctx.arc(mxMonster, groundY - 10, 10, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(mxMonster - 8, groundY - 10, 16, 10);
+    ctx.fillStyle = surf1;
+    ctx.fillRect(mxMonster - 4, groundY - 9, 2.5, 2.5);
+    ctx.fillRect(mxMonster + 1.5, groundY - 9, 2.5, 2.5);
+    ctx.fillStyle = red;
+    ctx.font = "500 10px " + FONT_SANS;
+    ctx.fillText("-100", mxMonster - 12, groundY - 24);
+
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx + 158, groundY);
+    ctx.lineTo(gx + 158, 92);
+    ctx.stroke();
+    ctx.fillStyle = green;
+    ctx.beginPath();
+    ctx.moveTo(gx + 158, 93);
+    ctx.lineTo(gx + 176, 101);
+    ctx.lineTo(gx + 158, 109);
+    ctx.closePath();
+    ctx.fill();
+
+    var marioX = gx + 42, marioY = groundY;
+    var actProgress = 0;
+    if (s.phase === "collect" && p > 0.55 && s.currentSample) {
+      actProgress = Math.min(1, (p - 0.55) / 0.40);
+      if (s.currentSample.act === 0) {
+        marioX = gx + 42 - 24 * actProgress;
+        marioY = groundY - Math.abs(Math.sin(actProgress * Math.PI * 2)) * 5;
+      } else if (s.currentSample.act === 2) {
+        marioX = gx + 42 + 52 * actProgress;
+      } else {
+        marioX = gx + 42 + 106 * actProgress;
+        if (actProgress < 0.7) {
+          marioY = groundY - Math.sin((actProgress / 0.7) * Math.PI) * 62;
+        }
+      }
+    }
+
+    ctx.fillStyle = red;
+    ctx.fillRect(marioX - 8, marioY - 22, 16, 6);
+    ctx.fillStyle = coral;
+    ctx.fillRect(marioX - 6, marioY - 16, 12, 8);
+    ctx.fillStyle = teal;
+    ctx.fillRect(marioX - 7, marioY - 8, 14, 8);
+
+    if (s.phase === "collect" && p > 0.78 && s.currentSample) {
+      var rCol = s.currentSample.ret > 0 ? green : (s.currentSample.ret === -100 ? red : amber);
+      var popX = Math.min(gx + gw - 48, Math.max(gx + 8, marioX - 18));
+      var popY = Math.max(gy + 46, marioY - 30);
+      ctx.fillStyle = rCol;
+      ctx.font = "500 12.5px " + FONT_SANS;
+      ctx.fillText("R=" + (s.currentSample.ret > 0 ? "+" : "") + s.currentSample.ret, popX, popY);
+    }
+
+    ctx.restore();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(gx + 0.5, gy + 0.5, gw - 1, gh - 1);
+
+    // ============ ZONE 2: CNN Policy Network + Softmax ============
+    var nx = 204, ny = 6, nw = 252, nh = 212;
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = s.phase === "backward" ? purple : border;
+    ctx.lineWidth = s.phase === "backward" ? 1.8 : 1;
+    ctx.beginPath();
+    ctx.roundRect(nx, ny, nw, nh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    drawRichParts([
+      { t: "CNN 策略网络 " }, { m: "π" }, { sub: "θ" }, { t: "(" }, { m: "a" }, { t: " | " }, { m: "s" }, { t: ") + Softmax" }
+    ], nx + 12, ny + 22, 11.5, 500, textP);
+
+    if (s.phase === "collect" && p < 0.35) {
+      var fp = p / 0.35;
+      var fx = 186 + fp * 30;
+      ctx.fillStyle = blueF;
+      ctx.strokeStyle = blue;
+      ctx.fillRect(fx - 10, 102, 20, 15);
+      ctx.strokeRect(fx - 10, 102, 20, 15);
+    }
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(186, 110);
+    ctx.lineTo(202, 110);
+    ctx.stroke();
+    ctx.fillStyle = textS;
+    ctx.beginPath();
+    ctx.moveTo(204, 110);
+    ctx.lineTo(198, 106.5);
+    ctx.lineTo(198, 113.5);
+    ctx.closePath();
+    ctx.fill();
+
+    var convX = nx + 14;
+    for (var c = 0; c < 3; c++) {
+      ctx.fillStyle = (s.phase === "collect" && p < 0.35) ? blueF : surf2;
+      ctx.strokeStyle = (s.phase === "backward") ? purple : borderS;
+      ctx.lineWidth = 1;
+      ctx.fillRect(convX + c * 5, 76 + c * 6, 26, 28);
+      ctx.strokeRect(convX + c * 5, 76 + c * 6, 26, 28);
+    }
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("卷积层", convX + 2, 130);
+
+    var hNodes = [64, 96, 128, 160];
+    var oNodes = [74, 112, 150];
+    var hx = nx + 84, ox = nx + 132;
+
+    hNodes.forEach(function (hy) {
+      ctx.strokeStyle = (s.phase === "backward") ? purple : border;
+      ctx.lineWidth = (s.phase === "backward") ? 1.4 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(convX + 36, 98);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+    });
+
+    hNodes.forEach(function (hy) {
+      oNodes.forEach(function (oy, oi) {
+        var isTarget = (s.phase === "backward" || (s.phase === "collect" && p > 0.35)) && s.currentSample && oi === s.currentSample.act;
+        ctx.strokeStyle = s.phase === "backward" ? purple : (isTarget ? red : border);
+        ctx.lineWidth = s.phase === "backward" ? (1.2 + Math.sin(p * Math.PI * 3) * 0.6) : (isTarget ? 1.5 : 0.9);
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(ox, oy);
+        ctx.stroke();
+      });
+    });
+
+    if (s.phase === "collect" && p < 0.35) {
+      var tp = p / 0.35;
+      ctx.fillStyle = blue;
+      ctx.beginPath();
+      ctx.arc(convX + 36 + (ox - convX - 36) * tp, 112, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (s.phase === "backward" && p < 0.99) {
+      var bp = (p * 1.6) % 1;
+      hNodes.forEach(function (hy) {
+        var bx = ox - (ox - convX - 30) * bp;
+        var by = 112 + (hy - 112) * Math.min(1, bp * 1.2);
+        ctx.fillStyle = purple;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    hNodes.forEach(function (hy) {
+      ctx.fillStyle = surf2;
+      ctx.strokeStyle = s.phase === "backward" ? purple : blue;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    var shownProbs = s.phase === "backward"
+      ? [
+          s.prevProbs[0] + (s.probs[0] - s.prevProbs[0]) * p,
+          s.prevProbs[1] + (s.probs[1] - s.prevProbs[1]) * p,
+          s.prevProbs[2] + (s.probs[2] - s.prevProbs[2]) * p
+        ]
+      : s.probs;
+
+    var rouletteIdx = -1;
+    if (s.phase === "collect" && p >= 0.28 && p <= 0.55 && s.currentSample) {
+      if (p < 0.46) {
+        rouletteIdx = Math.floor(((p - 0.28) / 0.045)) % 3;
+      } else {
+        rouletteIdx = s.currentSample.act;
+      }
+    } else if (s.phase === "collect" && p > 0.55 && s.currentSample) {
+      rouletteIdx = s.currentSample.act;
+    }
+
+    ctx.fillStyle = surf2;
+    ctx.strokeStyle = border;
+    ctx.fillRect(ox - 12, 174, 54, 17);
+    ctx.strokeRect(ox - 12, 174, 54, 17);
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("softmax", ox - 6, 186);
+
+    oNodes.forEach(function (oy, oi) {
+      var chosen = oi === rouletteIdx;
+      ctx.fillStyle = chosen ? redF : surf2;
+      ctx.strokeStyle = chosen ? red : (s.phase === "backward" ? purple : blue);
+      ctx.lineWidth = chosen ? 2 : 1.4;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      var bx = ox + 16, bw = 88;
+      ctx.fillStyle = chosen ? redF : surf2;
+      ctx.strokeStyle = chosen ? red : border;
+      ctx.lineWidth = chosen ? 1.5 : 1;
+      ctx.fillRect(bx, oy - 11, bw, 22);
+      ctx.strokeRect(bx, oy - 11, bw, 22);
+
+      ctx.fillStyle = chosen ? red : blue;
+      ctx.globalAlpha = 0.25;
+      ctx.fillRect(bx + 1, oy - 10, (bw - 2) * shownProbs[oi], 20);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = chosen ? red : textP;
+      ctx.font = (chosen ? "500" : "400") + " 10.5px " + FONT_SANS;
+      ctx.fillText(ACT_NAMES[oi] + " " + shownProbs[oi].toFixed(2), bx + 6, oy + 4);
+    });
+
+    if (s.phase === "collect" && p >= 0.28 && p < 0.55) {
+      ctx.fillStyle = red;
+      ctx.font = "400 10px " + FONT_SANS;
+      ctx.fillText("按概率随机采样中…", nx + 142, 206);
+    } else if (s.phase === "backward") {
+      ctx.fillStyle = purple;
+      ctx.font = "400 10px " + FONT_SANS;
+      ctx.fillText("梯度反传更新参数 θ", nx + 140, 206);
+    } else {
+      drawRichParts([
+        { t: "输出 " }, { m: "P" }, { sub: "θ" }, { t: "(" }, { m: "a" }, { t: " | " }, { m: "s" }, { t: ")" }
+      ], nx + 154, 206, 10.5, 400, textS);
+    }
+
+    // ============ ZONE 3: Batch Collector ============
+    var rx = 472, ry = 6, rw = 164, rh = 212;
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = s.phase === "discard" ? amber : border;
+    ctx.lineWidth = s.phase === "discard" ? 1.6 : 1;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.fillText("Batch 经验池 (N = 3)", rx + 12, ry + 22);
+
+    drawRichParts([
+      { t: "存 " }, { m: "R" }, { t: "(" }, { m: "τ" }, { t: ") 与 log " }, { m: "P" }, { sub: "θ" }, { t: "(" }, { m: "a" }, { t: "|" }, { m: "s" }, { t: ")" }
+    ], rx + 12, ry + 38, 10.5, 400, textS);
+
+    var displayBatch = s.batch.slice();
+    if (s.phase === "collect" && p > 0.82 && s.currentSample) {
+      displayBatch.push(s.currentSample);
+    }
+
+    for (var slot = 0; slot < 3; slot++) {
+      var sy = ry + 50 + slot * 46;
+      var item = displayBatch[slot];
+      var isDiscardFade = s.phase === "discard" ? Math.max(0.15, 1 - p * 1.2) : 1;
+      ctx.save();
+      ctx.globalAlpha = isDiscardFade;
+
+      ctx.fillStyle = item ? surf2 : surf0;
+      ctx.strokeStyle = item ? (item.ret > 0 ? green : red) : border;
+      ctx.setLineDash(item ? [] : [3, 3]);
+      ctx.fillRect(rx + 12, sy, rw - 24, 38);
+      ctx.strokeRect(rx + 12, sy, rw - 24, 38);
+      ctx.setLineDash([]);
+
+      if (item) {
+        ctx.fillStyle = textP;
+        ctx.font = "500 11px " + FONT_SANS;
+        ctx.fillText("场 " + item.id + " · " + ACT_NAMES[item.act], rx + 18, sy + 15);
+
+        ctx.fillStyle = blue;
+        ctx.font = "500 11px " + FONT_SANS;
+        ctx.fillText("R=" + (item.ret > 0 ? "+" : "") + item.ret, rx + 18, sy + 30);
+
+        ctx.fillStyle = red;
+        ctx.fillText("P=" + item.prob.toFixed(2), rx + 82, sy + 30);
+      } else {
+        ctx.fillStyle = textS;
+        ctx.font = "400 10.5px " + FONT_SANS;
+        ctx.fillText("第 " + (slot + 1) + " 场待采样…", rx + 20, sy + 23);
+      }
+      ctx.restore();
+
+      if (s.phase === "discard" && item && p > 0.25) {
+        ctx.strokeStyle = amber;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(rx + 18, sy + 6);
+        ctx.lineTo(rx + rw - 18, sy + 32);
+        ctx.stroke();
+      }
+    }
+
+    if (s.phase === "backward") {
+      ctx.fillStyle = purple;
+      ctx.font = "500 11px " + FONT_SANS;
+      ctx.fillText("最小化 Loss 更新 θ !", rx + 16, ry + 202);
+    } else if (s.phase === "discard") {
+      ctx.fillStyle = amber;
+      ctx.font = "500 11px " + FONT_SANS;
+      ctx.fillText("清空旧数据 → 重新采样", rx + 14, ry + 202);
+    } else {
+      ctx.fillStyle = textS;
+      ctx.font = "400 10.5px " + FONT_SANS;
+      ctx.fillText("集齐 3 场即更新一次", rx + 22, ry + 202);
+    }
+
+    if (s.phase === "backward") {
+      ctx.strokeStyle = purple;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rx, 110);
+      ctx.lineTo(nx + nw + 4, 110);
+      ctx.stroke();
+      ctx.fillStyle = purple;
+      ctx.beginPath();
+      ctx.moveTo(nx + nw, 110);
+      ctx.lineTo(nx + nw + 7, 106);
+      ctx.lineTo(nx + nw + 7, 114);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = textS;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(nx + nw, 110);
+      ctx.lineTo(rx - 4, 110);
+      ctx.stroke();
+      ctx.fillStyle = textS;
+      ctx.beginPath();
+      ctx.moveTo(rx, 110);
+      ctx.lineTo(rx - 6, 106.5);
+      ctx.lineTo(rx - 6, 113.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // ============ BOTTOM STRIP: On-policy Cycle ============
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(4, 228, 632, 70, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.fillText("On-policy 往复循环机制：采集数据用的策略 = 正在训练更新的策略", 16, 248);
+
+    var nodes = [
+      { x: 18, w: 128, subPi: true, active: s.phase === "collect" },
+      { x: 174, w: 136, t: "2. 采样玩 N 场游戏", active: s.phase === "collect" && p > 0.55 },
+      { x: 338, w: 132, t: "3. 最小化 Loss 改 θ", active: s.phase === "backward" },
+      { x: 498, w: 124, t: "4. 丢弃旧 Batch 重来", active: s.phase === "discard" }
+    ];
+
+    nodes.forEach(function (nd, idx) {
+      ctx.fillStyle = nd.active ? tealF : surf2;
+      ctx.strokeStyle = nd.active ? teal : border;
+      ctx.lineWidth = nd.active ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(nd.x, 258, nd.w, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      var col = nd.active ? textP : textS;
+      var wt = nd.active ? 500 : 400;
+      if (nd.subPi) {
+        drawRichParts([{ t: "1. 当前策略 " }, { m: "π" }, { sub: "θ" }], nd.x + 12, 276, 11, wt, col);
+      } else {
+        ctx.fillStyle = col;
+        ctx.font = wt + " 11px " + FONT_SANS;
+        ctx.fillText(nd.t, nd.x + 10, 276);
+      }
+
+      if (idx < 3) {
+        var ax1 = nd.x + nd.w + 2, ax2 = nodes[idx + 1].x - 3;
+        ctx.strokeStyle = textS;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(ax1, 272);
+        ctx.lineTo(ax2, 272);
+        ctx.stroke();
+        ctx.fillStyle = textS;
+        ctx.beginPath();
+        ctx.moveTo(ax2 + 2, 272);
+        ctx.lineTo(ax2 - 4, 269);
+        ctx.lineTo(ax2 - 4, 275);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    if (s.phase === "discard") {
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(560, 258);
+      ctx.lineTo(560, 240);
+      ctx.lineTo(82, 240);
+      ctx.lineTo(82, 254);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.moveTo(82, 258);
+      ctx.lineTo(78.5, 251);
+      ctx.lineTo(85.5, 251);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    if (!phaseStart) phaseStart = now;
+    var s = currentSnap();
+    if (s) {
+      var dur = stepDuration(s);
+      var elapsed = now - phaseStart;
+      if (autoPlay && elapsed >= dur) {
+        goToNext(false);
+      } else if (singleStepAnim && elapsed >= dur) {
+        singleStepAnim = false;
+      }
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("op-prev").onclick = function () {
+    goToPrev();
+  };
+  document.getElementById("op-next").onclick = function () {
+    goToNext(true);
+  };
+  document.getElementById("op-play").onclick = function () {
+    autoPlay = !autoPlay;
+    if (autoPlay) {
+      singleStepAnim = false;
+      phaseStart = performance.now();
+    }
+    updateUI();
+  };
+  document.getElementById("op-slow").onclick = function () {
+    slowMode = !slowMode;
+    this.textContent = "慢速: " + (slowMode ? "开" : "关");
+    phaseStart = performance.now();
+  };
+  document.getElementById("op-reset").onclick = function () {
+    resetAll();
+  };
+
+  window.addEventListener("resize", function () {
+    drawScene(performance.now());
+  });
+  window.addEventListener("themechange", function () {
+    drawScene(performance.now());
+  });
+
+  resetAll();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

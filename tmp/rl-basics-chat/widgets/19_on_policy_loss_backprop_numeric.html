@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>on_policy_loss_backprop_numeric</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">带完整 Loss 计算与反向传播数值示例的 On-policy 策略网络训练动图</h2>
+<style>
+  .onp-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .onp-top { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .onp-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; line-height: 1.65; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.34em; line-height: 0; }
+  .tex sup { font-size: 10px; vertical-align: baseline; position: relative; top: -0.42em; line-height: 0; }
+  .tex-op { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 2px; }
+  .tex-op .lim { font-size: 9px; line-height: 1.15; }
+  .tex-op .sym { font-size: 16px; line-height: 1; }
+  .tex-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 11px; line-height: 1.12; margin: 0 2px; }
+  .tex-frac .num { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+  .tex-frac .den { padding: 1px 3px 0; }
+  .c-r { color: var(--c-blue-text); }
+  .c-p { color: var(--c-red-text); }
+  .c-g { color: var(--c-purple-text); }
+  .calc-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; display: flex; flex-direction: column; gap: 7px; }
+  .calc-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .calc-row { font-size: 12.5px; line-height: 1.65; color: var(--text-primary); }
+  .calc-mono { font-family: var(--font-mono); font-size: 12px; }
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+  .calc-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+</style>
+
+<div class="onp-wrap">
+  <div class="onp-top">
+    <div class="tex">
+      Loss = −<span class="tex-frac"><span class="num">1</span><span class="den"><i>N</i></span></span>
+      <span class="tex-op"><span class="lim"><i>N</i></span><span class="sym">∑</span><span class="lim"><i>n</i>=1</span></span>
+      <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∑</span><span class="lim"><i>t</i>=1</span></span>
+      <span class="c-r"><i>R</i>(<i>τ</i><sup><i>n</i></sup>)</span>
+      ln <span class="c-p"><i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup> | <i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+    </div>
+    <div class="onp-ctrls">
+      <button id="op-prev">上一步</button>
+      <button id="op-play" class="primary">自动播放</button>
+      <button id="op-next">下一步</button>
+      <button id="op-slow">慢速: 关</button>
+      <button id="op-reset">重置</button>
+    </div>
+  </div>
+
+  <canvas id="op-cv" width="640" height="314" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="calc-card">
+    <div class="calc-hd">
+      <span id="calc-title" style="font-weight:500;font-size:13px;">具体数值计算与反向传播过程</span>
+      <span id="op-epoch-pill" class="chip c-teal">第 1 轮 · 步骤 1</span>
+    </div>
+    <div id="calc-body" class="calc-row">正在初始化算例……</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("op-cv");
+  var ctx = cv.getContext("2d");
+  var LOGICAL_W = 640, LOGICAL_H = 314;
+  var currentDpr = 0;
+
+  function syncCanvasResolution() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var targetW = Math.round(LOGICAL_W * dpr);
+    var targetH = Math.round(LOGICAL_H * dpr);
+    if (cv.width !== targetW || cv.height !== targetH || currentDpr !== dpr) {
+      cv.width = targetW;
+      cv.height = targetH;
+      currentDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = 'Georgia, "Times New Roman", serif';
+  var FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var autoPlay = false; // start on step-by-step or user can click autoPlay; actually let's start playing smoothly unless reduced!
+  autoPlay = !reduced;
+  var singleStepAnim = false;
+  var slowMode = false;
+
+  var timeline = [];
+  var cursor = -1;
+  var phaseStart = 0;
+
+  var ACT_NAMES = ["left", "up", "right"];
+  var ACT_CN = ["向左", "跳跃", "向右"];
+  var LR = 0.006;
+
+  function softmax(z) {
+    var mx = Math.max(z[0], z[1], z[2]);
+    var e = [Math.exp(z[0] - mx), Math.exp(z[1] - mx), Math.exp(z[2] - mx)];
+    var s = e[0] + e[1] + e[2];
+    return [e[0] / s, e[1] / s, e[2] / s];
+  }
+
+  function sampleAct(p) {
+    var r = Math.random();
+    if (r < p[0]) return { act: 0, roll: r };
+    if (r < p[0] + p[1]) return { act: 1, roll: r };
+    return { act: 2, roll: r };
+  }
+
+  function cloneBatch(arr) {
+    return arr.map(function (it) {
+      return { id: it.id, act: it.act, ret: it.ret, prob: it.prob, loss: it.loss, roll: it.roll };
+    });
+  }
+
+  function createNextSnapshot(prev) {
+    if (!prev) {
+      var z0 = [-0.10, -0.65, 0.75];
+      var p0 = softmax(z0);
+      var pick0 = { act: 2, roll: p0[0] + p0[1] + 0.30 }; // 1st step deterministic example so numbers are super clear
+      var ret0 = -100;
+      var l0 = -ret0 * Math.log(p0[pick0.act]);
+      return {
+        z: z0,
+        prevZ: z0.slice(),
+        probs: p0,
+        prevProbs: p0.slice(),
+        gradZ: [0, 0, 0],
+        epoch: 1,
+        phase: "collect",
+        gameIdx: 0,
+        batch: [],
+        currentSample: { id: 1, act: pick0.act, ret: ret0, prob: p0[pick0.act], loss: l0, roll: pick0.roll },
+        lossVal: 0
+      };
+    }
+
+    if (prev.phase === "collect") {
+      var nextBatch = cloneBatch(prev.batch);
+      if (prev.currentSample) nextBatch.push(prev.currentSample);
+
+      if (prev.gameIdx < 2) {
+        var nextIdx = prev.gameIdx + 1;
+        var pick = sampleAct(prev.probs);
+        if (prev.epoch === 1 && nextIdx === 2 && !nextBatch.some(function (b) { return b.act === 1; })) {
+          pick = { act: 1, roll: prev.probs[0] + prev.probs[1] * 0.5 };
+        }
+        var ret = pick.act === 1 ? 110 : (pick.act === 0 ? -10 : -100);
+        var lItem = -ret * Math.log(Math.max(0.001, prev.probs[pick.act]));
+        return {
+          z: prev.z.slice(),
+          prevZ: prev.z.slice(),
+          probs: prev.probs.slice(),
+          prevProbs: prev.probs.slice(),
+          gradZ: [0, 0, 0],
+          epoch: prev.epoch,
+          phase: "collect",
+          gameIdx: nextIdx,
+          batch: nextBatch,
+          currentSample: { id: nextIdx + 1, act: pick.act, ret: ret, prob: prev.probs[pick.act], loss: lItem, roll: pick.roll },
+          lossVal: 0
+        };
+      } else {
+        // Compute exact Loss and exact gradient ∂Loss/∂z_k = (1/N) * Σ [-R * (I_{k=a} - P_k)]
+        var oldZ = prev.z.slice();
+        var oldP = prev.probs.slice();
+        var gZ = [0, 0, 0];
+        var lossSum = 0;
+        nextBatch.forEach(function (item) {
+          lossSum += item.loss;
+          for (var k = 0; k < 3; k++) {
+            gZ[k] += -item.ret * ((k === item.act ? 1 : 0) - oldP[k]);
+          }
+        });
+        for (var k = 0; k < 3; k++) gZ[k] /= nextBatch.length;
+        var avgLoss = lossSum / nextBatch.length;
+
+        var newZ = [0, 0, 0];
+        for (var k = 0; k < 3; k++) {
+          newZ[k] = Math.max(-3.2, Math.min(3.2, oldZ[k] - LR * gZ[k]));
+        }
+        var newP = softmax(newZ);
+
+        return {
+          z: newZ,
+          prevZ: oldZ,
+          probs: newP,
+          prevProbs: oldP,
+          gradZ: gZ,
+          epoch: prev.epoch,
+          phase: "backward",
+          gameIdx: 2,
+          batch: nextBatch,
+          currentSample: null,
+          lossVal: avgLoss
+        };
+      }
+    }
+
+    if (prev.phase === "backward") {
+      return {
+        z: prev.z.slice(),
+        prevZ: prev.z.slice(),
+        probs: prev.probs.slice(),
+        prevProbs: prev.probs.slice(),
+        gradZ: prev.gradZ.slice(),
+        epoch: prev.epoch,
+        phase: "discard",
+        gameIdx: 2,
+        batch: cloneBatch(prev.batch),
+        currentSample: null,
+        lossVal: prev.lossVal
+      };
+    }
+
+    var pickNext = sampleAct(prev.probs);
+    var retNext = pickNext.act === 1 ? 110 : (pickNext.act === 0 ? -10 : -100);
+    var lNext = -retNext * Math.log(Math.max(0.001, prev.probs[pickNext.act]));
+    return {
+      z: prev.z.slice(),
+      prevZ: prev.z.slice(),
+      probs: prev.probs.slice(),
+      prevProbs: prev.probs.slice(),
+      gradZ: [0, 0, 0],
+      epoch: prev.epoch + 1,
+      phase: "collect",
+      gameIdx: 0,
+      batch: [],
+      currentSample: { id: 1, act: pickNext.act, ret: retNext, prob: prev.probs[pickNext.act], loss: lNext, roll: pickNext.roll },
+      lossVal: 0
+    };
+  }
+
+  function currentSnap() { return timeline[cursor]; }
+  function speedScale() { return slowMode ? 1.85 : 1.0; }
+  function stepDuration(snap) {
+    if (snap.phase === "collect") return 2300 * speedScale();
+    if (snap.phase === "backward") return 2600 * speedScale();
+    return 1550 * speedScale();
+  }
+
+  function fmtSigned(v, dec) {
+    return (v >= 0 ? "+" : "") + v.toFixed(dec === undefined ? 2 : dec);
+  }
+
+  function updateUI() {
+    var s = currentSnap();
+    document.getElementById("op-prev").disabled = cursor <= 0;
+    document.getElementById("op-play").textContent = autoPlay ? "暂停" : "自动播放";
+    document.getElementById("op-epoch-pill").textContent = "第 " + s.epoch + " 轮 · 步骤 " + (cursor + 1);
+
+    var titleEl = document.getElementById("calc-title");
+    var bodyEl = document.getElementById("calc-body");
+
+    if (s.phase === "collect" && s.currentSample) {
+      var cur = s.currentSample;
+      titleEl.textContent = "①~② 采样第 " + cur.id + "/3 场并计算单场 Loss 项";
+      var lnP = Math.log(cur.prob);
+      bodyEl.innerHTML =
+        '<div>CNN 输出原始分数 <i>z</i> = [<span class="calc-mono">' +
+        s.z.map(function (v) { return fmtSigned(v, 2); }).join(", ") +
+        '</span>] → Softmax 概率 <i>P</i> = [<span class="calc-mono">' +
+        s.probs.map(function (v) { return v.toFixed(2); }).join(", ") +
+        '</span>]</div>' +
+        '<div>随机数 <span class="calc-mono">u = ' + cur.roll.toFixed(2) + '</span> 落入「<b>' +
+        ACT_NAMES[cur.act] + '</b>」区间（按概率采样，非取最大）→ 得分 <span class="c-r"><b><i>R</i> = ' +
+        fmtSigned(cur.ret, 0) + '</b></span>，概率 <span class="c-p"><b><i>P</i> = ' + cur.prob.toFixed(2) + '</b></span></div>' +
+        '<div>代入单场损失项：<span class="tex"><i>L</i><sub>' + cur.id + '</sub> = −<i>R</i>·ln <i>P</i> = −(' +
+        fmtSigned(cur.ret, 0) + ') × (' + lnP.toFixed(2) + ') = <b>' + fmtSigned(cur.loss, 1) + '</b></span></div>';
+    } else if (s.phase === "backward") {
+      titleEl.textContent = "③ 汇总 Batch Loss 并反向传播（具体数值示例）";
+      var lTerms = s.batch.map(function (b) { return fmtSigned(b.loss, 1); }).join(" + ");
+      var pillsHtml = ACT_NAMES.map(function (name, k) {
+        var g = s.gradZ[k];
+        var dirTxt = g < -0.5 ? "g&lt;0 → 推高 z ↑" : (g > 0.5 ? "g&gt;0 → 压低 z ↓" : "几乎不变");
+        var colCls = g < -0.5 ? "color:var(--c-green-text);" : (g > 0.5 ? "color:var(--c-red-text);" : "color:var(--text-secondary);");
+        return '<div class="calc-pill">' +
+          '<div><b>' + name + '</b>：<span class="calc-mono">∂Loss/∂z = ' + fmtSigned(g, 1) + '</span></div>' +
+          '<div style="' + colCls + '"><i>z</i>: ' + fmtSigned(s.prevZ[k], 2) + ' − 0.006×(' + fmtSigned(g, 1) + ') = <b>' + fmtSigned(s.z[k], 2) + '</b>（' + dirTxt + '）</div>' +
+          '<div class="muted">Softmax 概率：' + s.prevProbs[k].toFixed(2) + ' → <b>' + s.probs[k].toFixed(2) + '</b></div>' +
+          '</div>';
+      }).join("");
+
+      bodyEl.innerHTML =
+        '<div><b>1) 算平均 Loss：</b><span class="tex">Loss = (' + lTerms + ') / 3 = <b style="color:var(--c-purple-text);">' + fmtSigned(s.lossVal, 1) + '</b></span></div>' +
+        '<div><b>2) 求对输出层 <i>z</i> 的梯度，执行梯度下降 <i>z</i> ← <i>z</i> − <i>η</i>·(∂Loss/∂<i>z</i>)</b>（学习率 <i>η</i>=0.006，之后继续反传更新卷积/全连接权重 <i>θ</i>）：</div>' +
+        '<div class="calc-grid">' + pillsHtml + '</div>';
+    } else {
+      titleEl.textContent = "④ On-policy 关键：丢弃旧 Batch，用新策略重采";
+      bodyEl.innerHTML =
+        '<div>参数 <i>θ</i> 已更新，新概率变为 [<span class="calc-mono">' +
+        s.probs.map(function (v) { return v.toFixed(2); }).join(", ") +
+        '</span>]。由于旧 Batch 的 3 场游戏是由<b>旧策略</b>跑出来的，不再满足 <i>τ</i> ~ <i>P</i><sub><i>θ</i></sub>，必须清空旧数据，用新策略重新玩 <i>N</i>=3 场！</div>';
+    }
+  }
+
+  function goToNext(fromUserClick) {
+    if (cursor + 1 >= timeline.length) {
+      timeline.push(createNextSnapshot(currentSnap()));
+      if (timeline.length > 80) {
+        timeline.shift();
+        cursor -= 1;
+      }
+    }
+    cursor += 1;
+    phaseStart = performance.now();
+    if (fromUserClick) {
+      autoPlay = false;
+      singleStepAnim = true;
+    }
+    updateUI();
+  }
+
+  function goToPrev() {
+    if (cursor <= 0) return;
+    cursor -= 1;
+    autoPlay = false;
+    singleStepAnim = true;
+    phaseStart = performance.now();
+    updateUI();
+  }
+
+  function resetAll() {
+    timeline = [createNextSnapshot(null)];
+    cursor = 0;
+    phaseStart = performance.now();
+    singleStepAnim = !autoPlay;
+    updateUI();
+  }
+
+  function drawRichParts(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = "italic " + weight + " " + Math.round(size * 0.76) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.22);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function drawScene(now) {
+    syncCanvasResolution();
+    var s = currentSnap();
+    if (!s) return;
+
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var blue = cssVar("--c-blue");
+    var blueF = cssVar("--c-blue-fill");
+    var red = cssVar("--c-red");
+    var redF = cssVar("--c-red-fill");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var green = cssVar("--c-green");
+    var amber = cssVar("--c-amber");
+    var purple = cssVar("--c-purple");
+    var purpleF = cssVar("--c-purple-fill");
+    var coral = cssVar("--c-coral");
+    var coralF = cssVar("--c-coral-fill");
+
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    var dur = stepDuration(s);
+    var elapsed = now - phaseStart;
+    var p = (autoPlay || singleStepAnim) ? Math.min(1, elapsed / dur) : 1;
+
+    // ============ ZONE 1: Mario Environment (x: 4..164, y: 6..224) ============
+    var gx = 4, gy = 6, gw = 160, gh = 218;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, gw, gh, 8);
+    ctx.clip();
+
+    var groundY = 184;
+    ctx.fillStyle = blueF;
+    ctx.fillRect(gx, gy, gw, groundY - gy);
+    ctx.fillStyle = coralF;
+    ctx.fillRect(gx, groundY, gw, gy + gh - groundY);
+    ctx.strokeStyle = coral;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, groundY);
+    ctx.lineTo(gx + gw, groundY);
+    ctx.stroke();
+
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(gx + 7, gy + 8, 146, 22);
+    ctx.strokeRect(gx + 7, gy + 8, 146, 22);
+    ctx.fillStyle = textP;
+    ctx.font = "500 10.5px " + FONT_SANS;
+    var gLabel = s.phase === "collect" ? ("第 " + (s.gameIdx + 1) + "/3 场游戏 (状态 s)") : "环境等待新策略采样";
+    ctx.fillText(gLabel, gx + 13, gy + 23);
+
+    var coinX = gx + 88, coinY = 118;
+    var gotCoin = s.phase === "collect" && s.currentSample.act === 1 && p > 0.68;
+    if (!gotCoin) {
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.arc(coinX, coinY + Math.sin(now * 0.006) * 2, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = textS;
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.fillText("+10", coinX - 10, coinY - 11);
+    }
+
+    var mxMonster = gx + 92;
+    ctx.fillStyle = purple;
+    ctx.beginPath();
+    ctx.arc(mxMonster, groundY - 10, 10, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(mxMonster - 8, groundY - 10, 16, 10);
+    ctx.fillStyle = surf1;
+    ctx.fillRect(mxMonster - 4, groundY - 9, 2.5, 2.5);
+    ctx.fillRect(mxMonster + 1.5, groundY - 9, 2.5, 2.5);
+    ctx.fillStyle = red;
+    ctx.font = "500 10px " + FONT_SANS;
+    ctx.fillText("-100", mxMonster - 12, groundY - 24);
+
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx + 138, groundY);
+    ctx.lineTo(gx + 138, 96);
+    ctx.stroke();
+    ctx.fillStyle = green;
+    ctx.beginPath();
+    ctx.moveTo(gx + 138, 97);
+    ctx.lineTo(gx + 155, 105);
+    ctx.lineTo(gx + 138, 113);
+    ctx.closePath();
+    ctx.fill();
+
+    var marioX = gx + 34, marioY = groundY;
+    var actProgress = 0;
+    if (s.phase === "collect" && p > 0.55 && s.currentSample) {
+      actProgress = Math.min(1, (p - 0.55) / 0.40);
+      if (s.currentSample.act === 0) {
+        marioX = gx + 34 - 20 * actProgress;
+        marioY = groundY - Math.abs(Math.sin(actProgress * Math.PI * 2)) * 5;
+      } else if (s.currentSample.act === 2) {
+        marioX = gx + 34 + 46 * actProgress;
+      } else {
+        marioX = gx + 34 + 98 * actProgress;
+        if (actProgress < 0.7) {
+          marioY = groundY - Math.sin((actProgress / 0.7) * Math.PI) * 60;
+        }
+      }
+    }
+
+    ctx.fillStyle = red;
+    ctx.fillRect(marioX - 8, marioY - 22, 16, 6);
+    ctx.fillStyle = coral;
+    ctx.fillRect(marioX - 6, marioY - 16, 12, 8);
+    ctx.fillStyle = teal;
+    ctx.fillRect(marioX - 7, marioY - 8, 14, 8);
+
+    if (s.phase === "collect" && p > 0.78 && s.currentSample) {
+      var rCol = s.currentSample.ret > 0 ? green : (s.currentSample.ret === -100 ? red : amber);
+      var popX = Math.min(gx + gw - 48, Math.max(gx + 8, marioX - 18));
+      var popY = Math.max(gy + 46, marioY - 30);
+      ctx.fillStyle = rCol;
+      ctx.font = "500 12px " + FONT_SANS;
+      ctx.fillText("R=" + fmtSigned(s.currentSample.ret, 0), popX, popY);
+    }
+
+    ctx.restore();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(gx + 0.5, gy + 0.5, gw - 1, gh - 1);
+
+    // ============ ZONE 2: CNN Policy Network + Logits z + Softmax (x: 178..424) ============
+    var nx = 178, ny = 6, nw = 246, nh = 218;
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = s.phase === "backward" ? purple : border;
+    ctx.lineWidth = s.phase === "backward" ? 1.8 : 1;
+    ctx.beginPath();
+    ctx.roundRect(nx, ny, nw, nh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    drawRichParts([
+      { t: "CNN 策略网络 " }, { m: "π" }, { sub: "θ" }, { t: "（分数 " }, { m: "z" }, { t: " → Softmax）" }
+    ], nx + 10, ny + 22, 11, 500, textP);
+
+    // Arrow Mario -> CNN
+    if (s.phase === "collect" && p < 0.35) {
+      var fp = p / 0.35;
+      var fx = 164 + fp * 22;
+      ctx.fillStyle = blueF;
+      ctx.strokeStyle = blue;
+      ctx.fillRect(fx - 8, 105, 16, 12);
+      ctx.strokeRect(fx - 8, 105, 16, 12);
+    }
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(164, 111);
+    ctx.lineTo(176, 111);
+    ctx.stroke();
+    ctx.fillStyle = textS;
+    ctx.beginPath();
+    ctx.moveTo(178, 111);
+    ctx.lineTo(173, 107.5);
+    ctx.lineTo(173, 114.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Conv blocks
+    var convX = nx + 10;
+    for (var c = 0; c < 3; c++) {
+      ctx.fillStyle = (s.phase === "collect" && p < 0.35) ? blueF : surf2;
+      ctx.strokeStyle = (s.phase === "backward") ? purple : borderS;
+      ctx.lineWidth = 1;
+      ctx.fillRect(convX + c * 4, 78 + c * 6, 22, 26);
+      ctx.strokeRect(convX + c * 4, 78 + c * 6, 22, 26);
+    }
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("卷积", convX + 2, 130);
+
+    var hNodes = [64, 96, 128, 160];
+    var oNodes = [68, 114, 160];
+    var hx = nx + 62;
+    var zx = nx + 90, zw = 46; // Logit boxes: 268..314
+    var px = nx + 150, pw = 86; // Prob bars: 328..414
+
+    hNodes.forEach(function (hy) {
+      ctx.strokeStyle = (s.phase === "backward") ? purple : border;
+      ctx.lineWidth = (s.phase === "backward") ? 1.3 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(convX + 30, 98);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+    });
+
+    hNodes.forEach(function (hy) {
+      oNodes.forEach(function (oy, oi) {
+        var isTarget = (s.phase === "collect" && p > 0.35) && s.currentSample && oi === s.currentSample.act;
+        ctx.strokeStyle = s.phase === "backward" ? purple : (isTarget ? red : border);
+        ctx.lineWidth = s.phase === "backward" ? 1.2 : (isTarget ? 1.4 : 0.9);
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(zx, oy);
+        ctx.stroke();
+      });
+    });
+
+    // Traveling signal dots inside CNN
+    if (s.phase === "collect" && p < 0.35) {
+      var tp = p / 0.35;
+      ctx.fillStyle = blue;
+      ctx.beginPath();
+      ctx.arc(convX + 30 + (zx - convX - 30) * tp, 114, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (s.phase === "backward" && p < 0.99) {
+      var bp = (p * 1.5) % 1;
+      oNodes.forEach(function (oy) {
+        var bx = zx - (zx - convX - 24) * bp;
+        var by = oy + (108 - oy) * Math.min(1, bp * 0.6);
+        ctx.fillStyle = purple;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    hNodes.forEach(function (hy) {
+      ctx.fillStyle = surf2;
+      ctx.strokeStyle = s.phase === "backward" ? purple : blue;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    var shownZ = s.phase === "backward"
+      ? [
+          s.prevZ[0] + (s.z[0] - s.prevZ[0]) * p,
+          s.prevZ[1] + (s.z[1] - s.prevZ[1]) * p,
+          s.prevZ[2] + (s.z[2] - s.prevZ[2]) * p
+        ]
+      : s.z;
+
+    var shownProbs = s.phase === "backward"
+      ? [
+          s.prevProbs[0] + (s.probs[0] - s.prevProbs[0]) * p,
+          s.prevProbs[1] + (s.probs[1] - s.prevProbs[1]) * p,
+          s.prevProbs[2] + (s.probs[2] - s.prevProbs[2]) * p
+        ]
+      : s.probs;
+
+    var rouletteIdx = -1;
+    if (s.phase === "collect" && p >= 0.28 && p <= 0.55 && s.currentSample) {
+      rouletteIdx = p < 0.46 ? (Math.floor(((p - 0.28) / 0.045)) % 3) : s.currentSample.act;
+    } else if (s.phase === "collect" && p > 0.55 && s.currentSample) {
+      rouletteIdx = s.currentSample.act;
+    }
+
+    // Labels for z and softmax
+    ctx.fillStyle = textS;
+    ctx.font = "400 9.5px " + FONT_SANS;
+    ctx.fillText("logits z", zx + 6, 46);
+    ctx.fillText("softmax", zx + 45, 46);
+
+    oNodes.forEach(function (oy, oi) {
+      var chosen = oi === rouletteIdx;
+      var gVal = s.gradZ[oi];
+
+      // Logit z box
+      ctx.fillStyle = s.phase === "backward" ? purpleF : surf2;
+      ctx.strokeStyle = s.phase === "backward" ? purple : borderS;
+      ctx.lineWidth = 1;
+      ctx.fillRect(zx, oy - 11, zw, 22);
+      ctx.strokeRect(zx, oy - 11, zw, 22);
+      ctx.fillStyle = textP;
+      ctx.font = "500 10px " + FONT_MONO;
+      ctx.fillText(fmtSigned(shownZ[oi], 2), zx + 5, oy + 3.5);
+
+      // Arrow z <-> P
+      ctx.strokeStyle = s.phase === "backward" ? purple : textS;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(zx + zw + 2, oy);
+      ctx.lineTo(px - 3, oy);
+      ctx.stroke();
+
+      // During backward: show explicit gradient ∂L/∂z pill above each logit box!
+      if (s.phase === "backward") {
+        var gCol = gVal < -0.5 ? green : (gVal > 0.5 ? red : textS);
+        ctx.fillStyle = gCol;
+        ctx.font = "500 9.5px " + FONT_MONO;
+        ctx.fillText("g=" + fmtSigned(gVal, 1), zx + 1, oy - 15);
+      }
+
+      // Output P bar
+      ctx.fillStyle = chosen ? redF : surf2;
+      ctx.strokeStyle = chosen ? red : (s.phase === "backward" ? purple : border);
+      ctx.lineWidth = chosen ? 1.5 : 1;
+      ctx.fillRect(px, oy - 11, pw, 22);
+      ctx.strokeRect(px, oy - 11, pw, 22);
+
+      ctx.fillStyle = chosen ? red : blue;
+      ctx.globalAlpha = 0.24;
+      ctx.fillRect(px + 1, oy - 10, (pw - 2) * shownProbs[oi], 20);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = chosen ? red : textP;
+      ctx.font = (chosen ? "500" : "400") + " 10.5px " + FONT_SANS;
+      ctx.fillText(ACT_NAMES[oi] + " " + shownProbs[oi].toFixed(2), px + 6, oy + 3.5);
+    });
+
+    if (s.phase === "collect" && p >= 0.28 && p < 0.55) {
+      ctx.fillStyle = red;
+      ctx.font = "400 10px " + FONT_SANS;
+      ctx.fillText("按概率随机采样…", nx + 148, 208);
+    } else if (s.phase === "backward") {
+      ctx.fillStyle = purple;
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.fillText("z ← z − η·g (反传改权重 θ)", nx + 102, 208);
+    } else {
+      drawRichParts([
+        { t: "输出 " }, { m: "P" }, { sub: "θ" }, { t: "(" }, { m: "a" }, { t: " | " }, { m: "s" }, { t: ")" }
+      ], nx + 154, 208, 10.5, 400, textS);
+    }
+
+    // ============ ZONE 3: Batch Collector + Loss Calculation Box (x: 438..636) ============
+    var rx = 438, ry = 6, rw = 198, rh = 218;
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = s.phase === "discard" ? amber : (s.phase === "backward" ? purple : border);
+    ctx.lineWidth = (s.phase === "discard" || s.phase === "backward") ? 1.6 : 1;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px " + FONT_SANS;
+    ctx.fillText("Batch 经验池 & Loss 计算", rx + 10, ry + 20);
+
+    var displayBatch = s.batch.slice();
+    if (s.phase === "collect" && p > 0.80 && s.currentSample) {
+      displayBatch.push(s.currentSample);
+    }
+
+    for (var slot = 0; slot < 3; slot++) {
+      var sy = ry + 30 + slot * 43;
+      var item = displayBatch[slot];
+      var isDiscardFade = s.phase === "discard" ? Math.max(0.15, 1 - p * 1.2) : 1;
+      ctx.save();
+      ctx.globalAlpha = isDiscardFade;
+
+      ctx.fillStyle = item ? surf2 : surf0;
+      ctx.strokeStyle = item ? (item.ret > 0 ? green : red) : border;
+      ctx.setLineDash(item ? [] : [3, 3]);
+      ctx.fillRect(rx + 9, sy, rw - 18, 37);
+      ctx.strokeRect(rx + 9, sy, rw - 18, 37);
+      ctx.setLineDash([]);
+
+      if (item) {
+        ctx.fillStyle = textP;
+        ctx.font = "500 10px " + FONT_SANS;
+        ctx.fillText("场" + item.id + "·" + ACT_NAMES[item.act], rx + 14, sy + 13);
+
+        ctx.fillStyle = blue;
+        ctx.font = "500 10px " + FONT_MONO;
+        ctx.fillText("R=" + fmtSigned(item.ret, 0), rx + 70, sy + 13);
+
+        ctx.fillStyle = red;
+        ctx.fillText("P=" + item.prob.toFixed(2), rx + 126, sy + 13);
+
+        ctx.fillStyle = textS;
+        ctx.font = "400 10px " + FONT_MONO;
+        ctx.fillText("L" + item.id + " = -R·ln P = " + fmtSigned(item.loss, 1), rx + 14, sy + 29);
+      } else {
+        ctx.fillStyle = textS;
+        ctx.font = "400 10.5px " + FONT_SANS;
+        ctx.fillText("第 " + (slot + 1) + " 场待采样…", rx + 16, sy + 22);
+      }
+      ctx.restore();
+
+      if (s.phase === "discard" && item && p > 0.25) {
+        ctx.strokeStyle = amber;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(rx + 14, sy + 5);
+        ctx.lineTo(rx + rw - 14, sy + 32);
+        ctx.stroke();
+      }
+    }
+
+    // Explicit Loss Summary Box inside Zone 3 (y: 164..214)
+    var lx = rx + 9, ly = ry + 162, lw = rw - 18, lh = 46;
+    var hasFullBatch = displayBatch.length === 3;
+    ctx.fillStyle = s.phase === "backward" ? purpleF : surf2;
+    ctx.strokeStyle = s.phase === "backward" ? purple : borderS;
+    ctx.lineWidth = s.phase === "backward" ? 1.6 : 1;
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    if (s.phase === "backward") {
+      ctx.fillStyle = purple;
+      ctx.font = "500 10.5px " + FONT_MONO;
+      ctx.fillText("Loss = (L1+L2+L3)/3 = " + fmtSigned(s.lossVal, 1), lx + 7, ly + 18);
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.fillText("← 反向求导 ∂Loss/∂θ 回传！", lx + 7, ly + 36);
+    } else if (s.phase === "discard") {
+      ctx.fillStyle = amber;
+      ctx.font = "500 10.5px " + FONT_SANS;
+      ctx.fillText("旧 Batch 已过时 → 清空重采", lx + 12, ly + 27);
+    } else {
+      ctx.fillStyle = textS;
+      ctx.font = "400 10px " + FONT_SANS;
+      ctx.fillText(hasFullBatch ? "Batch 已满，即将算 Loss！" : "Loss = -(1/3)∑ R·ln P", lx + 12, ly + 18);
+      ctx.fillText("（已收集 " + displayBatch.length + " / 3 场）", lx + 12, ly + 35);
+    }
+
+    // Arrow CNN <-> Batch / Loss
+    if (s.phase === "backward") {
+      ctx.strokeStyle = purple;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rx, 185);
+      ctx.lineTo(nx + nw + 4, 185);
+      ctx.stroke();
+      ctx.fillStyle = purple;
+      ctx.beginPath();
+      ctx.moveTo(nx + nw, 185);
+      ctx.lineTo(nx + nw + 7, 181);
+      ctx.lineTo(nx + nw + 7, 189);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = textS;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(nx + nw, 111);
+      ctx.lineTo(rx - 4, 111);
+      ctx.stroke();
+      ctx.fillStyle = textS;
+      ctx.beginPath();
+      ctx.moveTo(rx, 111);
+      ctx.lineTo(rx - 6, 107.5);
+      ctx.lineTo(rx - 6, 114.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // ============ BOTTOM STRIP: On-policy Cycle ============
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(4, 234, 632, 74, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.fillText("On-policy 往复循环机制：采集数据用的策略 = 正在训练更新的策略", 16, 254);
+
+    var nodes = [
+      { x: 18, w: 128, subPi: true, active: s.phase === "collect" },
+      { x: 174, w: 136, t: "2. 采样 N 场算 L_n", active: s.phase === "collect" && p > 0.55 },
+      { x: 338, w: 134, t: "3. 算 Loss 反传改 θ", active: s.phase === "backward" },
+      { x: 498, w: 124, t: "4. 丢弃旧 Batch 重来", active: s.phase === "discard" }
+    ];
+
+    nodes.forEach(function (nd, idx) {
+      ctx.fillStyle = nd.active ? tealF : surf2;
+      ctx.strokeStyle = nd.active ? teal : border;
+      ctx.lineWidth = nd.active ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(nd.x, 266, nd.w, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      var col = nd.active ? textP : textS;
+      var wt = nd.active ? 500 : 400;
+      if (nd.subPi) {
+        drawRichParts([{ t: "1. 当前策略 " }, { m: "π" }, { sub: "θ" }], nd.x + 12, 284, 11, wt, col);
+      } else {
+        ctx.fillStyle = col;
+        ctx.font = wt + " 11px " + FONT_SANS;
+        ctx.fillText(nd.t, nd.x + 10, 284);
+      }
+
+      if (idx < 3) {
+        var ax1 = nd.x + nd.w + 2, ax2 = nodes[idx + 1].x - 3;
+        ctx.strokeStyle = textS;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(ax1, 280);
+        ctx.lineTo(ax2, 280);
+        ctx.stroke();
+        ctx.fillStyle = textS;
+        ctx.beginPath();
+        ctx.moveTo(ax2 + 2, 280);
+        ctx.lineTo(ax2 - 4, 277);
+        ctx.lineTo(ax2 - 4, 283);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    if (s.phase === "discard") {
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(560, 266);
+      ctx.lineTo(560, 246);
+      ctx.lineTo(82, 246);
+      ctx.lineTo(82, 262);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.moveTo(82, 266);
+      ctx.lineTo(78.5, 259);
+      ctx.lineTo(85.5, 259);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    if (!phaseStart) phaseStart = now;
+    var s = currentSnap();
+    if (s) {
+      var dur = stepDuration(s);
+      var elapsed = now - phaseStart;
+      if (autoPlay && elapsed >= dur) {
+        goToNext(false);
+      } else if (singleStepAnim && elapsed >= dur) {
+        singleStepAnim = false;
+      }
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("op-prev").onclick = function () { goToPrev(); };
+  document.getElementById("op-next").onclick = function () { goToNext(true); };
+  document.getElementById("op-play").onclick = function () {
+    autoPlay = !autoPlay;
+    if (autoPlay) { singleStepAnim = false; phaseStart = performance.now(); }
+    updateUI();
+  };
+  document.getElementById("op-slow").onclick = function () {
+    slowMode = !slowMode;
+    this.textContent = "慢速: " + (slowMode ? "开" : "关");
+    phaseStart = performance.now();
+  };
+  document.getElementById("op-reset").onclick = function () { resetAll(); };
+
+  window.addEventListener("resize", function () { drawScene(performance.now()); });
+  window.addEventListener("themechange", function () { drawScene(performance.now()); });
+
+  resetAll();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

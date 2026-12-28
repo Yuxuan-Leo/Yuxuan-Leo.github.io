@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>policy_gradient_mario_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">超级玛丽策略梯度训练动画：展示多轨迹采样、期望回报计算与动作概率更新</h2>
+<style>
+  .pg-anim-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .pg-ctrl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .pg-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pg-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+  .pg-mcard { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; font-size: 12.5px; }
+  .pg-mval { font-family: var(--font-mono); font-size: 14px; font-weight: 500; margin-top: 2px; }
+  .tex-inline { font-family: Georgia, "Times New Roman", serif; }
+  .tex-inline i { font-style: italic; }
+  .tex-inline sub { font-size: 9.5px; vertical-align: baseline; position: relative; top: 0.3em; line-height: 0; }
+</style>
+
+<div class="pg-anim-wrap">
+  <div class="pg-ctrl">
+    <div class="pg-btns">
+      <button id="pg-toggle" class="primary">暂停训练</button>
+      <button id="pg-step">单轮采样并更新</button>
+      <button id="pg-reset">重置参数 <span class="tex-inline"><i>θ</i></span></button>
+    </div>
+    <span id="pg-phase-badge" class="chip c-teal">第 1 轮：采样 N=5 条轨迹</span>
+  </div>
+
+  <canvas id="pg-cv" width="640" height="292" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="pg-metrics">
+    <div class="pg-mcard">
+      <div class="muted">训练轮次 / 采样轨迹数</div>
+      <div class="pg-mval"><span id="m-epoch">Epoch 1</span> · <span class="tex-inline"><i>N</i> = 5</span></div>
+    </div>
+    <div class="pg-mcard">
+      <div class="muted">本轮平均回报 <span class="tex-inline"><i>J</i>(<i>θ</i>) ≈ (1/<i>N</i>)∑<i>R</i>(<i>τ</i>)</span></div>
+      <div class="pg-mval" id="m-j" style="color:var(--c-teal);">--</div>
+    </div>
+    <div class="pg-mcard">
+      <div class="muted">当前策略 <span class="tex-inline"><i>π</i><sub><i>θ</i></sub>(<i>a</i> | <i>s</i><sub><i>t</i></sub>)</span></div>
+      <div class="pg-mval" id="m-pi" style="font-size:12.5px;">左 25% · 跳 19% · 右 56%</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("pg-cv");
+  var ctx = cv.getContext("2d");
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduced;
+
+  var ACTIONS = ["left", "up", "right"];
+  var LABELS = ["left (躲)", "up (跳)", "right (撞)"];
+  var theta = [-0.2, -0.5, 0.7];
+  var epoch = 0;
+  var jHistory = [];
+  var batch = [];
+  var oldProbs = [0.25, 0.19, 0.56];
+  var newProbs = [0.25, 0.19, 0.56];
+  var deltaProbs = [0, 0, 0];
+
+  var phase = "rollout"; // "rollout" | "update"
+  var phaseStart = 0;
+  var ROLLOUT_MS = 1850;
+  var UPDATE_MS = 1650;
+  var lastAvgR = 0;
+
+  function softmax(t) {
+    var mx = Math.max(t[0], t[1], t[2]);
+    var ex = [Math.exp(t[0] - mx), Math.exp(t[1] - mx), Math.exp(t[2] - mx)];
+    var s = ex[0] + ex[1] + ex[2];
+    return [ex[0] / s, ex[1] / s, ex[2] / s];
+  }
+
+  function sampleAction(probs) {
+    var r = Math.random();
+    if (r < probs[0]) return 0;
+    if (r < probs[0] + probs[1]) return 1;
+    return 2;
+  }
+
+  function startNewEpoch(now) {
+    epoch += 1;
+    oldProbs = softmax(theta);
+    batch = [];
+    var grad = [0, 0, 0];
+    var sumR = 0;
+
+    for (var i = 0; i < 5; i++) {
+      var a = sampleAction(oldProbs);
+      var ret = a === 1 ? 110 : (a === 0 ? -10 : -100);
+      sumR += ret;
+      for (var k = 0; k < 3; k++) {
+        grad[k] += ret * ((k === a ? 1 : 0) - oldProbs[k]);
+      }
+      batch.push({
+        id: i,
+        act: a,
+        ret: ret,
+        laneOffset: (i - 2) * 5
+      });
+    }
+
+    lastAvgR = sumR / 5;
+    jHistory.push(lastAvgR);
+    if (jHistory.length > 16) jHistory.shift();
+
+    var lr = 0.0055;
+    for (var k = 0; k < 3; k++) {
+      theta[k] = Math.max(-3.6, Math.min(3.6, theta[k] + lr * (grad[k] / 5)));
+    }
+    newProbs = softmax(theta);
+    for (var k = 0; k < 3; k++) {
+      deltaProbs[k] = newProbs[k] - oldProbs[k];
+    }
+
+    phase = "rollout";
+    phaseStart = now;
+    syncDOM(oldProbs);
+  }
+
+  function resetAll() {
+    theta = [-0.2, -0.5, 0.7];
+    epoch = 0;
+    jHistory = [];
+    startNewEpoch(performance.now());
+  }
+
+  function syncDOM(probs) {
+    document.getElementById("m-epoch").textContent = "第 " + epoch + " 轮";
+    var jEl = document.getElementById("m-j");
+    jEl.textContent = (lastAvgR >= 0 ? "+" : "") + lastAvgR.toFixed(1);
+    jEl.style.color = lastAvgR >= 0 ? cssVar("--c-green") : cssVar("--c-red");
+    document.getElementById("m-pi").textContent =
+      "左 " + Math.round(probs[0] * 100) + "% · 跳 " + Math.round(probs[1] * 100) + "% · 右 " + Math.round(probs[2] * 100) + "%";
+
+    var badge = document.getElementById("pg-phase-badge");
+    if (phase === "rollout") {
+      badge.textContent = "第 " + epoch + " 轮 · 采样 N=5 条轨迹 τ";
+      badge.className = "chip c-blue";
+    } else {
+      badge.textContent = "第 " + epoch + " 轮 · 策略梯度更新 θ";
+      badge.className = "chip c-teal";
+    }
+  }
+
+  function marioPos(item, p) {
+    var sx = 104;
+    var sy = 166;
+    if (item.act === 0) {
+      var x = sx - 58 * Math.min(1, p * 1.15);
+      var hop = Math.abs(Math.sin(p * Math.PI * 2)) * 5;
+      return { x: x, y: sy - hop, hit: false, win: false };
+    }
+    if (item.act === 2) {
+      var t = Math.min(1, p * 1.35);
+      var x = sx + 96 * t;
+      var bump = t >= 0.98 ? Math.sin((p - 0.74) * 18) * 3 : 0;
+      return { x: x, y: sy + bump, hit: t >= 0.95, win: false };
+    }
+    // act === 1 (jump over monster, grab coin, reach flag)
+    var x = sx + 226 * p;
+    var y = sy;
+    if (p < 0.56) {
+      var jp = p / 0.56;
+      y = sy - Math.sin(jp * Math.PI) * 78;
+    }
+    return { x: x, y: y, hit: false, win: p >= 0.92 };
+  }
+
+  function drawScene(now) {
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var sky = cssVar("--c-blue-fill");
+    var coral = cssVar("--c-coral");
+    var coralFill = cssVar("--c-coral-fill");
+    var amber = cssVar("--c-amber");
+    var purple = cssVar("--c-purple");
+    var green = cssVar("--c-green");
+    var red = cssVar("--c-red");
+    var teal = cssVar("--c-teal");
+
+    ctx.clearRect(0, 0, 640, 292);
+
+    var elapsed = now - phaseStart;
+    var p = phase === "rollout"
+      ? Math.min(1, elapsed / ROLLOUT_MS)
+      : Math.min(1, elapsed / UPDATE_MS);
+
+    // Left Stage (0..388, y: 0..202)
+    var stageW = 388;
+    var groundY = 166;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, stageW, 202, 8);
+    ctx.clip();
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, stageW, groundY);
+    ctx.fillStyle = coralFill;
+    ctx.fillRect(0, groundY, stageW, 202 - groundY);
+    ctx.strokeStyle = coral;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(stageW, groundY);
+    ctx.stroke();
+
+    // Clouds
+    ctx.fillStyle = surf1;
+    drawCloud(56, 40);
+    drawCloud(258, 34);
+
+    // Stage Header Pill
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(10, 10, 214, 22);
+    ctx.strokeRect(10, 10, 214, 22);
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("环境采样：同时跑 N=5 条轨迹 τ", 18, 25);
+
+    // Coin at x=198, y=94
+    var coinGone = batch.some(function (b) { return b.act === 1 && (phase === "update" || p > 0.28); });
+    if (!coinGone) {
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.arc(198, 94 + Math.sin(now * 0.006) * 2.5, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("+10", 188, 79);
+
+    // Goomba Monster at x=212, groundY
+    var gx = 212 + Math.sin(now * 0.004) * 5;
+    ctx.fillStyle = purple;
+    ctx.beginPath();
+    ctx.arc(gx, groundY - 12, 12, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(gx - 9, groundY - 12, 18, 12);
+    ctx.fillStyle = surf1;
+    ctx.fillRect(gx - 5, groundY - 11, 3, 3);
+    ctx.fillRect(gx + 2, groundY - 11, 3, 3);
+    ctx.fillStyle = red;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("-100", gx - 13, groundY - 28);
+
+    // Goal Flag at x=342
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(342, groundY);
+    ctx.lineTo(342, 74);
+    ctx.stroke();
+    ctx.fillStyle = green;
+    ctx.beginPath();
+    ctx.moveTo(342, 76);
+    ctx.lineTo(368, 86);
+    ctx.lineTo(342, 96);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = green;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("+100", 332, 68);
+
+    // Start marker s_t
+    ctx.strokeStyle = border;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(104, 58);
+    ctx.lineTo(104, groundY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = textS;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("起点 s_t", 84, 52);
+
+    // Draw trajectories & 5 Marios
+    var rp = phase === "rollout" ? p : 1;
+    batch.forEach(function (item) {
+      var pos = marioPos(item, rp);
+      var col = item.act === 1 ? green : (item.act === 2 ? red : amber);
+
+      // Dashed trajectory curve
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = phase === "update" ? 0.55 : 0.75;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(104, groundY - 12 + item.laneOffset * 0.5);
+      var steps = 16;
+      for (var s = 1; s <= steps; s++) {
+        var sp = (s / steps) * rp;
+        var pt = marioPos(item, sp);
+        ctx.lineTo(pt.x, pt.y - 12 + item.laneOffset * 0.5);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      // Mario sprite
+      var mx = pos.x + item.laneOffset * 0.6;
+      var my = pos.y;
+      ctx.fillStyle = col;
+      ctx.fillRect(mx - 7, my - 20, 14, 6);
+      ctx.fillStyle = coral;
+      ctx.fillRect(mx - 5, my - 14, 10, 7);
+      ctx.fillStyle = teal;
+      ctx.fillRect(mx - 6, my - 7, 12, 7);
+
+      // Outcome tag
+      if (rp > 0.72) {
+        ctx.fillStyle = col;
+        ctx.font = "500 11px sans-serif";
+        var txt = item.ret > 0 ? "+" + item.ret : String(item.ret);
+        ctx.fillText(txt, mx - 12, my - 25 - item.id * 2);
+      }
+    });
+
+    ctx.restore();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, stageW - 1, 201);
+
+    // Right Panel: Policy Network π_θ(a|s_t) & Gradient Push (x: 400..640, y: 0..202)
+    var rx = 400, rw = 240;
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.beginPath();
+    ctx.roundRect(rx, 0, rw, 202, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("策略概率 π_θ(a | s_t) 实时更新", rx + 12, 22);
+
+    ctx.fillStyle = textS;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText(
+      phase === "rollout" ? "等待本轮轨迹回报 R(τ)..." : "R>0 推高概率 ▲  |  R<0 压低概率 ▼",
+      rx + 12, 39
+    );
+
+    var curProbs = phase === "rollout"
+      ? oldProbs
+      : [
+          oldProbs[0] + deltaProbs[0] * easeOut(p),
+          oldProbs[1] + deltaProbs[1] * easeOut(p),
+          oldProbs[2] + deltaProbs[2] * easeOut(p)
+        ];
+
+    var barColors = [amber, green, red];
+    for (var k = 0; k < 3; k++) {
+      var by = 58 + k * 46;
+      var cnt = batch.filter(function (b) { return b.act === k; }).length;
+
+      ctx.fillStyle = textP;
+      ctx.font = "500 11.5px sans-serif";
+      ctx.fillText(LABELS[k], rx + 12, by + 11);
+
+      ctx.fillStyle = textS;
+      ctx.font = "400 11px sans-serif";
+      ctx.fillText("采样 " + cnt + " 次", rx + 104, by + 11);
+
+      var pctStr = Math.round(curProbs[k] * 100) + "%";
+      ctx.fillStyle = textP;
+      ctx.font = "500 12px monospace";
+      ctx.fillText(pctStr, rx + 178, by + 11);
+
+      // Bar track
+      ctx.fillStyle = surf2;
+      ctx.fillRect(rx + 12, by + 18, 176, 12);
+      ctx.fillStyle = barColors[k];
+      ctx.fillRect(rx + 12, by + 18, Math.max(3, 176 * curProbs[k]), 12);
+
+      // Gradient pulse indicator in update phase
+      if (phase === "update" && Math.abs(deltaProbs[k]) > 0.005) {
+        var up = deltaProbs[k] > 0;
+        var pulse = Math.sin(p * Math.PI);
+        ctx.fillStyle = up ? green : red;
+        ctx.globalAlpha = 0.4 + 0.6 * pulse;
+        ctx.font = "500 12px sans-serif";
+        ctx.fillText(up ? "▲" : "▼", rx + 216, by + 28);
+        ctx.fillStyle = up ? green : red;
+        ctx.font = "500 10.5px sans-serif";
+        var dSign = up ? "+" : "";
+        ctx.fillText(dSign + Math.round(deltaProbs[k] * 100) + "%", rx + 193, by + 11);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Animated feedback arrows from Stage to Policy Panel during update phase
+    if (phase === "update") {
+      var ap = Math.min(1, p * 1.4);
+      var hasWin = batch.some(function (b) { return b.act === 1; });
+      var hasLoss = batch.some(function (b) { return b.act === 2; });
+      if (hasWin) {
+        drawSignalArrow(352, 92, rx + 10, 128, green, ap, "+110 奖励增强");
+      }
+      if (hasLoss) {
+        drawSignalArrow(228, 144, rx + 10, 174, red, ap, "-100 惩罚削弱");
+      }
+    }
+
+    // Bottom Strip: Expected Return J(θ) Trend (x: 0..640, y: 212..292)
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.beginPath();
+    ctx.roundRect(0, 212, 640, 80, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 12px sans-serif";
+    ctx.fillText("期望回报曲线  J(θ) = E[R(τ)]  随梯度上升轮次变化", 14, 232);
+
+    ctx.fillStyle = textS;
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("高回报动作出现越来越频繁，平均回报稳步攀升", 14, 249);
+
+    // Zero baseline & polyline
+    var gx0 = 330, gx1 = 622, gy0 = 224, gy1 = 282;
+    var zeroY = gy0 + ((110 - 0) / 220) * (gy1 - gy0);
+    ctx.strokeStyle = border;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(gx0, zeroY);
+    ctx.lineTo(gx1, zeroY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px sans-serif";
+    ctx.fillText("0", gx0 - 12, zeroY + 3);
+    ctx.fillText("+110", gx0 - 26, gy0 + 8);
+    ctx.fillText("-100", gx0 - 26, gy1);
+
+    if (jHistory.length > 0) {
+      ctx.strokeStyle = teal;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var i = 0; i < jHistory.length; i++) {
+        var px = gx0 + (jHistory.length === 1 ? 0 : (i / 15) * (gx1 - gx0));
+        var py = gy0 + ((110 - jHistory[i]) / 220) * (gy1 - gy0);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (var i = 0; i < jHistory.length; i++) {
+        var px = gx0 + (jHistory.length === 1 ? 0 : (i / 15) * (gx1 - gx0));
+        var py = gy0 + ((110 - jHistory[i]) / 220) * (gy1 - gy0);
+        ctx.fillStyle = jHistory[i] >= 0 ? green : red;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawSignalArrow(x1, y1, x2, y2, color, p, label) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    var cx = x1 + (x2 - x1) * p;
+    var cy = y1 + (y2 - y1) * p;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (p > 0.3) {
+      ctx.fillStyle = cssVar("--surface-1");
+      var lx = (x1 + x2) / 2 - 36;
+      var ly = (y1 + y2) / 2 - 9;
+      ctx.fillRect(lx - 3, ly - 10, 82, 14);
+      ctx.fillStyle = color;
+      ctx.font = "500 10.5px sans-serif";
+      ctx.fillText(label, lx, ly);
+    }
+    ctx.restore();
+  }
+
+  function drawCloud(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.arc(x + 11, y - 3, 11, 0, Math.PI * 2);
+    ctx.arc(x + 22, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function loop(now) {
+    if (!phaseStart) phaseStart = now;
+    var elapsed = now - phaseStart;
+
+    if (playing) {
+      if (phase === "rollout" && elapsed >= ROLLOUT_MS) {
+        phase = "update";
+        phaseStart = now;
+        syncDOM(newProbs);
+      } else if (phase === "update" && elapsed >= UPDATE_MS) {
+        startNewEpoch(now);
+      }
+    }
+
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("pg-toggle").onclick = function () {
+    playing = !playing;
+    this.textContent = playing ? "暂停训练" : "继续训练";
+    phaseStart = performance.now();
+  };
+  document.getElementById("pg-step").onclick = function () {
+    playing = false;
+    document.getElementById("pg-toggle").textContent = "继续训练";
+    startNewEpoch(performance.now());
+  };
+  document.getElementById("pg-reset").onclick = function () {
+    resetAll();
+  };
+
+  window.addEventListener("themechange", function () {
+    drawScene(performance.now());
+  });
+
+  resetAll();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

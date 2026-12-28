@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mario_rl_loop_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">超级玛丽强化学习交互动画：展示环境、智能体、状态、动作策略采样、奖励与轨迹回报</h2>
+<style>
+  .rl-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .rl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .rl-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .rl-prob-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+  .rl-prob-track { flex: 1; height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+  .rl-prob-fill { height: 100%; transition: width 0.2s ease; }
+  .rl-traj { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; word-break: break-all; margin: 4px 0 0; }
+  .rl-stat-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+</style>
+
+<div class="rl-wrap">
+  <div class="rl-bar">
+    <div class="rl-btns">
+      <button id="btn-play" class="primary">暂停动画</button>
+      <button id="btn-step">单步执行</button>
+      <button id="btn-reset">重置回合</button>
+    </div>
+    <div class="rl-btns">
+      <span class="muted" style="font-size:12px;">动作决策：</span>
+      <button id="btn-sample" class="primary" style="font-size:12px;">按策略 π 采样</button>
+      <button id="btn-greedy" style="font-size:12px;">取最大概率</button>
+    </div>
+  </div>
+
+  <canvas id="mario-cv" width="640" height="236" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="rl-grid">
+    <div class="card" style="padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:500;font-size:13px;">策略输出 π(a | s_t)</span>
+        <span id="lbl-action" class="chip c-teal">动作: right</span>
+      </div>
+      <div class="rl-prob-row">
+        <span style="width:68px;">left (左)</span>
+        <div class="rl-prob-track"><div id="bar-left" class="rl-prob-fill" style="width:10%;background:var(--c-purple);"></div></div>
+        <span id="val-left" style="width:36px;text-align:right;font-family:var(--font-mono);">0.10</span>
+      </div>
+      <div class="rl-prob-row">
+        <span style="width:68px;">up (跳)</span>
+        <div class="rl-prob-track"><div id="bar-up" class="rl-prob-fill" style="width:20%;background:var(--c-amber);"></div></div>
+        <span id="val-up" style="width:36px;text-align:right;font-family:var(--font-mono);">0.20</span>
+      </div>
+      <div class="rl-prob-row">
+        <span style="width:68px;">right (右)</span>
+        <div class="rl-prob-track"><div id="bar-right" class="rl-prob-fill" style="width:70%;background:var(--c-teal);"></div></div>
+        <span id="val-right" style="width:36px;text-align:right;font-family:var(--font-mono);">0.70</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <div class="rl-stat-row">
+        <span>步数 t: <strong id="lbl-t" style="font-weight:500;">0</strong></span>
+        <span>即时奖励 r_t: <strong id="lbl-r" style="font-weight:500;">0</strong></span>
+        <span>累积回报 Return: <strong id="lbl-ret" style="font-weight:500;">0</strong></span>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:8px;">当前轨迹 τ (State → Action → Reward):</div>
+      <div id="lbl-traj" class="rl-traj">s₀</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("mario-cv");
+  var ctx = cv.getContext("2d");
+
+  var playing = true;
+  var sampleMode = true;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) playing = false;
+
+  var groundY = 192;
+  var stepDuration = 650;
+  var lastTick = 0;
+
+  var state = {};
+  function initEpisode() {
+    state = {
+      t: 0,
+      x: 56,
+      y: groundY,
+      vy: 0,
+      targetX: 56,
+      fromX: 56,
+      fromY: groundY,
+      targetY: groundY,
+      animP: 1,
+      ret: 0,
+      lastR: 0,
+      lastAction: "right",
+      probs: { left: 0.10, up: 0.20, right: 0.70 },
+      done: false,
+      outcome: "",
+      coinGot: false,
+      mushGot: false,
+      enemyHit: false,
+      popups: [],
+      trail: [{ x: 56, y: groundY - 14 }],
+      trajLog: ["s₀"]
+    };
+    updateUI();
+  }
+
+  function computePolicy(x, y) {
+    if (x >= 135 && x <= 185 && !state.coinGot) {
+      return { left: 0.05, up: 0.70, right: 0.25 };
+    }
+    if (x >= 255 && x <= 310 && !state.enemyHit) {
+      return { left: 0.05, up: 0.75, right: 0.20 };
+    }
+    if (x >= 395 && x <= 445 && !state.mushGot) {
+      return { left: 0.05, up: 0.65, right: 0.30 };
+    }
+    return { left: 0.10, up: 0.20, right: 0.70 };
+  }
+
+  function pickAction(probs) {
+    if (!sampleMode) {
+      var best = "right", bestV = -1;
+      ["left", "up", "right"].forEach(function (k) {
+        if (probs[k] > bestV) { bestV = probs[k]; best = k; }
+      });
+      return best;
+    }
+    var r = Math.random();
+    if (r < probs.left) return "left";
+    if (r < probs.left + probs.up) return "up";
+    return "right";
+  }
+
+  function stepSim() {
+    if (state.done) {
+      initEpisode();
+      return;
+    }
+    var probs = computePolicy(state.x, state.y);
+    state.probs = probs;
+    var act = pickAction(probs);
+    state.lastAction = act;
+
+    state.fromX = state.x;
+    state.fromY = state.y;
+    var nx = state.x;
+    var ny = groundY;
+    if (act === "left") nx = Math.max(42, state.x - 42);
+    if (act === "right") nx = Math.min(568, state.x + 48);
+    if (act === "up") {
+      nx = Math.min(568, state.x + 44);
+      ny = groundY - 62;
+    }
+
+    var r = -1;
+    var msg = "";
+
+    if (!state.coinGot && Math.abs(nx - 178) <= 36 && act === "up") {
+      state.coinGot = true;
+      r += 10;
+      msg = "+10 金币";
+      state.popups.push({ x: 178, y: 102, text: "+10", color: "--c-amber", life: 1 });
+    }
+    if (!state.enemyHit && Math.abs(nx - 305) <= 26 && ny >= groundY - 18) {
+      state.enemyHit = true;
+      r -= 100;
+      msg = "-100 遇怪";
+      state.done = true;
+      state.outcome = "被怪物打死 (-100)";
+      state.popups.push({ x: 305, y: groundY - 30, text: "-100", color: "--c-red", life: 1 });
+    }
+    if (!state.mushGot && Math.abs(nx - 432) <= 34 && act === "up") {
+      state.mushGot = true;
+      r += 20;
+      msg = "+20 蘑菇";
+      state.popups.push({ x: 432, y: 102, text: "+20", color: "--c-coral", life: 1 });
+    }
+    if (!state.done && nx >= 546) {
+      r += 100;
+      msg = "+100 通关";
+      state.done = true;
+      state.outcome = "成功抵达终点 (+100)";
+      state.popups.push({ x: 556, y: 92, text: "+100", color: "--c-green", life: 1 });
+    }
+
+    state.targetX = nx;
+    state.targetY = ny;
+    state.animP = 0;
+    state.t += 1;
+    state.lastR = r;
+    state.ret += r;
+    state.trail.push({ x: nx, y: ny === groundY ? groundY - 14 : ny - 14 });
+    if (state.trail.length > 14) state.trail.shift();
+
+    var shortAct = act === "left" ? "←" : (act === "up" ? "↑" : "→");
+    state.trajLog.push(shortAct + "(r=" + r + ")→s" + subDigit(state.t));
+    if (state.trajLog.length > 7) {
+      state.trajLog = ["…"].concat(state.trajLog.slice(-6));
+    }
+    updateUI();
+  }
+
+  function subDigit(n) {
+    var map = "₀₁₂₃₄₅₆₇₈₉";
+    return String(n).split("").map(function (c) { return map[+c] || c; }).join("");
+  }
+
+  function updateUI() {
+    document.getElementById("lbl-action").textContent = "动作: " + state.lastAction;
+    ["left", "up", "right"].forEach(function (k) {
+      var v = state.probs[k];
+      document.getElementById("bar-" + k).style.width = Math.round(v * 100) + "%";
+      document.getElementById("val-" + k).textContent = v.toFixed(2);
+    });
+    document.getElementById("lbl-t").textContent = state.t;
+    document.getElementById("lbl-r").textContent = (state.lastR > 0 ? "+" : "") + state.lastR;
+    document.getElementById("lbl-ret").textContent = state.ret;
+    document.getElementById("lbl-traj").textContent = state.trajLog.join(" ");
+  }
+
+  function drawScene(now) {
+    var sky = cssVar("--c-blue-fill");
+    var ground = cssVar("--c-coral");
+    var groundFill = cssVar("--c-coral-fill");
+    var green = cssVar("--c-green");
+    var amber = cssVar("--c-amber");
+    var red = cssVar("--c-red");
+    var purple = cssVar("--c-purple");
+    var teal = cssVar("--c-teal");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var border = cssVar("--border");
+    var surf1 = cssVar("--surface-1");
+
+    ctx.clearRect(0, 0, 640, 236);
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 640, groundY);
+
+    ctx.fillStyle = surf1;
+    drawCloud(88, 44);
+    drawCloud(285, 36);
+    drawCloud(490, 50);
+
+    ctx.fillStyle = groundFill;
+    ctx.fillRect(0, groundY, 640, 44);
+    ctx.strokeStyle = ground;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(640, groundY);
+    ctx.stroke();
+    for (var bx = 0; bx < 640; bx += 32) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, groundY, 32, 22);
+    }
+
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(10, 10, 240, 24);
+    ctx.strokeRect(10, 10, 240, 24);
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("Environment: World 1-1   Return: " + state.ret, 18, 26);
+
+    ctx.fillStyle = surf1;
+    ctx.fillRect(424, 10, 206, 24);
+    ctx.strokeRect(424, 10, 206, 24);
+    ctx.fillStyle = textS;
+    ctx.fillText("State s_" + state.t + " → Agent π_θ → Action", 432, 26);
+
+    drawBlock(164, 118, amber, "?");
+    if (!state.coinGot) {
+      var bob = Math.sin(now * 0.006) * 3;
+      ctx.fillStyle = amber;
+      ctx.beginPath();
+      ctx.arc(178, 96 + bob, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = textP;
+      ctx.font = "500 11px sans-serif";
+      ctx.fillText("+10", 168, 82);
+    }
+
+    drawBlock(418, 118, ground, "?");
+    if (!state.mushGot) {
+      ctx.fillStyle = red;
+      ctx.beginPath();
+      ctx.arc(432, 102, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = surf1;
+      ctx.fillRect(426, 102, 12, 8);
+      ctx.fillStyle = textP;
+      ctx.font = "500 11px sans-serif";
+      ctx.fillText("+20", 422, 84);
+    }
+
+    ctx.fillStyle = green;
+    ctx.fillRect(224, groundY - 34, 28, 34);
+    ctx.fillRect(220, groundY - 40, 36, 8);
+
+    if (!state.enemyHit) {
+      var ex = 305 + Math.sin(now * 0.004) * 10;
+      ctx.fillStyle = purple;
+      ctx.beginPath();
+      ctx.arc(ex, groundY - 12, 12, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(ex - 9, groundY - 12, 18, 12);
+      ctx.fillStyle = surf1;
+      ctx.fillRect(ex - 5, groundY - 11, 3, 3);
+      ctx.fillRect(ex + 2, groundY - 11, 3, 3);
+      ctx.fillStyle = textP;
+      ctx.font = "500 11px sans-serif";
+      ctx.fillText("-100", ex - 12, groundY - 28);
+    }
+
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(566, groundY);
+    ctx.lineTo(566, 84);
+    ctx.stroke();
+    ctx.fillStyle = green;
+    ctx.beginPath();
+    ctx.moveTo(566, 86);
+    ctx.lineTo(598, 98);
+    ctx.lineTo(566, 110);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("+100", 554, 76);
+
+    if (state.trail.length > 1) {
+      ctx.strokeStyle = teal;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(state.trail[0].x, state.trail[0].y);
+      for (var i = 1; i < state.trail.length; i++) {
+        ctx.lineTo(state.trail[i].x, state.trail[i].y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    var p = state.animP;
+    var mx = state.fromX + (state.targetX - state.fromX) * p;
+    var arc = state.lastAction === "up" ? Math.sin(p * Math.PI) * 56 : Math.sin(p * Math.PI) * 8;
+    var my = groundY - arc;
+
+    ctx.fillStyle = red;
+    ctx.fillRect(mx - 10, my - 26, 20, 8);
+    ctx.fillRect(mx - 7, my - 18, 14, 10);
+    ctx.fillStyle = teal;
+    ctx.fillRect(mx - 8, my - 8, 16, 8);
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText("Agent", mx - 15, my - 32);
+
+    state.popups.forEach(function (pop) {
+      ctx.fillStyle = cssVar(pop.color);
+      ctx.font = "500 13px sans-serif";
+      ctx.fillText(pop.text, pop.x - 14, pop.y - (1 - pop.life) * 20);
+    });
+
+    if (state.done) {
+      ctx.fillStyle = surf1;
+      ctx.strokeStyle = border;
+      ctx.fillRect(190, 62, 260, 44);
+      ctx.strokeRect(190, 62, 260, 44);
+      ctx.fillStyle = textP;
+      ctx.font = "500 13px sans-serif";
+      ctx.fillText("回合结束：" + state.outcome, 208, 82);
+      ctx.fillStyle = textS;
+      ctx.font = "400 11px sans-serif";
+      ctx.fillText("总回报 R(τ) = " + state.ret + "（即将开启新轨迹）", 208, 98);
+    }
+  }
+
+  function drawCloud(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.arc(x + 13, y - 4, 13, 0, Math.PI * 2);
+    ctx.arc(x + 26, y, 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBlock(x, y, col, label) {
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, 28, 28);
+    ctx.fillStyle = cssVar("--surface-1");
+    ctx.font = "500 14px sans-serif";
+    ctx.fillText(label, x + 10, y + 19);
+  }
+
+  function loop(now) {
+    if (!lastTick) lastTick = now;
+    var dt = now - lastTick;
+    if (state.animP < 1) {
+      state.animP = Math.min(1, state.animP + 0.08);
+    }
+    state.popups = state.popups.filter(function (p) {
+      p.life -= 0.015;
+      return p.life > 0;
+    });
+
+    if (playing && dt >= stepDuration) {
+      lastTick = now;
+      stepSim();
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("btn-play").onclick = function () {
+    playing = !playing;
+    this.textContent = playing ? "暂停动画" : "继续播放";
+  };
+  document.getElementById("btn-step").onclick = function () {
+    playing = false;
+    document.getElementById("btn-play").textContent = "继续播放";
+    stepSim();
+  };
+  document.getElementById("btn-reset").onclick = function () {
+    initEpisode();
+  };
+  document.getElementById("btn-sample").onclick = function () {
+    sampleMode = true;
+    this.classList.add("primary");
+    document.getElementById("btn-greedy").classList.remove("primary");
+  };
+  document.getElementById("btn-greedy").onclick = function () {
+    sampleMode = false;
+    this.classList.add("primary");
+    document.getElementById("btn-sample").classList.remove("primary");
+  };
+
+  window.addEventListener("themechange", function () {
+    drawScene(performance.now());
+  });
+
+  initEpisode();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

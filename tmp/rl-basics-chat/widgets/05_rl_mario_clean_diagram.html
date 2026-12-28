@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rl_mario_clean_diagram</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">超级玛丽强化学习闭环图解与期望回报数学公式</h2>
+<style>
+  .rl-fig { display: flex; flex-direction: column; gap: 10px; }
+  .math-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .math-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--text-primary); }
+  .math-tag { font-size: 12px; color: var(--text-secondary); min-width: 72px; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.4; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tex var { font-style: italic; }
+  .tex sub, .tex sup { font-size: 10.5px; line-height: 0; }
+  .tex-op { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; vertical-align: middle; margin: 0 2px; }
+  .tex-op .lim { font-size: 10px; line-height: 1.1; }
+  .tex-op .sym { font-size: 17px; line-height: 1; }
+  .tex-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 12px; line-height: 1.1; margin: 0 3px; }
+  .tex-frac .num { border-bottom: 1px solid var(--text-primary); padding: 0 3px 1px; }
+  .tex-frac .den { padding: 1px 3px 0; }
+  .svg-math { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+</style>
+
+<div class="rl-fig">
+  <svg width="100%" viewBox="0 0 680 254" role="img">
+    <title>强化学习 Agent-Environment 交互闭环</title>
+    <desc>智能体与环境通过状态、动作和奖励构成强化学习交互闭环。</desc>
+
+    <g class="c-purple">
+      <rect x="190" y="14" width="300" height="58" rx="10"/>
+      <text class="th" x="340" y="34" text-anchor="middle" dominant-baseline="central">智能体 Agent（策略网络 <tspan class="svg-math">π</tspan><tspan class="svg-math" dy="3" font-size="10">θ</tspan><tspan dy="-3" font-size="14">）</tspan></text>
+      <text class="ts" x="340" y="55" text-anchor="middle" dominant-baseline="central">根据 <tspan class="svg-math">s</tspan><tspan class="svg-math" dy="2.5" font-size="9">t</tspan><tspan dy="-2.5" font-size="12"> 输出动作概率分布并采样（探索 / 多样性）</tspan></text>
+    </g>
+
+    <g class="c-teal">
+      <rect x="170" y="180" width="340" height="62" rx="10"/>
+      <text class="th" x="340" y="201" text-anchor="middle" dominant-baseline="central">环境 Environment（游戏画面 + 后台规则）</text>
+      <text class="ts" x="340" y="223" text-anchor="middle" dominant-baseline="central">确定或随机转移 (<tspan class="svg-math">s</tspan><tspan class="svg-math" dy="2.5" font-size="9">t</tspan><tspan dy="-2.5" font-size="12">, </tspan><tspan class="svg-math">a</tspan><tspan class="svg-math" dy="2.5" font-size="9">t</tspan><tspan dy="-2.5" font-size="12">) → </tspan><tspan class="svg-math">s</tspan><tspan class="svg-math" dy="2.5" font-size="9">t</tspan><tspan dy="2.5" font-size="9">+1</tspan><tspan dy="-5" font-size="12">，判定奖励与终局</tspan></text>
+    </g>
+
+    <g class="c-blue">
+      <rect x="28" y="96" width="156" height="58" rx="8"/>
+      <text class="th" x="106" y="116" text-anchor="middle" dominant-baseline="central">状态 State <tspan class="svg-math">s</tspan><tspan class="svg-math" dy="3" font-size="10">t</tspan><tspan dy="3" font-size="10">+1</tspan></text>
+      <text class="ts" x="106" y="137" text-anchor="middle" dominant-baseline="central">观测 ≈ 完整游戏状态</text>
+    </g>
+
+    <g class="c-amber">
+      <rect x="226" y="98" width="228" height="54" rx="8"/>
+      <text class="th" x="340" y="116" text-anchor="middle" dominant-baseline="central">奖励 Reward <tspan class="svg-math">r</tspan><tspan class="svg-math" dy="3" font-size="10">t</tspan></text>
+      <text class="ts" x="340" y="136" text-anchor="middle" dominant-baseline="central">金币+10 · 蘑菇+20 · 怪−100 · 通关+100</text>
+    </g>
+
+    <g class="c-coral">
+      <rect x="496" y="96" width="156" height="58" rx="8"/>
+      <text class="th" x="574" y="116" text-anchor="middle" dominant-baseline="central">动作 Action <tspan class="svg-math">a</tspan><tspan class="svg-math" dy="3" font-size="10">t</tspan></text>
+      <text class="ts" x="574" y="137" text-anchor="middle" dominant-baseline="central">{left, right, up}</text>
+    </g>
+
+    <g stroke="var(--text-muted)" fill="var(--text-muted)">
+      <path d="M 170 211 L 106 211 L 106 160" fill="none" stroke-width="1.4"/>
+      <polygon points="106,155 103,161 109,161" stroke="none"/>
+
+      <path d="M 106 96 L 106 43 L 184 43" fill="none" stroke-width="1.4"/>
+      <polygon points="189,43 183,40 183,46" stroke="none"/>
+
+      <path d="M 490 43 L 574 43 L 574 90" fill="none" stroke-width="1.4"/>
+      <polygon points="574,95 571,89 577,89" stroke="none"/>
+
+      <path d="M 574 154 L 574 211 L 516 211" fill="none" stroke-width="1.4"/>
+      <polygon points="511,211 517,208 517,214" stroke="none"/>
+
+      <line x1="340" y1="180" x2="340" y2="158" stroke-width="1.4"/>
+      <polygon points="340,153 337,159 343,159" stroke="none"/>
+
+      <line x1="340" y1="98" x2="340" y2="78" stroke-width="1.4"/>
+      <polygon points="340,73 337,79 343,79" stroke="none"/>
+    </g>
+  </svg>
+
+  <div class="math-card">
+    <div class="math-row">
+      <span class="math-tag">轨迹与回报</span>
+      <span class="tex">
+        <var>τ</var> = (<var>s</var><sub>0</sub>, <var>a</var><sub>0</sub>, <var>s</var><sub>1</sub>, <var>a</var><sub>1</sub>, …)
+        <span style="color:var(--border-strong);margin:0 6px;">|</span>
+        <var>R</var>(<var>τ</var>) =
+        <span class="tex-op"><span class="sym">∑</span><span class="lim"><var>t</var></span></span>
+        <var>r</var><sub><var>t</var></sub>
+      </span>
+    </div>
+    <div class="math-row">
+      <span class="math-tag">优化目标</span>
+      <span class="tex">
+        <span class="tex-op"><span>max</span><span class="lim"><var>θ</var></span></span>
+        <var>J</var>(<var>θ</var>) = 𝔼<sub><var>τ</var>~<var>p</var><sub><var>θ</var></sub></sub>[<var>R</var>(<var>τ</var>)] =
+        <span class="tex-op"><span class="sym">∑</span><span class="lim"><var>τ</var></span></span>
+        <var>R</var>(<var>τ</var>) · <var>p</var><sub><var>θ</var></sub>(<var>τ</var>) ≈
+        <span class="tex-frac"><span class="num">1</span><span class="den"><var>N</var></span></span>
+        <span class="tex-op"><span class="lim"><var>N</var></span><span class="sym">∑</span><span class="lim"><var>i</var>=1</span></span>
+        <var>R</var>(<var>τ</var><sup>(<var>i</var>)</sup>)
+      </span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
