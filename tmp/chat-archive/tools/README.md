@@ -4,7 +4,7 @@
 
 | 侧栏显示名 | `user-id` | 平台姓名 | 平台侧已导入 / 未导入会话 |
 |---|---|---|---|
-| Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 6 / 0 |
+| Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 7 / 0 |
 | Meng | `wang-mengran` | Mengran Wang（王梦然） | 7 / 0 |
 | Fan | `peiyuan-fan` | Peiyuan Fan | 7 / 0 |
 | Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 1 / 0 |

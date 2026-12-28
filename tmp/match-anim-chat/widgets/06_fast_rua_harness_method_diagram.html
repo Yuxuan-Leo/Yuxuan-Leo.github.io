@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_harness_method_diagram</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.1 节：机器人操控智能体工具链 (Harness) 原理与动态演示</h2>
+<style>
+.h-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.h-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.h-tabs button,.h-ctrl button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.h-tabs button.on,.h-ctrl button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.h-ctrl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.h-stage{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px}
+.h-svg{display:block;width:100%;height:auto;background:var(--surface-0);border:1px solid var(--border);border-radius:8px}
+.h-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.h-copy{flex:1 1 340px}
+.h-copy h3{font-size:14px;font-weight:500;color:var(--text-primary);margin:0 0 4px}
+.h-copy p{font-size:12.5px;line-height:1.55;color:var(--text-secondary);margin:0}
+.h-nav{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.h-badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:500}
+</style>
+
+<div class="h-top">
+  <div class="h-tabs" id="h-tabs">
+    <button type="button" data-step="0" class="on">1. 统一工具链</button>
+    <button type="button" data-step="1">2. 公式(1)闭环</button>
+    <button type="button" data-step="2">3. 缓存与图像预算</button>
+    <button type="button" data-step="3">4. find / measure</button>
+    <button type="button" data-step="4">5. 全流程总览</button>
+  </div>
+  <div class="h-ctrl">
+    <button type="button" id="h-env">环境: 真机 Franka 3</button>
+    <button type="button" id="h-speed">速度: 0.6× 慢速</button>
+    <button type="button" id="h-play">暂停</button>
+  </div>
+</div>
+
+<div class="h-stage">
+  <svg id="h-svg" class="h-svg" viewBox="0 0 680 296" role="img">
+    <title>Fast-RUA 工具链 (Harness) 工作原理动图</title>
+    <desc>展示基于 Qwen3.8-27B 的持久化 Python 会话、公式(1)轮次闭环、KV 缓存复用与图像预算管理，以及 robot.find 和 robot.measure 在数字块 7 抓取中的交互过程。</desc>
+    <g id="h-left"></g>
+    <line x1="326" y1="14" x2="326" y2="282" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+    <g id="h-right"></g>
+  </svg>
+
+  <div class="h-foot">
+    <div class="h-copy">
+      <h3 id="h-title">1 / 5 · 仿真实训与真机部署共用同一套工具链 (Harness)</h3>
+      <p id="h-desc">基于 Qwen3.8-27B 在仿真环境中对 Fast-RUA 后训练并部署到物理机器人（Franka Research 3）。仿真与真机均通过同一套 Python 工具链执行代码，在轮次间传递观测与反馈。</p>
+    </div>
+    <div class="h-nav">
+      <span class="h-badge c-teal" id="h-badge">第 1 步 / 共 5 步</span>
+      <button type="button" id="h-prev">上一步</button>
+      <button type="button" id="h-next" class="primary">下一步</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var step = 0;
+  var env = "real";
+  var speed = 0.6;
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0.4;
+  var lastTs = null;
+
+  var meta = [
+    {
+      title: "1 / 5 · 仿真实训与真机部署共用同一套工具链 (Harness)",
+      desc: "基于 Qwen3.8-27B 在仿真中后训练并部署到物理机器人（Franka Research 3）。受 CodeAct 启发，智能体在独立持久化 Python 会话中编写代码作用于环境，实现零接口落差迁移。",
+      badge: "第 1 步 / 共 5 步",
+      cls: "c-teal"
+    },
+    {
+      title: "2 / 5 · 持久化 Python 会话与轮次交互闭环（公式 1）",
+      desc: "初始上下文 H0 给出指令与初始视角；第 k 轮生成回复 ak ~ pθ(·|Hk)，Exec(Sk, calls(ak)) 顺序执行并更新状态 Sk+1 与反馈 ok+1，Update(Hk, ak, ok+1) 追加至上下文。",
+      badge: "第 2 步 / 共 5 步",
+      cls: "c-purple"
+    },
+    {
+      title: "3 / 5 · 仅追加 KV 缓存复用与图像预算替换策略",
+      desc: "Update 仅按时间顺序追加回复与反馈，使多轮交互可直接复用 KV 缓存；当图像数量超出预算时，保留初始视角，将较早中间图像替换为文本占位符，代码与文本结果全部保留。",
+      badge: "第 3 步 / 共 5 步",
+      cls: "c-coral"
+    },
+    {
+      title: "4 / 5 · robot.find 与 robot.measure 实操（数字块 7 → 空槽位）",
+      desc: "先用 robot.find 获取候选掩码，再用 robot.measure 结合深度点云（或纯 RGB 轮廓与几何）估计中心与尺寸并存入变量；靠近后请求腕部 RGB-D 新图并传入已保存估计值精细化抓取。",
+      badge: "第 4 步 / 共 5 步",
+      cls: "c-teal"
+    },
+    {
+      title: "5 / 5 · 工具链 (Harness) 端到端数据流总览",
+      desc: "持久化变量（如 pose_7、slot_pos）串联多轮感知与动作，图像预算控制防止上下文爆炸，外部与腕部双 RGB-D 视角支撑由粗到精的可靠物理抓取。",
+      badge: "第 5 步 / 共 5 步",
+      cls: "c-teal"
+    }
+  ];
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function smooth(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function drawIcon(parent, kind, x, y) {
+    var g = el("g", { transform: "translate(" + x + "," + y + ")" }, parent);
+    if (kind === "brain") {
+      el("rect", { x: 4, y: 4, width: 16, height: 16, rx: 4, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("circle", { cx: 9, cy: 10, r: 1.6, fill: "currentColor" }, g);
+      el("circle", { cx: 15, cy: 10, r: 1.6, fill: "currentColor" }, g);
+      el("path", { d: "M9 15 h6", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round" }, g);
+    } else if (kind === "code") {
+      el("path", { d: "M8 7 L3 12 L8 17 M16 7 L21 12 L16 17 M13.5 5 L10.5 19", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    } else if (kind === "sim") {
+      el("polygon", { points: "12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
+      el("path", { d: "M4 7.5 L12 12 L20 7.5 M12 12 V21", fill: "none", stroke: "currentColor", "stroke-width": 1.4 }, g);
+    } else if (kind === "robot") {
+      el("path", { d: "M6 19 h12 M9 19 v-4 l5-5 3 3 M17 13 l2-2 M17 13 l-2 2", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      el("circle", { cx: 9, cy: 15, r: 2, fill: "currentColor" }, g);
+    } else if (kind === "cam") {
+      el("rect", { x: 3, y: 6, width: 18, height: 12, rx: 3, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("circle", { cx: 12, cy: 12, r: 3.2, fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+    } else if (kind === "db") {
+      el("ellipse", { cx: 12, cy: 6, rx: 8.5, ry: 3, fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+      el("path", { d: "M3.5 6 v11 c0 1.8 3.8 3 8.5 3 s8.5-1.2 8.5-3 V6", fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+    } else if (kind === "bolt") {
+      el("polygon", { points: "13,2 5,13 11,13 9,22 19,10 13,10", fill: "currentColor", opacity: "0.85" }, g);
+    } else if (kind === "mask") {
+      el("rect", { x: 3, y: 4, width: 18, height: 16, rx: 2, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-dasharray": "3 2" }, g);
+      el("rect", { x: 7, y: 8, width: 10, height: 8, rx: 1.5, fill: "currentColor", opacity: "0.7" }, g);
+    } else if (kind === "ruler") {
+      el("rect", { x: 3, y: 8, width: 18, height: 8, rx: 1.5, fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+      el("path", { d: "M7 8 v3.5 M11 8 v5 M15 8 v3.5", stroke: "currentColor", "stroke-width": 1.4 }, g);
+    }
+  }
+
+  function card(parent, o) {
+    var g = el("g", { class: o.cls }, parent);
+    el("rect", { x: o.x, y: o.y, width: o.w, height: o.h, rx: 8, "stroke-width": o.active ? 2.2 : 1.2 }, g);
+    if (o.icon) drawIcon(g, o.icon, o.x + 10, o.y + (o.h - 24) / 2);
+    var tx = o.icon ? o.x + 42 : o.x + 12;
+    el("text", { x: tx, y: o.y + (o.sub ? 18 : o.h / 2), "dominant-baseline": o.sub ? "auto" : "central", class: "th", style: "font-size:12.5px" }, g, o.title);
+    if (o.sub) el("text", { x: tx, y: o.y + 35, class: "ts", style: "font-size:11px" }, g, o.sub);
+    return g;
+  }
+
+  function arrowV(parent, x, y1, y2, cls, pulse) {
+    var g = el("g", { class: cls }, parent);
+    el("line", { x1: x, y1: y1, x2: x, y2: y2 - 4, stroke: "currentColor", "stroke-width": 1.6 }, g);
+    el("polygon", { points: (x - 4) + "," + (y2 - 6) + " " + (x + 4) + "," + (y2 - 6) + " " + x + "," + y2, fill: "currentColor" }, g);
+    if (pulse !== undefined) {
+      el("circle", { cx: x, cy: lerp(y1 + 2, y2 - 6, pulse), r: 3.2, fill: "currentColor" }, g);
+    }
+  }
+
+  function renderStep0(left, right) {
+    var p = (t % 3.0) / 3.0;
+    card(left, { x: 18, y: 18, w: 290, h: 52, cls: "c-teal", icon: "brain", title: "Qwen3.8-27B · Fast-RUA", sub: "仿真后训练 → 直接部署物理真机", active: p < 0.35 });
+    arrowV(left, 163, 70, 94, "c-teal", p < 0.35 ? p / 0.35 : undefined);
+    card(left, { x: 18, y: 94, w: 290, h: 56, cls: "c-purple", icon: "code", title: "统一工具链 (Python Harness)", sub: "CodeAct 风格 · 持久化共享会话 Sk", active: p >= 0.3 && p < 0.7 });
+
+    var gArr = el("g", { class: "c-purple" }, left);
+    el("path", { d: "M163 150 L163 166 L90 166 L90 184", fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, gArr);
+    el("path", { d: "M163 150 L163 166 L236 166 L236 184", fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, gArr);
+    el("polygon", { points: "86,180 94,180 90,186", fill: "currentColor" }, gArr);
+    el("polygon", { points: "232,180 240,180 236,186", fill: "currentColor" }, gArr);
+
+    card(left, { x: 18, y: 186, w: 138, h: 56, cls: env === "sim" ? "c-teal" : "c-gray", icon: "sim", title: "仿真环境", sub: "后训练与 RL 采样", active: env === "sim" });
+    card(left, { x: 170, y: 186, w: 138, h: 56, cls: env === "real" ? "c-teal" : "c-gray", icon: "robot", title: "Franka Research 3", sub: "物理真机部署", active: env === "real" });
+
+    el("text", { x: 163, y: 268, "text-anchor": "middle", class: "ts", style: "font-size:11.5px" }, left, "仿真的 Python API 与真机接口完全一致");
+
+    el("text", { x: 344, y: 28, class: "th", style: "font-size:13px" }, right, env === "real" ? "真机环境：Franka Research 3" : "仿真环境：Fast-RUA 后训练");
+    el("text", { x: 344, y: 46, class: "ts", style: "font-size:11px" }, right, "同一套 Python 调用在双端无缝运行");
+
+    var codeLines = [
+      "# 同一套 Harness 代码 (Sim & Real)",
+      "mask = robot.find('数字块 7')",
+      "pose_7 = robot.measure(mask)",
+      "robot.move_near(pose_7)",
+      "img_w = robot.get_image('wrist')",
+      "fine = robot.measure(img_w, prior=pose_7)",
+      "robot.grasp(fine)"
+    ];
+    var box = el("g", { class: "c-gray" }, right);
+    el("rect", { x: 344, y: 60, width: 314, height: 146, rx: 8, fill: "var(--surface-1)", stroke: "var(--border)" }, box);
+    var activeLine = Math.floor(p * codeLines.length);
+    for (var i = 0; i < codeLines.length; i++) {
+      var ly = 80 + i * 18;
+      if (i === activeLine) {
+        el("rect", { x: 350, y: ly - 11, width: 302, height: 16, rx: 4, fill: "var(--bg-accent)", stroke: "none" }, right);
+      }
+      el("text", {
+        x: 358, y: ly,
+        style: "font-family:var(--font-mono);font-size:11px;fill:" + (i === activeLine ? "var(--accent)" : (i === 0 ? "var(--text-muted)" : "var(--text-primary)"))
+      }, right, codeLines[i]);
+    }
+
+    var pillCls = env === "real" ? "c-teal" : "c-purple";
+    card(right, {
+      x: 344, y: 220, w: 314, h: 52, cls: pillCls, icon: "cam",
+      title: env === "real" ? "外部 + 腕部双 RGB-D 相机反馈" : "仿真渲染深度点云 + 执行反馈",
+      sub: "轮次间持续传入观测 o_{k+1} 与状态 S_{k+1}"
+    });
+  }
+
+  function renderStep1(left, right) {
+    var cyc = 4.2, p = (t % cyc) / cyc;
+    var ph = p < 0.25 ? 0 : (p < 0.55 ? 1 : (p < 0.85 ? 2 : 3));
+
+    card(left, { x: 18, y: 16, w: 290, h: 46, cls: "c-gray", icon: "cam", title: "H0：任务指令 + 初始相机视角", sub: "每个回合开启独立持久化 Python 会话", active: ph === 0 });
+    arrowV(left, 163, 62, 82, "c-purple", ph === 0 ? p / 0.25 : undefined);
+    card(left, { x: 18, y: 82, w: 290, h: 52, cls: "c-purple", icon: "brain", title: "1. ak ~ pθ(· | Hk)", sub: "生成 Python 调用 calls(ak) 与可选文本", active: ph === 1 });
+    arrowV(left, 163, 134, 154, "c-teal", ph === 1 ? (p - 0.25) / 0.30 : undefined);
+    card(left, { x: 18, y: 154, w: 290, h: 54, cls: "c-teal", icon: "code", title: "2. (Sk+1, ok+1) ← Exec(Sk, calls)", sub: "输出打印/表达式值/报错/新请求图像", active: ph === 2 });
+    arrowV(left, 163, 208, 228, "c-coral", ph === 2 ? (p - 0.55) / 0.30 : undefined);
+    card(left, { x: 18, y: 228, w: 290, h: 50, cls: "c-coral", icon: "db", title: "3. Hk+1 = Update(Hk, ak, ok+1)", sub: "仅追加结构 → 复用 KV 缓存", active: ph === 3 });
+
+    el("text", { x: 344, y: 26, class: "th", style: "font-size:13px" }, right, "持久化会话状态 Sk（内存变量跨轮复用）");
+
+    var vars = [
+      { k: "turn_k", v: String(Math.floor(t / cyc) + 1), cls: "c-gray" },
+      { k: "mask_7", v: ph >= 1 ? "Mask(640×480)" : "待调用 robot.find", cls: ph >= 1 ? "c-purple" : "c-gray" },
+      { k: "pose_7", v: ph >= 2 ? "[0.42, -0.11, 0.08]" : "待调用 robot.measure", cls: ph >= 2 ? "c-teal" : "c-gray" },
+      { k: "slot_pose", v: ph >= 2 ? "[0.58, 0.14, 0.03]" : "待估计槽位", cls: ph >= 2 ? "c-teal" : "c-gray" }
+    ];
+    for (var i = 0; i < vars.length; i++) {
+      var vy = 42 + i * 38;
+      var vg = el("g", { class: vars[i].cls }, right);
+      el("rect", { x: 344, y: vy, width: 314, height: 30, rx: 6 }, vg);
+      el("text", { x: 356, y: vy + 15, "dominant-baseline": "central", style: "font-family:var(--font-mono);font-size:11.5px;font-weight:500" }, vg, vars[i].k);
+      el("text", { x: 646, y: vy + 15, "text-anchor": "end", "dominant-baseline": "central", style: "font-family:var(--font-mono);font-size:11px" }, vg, vars[i].v);
+    }
+
+    var fb = el("g", { class: "c-teal" }, right);
+    el("rect", { x: 344, y: 202, width: 314, height: 74, rx: 8 }, fb);
+    el("text", { x: 356, y: 222, class: "th", style: "font-size:12px" }, fb, "反馈 ok+1 包含的 4 类内容：");
+    el("text", { x: 356, y: 242, class: "ts", style: "font-size:11.5px" }, fb, "• print 打印输出   • 最后表达式返回值");
+    el("text", { x: 356, y: 260, class: "ts", style: "font-size:11.5px" }, fb, "• 异常报错信息   • 新请求的相机图像");
+  }
+
+  function renderStep2(left, right) {
+    var cyc = 4.0, p = (t % cyc) / cyc;
+    var overBudget = p > 0.45;
+
+    el("text", { x: 20, y: 26, class: "th", style: "font-size:13px" }, left, "上下文 Hk 仅追加结构（复用 KV 缓存）");
+
+    var slots = [
+      { label: "H0：指令 + 初始视角图像 [保留]", cls: "c-teal", icon: "cam", keep: true },
+      { label: overBudget ? "a1/o1：中间图 → [文本占位符]" : "a1/o1：代码 + 中间相机图像", cls: overBudget ? "c-coral" : "c-purple", icon: overBudget ? "code" : "cam" },
+      { label: overBudget ? "a2/o2：中间图 → [文本占位符]" : "a2/o2：代码 + 中间相机图像", cls: overBudget ? "c-coral" : "c-purple", icon: overBudget ? "code" : "cam" },
+      { label: "a3/o3：代码 + 最新相机图像 [保留]", cls: "c-teal", icon: "cam" }
+    ];
+    for (var i = 0; i < slots.length; i++) {
+      var sy = 44 + i * 56;
+      card(left, {
+        x: 20, y: sy, w: 286, h: 44, cls: slots[i].cls, icon: slots[i].icon,
+        title: slots[i].label, active: (overBudget && (i === 1 || i === 2)) || (!overBudget && i === 3)
+      });
+    }
+
+    el("text", { x: 344, y: 26, class: "th", style: "font-size:13px" }, right, "图像预算裁剪规则对比");
+    card(right, {
+      x: 344, y: 46, w: 314, h: 56, cls: "c-teal", icon: "cam",
+      title: "初始视角图像：始终保留",
+      sub: "提供全局布局锚点，不因超预算被删"
+    });
+    card(right, {
+      x: 344, y: 114, w: 314, h: 60, cls: overBudget ? "c-coral" : "c-gray", icon: "db",
+      title: overBudget ? "较早中间图像：已替换为文本占位符" : "较早中间图像：预算内正常保留",
+      sub: "超预算时仅压缩旧图，最新图像保留",
+      active: overBudget
+    });
+    card(right, {
+      x: 344, y: 186, w: 314, h: 58, cls: "c-purple", icon: "code",
+      title: "代码调用与文本结果：继续完整保留",
+      sub: "保证数学测量变量与推理链不断裂"
+    });
+    el("text", { x: 501, y: 268, "text-anchor": "middle", class: "ts", style: "font-size:11.5px;fill:var(--c-teal)" }, right, "Append-Only 历史结构 → 高效复用 KV Cache");
+  }
+
+  function solveIK(base, l1, l2, tx, ty) {
+    var dx = tx - base.x, dy = ty - base.y;
+    var rawD = Math.hypot(dx, dy);
+    var d = clamp(rawD, 30, l1 + l2 - 2);
+    var cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    var a1 = Math.atan2(dy, dx) - Math.acos(cosA);
+    var ex = base.x + l1 * Math.cos(a1);
+    var ey = base.y + l1 * Math.sin(a1);
+    var s = d / Math.max(1, rawD);
+    return { ex: ex, ey: ey, hx: base.x + dx * s, hy: base.y + dy * s };
+  }
+
+  function renderStep3(left, right) {
+    var cyc = 5.4, p = (t % cyc) / cyc;
+    var stage = p < 0.22 ? 0 : (p < 0.44 ? 1 : (p < 0.68 ? 2 : (p < 0.88 ? 3 : 4)));
+
+    card(left, { x: 18, y: 16, w: 290, h: 52, cls: "c-purple", icon: "mask", title: "① robot.find('数字块 7 / 空槽位')", sub: "根据描述或图像坐标返回候选掩码", active: stage === 0 });
+    arrowV(left, 163, 68, 86, "c-purple", stage === 0 ? p / 0.22 : undefined);
+    card(left, { x: 18, y: 86, w: 290, h: 56, cls: "c-teal", icon: "ruler", title: "② robot.measure(mask)", sub: "深度点云 / RGB 几何估计中心与尺寸", active: stage === 1 });
+    arrowV(left, 163, 142, 160, "c-teal", stage === 1 ? (p - 0.22) / 0.22 : undefined);
+    card(left, { x: 18, y: 160, w: 290, h: 56, cls: "c-coral", icon: "cam", title: "③ 靠近后腕部 RGB-D 取新图", sub: "传入已保存估计值精细化抓取位姿", active: stage === 2 });
+    arrowV(left, 163, 216, 232, "c-teal", stage === 2 ? (p - 0.44) / 0.24 : undefined);
+    card(left, { x: 18, y: 232, w: 290, h: 48, cls: "c-teal", icon: "robot", title: "④ 精准抓起数字块 7 并嵌入空槽位", sub: "持久化变量驱动精确闭环", active: stage >= 3 });
+
+    el("rect", { x: 340, y: 14, width: 320, height: 28, rx: 6, fill: "var(--surface-1)", stroke: "var(--border)" }, right);
+    var stageLabels = [
+      "1. robot.find：生成数字块 7 与槽位掩码",
+      "2. robot.measure：保存 pose_7 与 slot 尺寸",
+      "3. 靠近后腕部相机新图 + 先验估计精细定位",
+      "4. 精准抓取数字块 7 移入空槽位",
+      "5. 放置完成，准备下一轮任务"
+    ];
+    el("text", { x: 350, y: 28, "dominant-baseline": "central", class: "th", style: "font-size:11.5px;fill:var(--c-teal)" }, right, stageLabels[stage]);
+
+    el("line", { x1: 340, y1: 230, x2: 660, y2: 230, stroke: "var(--border-strong)", "stroke-width": 1.6 }, right);
+
+    el("rect", { x: 350, y: 54, width: 24, height: 14, rx: 3, fill: "var(--surface-2)", stroke: "var(--c-purple)", "stroke-width": 1.3 }, right);
+    el("text", { x: 380, y: 61, "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, right, "外部相机");
+
+    var blkX = 516, blkY = 216;
+    var slotX = 612, slotY = 220;
+
+    el("rect", { x: slotX - 18, y: slotY - 4, width: 36, height: 14, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)", "stroke-width": 1.4 }, right);
+    el("rect", { x: slotX - 10, y: slotY - 6, width: 20, height: 12, rx: 2, fill: "var(--surface-0)", stroke: "var(--c-purple)", "stroke-width": 1.3, "stroke-dasharray": "3 2" }, right);
+    el("text", { x: slotX, y: 248, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "空槽位");
+
+    var BASE = { x: 400, y: 220 };
+    var home = { x: 444, y: 118 };
+    var near7 = { x: blkX, y: 152 };
+    var grasp7 = { x: blkX, y: blkY - 14 };
+    var lift7 = { x: blkX, y: 108 };
+    var liftS = { x: slotX, y: 108 };
+    var dropS = { x: slotX, y: slotY - 14 };
+
+    var hx = home.x, hy = home.y, open = true, carried = false;
+    var bx = blkX, by = blkY;
+
+    if (stage === 0 || stage === 1) {
+      hx = home.x; hy = home.y;
+    } else if (stage === 2) {
+      var k2 = smooth((p - 0.44) / 0.24);
+      hx = lerp(home.x, near7.x, k2);
+      hy = lerp(home.y, near7.y, k2);
+    } else if (stage === 3) {
+      var k3 = (p - 0.68) / 0.20;
+      if (k3 < 0.25) {
+        var s1 = smooth(k3 / 0.25);
+        hx = lerp(near7.x, grasp7.x, s1); hy = lerp(near7.y, grasp7.y, s1);
+      } else if (k3 < 0.40) {
+        hx = grasp7.x; hy = grasp7.y; open = false;
+      } else if (k3 < 0.65) {
+        var s2 = smooth((k3 - 0.40) / 0.25);
+        hx = lerp(grasp7.x, lift7.x, s2); hy = lerp(grasp7.y, lift7.y, s2);
+        open = false; carried = true;
+      } else if (k3 < 0.88) {
+        var s3 = smooth((k3 - 0.65) / 0.23);
+        hx = lerp(lift7.x, liftS.x, s3); hy = lerp(lift7.y, liftS.y, s3);
+        open = false; carried = true;
+      } else {
+        var s4 = smooth((k3 - 0.88) / 0.12);
+        hx = lerp(liftS.x, dropS.x, s4); hy = lerp(liftS.y, dropS.y, s4);
+        open = false; carried = true;
+      }
+    } else {
+      var k4 = smooth((p - 0.88) / 0.12);
+      hx = lerp(dropS.x, home.x, k4); hy = lerp(dropS.y, home.y, k4);
+      bx = slotX; by = slotY - 4;
+    }
+    if (carried) { bx = hx; by = hy + 14; }
+
+    if (stage === 0) {
+      el("polygon", { points: "374,62 500,204 532,226", fill: "var(--c-purple)", opacity: "0.14" }, right);
+      el("polygon", { points: "374,62 598,208 626,226", fill: "var(--c-purple)", opacity: "0.10" }, right);
+    }
+
+    if (stage === 1) {
+      el("rect", { x: bx - 16, y: by - 16, width: 32, height: 32, rx: 3, fill: "none", stroke: "var(--c-teal)", "stroke-width": 1.4, "stroke-dasharray": "3 2" }, right);
+      el("text", { x: bx, y: by - 22, "text-anchor": "middle", class: "ts", style: "font-size:11px;fill:var(--c-teal)" }, right, "pose_7 点云中心");
+    }
+
+    el("rect", { x: bx - 11, y: by - 11, width: 22, height: 22, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal)", "stroke-width": 1.6 }, right);
+    el("text", { x: bx, y: by + 1, "text-anchor": "middle", "dominant-baseline": "central", class: "th", style: "font-size:12px;fill:var(--c-teal)" }, right, "7");
+    if (stage < 3) {
+      el("text", { x: blkX, y: 248, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "数字块 7");
+    }
+
+    var ik = solveIK(BASE, 120, 114, hx, hy);
+    el("rect", { x: BASE.x - 16, y: 222, width: 32, height: 8, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, right);
+    el("rect", { x: BASE.x - 8, y: 210, width: 16, height: 12, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, right);
+    el("line", { x1: BASE.x, y1: BASE.y, x2: ik.ex, y2: ik.ey, stroke: "var(--text-primary)", "stroke-width": 6, "stroke-linecap": "round" }, right);
+    el("line", { x1: ik.ex, y1: ik.ey, x2: ik.hx, y2: ik.hy, stroke: "var(--text-secondary)", "stroke-width": 4.8, "stroke-linecap": "round" }, right);
+    el("circle", { cx: BASE.x, cy: BASE.y, r: 5, fill: "var(--c-teal)" }, right);
+    el("circle", { cx: ik.ex, cy: ik.ey, r: 4.2, fill: "var(--c-teal)" }, right);
+
+    el("rect", { x: ik.hx - 8, y: ik.hy - 10, width: 16, height: 8, rx: 2, fill: "var(--c-coral-fill)", stroke: "var(--c-coral)", "stroke-width": 1.2 }, right);
+    if (stage === 2) {
+      el("polygon", {
+        points: ik.hx + "," + (ik.hy - 2) + " " + (bx - 16) + "," + (by - 8) + " " + (bx + 16) + "," + (by - 8),
+        fill: "var(--c-coral)", opacity: "0.20"
+      }, right);
+      el("text", { x: ik.hx + 16, y: ik.hy - 12, class: "ts", style: "font-size:11px;fill:var(--c-coral)" }, right, "腕部 RGB-D 精细化");
+    }
+
+    var gap = open ? 11 : 7;
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy, stroke: "var(--c-teal)", "stroke-width": 2 }, right);
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx - gap, y2: ik.hy + 10, stroke: "var(--c-teal)", "stroke-width": 2, "stroke-linecap": "round" }, right);
+    el("line", { x1: ik.hx + gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy + 10, stroke: "var(--c-teal)", "stroke-width": 2, "stroke-linecap": "round" }, right);
+    el("text", { x: BASE.x, y: 248, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "Franka 3");
+    el("text", { x: 500, y: 274, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "先全局估计 pose_7 → 靠近后传入先验估计精细抓取");
+  }
+
+  function renderStep4(left, right) {
+    var p = (t % 3.2) / 3.2;
+    var items = [
+      { cls: "c-teal", icon: "brain", title: "基座模型", sub: "Qwen3.8-27B · 仿真后训练 → 真机" },
+      { cls: "c-purple", icon: "code", title: "交互机制", sub: "公式(1): 生成 ak → Exec(Sk) → Update" },
+      { cls: "c-coral", icon: "db", title: "上下文优化", sub: "仅追加复用 KV 缓存 · 超预算替换旧图" },
+      { cls: "c-teal", icon: "ruler", title: "感知接口", sub: "robot.find (掩码) + robot.measure (3D)" }
+    ];
+    for (var i = 0; i < items.length; i++) {
+      card(left, {
+        x: 18, y: 18 + i * 64, w: 290, h: 52, cls: items[i].cls, icon: items[i].icon,
+        title: items[i].title, sub: items[i].sub, active: Math.floor(p * 4) === i
+      });
+    }
+
+    el("text", { x: 500, y: 28, "text-anchor": "middle", class: "th", style: "font-size:13px" }, right, "Harness 轮次闭环全景");
+    card(right, { x: 356, y: 48, w: 288, h: 46, cls: "c-purple", icon: "brain", title: "智能体策略 pθ(· | Hk)", sub: "输出 Python 代码 calls(ak)", active: p < 0.33 });
+    arrowV(right, 500, 94, 118, "c-purple", p < 0.33 ? p / 0.33 : undefined);
+    card(right, { x: 356, y: 118, w: 288, h: 54, cls: "c-teal", icon: "code", title: "持久化会话 Exec(Sk, calls)", sub: "读写变量 pose_7 · 控制仿真/Franka 3", active: p >= 0.33 && p < 0.66 });
+    arrowV(right, 500, 172, 196, "c-teal", (p >= 0.33 && p < 0.66) ? (p - 0.33) / 0.33 : undefined);
+    card(right, { x: 356, y: 196, w: 288, h: 54, cls: "c-coral", icon: "cam", title: "Update(Hk, ak, ok+1)", sub: "返回输出/报错/RGB-D 新图 · KV 缓存复用", active: p >= 0.66 });
+
+    var loopG = el("g", { class: "c-coral" }, right);
+    el("path", { d: "M644 223 L662 223 L662 71 L646 71", fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, loopG);
+    el("polygon", { points: "650,67 650,75 644,71", fill: "currentColor" }, loopG);
+    el("text", { x: 500, y: 274, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "多轮代码执行与视觉反馈无缝闭环");
+  }
+
+  function render() {
+    var left = document.getElementById("h-left");
+    var right = document.getElementById("h-right");
+    clear(left);
+    clear(right);
+    if (step === 0) renderStep0(left, right);
+    else if (step === 1) renderStep1(left, right);
+    else if (step === 2) renderStep2(left, right);
+    else if (step === 3) renderStep3(left, right);
+    else renderStep4(left, right);
+  }
+
+  function sync() {
+    var m = meta[step];
+    document.getElementById("h-title").textContent = m.title;
+    document.getElementById("h-desc").textContent = m.desc;
+    var badge = document.getElementById("h-badge");
+    badge.textContent = m.badge;
+    badge.className = "h-badge " + m.cls;
+    var btns = document.querySelectorAll("#h-tabs button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("on", Number(btns[i].getAttribute("data-step")) === step);
+    }
+    t = 0.25;
+    render();
+  }
+
+  document.getElementById("h-tabs").onclick = function (e) {
+    var s = e.target && e.target.getAttribute("data-step");
+    if (s !== null && s !== undefined) { step = Number(s); sync(); }
+  };
+  document.getElementById("h-prev").onclick = function () { step = (step + meta.length - 1) % meta.length; sync(); };
+  document.getElementById("h-next").onclick = function () { step = (step + 1) % meta.length; sync(); };
+
+  var envBtn = document.getElementById("h-env");
+  envBtn.onclick = function () {
+    env = env === "real" ? "sim" : "real";
+    envBtn.textContent = env === "real" ? "环境: 真机 Franka 3" : "环境: 仿真环境";
+    render();
+  };
+
+  var spBtn = document.getElementById("h-speed");
+  spBtn.onclick = function () {
+    speed = speed === 0.6 ? 1.0 : 0.6;
+    spBtn.textContent = speed === 0.6 ? "速度: 0.6× 慢速" : "速度: 1.0× 正常";
+  };
+
+  var plBtn = document.getElementById("h-play");
+  plBtn.textContent = running ? "暂停" : "播放";
+  plBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    plBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) t += Math.min(0.1, (ts - lastTs) / 1000) * speed;
+      lastTs = ts;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  sync();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

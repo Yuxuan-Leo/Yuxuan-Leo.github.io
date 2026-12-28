@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rua_live_robot_simulation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">四类机器人操控智能体实时仿真对比动画</h2>
+<style>
+.sim-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sim-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sim-top button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.sim-top button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.sim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.sim-grid{grid-template-columns:1fr}}
+.sim-card{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:10px}
+.sim-card.best{border-color:var(--c-teal-stroke)}
+.sim-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.sim-title{font-size:13px;font-weight:500;color:var(--text-primary);margin:0}
+.sim-badge{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:500;white-space:nowrap}
+.sim-cv{display:block;width:100%;height:156px;border-radius:6px;background:var(--surface-0);border:1px solid var(--border)}
+.sim-ft{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--text-secondary)}
+</style>
+
+<div class="sim-top">
+  <div class="sim-grp" id="scene-btns">
+    <button type="button" data-scene="unseen" class="on">未见新布局 (Unseen)</button>
+    <button type="button" data-scene="seen">训练集已知布局 (Seen)</button>
+  </div>
+  <div class="sim-grp">
+    <button type="button" id="sim-play">暂停</button>
+    <button type="button" id="sim-reset">重置</button>
+  </div>
+</div>
+
+<div class="sim-grid">
+  <div class="sim-card">
+    <div class="sim-hd">
+      <p class="sim-title">1. VLA / WAM 端到端策略</p>
+      <span class="sim-badge c-gray" id="bg-vla">泛化受限</span>
+    </div>
+    <canvas class="sim-cv" id="cv-vla"></canvas>
+    <div class="sim-ft">
+      <span id="st-vla">记忆轨迹抓空</span>
+      <span id="ct-vla">成功 0 次</span>
+    </div>
+  </div>
+
+  <div class="sim-card">
+    <div class="sim-hd">
+      <p class="sim-title">2. 闭源 VLM (GPT-6 / Claude 5.2)</p>
+      <span class="sim-badge c-coral" id="bg-closed">API $$$ · 极慢</span>
+    </div>
+    <canvas class="sim-cv" id="cv-closed"></canvas>
+    <div class="sim-ft">
+      <span id="st-closed">云端长推理中...</span>
+      <span id="ct-closed">成功 0 次</span>
+    </div>
+  </div>
+
+  <div class="sim-card">
+    <div class="sim-hd">
+      <p class="sim-title">3. PEAR 等开源 RL / 早期工具链</p>
+      <span class="sim-badge c-purple" id="bg-pear">数万 GPU·h</span>
+    </div>
+    <canvas class="sim-cv" id="cv-pear"></canvas>
+    <div class="sim-ft">
+      <span id="st-pear">冗长推理链生成中...</span>
+      <span id="ct-pear">成功 0 次</span>
+    </div>
+  </div>
+
+  <div class="sim-card best">
+    <div class="sim-hd">
+      <p class="sim-title">4. Fast-RUA (本文方案)</p>
+      <span class="sim-badge c-teal" id="bg-fast">亚秒级 · 算力-90%+</span>
+    </div>
+    <canvas class="sim-cv" id="cv-fast"></canvas>
+    <div class="sim-ft">
+      <span id="st-fast">3D 定位 + 精简推理</span>
+      <span id="ct-fast">成功 0 次</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var scene = "unseen";
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0;
+  var lastTs = null;
+  var ids = ["vla", "closed", "pear", "fast"];
+  var W = 310, H = 156;
+  var BASE = { x: 54, y: 132 }, L1 = 118, L2 = 112;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function smooth(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+  function colors() {
+    return {
+      text: cssVar("--text-primary"),
+      muted: cssVar("--text-muted"),
+      border: cssVar("--border-strong"),
+      surf1: cssVar("--surface-1"),
+      surf2: cssVar("--surface-2"),
+      gray: cssVar("--c-gray"),
+      coral: cssVar("--c-coral"),
+      purple: cssVar("--c-purple"),
+      teal: cssVar("--c-teal"),
+      tealFill: cssVar("--c-teal-fill"),
+      red: cssVar("--danger"),
+      amber: cssVar("--warning")
+    };
+  }
+
+  function layout() {
+    if (scene === "seen") {
+      return {
+        cube: { x: 158, y: 120 },
+        bin: { x: 242, y: 120 },
+        shelf: null,
+        obstacle: null,
+        ghost: null
+      };
+    }
+    return {
+      cube: { x: 206, y: 86 },
+      bin: { x: 118, y: 120 },
+      shelf: { x: 184, y: 96, w: 46, h: 36 },
+      obstacle: { x: 156, y: 112, w: 18, h: 20 },
+      ghost: { x: 158, y: 120 }
+    };
+  }
+
+  function solveIK(tx, ty) {
+    var dx = tx - BASE.x, dy = ty - BASE.y;
+    var d = clamp(Math.hypot(dx, dy), 32, L1 + L2 - 2);
+    var cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+    var a1 = Math.atan2(dy, dx) - Math.acos(cosA);
+    var ex = BASE.x + L1 * Math.cos(a1);
+    var ey = BASE.y + L1 * Math.sin(a1);
+    var hx = BASE.x + dx * (d / Math.max(1, Math.hypot(dx, dy)));
+    var hy = BASE.y + dy * (d / Math.max(1, Math.hypot(dx, dy)));
+    return { ex: ex, ey: ey, hx: hx, hy: hy };
+  }
+
+  function drawSceneBase(ctx, lay, c) {
+    ctx.strokeStyle = c.border;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(16, 132);
+    ctx.lineTo(294, 132);
+    ctx.stroke();
+
+    if (lay.shelf) {
+      ctx.fillStyle = c.surf2;
+      ctx.fillRect(lay.shelf.x, lay.shelf.y, lay.shelf.w, lay.shelf.h);
+      ctx.strokeStyle = c.border;
+      ctx.strokeRect(lay.shelf.x, lay.shelf.y, lay.shelf.w, lay.shelf.h);
+    }
+
+    if (lay.obstacle) {
+      ctx.fillStyle = c.surf2;
+      ctx.fillRect(lay.obstacle.x, lay.obstacle.y, lay.obstacle.w, lay.obstacle.h);
+      ctx.strokeStyle = c.amber;
+      ctx.strokeRect(lay.obstacle.x, lay.obstacle.y, lay.obstacle.w, lay.obstacle.h);
+    }
+
+    var bx = lay.bin.x, by = lay.bin.y;
+    ctx.strokeStyle = c.muted;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx - 16, by - 4);
+    ctx.lineTo(bx - 13, by + 12);
+    ctx.lineTo(bx + 13, by + 12);
+    ctx.lineTo(bx + 16, by - 4);
+    ctx.stroke();
+  }
+
+  function drawArm(ctx, hx, hy, gripOpen, accent, c) {
+    var ik = solveIK(hx, hy);
+    ctx.fillStyle = c.surf2;
+    ctx.strokeStyle = c.border;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(BASE.x - 14, BASE.y - 8, 28, 8);
+    ctx.strokeRect(BASE.x - 14, BASE.y - 8, 28, 8);
+
+    ctx.strokeStyle = c.text;
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(BASE.x, BASE.y - 8);
+    ctx.lineTo(ik.ex, ik.ey);
+    ctx.lineTo(ik.hx, ik.hy);
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(BASE.x, BASE.y - 8, 4.5, 0, Math.PI * 2);
+    ctx.arc(ik.ex, ik.ey, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    var gap = gripOpen ? 8 : 5;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ik.hx - gap, ik.hy);
+    ctx.lineTo(ik.hx - gap, ik.hy + 8);
+    ctx.moveTo(ik.hx + gap, ik.hy);
+    ctx.lineTo(ik.hx + gap, ik.hy + 8);
+    ctx.stroke();
+  }
+
+  function drawCube(ctx, x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x - 8, y - 8, 16, 16);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 8, y - 8, 16, 16);
+  }
+
+  function pickPlaceState(p, lay, accent) {
+    var home = { x: 105, y: 60 };
+    var cubeTop = { x: lay.cube.x, y: lay.cube.y - 10 };
+    var liftA = { x: lay.cube.x, y: 46 };
+    var liftB = { x: lay.bin.x, y: 46 };
+    var dropPos = { x: lay.bin.x, y: lay.bin.y - 10 };
+    var hx, hy, cx = lay.cube.x, cy = lay.cube.y, open = true, carried = false;
+
+    if (p < 0.25) {
+      var k = smooth(p / 0.25);
+      hx = lerp(home.x, cubeTop.x, k);
+      hy = lerp(home.y, cubeTop.y, k);
+    } else if (p < 0.35) {
+      hx = cubeTop.x; hy = cubeTop.y; open = false;
+    } else if (p < 0.55) {
+      var k2 = smooth((p - 0.35) / 0.20);
+      hx = lerp(cubeTop.x, liftA.x, k2);
+      hy = lerp(cubeTop.y, liftA.y, k2);
+      open = false; carried = true;
+    } else if (p < 0.75) {
+      var k3 = smooth((p - 0.55) / 0.20);
+      hx = lerp(liftA.x, liftB.x, k3);
+      hy = lerp(liftA.y, liftB.y, k3);
+      open = false; carried = true;
+    } else if (p < 0.90) {
+      var k4 = smooth((p - 0.75) / 0.15);
+      hx = lerp(liftB.x, dropPos.x, k4);
+      hy = lerp(liftB.y, dropPos.y, k4);
+      open = k4 > 0.8; carried = k4 <= 0.8;
+      if (!carried) { cx = lay.bin.x; cy = lay.bin.y; }
+    } else {
+      var k5 = smooth((p - 0.90) / 0.10);
+      hx = lerp(dropPos.x, home.x, k5);
+      hy = lerp(dropPos.y, home.y, k5);
+      cx = lay.bin.x; cy = lay.bin.y;
+    }
+    if (carried) { cx = hx; cy = hy + 10; }
+    return { hx: hx, hy: hy, cx: cx, cy: cy, open: open, color: accent };
+  }
+
+  function drawHUD(ctx, x, y, label, progress, color, c) {
+    ctx.fillStyle = c.text;
+    ctx.font = "500 11px sans-serif";
+    ctx.fillText(label, x, y);
+    ctx.fillStyle = c.surf2;
+    ctx.fillRect(x, y + 6, 108, 5);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y + 6, 108 * clamp(progress, 0, 1), 5);
+  }
+
+  function renderPanel(id, time) {
+    var cv = document.getElementById("cv-" + id);
+    var dpr = window.devicePixelRatio || 1;
+    var rect = cv.getBoundingClientRect();
+    var cw = Math.max(200, Math.round(rect.width * dpr));
+    var ch = Math.max(120, Math.round(rect.height * dpr));
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(cw / W, 0, 0, ch / H, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var c = colors();
+    var lay = layout();
+    drawSceneBase(ctx, lay, c);
+
+    if (id === "vla") {
+      var cyc = 1.5;
+      var total = Math.floor(time / cyc);
+      var p = (time % cyc) / cyc;
+      if (scene === "seen") {
+        var st = pickPlaceState(p, lay, c.gray);
+        drawCube(ctx, st.cx, st.cy, c.teal);
+        drawArm(ctx, st.hx, st.hy, st.open, c.gray, c);
+        drawHUD(ctx, 14, 20, "端到端直出策略", p, c.gray, c);
+        document.getElementById("st-vla").textContent = "快速命中 (已知布局)";
+        document.getElementById("ct-vla").textContent = "成功 " + total + " 次";
+      } else {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.strokeRect(lay.ghost.x - 8, lay.ghost.y - 8, 16, 16);
+        ctx.restore();
+        drawCube(ctx, lay.cube.x, lay.cube.y, c.teal);
+        var home = { x: 105, y: 60 }, tgt = { x: lay.ghost.x, y: lay.ghost.y - 12 };
+        var k = p < 0.45 ? smooth(p / 0.45) : (p < 0.7 ? 1 : 1 - smooth((p - 0.7) / 0.3));
+        var hx = lerp(home.x, tgt.x, k), hy = lerp(home.y, tgt.y, k);
+        if (p >= 0.42 && p <= 0.75) {
+          hx += Math.sin(p * 60) * 3;
+          ctx.strokeStyle = c.red;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tgt.x - 6, tgt.y - 16); ctx.lineTo(tgt.x + 6, tgt.y - 4);
+          ctx.moveTo(tgt.x + 6, tgt.y - 16); ctx.lineTo(tgt.x - 6, tgt.y - 4);
+          ctx.stroke();
+        }
+        drawArm(ctx, hx, hy, p < 0.45, c.red, c);
+        drawHUD(ctx, 14, 20, "盲目飞向旧坐标", p, c.red, c);
+        document.getElementById("st-vla").textContent = "碰撞/抓空 (泛化受限)";
+        document.getElementById("ct-vla").textContent = "失败 " + (total + 1) + " 次";
+      }
+      return;
+    }
+
+    if (id === "closed") {
+      var cycC = 9.0;
+      var totalC = Math.floor(time / cycC);
+      var pC = (time % cycC) / cycC;
+      var thinkEnd = 0.76;
+      if (pC < thinkEnd) {
+        var tp = pC / thinkEnd;
+        drawCube(ctx, lay.cube.x, lay.cube.y, c.teal);
+        drawArm(ctx, 105, 60, true, c.coral, c);
+        ctx.strokeStyle = c.coral;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(248, 30, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * tp);
+        ctx.stroke();
+        drawHUD(ctx, 14, 20, "云端 API 耗时数十分钟", tp, c.coral, c);
+        document.getElementById("st-closed").textContent = "等待 GPT-6 / Claude API...";
+      } else {
+        var mp = (pC - thinkEnd) / (1 - thinkEnd);
+        var stC = pickPlaceState(mp, lay, c.coral);
+        drawCube(ctx, stC.cx, stC.cy, c.teal);
+        drawArm(ctx, stC.hx, stC.hy, stC.open, c.coral, c);
+        drawHUD(ctx, 14, 20, "高成本零样本动作", mp, c.coral, c);
+        document.getElementById("st-closed").textContent = "执行完成 (延迟极高)";
+      }
+      document.getElementById("ct-closed").textContent = "成功 " + totalC + " 次";
+      return;
+    }
+
+    if (id === "pear") {
+      var cycP = 5.6;
+      var totalP = Math.floor(time / cycP);
+      var pP = (time % cycP) / cycP;
+      var rEnd = 0.62;
+      if (pP < rEnd) {
+        var rp = pP / rEnd;
+        drawCube(ctx, lay.cube.x, lay.cube.y, c.teal);
+        drawArm(ctx, 105, 60, true, c.purple, c);
+        var bars = Math.ceil(rp * 6);
+        for (var b = 0; b < bars; b++) {
+          ctx.fillStyle = c.purple;
+          ctx.fillRect(14 + b * 18, 38, 14, 6);
+        }
+        drawHUD(ctx, 14, 20, "冗长思维链 + 重算力", rp, c.purple, c);
+        document.getElementById("st-pear").textContent = "冗长推理 (" + bars + "/6 段)";
+      } else {
+        var mp2 = (pP - rEnd) / (1 - rEnd);
+        var stP = pickPlaceState(mp2, lay, c.purple);
+        drawCube(ctx, stP.cx, stP.cy, c.teal);
+        drawArm(ctx, stP.hx, stP.hy, stP.open, c.purple, c);
+        drawHUD(ctx, 14, 20, "执行中 (训练耗万级GPUh)", mp2, c.purple, c);
+        document.getElementById("st-pear").textContent = "高延迟完成";
+      }
+      document.getElementById("ct-pear").textContent = "成功 " + totalP + " 次";
+      return;
+    }
+
+    if (id === "fast") {
+      var cycF = 1.45;
+      var totalF = Math.floor(time / cycF);
+      var pF = (time % cycF) / cycF;
+      var scanEnd = 0.22;
+      if (pF < scanEnd) {
+        var sp = pF / scanEnd;
+        drawCube(ctx, lay.cube.x, lay.cube.y, c.teal);
+        drawArm(ctx, 105, 60, true, c.teal, c);
+        ctx.strokeStyle = c.teal;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(24, 18);
+        ctx.lineTo(lerp(60, lay.cube.x, sp), lerp(40, lay.cube.y, sp));
+        ctx.stroke();
+        if (sp > 0.45) {
+          ctx.strokeRect(lay.cube.x - 13, lay.cube.y - 13, 26, 26);
+        }
+        drawHUD(ctx, 14, 20, "3D工具定位 + 精简SFT", sp, c.teal, c);
+        document.getElementById("st-fast").textContent = "3D 空间锁定 (<0.3s)";
+      } else {
+        var mp3 = (pF - scanEnd) / (1 - scanEnd);
+        var stF = pickPlaceState(mp3, lay, c.teal);
+        drawCube(ctx, stF.cx, stF.cy, c.teal);
+        if (mp3 < 0.3) {
+          ctx.strokeStyle = c.teal;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(lay.cube.x - 12, lay.cube.y - 12, 24, 24);
+        }
+        drawArm(ctx, stF.hx, stF.hy, stF.open, c.teal, c);
+        drawHUD(ctx, 14, 20, "亚秒级本地实时闭环", mp3, c.teal, c);
+        document.getElementById("st-fast").textContent = "精准抓放 · 算力降10×+";
+      }
+      document.getElementById("ct-fast").textContent = "成功 " + totalF + " 次";
+    }
+  }
+
+  function renderAll() {
+    for (var i = 0; i < ids.length; i++) renderPanel(ids[i], t);
+  }
+
+  document.getElementById("scene-btns").onclick = function (e) {
+    var s = e.target && e.target.getAttribute("data-scene");
+    if (!s) return;
+    scene = s;
+    var btns = document.querySelectorAll("#scene-btns button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("on", btns[i].getAttribute("data-scene") === scene);
+    }
+    t = 0;
+    renderAll();
+  };
+
+  var playBtn = document.getElementById("sim-play");
+  playBtn.textContent = running ? "暂停" : "播放";
+  playBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    playBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  document.getElementById("sim-reset").onclick = function () {
+    t = 0;
+    renderAll();
+  };
+
+  window.addEventListener("themechange", renderAll);
+  window.addEventListener("resize", renderAll);
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) t += Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      renderAll();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  t = 0.5;
+  renderAll();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

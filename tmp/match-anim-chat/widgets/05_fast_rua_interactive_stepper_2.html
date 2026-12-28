@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_interactive_stepper</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">机器人操控智能体 (Robot-Use Agents) 分步图解与动态仿真</h2>
+<style>
+.rua-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rua-steps{display:flex;flex-wrap:wrap;gap:5px}
+.rua-steps button,.rua-ctrl button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.rua-steps button.on,.rua-ctrl button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.rua-ctrl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rua-stage{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px}
+.rua-svg{display:block;width:100%;height:auto;background:var(--surface-0);border:1px solid var(--border);border-radius:8px}
+.rua-info{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.rua-copy{flex:1 1 340px}
+.rua-copy h3{font-size:14px;font-weight:500;color:var(--text-primary);margin:0 0 4px}
+.rua-copy p{font-size:12.5px;line-height:1.55;color:var(--text-secondary);margin:0}
+.rua-nav{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.rua-badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:500}
+</style>
+
+<div class="rua-top">
+  <div class="rua-steps" id="step-tabs">
+    <button type="button" data-step="0" class="on">1. VLA / WAM</button>
+    <button type="button" data-step="1">2. 闭源 VLM</button>
+    <button type="button" data-step="2">3. PEAR 与工具链</button>
+    <button type="button" data-step="3">4. Fast-RUA</button>
+    <button type="button" data-step="4">5. 综合对比</button>
+  </div>
+  <div class="rua-ctrl">
+    <button type="button" id="btn-scene">场景: 未见新布局</button>
+    <button type="button" id="btn-speed">速度: 0.5× 慢速</button>
+    <button type="button" id="btn-play">暂停</button>
+  </div>
+</div>
+
+<div class="rua-stage">
+  <svg id="main-svg" class="rua-svg" viewBox="0 0 680 272" role="img">
+    <title>机器人操控智能体演进分步图解</title>
+    <desc>分步展示端到端策略、闭源 VLM、PEAR 与工具链、以及 Fast-RUA 的原理与机械臂操控差异。</desc>
+    <g id="svg-left"></g>
+    <line x1="306" y1="14" x2="306" y2="258" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+    <g id="svg-right"></g>
+  </svg>
+
+  <div class="rua-info">
+    <div class="rua-copy">
+      <h3 id="info-title">1 / 5 · 端到端视觉运动策略（VLA / WAM）</h3>
+      <p id="info-desc">执行迅速，但高度依赖特定领域的机器人数据；面对未见任务或新布局时，缺乏显式空间推理，泛化往往受限。</p>
+    </div>
+    <div class="rua-nav">
+      <span class="rua-badge c-gray" id="info-badge">第 1 步 / 共 5 步</span>
+      <button type="button" id="btn-prev">上一步</button>
+      <button type="button" id="btn-next" class="primary">下一步</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var step = 0;
+  var scene = "unseen";
+  var speed = 0.5;
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0.35;
+  var lastTs = null;
+
+  var BASE = { x: 374, y: 204 }, L1 = 132, L2 = 126;
+
+  var stepsMeta = [
+    {
+      title: "1 / 5 · 端到端视觉运动策略（VLA / WAM）",
+      desc: "执行迅速，但高度依赖特定领域的机器人数据；面对未见任务或新布局时，缺乏显式空间推理，泛化往往受限。",
+      badge: "第 1 步 / 共 5 步",
+      cls: "c-gray"
+    },
+    {
+      title: "2 / 5 · 闭源 VLM 智能体（GPT-6 Astra / Claude Fable 5.2）",
+      desc: "RUA 利用 VLM 理解观测、追踪任务状态并直接控制机器人，能实现强零样本操控；但受限于高成本云端 API 与长达数十分钟的推理耗时。",
+      badge: "第 2 步 / 共 5 步",
+      cls: "c-coral"
+    },
+    {
+      title: "3 / 5 · 早期工具链探索与 PEAR 开源仿真 RL",
+      desc: "VoxPoser、Hexashell、uni-robot-agent 等尝试用代码策略、函数库或感知工具链提升定位；PEAR 用无工具仿真 RL 训练开源 VLM 但消耗数万 GPU 小时且延迟高，同期工具链后训练也仍保留冗长推理。",
+      badge: "第 3 步 / 共 5 步",
+      cls: "c-purple"
+    },
+    {
+      title: "4 / 5 · Fast-RUA（专用 3D 工具 + 精简 SFT + 仿真 RL）",
+      desc: "将专用 3D 感知工具、精简思考 SFT 与仿真 RL 相结合，在将 RL 算力降低一个数量级以上的同时，实现了亚秒级本地实时推理。",
+      badge: "第 4 步 / 共 5 步",
+      cls: "c-teal"
+    },
+    {
+      title: "5 / 5 · 四类范式核心指标对比总览",
+      desc: "Fast-RUA 兼顾了强空间泛化、亚秒级本地延迟与低训练/推理成本，打破了「要么不能泛化、要么太贵太慢」的两难局面。",
+      badge: "第 5 步 / 共 5 步",
+      cls: "c-teal"
+    }
+  ];
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function smooth(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function drawIcon(parent, kind, x, y) {
+    var g = el("g", { transform: "translate(" + x + "," + y + ")" }, parent);
+    if (kind === "db") {
+      el("ellipse", { cx: 12, cy: 6, rx: 9, ry: 3.5, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("path", { d: "M3 6 v12 c0 2 4 3.5 9 3.5 s9-1.5 9-3.5 V6", fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("path", { d: "M3 12 c0 2 4 3.5 9 3.5 s9-1.5 9-3.5", fill: "none", stroke: "currentColor", "stroke-width": 1.3 }, g);
+    } else if (kind === "bolt") {
+      el("polygon", { points: "13,2 5,13 11,13 9,22 19,10 13,10", fill: "currentColor", opacity: "0.85" }, g);
+    } else if (kind === "warn") {
+      el("polygon", { points: "12,3 22,20 2,20", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linejoin": "round" }, g);
+      el("line", { x1: 12, y1: 9, x2: 12, y2: 14.5, stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round" }, g);
+      el("circle", { cx: 12, cy: 17.5, r: 1.1, fill: "currentColor" }, g);
+    } else if (kind === "cloud") {
+      el("path", { d: "M7 18 h11 a4 4 0 0 0 .5-7.95 A5.5 5.5 0 0 0 8 8.5 A4.5 4.5 0 0 0 7 18 Z", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
+    } else if (kind === "eye") {
+      el("path", { d: "M2 12 Q12 4 22 12 Q12 20 2 12 Z", fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("circle", { cx: 12, cy: 12, r: 3.2, fill: "currentColor" }, g);
+    } else if (kind === "clock") {
+      el("circle", { cx: 12, cy: 12, r: 9, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("path", { d: "M12 7 v5 l3.5 2", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round" }, g);
+    } else if (kind === "code") {
+      el("path", { d: "M8 7 L3 12 L8 17 M16 7 L21 12 L16 17 M13.5 5 L10.5 19", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    } else if (kind === "chip") {
+      el("rect", { x: 6, y: 6, width: 12, height: 12, rx: 2, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("rect", { x: 9.5, y: 9.5, width: 5, height: 5, fill: "currentColor" }, g);
+      el("path", { d: "M9 2 v4 M15 2 v4 M9 18 v4 M15 18 v4 M2 9 h4 M2 15 h4 M18 9 h4 M18 15 h4", stroke: "currentColor", "stroke-width": 1.4, "stroke-linecap": "round" }, g);
+    } else if (kind === "cube3d") {
+      el("polygon", { points: "12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
+      el("path", { d: "M4 7.5 L12 12 L20 7.5 M12 12 V21", fill: "none", stroke: "currentColor", "stroke-width": 1.4 }, g);
+    } else if (kind === "target") {
+      el("circle", { cx: 12, cy: 12, r: 8.5, fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+      el("circle", { cx: 12, cy: 12, r: 4, fill: "none", stroke: "currentColor", "stroke-width": 1.5 }, g);
+      el("circle", { cx: 12, cy: 12, r: 1.5, fill: "currentColor" }, g);
+    }
+  }
+
+  function drawNodeCard(parent, opts) {
+    var g = el("g", { class: opts.cls }, parent);
+    el("rect", {
+      x: 20, y: opts.y, width: 270, height: opts.h || 50, rx: 8,
+      "stroke-width": opts.active ? 2.2 : 1.2
+    }, g);
+    drawIcon(g, opts.icon, 32, opts.y + ((opts.h || 50) - 24) / 2);
+    el("text", { x: 66, y: opts.y + 18, class: "th", style: "font-size:13px" }, g, opts.title);
+    el("text", { x: 66, y: opts.y + 36, class: "ts", style: "font-size:11.5px" }, g, opts.sub);
+    if (opts.arrowBelow) {
+      var ay = opts.y + (opts.h || 50);
+      el("line", { x1: 155, y1: ay, x2: 155, y2: ay + 14, stroke: "currentColor", "stroke-width": 1.6 }, g);
+      el("polygon", { points: "151," + (ay + 11) + " 159," + (ay + 11) + " 155," + (ay + 17), fill: "currentColor" }, g);
+    }
+    return g;
+  }
+
+  function solveIK(tx, ty) {
+    var dx = tx - BASE.x, dy = ty - BASE.y;
+    var rawD = Math.hypot(dx, dy);
+    var d = clamp(rawD, 36, L1 + L2 - 2);
+    var cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+    var a1 = Math.atan2(dy, dx) - Math.acos(cosA);
+    var ex = BASE.x + L1 * Math.cos(a1);
+    var ey = BASE.y + L1 * Math.sin(a1);
+    var scale = d / Math.max(1, rawD);
+    return { ex: ex, ey: ey, hx: BASE.x + dx * scale, hy: BASE.y + dy * scale };
+  }
+
+  function getLayout() {
+    if (scene === "seen") {
+      return {
+        cube: { x: 540, y: 204 },
+        bin: { x: 446, y: 204 },
+        shelf: null,
+        obstacle: null,
+        ghost: null
+      };
+    }
+    return {
+      cube: { x: 606, y: 152 },
+      bin: { x: 438, y: 204 },
+      shelf: { x: 574, y: 162, w: 64, h: 52 },
+      obstacle: { x: 540, y: 186, w: 16, h: 28 },
+      ghost: { x: 496, y: 204 }
+    };
+  }
+
+  function pickPlace(p, lay) {
+    var home = { x: 410, y: 112 };
+    var topC = { x: lay.cube.x, y: lay.cube.y - 12 };
+    var liftA = { x: lay.cube.x, y: 78 };
+    var liftB = { x: lay.bin.x, y: 78 };
+    var dropB = { x: lay.bin.x, y: lay.bin.y - 14 };
+    var hx, hy, cx = lay.cube.x, cy = lay.cube.y, open = true, carried = false;
+
+    if (p < 0.25) {
+      var k = smooth(p / 0.25);
+      hx = lerp(home.x, topC.x, k); hy = lerp(home.y, topC.y, k);
+    } else if (p < 0.35) {
+      hx = topC.x; hy = topC.y; open = false;
+    } else if (p < 0.55) {
+      var k2 = smooth((p - 0.35) / 0.20);
+      hx = lerp(topC.x, liftA.x, k2); hy = lerp(topC.y, liftA.y, k2);
+      open = false; carried = true;
+    } else if (p < 0.75) {
+      var k3 = smooth((p - 0.55) / 0.20);
+      hx = lerp(liftA.x, liftB.x, k3); hy = lerp(liftA.y, liftB.y, k3);
+      open = false; carried = true;
+    } else if (p < 0.90) {
+      var k4 = smooth((p - 0.75) / 0.15);
+      hx = lerp(liftB.x, dropB.x, k4); hy = lerp(liftB.y, dropB.y, k4);
+      open = k4 > 0.8; carried = k4 <= 0.8;
+      if (!carried) { cx = lay.bin.x; cy = lay.bin.y - 2; }
+    } else {
+      var k5 = smooth((p - 0.90) / 0.10);
+      hx = lerp(dropB.x, home.x, k5); hy = lerp(dropB.y, home.y, k5);
+      cx = lay.bin.x; cy = lay.bin.y - 2;
+    }
+    if (carried) { cx = hx; cy = hy + 12; }
+    return { hx: hx, hy: hy, cx: cx, cy: cy, open: open };
+  }
+
+  function drawRobotStage(right, opts) {
+    var lay = getLayout();
+
+    el("line", { x1: 326, y1: 214, x2: 658, y2: 214, stroke: "var(--border-strong)", "stroke-width": 1.6 }, right);
+    el("text", { x: BASE.x, y: 230, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "机械臂");
+
+    if (lay.shelf) {
+      el("rect", { x: lay.shelf.x, y: lay.shelf.y, width: lay.shelf.w, height: lay.shelf.h, rx: 5, fill: "var(--surface-2)", stroke: "var(--border-strong)", "stroke-width": 1.4 }, right);
+      el("text", { x: lay.shelf.x + lay.shelf.w / 2, y: lay.shelf.y + 27, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11.5px" }, right, "新台架");
+    }
+
+    if (lay.obstacle) {
+      el("rect", { x: lay.obstacle.x, y: lay.obstacle.y, width: lay.obstacle.w, height: lay.obstacle.h, rx: 3, fill: "var(--bg-warning)", stroke: "var(--warning)", "stroke-width": 1.3 }, right);
+      el("text", { x: lay.obstacle.x + lay.obstacle.w / 2, y: 230, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "障碍");
+    }
+
+    if (lay.ghost && opts.showGhost) {
+      el("rect", { x: lay.ghost.x - 9, y: lay.ghost.y - 9, width: 18, height: 18, rx: 3, fill: "none", stroke: "var(--text-muted)", "stroke-width": 1.3, "stroke-dasharray": "3 2" }, right);
+      el("text", { x: lay.ghost.x, y: 230, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "旧位置");
+    }
+
+    var bx = lay.bin.x, by = lay.bin.y;
+    el("polygon", {
+      points: (bx - 17) + "," + (by - 4) + " " + (bx - 13) + "," + (by + 10) + " " + (bx + 13) + "," + (by + 10) + " " + (bx + 17) + "," + (by - 4),
+      fill: "var(--surface-2)", stroke: "var(--text-muted)", "stroke-width": 1.6
+    }, right);
+    el("text", { x: bx, y: 230, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, right, "放置框");
+
+    el("text", { x: 328, y: 254, class: "ts", style: "font-size:11px" }, right, scene === "unseen" ? "场景：未见新布局（目标移至高台且出现障碍）" : "场景：已知训练布局（与训练分布一致）");
+
+    if (opts.scanCone > 0) {
+      el("rect", { x: 330, y: 52, width: 20, height: 13, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal)", "stroke-width": 1.4 }, right);
+      el("circle", { cx: 345, cy: 58.5, r: 3, fill: "var(--c-teal)" }, right);
+      el("polygon", {
+        points: "350,58 " + (lay.cube.x - 16) + "," + (lay.cube.y - 12) + " " + (lay.cube.x + 16) + "," + (lay.cube.y + 12),
+        fill: "var(--c-teal)", opacity: (0.14 * opts.scanCone).toFixed(2)
+      }, right);
+    }
+
+    if (opts.box3d) {
+      el("rect", { x: opts.cx - 14, y: opts.cy - 14, width: 28, height: 28, rx: 3, fill: "none", stroke: "var(--c-teal)", "stroke-width": 1.4, "stroke-dasharray": "4 2" }, right);
+      el("line", { x1: opts.cx, y1: opts.cy, x2: opts.cx + 18, y2: opts.cy, stroke: "var(--c-teal)", "stroke-width": 1.5 }, right);
+      el("line", { x1: opts.cx, y1: opts.cy, x2: opts.cx, y2: opts.cy - 18, stroke: "var(--c-coral)", "stroke-width": 1.5 }, right);
+    }
+
+    el("rect", { x: opts.cx - 9, y: opts.cy - 9, width: 18, height: 18, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal)", "stroke-width": 1.8 }, right);
+
+    var ik = solveIK(opts.hx, opts.hy);
+    el("rect", { x: BASE.x - 18, y: 206, width: 36, height: 8, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, right);
+    el("rect", { x: BASE.x - 9, y: 194, width: 18, height: 12, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, right);
+    el("line", { x1: BASE.x, y1: BASE.y, x2: ik.ex, y2: ik.ey, stroke: "var(--text-primary)", "stroke-width": 6.5, "stroke-linecap": "round" }, right);
+    el("line", { x1: ik.ex, y1: ik.ey, x2: ik.hx, y2: ik.hy, stroke: "var(--text-secondary)", "stroke-width": 5, "stroke-linecap": "round" }, right);
+    el("circle", { cx: BASE.x, cy: BASE.y, r: 5.5, fill: opts.accent }, right);
+    el("circle", { cx: ik.ex, cy: ik.ey, r: 4.5, fill: opts.accent }, right);
+
+    var gap = opts.open ? 9.5 : 6.5;
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy, stroke: opts.accent, "stroke-width": 2.2 }, right);
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx - gap, y2: ik.hy + 9, stroke: opts.accent, "stroke-width": 2.2, "stroke-linecap": "round" }, right);
+    el("line", { x1: ik.hx + gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy + 9, stroke: opts.accent, "stroke-width": 2.2, "stroke-linecap": "round" }, right);
+
+    if (opts.missCross) {
+      el("line", { x1: ik.hx - 9, y1: ik.hy - 18, x2: ik.hx + 9, y2: ik.hy - 2, stroke: "var(--danger)", "stroke-width": 2.6, "stroke-linecap": "round" }, right);
+      el("line", { x1: ik.hx + 9, y1: ik.hy - 18, x2: ik.hx - 9, y2: ik.hy - 2, stroke: "var(--danger)", "stroke-width": 2.6, "stroke-linecap": "round" }, right);
+    }
+
+    el("rect", { x: 326, y: 14, width: 204, height: 28, rx: 6, fill: "var(--surface-1)", stroke: "var(--border)" }, right);
+    el("text", { x: 336, y: 28, "dominant-baseline": "central", class: "th", style: "font-size:12px;fill:" + opts.accent }, right, opts.bannerLeft);
+    el("rect", { x: 540, y: 14, width: 118, height: 28, rx: 6, fill: "var(--surface-1)", stroke: "var(--border)" }, right);
+    el("text", { x: 599, y: 28, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11.5px;fill:" + opts.accent }, right, opts.bannerRight);
+  }
+
+  function renderOverview(left, right) {
+    var rows = [
+      { cls: "c-gray", icon: "db", name: "VLA / WAM", tag: "已知快 · 新布局失效", speed: 0.90, cost: 0.65, gen: 0.20 },
+      { cls: "c-coral", icon: "cloud", name: "闭源 VLM RUA", tag: "API 贵 · 耗时数十分钟", speed: 0.12, cost: 0.15, gen: 0.88 },
+      { cls: "c-purple", icon: "chip", name: "PEAR / 早期工具链", tag: "万级 GPU·h · 推理冗长", speed: 0.30, cost: 0.22, gen: 0.72 },
+      { cls: "c-teal", icon: "cube3d", name: "Fast-RUA (本文)", tag: "亚秒级 · 算力降 >10×", speed: 0.92, cost: 0.92, gen: 0.94 }
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var y = 18 + i * 58;
+      var g = el("g", { class: r.cls }, left);
+      el("rect", { x: 20, y: y, width: 270, height: 48, rx: 8, "stroke-width": i === 3 ? 2 : 1.2 }, g);
+      drawIcon(g, r.icon, 30, y + 12);
+      el("text", { x: 64, y: y + 17, class: "th", style: "font-size:12.5px" }, g, r.name);
+      el("text", { x: 64, y: y + 35, class: "ts", style: "font-size:11.5px" }, g, r.tag);
+    }
+
+    el("text", { x: 330, y: 26, class: "th", style: "font-size:12.5px" }, right, "推理速度");
+    el("text", { x: 445, y: 26, class: "th", style: "font-size:12.5px" }, right, "算力/API 经济性");
+    el("text", { x: 565, y: 26, class: "th", style: "font-size:12.5px" }, right, "未见场景泛化力");
+
+    var anim = smooth(clamp((t % 2.4) / 0.9, 0, 1));
+    for (var j = 0; j < rows.length; j++) {
+      var row = rows[j];
+      var ry = 46 + j * 54;
+      var rg = el("g", { class: row.cls }, right);
+      var vals = [row.speed, row.cost, row.gen];
+      var xs = [330, 445, 565];
+      for (var k = 0; k < 3; k++) {
+        el("rect", { x: xs[k], y: ry + 4, width: 92, height: 14, rx: 4, fill: "var(--surface-2)", stroke: "none" }, rg);
+        el("rect", { x: xs[k], y: ry + 4, width: Math.max(6, 92 * vals[k] * anim), height: 14, rx: 4 }, rg);
+      }
+      el("text", { x: 330, y: ry + 32, class: "ts", style: "font-size:11px" }, rg, row.name);
+    }
+  }
+
+  function render() {
+    var left = document.getElementById("svg-left");
+    var right = document.getElementById("svg-right");
+    clear(left);
+    clear(right);
+
+    var lay = getLayout();
+
+    if (step === 0) {
+      var vCyc = 2.0, vP = (t % vCyc) / vCyc;
+      drawNodeCard(left, { y: 18, h: 52, cls: "c-gray", icon: "db", title: "特定领域机器人数据", sub: "高度依赖专有采集样本", arrowBelow: true });
+      drawNodeCard(left, { y: 92, h: 54, cls: "c-gray", icon: "bolt", title: "端到端视觉运动策略", sub: "VLA / WAM 执行迅速", arrowBelow: true });
+      drawNodeCard(left, {
+        y: 168, h: 56,
+        cls: scene === "seen" ? "c-teal" : "c-red",
+        icon: scene === "seen" ? "target" : "warn",
+        title: scene === "seen" ? "已知布局命中迅速" : "未见任务/布局泛化受限",
+        sub: scene === "seen" ? "直接映射完成抓放" : "缺少显式空间定位易抓空"
+      });
+      if (scene === "seen") {
+        var sv = pickPlace(vP, lay);
+        drawRobotStage(right, { hx: sv.hx, hy: sv.hy, cx: sv.cx, cy: sv.cy, open: sv.open, accent: "var(--c-gray)", bannerLeft: "已知布局：快速直出", bannerRight: "执行迅速" });
+      } else {
+        var homeV = { x: 410, y: 112 }, tgtV = { x: lay.ghost.x, y: lay.ghost.y - 14 };
+        var kv = vP < 0.45 ? smooth(vP / 0.45) : (vP < 0.72 ? 1 : 1 - smooth((vP - 0.72) / 0.28));
+        var miss = vP >= 0.42 && vP <= 0.75;
+        drawRobotStage(right, {
+          hx: lerp(homeV.x, tgtV.x, kv) + (miss ? Math.sin(vP * 40) * 2.5 : 0),
+          hy: lerp(homeV.y, tgtV.y, kv),
+          cx: lay.cube.x, cy: lay.cube.y, open: vP < 0.45,
+          showGhost: true, missCross: miss, accent: "var(--danger)",
+          bannerLeft: miss ? "未见新布局：抓空失败" : "飞向记忆中的旧坐标",
+          bannerRight: "泛化受限"
+        });
+      }
+    } else if (step === 1) {
+      var cCyc = 5.6, cP = (t % cCyc) / cCyc, waitEnd = 0.58;
+      drawNodeCard(left, { y: 18, h: 52, cls: "c-coral", icon: "cloud", title: "高成本云端闭源 API", sub: "GPT-6 Astra / Claude Fable 5.2", arrowBelow: true, active: cP < waitEnd });
+      drawNodeCard(left, { y: 92, h: 54, cls: "c-coral", icon: "eye", title: "VLM 理解观测与状态", sub: "追踪任务进度，零样本泛化强", arrowBelow: true, active: cP < waitEnd });
+      drawNodeCard(left, { y: 168, h: 56, cls: "c-coral", icon: "clock", title: "长达数十分钟推理耗时", sub: "高延迟，难以高频实时操控", active: cP >= waitEnd });
+
+      if (cP < waitEnd) {
+        var wp = cP / waitEnd;
+        drawRobotStage(right, {
+          hx: 410, hy: 112, cx: lay.cube.x, cy: lay.cube.y, open: true,
+          accent: "var(--c-coral)",
+          bannerLeft: "云端长推理等待中 (" + Math.round(wp * 100) + "%)",
+          bannerRight: "高成本 API"
+        });
+        el("circle", { cx: 344, cy: 62, r: 11, fill: "none", stroke: "var(--c-coral)", "stroke-width": 2, opacity: "0.25" }, right);
+        var ang = wp * Math.PI * 1.95;
+        var ax = 344 + 11 * Math.sin(ang), ay = 62 - 11 * Math.cos(ang);
+        el("path", { d: "M344 51 A11 11 0 " + (ang > Math.PI ? 1 : 0) + " 1 " + ax.toFixed(1) + " " + ay.toFixed(1), fill: "none", stroke: "var(--c-coral)", "stroke-width": 2.4 }, right);
+      } else {
+        var sc = pickPlace((cP - waitEnd) / (1 - waitEnd), lay);
+        drawRobotStage(right, {
+          hx: sc.hx, hy: sc.hy, cx: sc.cx, cy: sc.cy, open: sc.open,
+          accent: "var(--c-coral)",
+          bannerLeft: "零样本找到新台架并抓放",
+          bannerRight: "耗时数十分钟"
+        });
+      }
+    } else if (step === 2) {
+      var pCyc = 4.6, pP = (t % pCyc) / pCyc, rEnd = 0.54;
+      drawNodeCard(left, { y: 18, h: 52, cls: "c-purple", icon: "code", title: "代码/函数库/感知工具链", sub: "VoxPoser · Hexashell 等工具链", arrowBelow: true });
+      drawNodeCard(left, { y: 92, h: 54, cls: "c-purple", icon: "chip", title: "PEAR 无工具仿真 RL", sub: "训练开源 VLM 耗数万 GPU 小时", arrowBelow: true, active: pP < rEnd });
+      drawNodeCard(left, { y: 168, h: 56, cls: "c-purple", icon: "clock", title: "高延迟与冗长思维链", sub: "同期工具链后训练仍留冗长推理", active: pP >= rEnd });
+
+      if (pP < rEnd) {
+        var toks = Math.ceil((pP / rEnd) * 6);
+        drawRobotStage(right, {
+          hx: 410, hy: 112, cx: lay.cube.x, cy: lay.cube.y, open: true,
+          accent: "var(--c-purple)",
+          bannerLeft: "生成冗长推理链 (" + toks + "/6 段)",
+          bannerRight: "数万 GPU 小时"
+        });
+        for (var b = 0; b < 6; b++) {
+          el("rect", {
+            x: 330 + b * 22, y: 52, width: 17, height: 8, rx: 2,
+            fill: b < toks ? "var(--c-purple)" : "var(--surface-2)",
+            opacity: b < toks ? "1" : "0.45"
+          }, right);
+        }
+      } else {
+        var sp = pickPlace((pP - rEnd) / (1 - rEnd), lay);
+        drawRobotStage(right, {
+          hx: sp.hx, hy: sp.hy, cx: sp.cx, cy: sp.cy, open: sp.open,
+          accent: "var(--c-purple)",
+          bannerLeft: "推理完成后执行抓放",
+          bannerRight: "延迟依然较高"
+        });
+      }
+    } else if (step === 3) {
+      var fCyc = 2.6, fP = (t % fCyc) / fCyc, scanEnd = 0.26;
+      drawNodeCard(left, { y: 18, h: 52, cls: "c-teal", icon: "cube3d", title: "① 专用 3D 感知工具", sub: "精准空间定位，替代盲猜坐标", arrowBelow: true, active: fP < 0.3 });
+      drawNodeCard(left, { y: 92, h: 54, cls: "c-teal", icon: "bolt", title: "② 精简思考 SFT + ③ 仿真 RL", sub: "去除冗余推理，RL 算力降 >10×", arrowBelow: true, active: fP >= 0.2 && fP < 0.65 });
+      drawNodeCard(left, { y: 168, h: 56, cls: "c-teal", icon: "target", title: "亚秒级本地实时闭环", sub: "兼顾强泛化、低算力与高速度", active: fP >= 0.6 });
+
+      if (fP < scanEnd) {
+        var sk = fP / scanEnd;
+        drawRobotStage(right, {
+          hx: 410, hy: 112, cx: lay.cube.x, cy: lay.cube.y, open: true,
+          scanCone: sk, box3d: sk > 0.35, accent: "var(--c-teal)",
+          bannerLeft: "3D 工具秒级锁定目标空间坐标",
+          bannerRight: "亚秒级本地推理"
+        });
+      } else {
+        var sf = pickPlace((fP - scanEnd) / (1 - scanEnd), lay);
+        drawRobotStage(right, {
+          hx: sf.hx, hy: sf.hy, cx: sf.cx, cy: sf.cy, open: sf.open,
+          scanCone: 0.25, box3d: (fP - scanEnd) < 0.3, accent: "var(--c-teal)",
+          bannerLeft: "精简策略驱动：稳准快抓放",
+          bannerRight: "RL 算力降 >10×"
+        });
+      }
+    } else {
+      renderOverview(left, right);
+    }
+  }
+
+  function syncStepUI() {
+    var m = stepsMeta[step];
+    document.getElementById("info-title").textContent = m.title;
+    document.getElementById("info-desc").textContent = m.desc;
+    var badge = document.getElementById("info-badge");
+    badge.textContent = m.badge;
+    badge.className = "rua-badge " + m.cls;
+
+    var tabs = document.querySelectorAll("#step-tabs button");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("on", Number(tabs[i].getAttribute("data-step")) === step);
+    }
+    t = 0.35;
+    render();
+  }
+
+  document.getElementById("step-tabs").onclick = function (e) {
+    var s = e.target && e.target.getAttribute("data-step");
+    if (s !== null && s !== undefined) {
+      step = Number(s);
+      syncStepUI();
+    }
+  };
+
+  document.getElementById("btn-prev").onclick = function () {
+    step = (step + stepsMeta.length - 1) % stepsMeta.length;
+    syncStepUI();
+  };
+
+  document.getElementById("btn-next").onclick = function () {
+    step = (step + 1) % stepsMeta.length;
+    syncStepUI();
+  };
+
+  var sceneBtn = document.getElementById("btn-scene");
+  sceneBtn.onclick = function () {
+    scene = scene === "unseen" ? "seen" : "unseen";
+    sceneBtn.textContent = scene === "unseen" ? "场景: 未见新布局" : "场景: 已知训练布局";
+    t = 0.2;
+    render();
+  };
+
+  var speedBtn = document.getElementById("btn-speed");
+  speedBtn.onclick = function () {
+    speed = speed === 0.5 ? 1.0 : 0.5;
+    speedBtn.textContent = speed === 0.5 ? "速度: 0.5× 慢速" : "速度: 1.0× 正常";
+  };
+
+  var playBtn = document.getElementById("btn-play");
+  playBtn.textContent = running ? "暂停" : "播放";
+  playBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    playBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) {
+        t += Math.min(0.1, (ts - lastTs) / 1000) * speed;
+      }
+      lastTs = ts;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncStepUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

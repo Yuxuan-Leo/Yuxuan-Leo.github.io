@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_harness_detailed_flowchart</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.1 节：机器人操控智能体工具链 (Harness) 精细全景动态流程图</h2>
+<style>
+.fd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fd-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--text-secondary)}
+.fd-dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:4px;vertical-align:middle}
+.fd-ctrl{display:flex;flex-wrap:wrap;gap:6px}
+.fd-ctrl button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.fd-svg{display:block;width:100%;height:auto;background:var(--surface-0);border:1px solid var(--border);border-radius:10px}
+</style>
+
+<div class="fd-bar">
+  <div class="fd-legend">
+    <span><span class="fd-dot" style="background:var(--c-teal)"></span>3D 感知 / 会话 Sk / 真机闭环</span>
+    <span><span class="fd-dot" style="background:var(--c-purple)"></span>策略生成与代码调用</span>
+    <span><span class="fd-dot" style="background:var(--c-coral)"></span>上下文追加、KV 缓存与图像预算</span>
+  </div>
+  <div class="fd-ctrl">
+    <button type="button" id="fd-env">环境: 真机 Franka 3</button>
+    <button type="button" id="fd-speed">速度: 0.5× 慢速</button>
+    <button type="button" id="fd-play">暂停</button>
+  </div>
+</div>
+
+<svg id="fd-svg" class="fd-svg" viewBox="0 0 680 906" role="img">
+  <title>Fast-RUA 工具链 (Harness) 精细全景动态流程图</title>
+  <desc>完整展示 Qwen3.8-27B 统一工具链、公式(1)闭环、KV 缓存复用与图像预算替换、四大 Python 接口及外部/腕部双视角协同抓取数字块 7。</desc>
+  <defs>
+    <clipPath id="stage-clip">
+      <rect x="271" y="697" width="384" height="192" rx="7"/>
+    </clipPath>
+  </defs>
+
+  <!-- 第1层：模型与统一工具链 -->
+  <g class="c-teal">
+    <rect x="20" y="14" width="202" height="72" rx="10" stroke-width="1.5"/>
+    <g transform="translate(30,38)">
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="9" cy="10" r="1.6" fill="currentColor"/>
+      <circle cx="15" cy="10" r="1.6" fill="currentColor"/>
+      <path d="M8.5 15.5 h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <text class="th" x="60" y="35" style="font-size:13px">Qwen3.8-27B</text>
+    <text class="ts" x="60" y="53" style="font-size:11px">Fast-RUA 仿真后训练</text>
+    <text class="ts" x="60" y="70" style="font-size:11px">零落差部署物理机器人</text>
+  </g>
+
+  <g class="c-teal">
+    <line x1="222" y1="50" x2="246" y2="50" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="243,46 243,54 250,50" fill="currentColor"/>
+    <circle id="p-top" cx="234" cy="50" r="3" fill="currentColor"/>
+  </g>
+
+  <g class="c-purple">
+    <rect x="250" y="14" width="410" height="72" rx="10" stroke-width="1.5"/>
+    <g transform="translate(262,38)">
+      <path d="M8 7 L3 12 L8 17 M16 7 L21 12 L16 17 M13.5 5 L10.5 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text class="th" x="294" y="34" style="font-size:13px">统一工具链 (Harness for Robot-Use Agents)</text>
+    <text class="ts" x="294" y="52" style="font-size:11px">受 CodeAct 启发 · 仿真与真机共用同一持久化 Python 会话</text>
+    <g id="fd-sim-pill" class="c-gray">
+      <rect x="294" y="61" width="96" height="17" rx="4"/>
+      <text class="ts" x="342" y="69.5" text-anchor="middle" dominant-baseline="central" style="font-size:11px">仿真环境训练</text>
+    </g>
+    <g id="fd-real-pill" class="c-teal">
+      <rect x="398" y="61" width="132" height="17" rx="4"/>
+      <text class="ts" x="464" y="69.5" text-anchor="middle" dominant-baseline="central" style="font-size:11px">真机 Franka 3 部署</text>
+    </g>
+  </g>
+
+  <g class="c-purple">
+    <line x1="345" y1="86" x2="345" y2="108" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="341,105 349,105 345,112" fill="currentColor"/>
+  </g>
+
+  <!-- 第2层：核心机制 -->
+  <rect x="14" y="112" width="652" height="332" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1.2"/>
+  <text class="th" x="26" y="131" style="font-size:12px">核心机制：轮次交互闭环（公式 1）、上下文图像预算与 KV 缓存复用</text>
+
+  <!-- 左栏：上下文 Hk 与图像预算 -->
+  <g class="c-coral" id="col-ctx">
+    <rect x="24" y="143" width="196" height="290" rx="10" fill="none" stroke-width="1.4"/>
+    <text class="th" x="34" y="161" style="font-size:12px">上下文 Hk（仅追加结构）</text>
+
+    <rect x="34" y="170" width="176" height="46" rx="7"/>
+    <text class="th" x="44" y="187" style="font-size:11.5px">H0：指令 + 初始视角图</text>
+    <text class="ts" x="44" y="204" style="font-size:11px">全局锚点，始终保留</text>
+
+    <rect id="ctx-mid-box" x="34" y="224" width="176" height="82" rx="7"/>
+    <text class="th" x="44" y="241" style="font-size:11.5px">中间轮次历史 (ak, ok)</text>
+    <rect id="ctx-img-pill" x="44" y="250" width="156" height="22" rx="4"/>
+    <text id="ctx-img-txt" class="ts" x="122" y="261" text-anchor="middle" dominant-baseline="central" style="font-size:11px">超预算：旧图→[文本占位符]</text>
+    <rect x="44" y="276" width="156" height="22" rx="4"/>
+    <text class="ts" x="122" y="287" text-anchor="middle" dominant-baseline="central" style="font-size:11px">代码调用与文本结果：保留</text>
+
+    <rect x="34" y="314" width="176" height="44" rx="7"/>
+    <text class="th" x="44" y="331" style="font-size:11.5px">最新轮次 ok+1 与相机图</text>
+    <text class="ts" x="44" y="348" style="font-size:11px">提供当前最新局部观测</text>
+
+    <rect x="34" y="366" width="176" height="56" rx="7"/>
+    <text class="th" x="44" y="383" style="font-size:11.5px">KV 缓存前缀复用 (图 2)</text>
+    <rect x="44" y="392" width="156" height="8" rx="4" fill="var(--surface-0)" stroke="none"/>
+    <rect id="kv-bar" x="44" y="392" width="128" height="8" rx="4"/>
+    <text class="ts" x="44" y="413" style="font-size:11px">Append-Only 历史免重算</text>
+  </g>
+
+  <!-- 左栏 → 中栏① -->
+  <g class="c-coral">
+    <line x1="220" y1="184" x2="242" y2="184" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="239,180 239,188 246,184" fill="currentColor"/>
+    <circle id="p-hk" cx="228" cy="184" r="3" fill="currentColor"/>
+  </g>
+
+  <!-- 中栏：公式(1) 三步 -->
+  <g class="c-purple" id="eq-1">
+    <rect x="246" y="146" width="198" height="74" rx="8" stroke-width="1.4"/>
+    <text class="th" x="256" y="164" style="font-size:12px">① 策略生成回复 ak</text>
+    <text x="256" y="185" style="font-family:var(--font-mono);font-size:11.5px;font-weight:500">ak ~ pθ(· | Hk)</text>
+    <text class="ts" id="eq1-live" x="256" y="206" style="font-size:11px">输出 1~多段 Python + 文本</text>
+  </g>
+
+  <g class="c-purple">
+    <line x1="345" y1="220" x2="345" y2="240" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="341,237 349,237 345,244" fill="currentColor"/>
+    <circle id="p-12" cx="345" cy="228" r="3" fill="currentColor"/>
+  </g>
+
+  <g class="c-teal" id="eq-2">
+    <rect x="246" y="244" width="198" height="82" rx="8" stroke-width="1.4"/>
+    <text class="th" x="256" y="262" style="font-size:12px">② 工具链顺序执行 (1)</text>
+    <text x="256" y="283" style="font-family:var(--font-mono);font-size:11px;font-weight:500">(Sk+1, ok+1) ← Exec(Sk, calls)</text>
+    <text class="ts" x="256" y="303" style="font-size:11px">执行 Python 调用并作用于环境</text>
+    <text class="ts" x="256" y="318" style="font-size:11px">同步刷新持久化会话变量</text>
+  </g>
+
+  <g class="c-teal">
+    <line x1="345" y1="326" x2="345" y2="346" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="341,343 349,343 345,350" fill="currentColor"/>
+    <circle id="p-23" cx="345" cy="334" r="3" fill="currentColor"/>
+  </g>
+
+  <g class="c-coral" id="eq-3">
+    <rect x="246" y="350" width="198" height="83" rx="8" stroke-width="1.4"/>
+    <text class="th" x="256" y="368" style="font-size:12px">③ 顺序追加更新上下文</text>
+    <text x="256" y="389" style="font-family:var(--font-mono);font-size:11px;font-weight:500">Hk+1 = Update(Hk, ak, ok+1)</text>
+    <text class="ts" x="256" y="409" style="font-size:11px">按时间顺序追加 ak 与反馈 ok+1</text>
+    <text class="ts" x="256" y="424" style="font-size:11px">回流作为下一轮上下文 Hk+1</text>
+  </g>
+
+  <!-- 中栏③ → 左栏 -->
+  <g class="c-coral">
+    <line x1="246" y1="391" x2="225" y2="391" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="228,387 228,395 220,391" fill="currentColor"/>
+    <circle id="p-back" cx="236" cy="391" r="3" fill="currentColor"/>
+  </g>
+
+  <!-- 中栏② ↔ 右栏 -->
+  <g class="c-teal">
+    <line x1="444" y1="264" x2="466" y2="264" stroke="currentColor" stroke-width="1.6"/>
+    <polygon points="463,260 463,268 470,264" fill="currentColor"/>
+    <line x1="470" y1="306" x2="448" y2="306" stroke="currentColor" stroke-width="1.6"/>
+    <polygon points="451,302 451,310 444,306" fill="currentColor"/>
+  </g>
+
+  <!-- 右栏：持久化 Python 会话 Sk + 反馈 ok+1 -->
+  <g class="c-teal" id="col-sk">
+    <rect x="470" y="146" width="186" height="140" rx="8" stroke-width="1.4"/>
+    <text class="th" x="480" y="164" style="font-size:12px">持久化 Python 会话 Sk</text>
+    <text class="ts" x="480" y="180" style="font-size:11px">后续动作直接引用已测变量</text>
+    <g id="sk-vars"></g>
+  </g>
+
+  <g class="c-gray" id="col-ok">
+    <rect x="470" y="294" width="186" height="139" rx="8" stroke-width="1.4"/>
+    <text class="th" x="480" y="312" style="font-size:12px">环境与执行反馈 ok+1</text>
+    <text class="ts" x="480" y="331" style="font-size:11px">• print() 打印输出</text>
+    <text class="ts" x="480" y="349" style="font-size:11px">• 最后表达式返回值</text>
+    <text class="ts" x="480" y="367" style="font-size:11px">• 异常报错与堆栈</text>
+    <text class="ts" x="480" y="385" style="font-size:11px">• 新请求的相机图像</text>
+    <rect x="480" y="395" width="166" height="28" rx="5"/>
+    <text id="ok-live" x="488" y="409" dominant-baseline="central" style="font-family:var(--font-mono);font-size:11px">ret: Mask(640×480)</text>
+  </g>
+
+  <!-- 第2层 → 第3层 -->
+  <g class="c-teal">
+    <line x1="345" y1="444" x2="345" y2="462" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="341,459 349,459 345,466" fill="currentColor"/>
+  </g>
+
+  <!-- 第3层：四大功能接口 -->
+  <rect x="14" y="466" width="652" height="136" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1.2"/>
+  <text class="th" x="26" y="485" style="font-size:12px">功能接口：Python 会话直接调用环境感知与运动控制 API</text>
+
+  <g class="c-gray" id="api-cam">
+    <rect x="24" y="496" width="138" height="94" rx="8"/>
+    <text class="th" x="93" y="514" text-anchor="middle" dominant-baseline="central" style="font-size:12px">获取相机视角</text>
+    <rect x="44" y="528" width="44" height="22" rx="4"/>
+    <text class="ts" x="66" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">外部</text>
+    <rect x="98" y="528" width="44" height="22" rx="4"/>
+    <text class="ts" x="120" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">腕部</text>
+    <text class="ts" x="93" y="571" text-anchor="middle" dominant-baseline="central" style="font-size:11px">按需请求 RGB-D 新图</text>
+  </g>
+
+  <g class="c-gray" id="api-ctrl">
+    <rect x="170" y="496" width="138" height="94" rx="8"/>
+    <text class="th" x="239" y="514" text-anchor="middle" dominant-baseline="central" style="font-size:12px">状态读取与控制</text>
+    <rect x="184" y="528" width="110" height="22" rx="4"/>
+    <text class="ts" x="239" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">机械臂位姿 + 夹爪</text>
+    <text class="ts" x="239" y="571" text-anchor="middle" dominant-baseline="central" style="font-size:11px">引用变量控制运动</text>
+  </g>
+
+  <g class="c-purple" id="api-find">
+    <rect x="316" y="496" width="166" height="94" rx="8"/>
+    <text x="399" y="514" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-mono);font-size:12px;font-weight:500">robot.find</text>
+    <rect x="328" y="528" width="60" height="22" rx="4"/>
+    <text class="ts" x="358" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">描述/坐标</text>
+    <text class="ts" x="398" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">→</text>
+    <rect x="408" y="528" width="62" height="22" rx="4"/>
+    <text class="ts" x="439" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">候选掩码</text>
+    <text class="ts" x="399" y="571" text-anchor="middle" dominant-baseline="central" style="font-size:11px">定位目标并返回 Mask</text>
+  </g>
+
+  <g class="c-teal" id="api-measure">
+    <rect x="490" y="496" width="166" height="94" rx="8"/>
+    <text x="573" y="514" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-mono);font-size:12px;font-weight:500">robot.measure</text>
+    <rect x="500" y="528" width="76" height="22" rx="4"/>
+    <text class="ts" x="538" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">点云/RGB几何</text>
+    <text class="ts" x="583" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">→</text>
+    <rect x="590" y="528" width="56" height="22" rx="4"/>
+    <text class="ts" x="618" y="539" text-anchor="middle" dominant-baseline="central" style="font-size:11px">中心/尺寸</text>
+    <text class="ts" x="573" y="571" text-anchor="middle" dominant-baseline="central" style="font-size:11px">支持传入先验精修位姿</text>
+  </g>
+
+  <!-- 第3层 → 第4层 -->
+  <g class="c-teal">
+    <line x1="399" y1="602" x2="399" y2="622" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="395,619 403,619 399,626" fill="currentColor"/>
+    <line x1="573" y1="602" x2="573" y2="622" stroke="currentColor" stroke-width="1.8"/>
+    <polygon points="569,619 577,619 573,626" fill="currentColor"/>
+  </g>
+
+  <!-- 第4层：真机闭环示例（图 3） -->
+  <rect x="14" y="626" width="652" height="270" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1.2"/>
+  <text class="th" x="26" y="645" style="font-size:12px">真机闭环示例（图 3）：外部粗定位 → 靠近后腕部 RGB-D 精细化抓取「数字块 7」放入「空槽位」</text>
+
+  <g id="dp-0" class="c-purple">
+    <rect x="24" y="656" width="146" height="30" rx="6"/>
+    <text class="th" x="97" y="671" text-anchor="middle" dominant-baseline="central" style="font-size:11px">① find 块7与空槽掩码</text>
+  </g>
+  <line x1="170" y1="671" x2="184" y2="671" stroke="var(--border-strong)" stroke-width="1.5"/>
+  <g id="dp-1" class="c-teal">
+    <rect x="186" y="656" width="150" height="30" rx="6"/>
+    <text class="th" x="261" y="671" text-anchor="middle" dominant-baseline="central" style="font-size:11px">② measure 存入 pose_7</text>
+  </g>
+  <line x1="336" y1="671" x2="350" y2="671" stroke="var(--border-strong)" stroke-width="1.5"/>
+  <g id="dp-2" class="c-coral">
+    <rect x="352" y="656" width="160" height="30" rx="6"/>
+    <text class="th" x="432" y="671" text-anchor="middle" dominant-baseline="central" style="font-size:11px">③ 靠近取腕部新图+精修</text>
+  </g>
+  <line x1="512" y1="671" x2="524" y2="671" stroke="var(--border-strong)" stroke-width="1.5"/>
+  <g id="dp-3" class="c-teal">
+    <rect x="526" y="656" width="130" height="30" rx="6"/>
+    <text class="th" x="591" y="671" text-anchor="middle" dominant-baseline="central" style="font-size:11px">④ 精准抓取放入槽位</text>
+  </g>
+
+  <!-- 左侧代码轨迹 -->
+  <rect x="24" y="696" width="236" height="190" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>
+  <text class="th" x="34" y="714" style="font-size:11.5px">会话 Sk 实时执行代码：</text>
+  <g id="fd-code"></g>
+
+  <!-- 右侧机械臂与双相机舞台 -->
+  <rect x="270" y="696" width="386" height="190" rx="8" fill="var(--surface-0)" stroke="var(--border)"/>
+  <g id="fd-stage" clip-path="url(#stage-clip)"></g>
+</svg>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var env = "real";
+  var speed = 0.5;
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0.4;
+  var lastTs = null;
+
+  var codeLines = [
+    "m7 = robot.find('数字块 7')",
+    "ms = robot.find('空槽位')",
+    "pose_7 = robot.measure(m7)",
+    "slot_p = robot.measure(ms)",
+    "robot.move_near(pose_7)",
+    "img = robot.get_image('wrist')",
+    "fine = robot.measure(img, pose_7)",
+    "robot.pick_and_place(fine, slot_p)"
+  ];
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function smooth(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function solveIK(base, l1, l2, tx, ty) {
+    var dx = tx - base.x, dy = ty - base.y;
+    var rawD = Math.hypot(dx, dy);
+    var d = clamp(rawD, 24, l1 + l2 - 2);
+    var cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    var a1 = Math.atan2(dy, dx) - Math.acos(cosA);
+    var ex = base.x + l1 * Math.cos(a1);
+    var ey = base.y + l1 * Math.sin(a1);
+    var s = d / Math.max(1, rawD);
+    return { ex: ex, ey: ey, hx: base.x + dx * s, hy: base.y + dy * s };
+  }
+
+  function setStroke(id, active) {
+    var g = document.getElementById(id);
+    if (!g) return;
+    var r = g.querySelector("rect");
+    if (r) r.setAttribute("stroke-width", active ? "2.3" : "1.3");
+  }
+
+  function render() {
+    var cyc = 7.2;
+    var p = (t % cyc) / cyc;
+    var stage = p < 0.22 ? 0 : (p < 0.44 ? 1 : (p < 0.68 ? 2 : (p < 0.88 ? 3 : 4)));
+
+    var loopPhase = (t % 3.6) / 3.6;
+    var eqIdx = loopPhase < 0.34 ? 0 : (loopPhase < 0.68 ? 1 : 2);
+    setStroke("eq-1", eqIdx === 0);
+    setStroke("eq-2", eqIdx === 1);
+    setStroke("eq-3", eqIdx === 2);
+    setStroke("col-sk", eqIdx === 1);
+    setStroke("col-ok", eqIdx === 1);
+    setStroke("col-ctx", eqIdx === 0 || eqIdx === 2);
+
+    document.getElementById("p-top").setAttribute("cx", lerp(224, 245, (t * 0.8) % 1).toFixed(1));
+    document.getElementById("p-hk").setAttribute("cx", lerp(222, 240, (t * 0.7) % 1).toFixed(1));
+    document.getElementById("p-12").setAttribute("cy", lerp(222, 239, (t * 0.9) % 1).toFixed(1));
+    document.getElementById("p-23").setAttribute("cy", lerp(328, 345, (t * 0.9) % 1).toFixed(1));
+    document.getElementById("p-back").setAttribute("cx", lerp(244, 224, (t * 0.7) % 1).toFixed(1));
+
+    var overBudget = stage >= 2;
+    document.getElementById("ctx-img-txt").textContent = overBudget ? "超预算：旧图→[文本占位符]" : "预算内：中间图暂时保留";
+    setStroke("ctx-mid-box", overBudget);
+    document.getElementById("kv-bar").setAttribute("width", String(Math.round(lerp(96, 148, smooth(p)))));
+
+    var eq1Texts = [
+      "calls: robot.find('数字块 7')",
+      "calls: robot.measure(m7, ms)",
+      "calls: get_image('wrist') +精修",
+      "calls: pick_and_place(fine)",
+      "回合结束，准备下一任务"
+    ];
+    document.getElementById("eq1-live").textContent = eq1Texts[stage];
+
+    var okTexts = [
+      "ret: [Mask_7, Mask_slot]",
+      "ret: pose_7=(.42,-.11,.08)",
+      "ret: wrist_img + fine_pose",
+      "print: 抓取嵌入空槽位成功",
+      "ret: status = DONE"
+    ];
+    document.getElementById("ok-live").textContent = okTexts[stage];
+
+    var skWrap = document.getElementById("sk-vars");
+    clear(skWrap);
+    var vars = [
+      { k: "m7, ms", v: stage >= 0 ? "Mask×2" : "None", on: stage >= 0 },
+      { k: "pose_7", v: stage >= 1 ? "[.42,-.11,.08]" : "待测量", on: stage >= 1 },
+      { k: "slot_p", v: stage >= 1 ? "[.58, .14,.03]" : "待测量", on: stage >= 1 },
+      { k: "fine_7", v: stage >= 2 ? "[.424,-.108]" : "待精修", on: stage >= 2 }
+    ];
+    for (var vi = 0; vi < vars.length; vi++) {
+      var vy = 190 + vi * 23;
+      var vg = el("g", { class: vars[vi].on ? "c-teal" : "c-gray" }, skWrap);
+      el("rect", { x: 480, y: vy, width: 166, height: 19, rx: 4 }, vg);
+      el("text", { x: 486, y: vy + 9.5, "dominant-baseline": "central", style: "font-family:var(--font-mono);font-size:11px;font-weight:500" }, vg, vars[vi].k);
+      el("text", { x: 640, y: vy + 9.5, "text-anchor": "end", "dominant-baseline": "central", style: "font-family:var(--font-mono);font-size:10.5px" }, vg, vars[vi].v);
+    }
+
+    setStroke("dp-0", stage === 0);
+    setStroke("dp-1", stage === 1);
+    setStroke("dp-2", stage === 2);
+    setStroke("dp-3", stage >= 3);
+
+    setStroke("api-find", stage === 0);
+    setStroke("api-measure", stage === 1 || stage === 2);
+    setStroke("api-cam", stage === 2);
+    setStroke("api-ctrl", stage >= 2);
+
+    var codeWrap = document.getElementById("fd-code");
+    clear(codeWrap);
+    var hlMap = [
+      [0, 1],
+      [2, 3],
+      [4, 5, 6],
+      [7],
+      [7]
+    ][stage];
+    for (var i = 0; i < codeLines.length; i++) {
+      var ly = 735 + i * 19;
+      var isHl = hlMap.indexOf(i) !== -1;
+      if (isHl) {
+        el("rect", { x: 30, y: ly - 11.5, width: 224, height: 16, rx: 4, fill: "var(--bg-accent)" }, codeWrap);
+      }
+      el("text", {
+        x: 34, y: ly,
+        style: "font-family:var(--font-mono);font-size:11px;fill:" + (isHl ? "var(--accent)" : "var(--text-secondary)")
+      }, codeWrap, codeLines[i]);
+    }
+
+    var stg = document.getElementById("fd-stage");
+    clear(stg);
+
+    el("line", { x1: 282, y1: 858, x2: 642, y2: 858, stroke: "var(--border-strong)", "stroke-width": 1.6 }, stg);
+
+    el("rect", { x: 282, y: 706, width: 22, height: 13, rx: 3, fill: "var(--surface-2)", stroke: "var(--c-purple)", "stroke-width": 1.3 }, stg);
+    el("text", { x: 309, y: 713, "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, stg, env === "real" ? "外部 RGB-D 相机" : "仿真全局相机");
+
+    var blkX = 468, blkY = 846;
+    var slotX = 566, slotY = 848;
+
+    el("rect", { x: slotX - 20, y: slotY - 2, width: 40, height: 12, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)", "stroke-width": 1.3 }, stg);
+    el("rect", { x: slotX - 11, y: slotY - 4, width: 22, height: 10, rx: 2, fill: "var(--surface-0)", stroke: "var(--c-purple)", "stroke-width": 1.2, "stroke-dasharray": "3 2" }, stg);
+    el("text", { x: slotX, y: 874, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, stg, "空槽位");
+
+    var BASE = { x: 326, y: 848 };
+    var home = { x: 408, y: 794 };
+    var near7 = { x: blkX, y: 800 };
+    var grasp7 = { x: blkX, y: blkY - 14 };
+    var lift7 = { x: blkX, y: 774 };
+    var liftS = { x: slotX, y: 774 };
+    var dropS = { x: slotX, y: slotY - 14 };
+
+    var hx = home.x, hy = home.y, open = true, carried = false;
+    var bx = blkX, by = blkY;
+
+    if (stage <= 1) {
+      hx = home.x; hy = home.y;
+    } else if (stage === 2) {
+      var k2 = smooth((p - 0.44) / 0.24);
+      hx = lerp(home.x, near7.x, k2);
+      hy = lerp(home.y, near7.y, k2);
+    } else if (stage === 3) {
+      var k3 = (p - 0.68) / 0.20;
+      if (k3 < 0.25) {
+        var s1 = smooth(k3 / 0.25);
+        hx = lerp(near7.x, grasp7.x, s1); hy = lerp(near7.y, grasp7.y, s1);
+      } else if (k3 < 0.40) {
+        hx = grasp7.x; hy = grasp7.y; open = false;
+      } else if (k3 < 0.65) {
+        var s2 = smooth((k3 - 0.40) / 0.25);
+        hx = lerp(grasp7.x, lift7.x, s2); hy = lerp(grasp7.y, lift7.y, s2);
+        open = false; carried = true;
+      } else if (k3 < 0.88) {
+        var s3 = smooth((k3 - 0.65) / 0.23);
+        hx = lerp(lift7.x, liftS.x, s3); hy = lerp(lift7.y, liftS.y, s3);
+        open = false; carried = true;
+      } else {
+        var s4 = smooth((k3 - 0.88) / 0.12);
+        hx = lerp(liftS.x, dropS.x, s4); hy = lerp(liftS.y, dropS.y, s4);
+        open = false; carried = true;
+      }
+    } else {
+      var k4 = smooth((p - 0.88) / 0.12);
+      hx = lerp(dropS.x, home.x, k4); hy = lerp(dropS.y, home.y, k4);
+      bx = slotX; by = slotY - 4;
+    }
+    if (carried) { bx = hx; by = hy + 14; }
+
+    if (stage === 0) {
+      el("polygon", { points: "304,714 452,838 484,856", fill: "var(--c-purple)", opacity: "0.14" }, stg);
+      el("polygon", { points: "304,714 550,840 582,856", fill: "var(--c-purple)", opacity: "0.10" }, stg);
+    }
+
+    if (stage === 1) {
+      el("rect", { x: bx - 15, y: by - 15, width: 30, height: 30, rx: 3, fill: "none", stroke: "var(--c-teal)", "stroke-width": 1.3, "stroke-dasharray": "3 2" }, stg);
+      el("text", { x: bx, y: by - 21, "text-anchor": "middle", class: "ts", style: "font-size:11px;fill:var(--c-teal)" }, stg, "pose_7 中心");
+    }
+
+    el("rect", { x: bx - 10, y: by - 10, width: 20, height: 20, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal)", "stroke-width": 1.6 }, stg);
+    el("text", { x: bx, y: by + 1, "text-anchor": "middle", "dominant-baseline": "central", class: "th", style: "font-size:11.5px;fill:var(--c-teal)" }, stg, "7");
+    if (stage < 3) {
+      el("text", { x: blkX, y: 874, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, stg, "数字块 7");
+    }
+
+    var ik = solveIK(BASE, 128, 122, hx, hy);
+    el("rect", { x: BASE.x - 16, y: 850, width: 32, height: 8, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, stg);
+    el("rect", { x: BASE.x - 8, y: 838, width: 16, height: 12, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, stg);
+    el("line", { x1: BASE.x, y1: BASE.y, x2: ik.ex, y2: ik.ey, stroke: "var(--text-primary)", "stroke-width": 6, "stroke-linecap": "round" }, stg);
+    el("line", { x1: ik.ex, y1: ik.ey, x2: ik.hx, y2: ik.hy, stroke: "var(--text-secondary)", "stroke-width": 4.6, "stroke-linecap": "round" }, stg);
+    el("circle", { cx: BASE.x, cy: BASE.y, r: 5, fill: "var(--c-teal)" }, stg);
+    el("circle", { cx: ik.ex, cy: ik.ey, r: 4.2, fill: "var(--c-teal)" }, stg);
+
+    el("rect", { x: ik.hx - 8, y: ik.hy - 10, width: 16, height: 8, rx: 2, fill: "var(--c-coral-fill)", stroke: "var(--c-coral)", "stroke-width": 1.2 }, stg);
+    if (stage === 2) {
+      el("polygon", {
+        points: ik.hx + "," + (ik.hy - 2) + " " + (bx - 16) + "," + (by - 10) + " " + (bx + 16) + "," + (by - 10),
+        fill: "var(--c-coral)", opacity: "0.22"
+      }, stg);
+    }
+
+    var gap = open ? 10.5 : 6.5;
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy, stroke: "var(--c-teal)", "stroke-width": 2 }, stg);
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx - gap, y2: ik.hy + 9, stroke: "var(--c-teal)", "stroke-width": 2, "stroke-linecap": "round" }, stg);
+    el("line", { x1: ik.hx + gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy + 9, stroke: "var(--c-teal)", "stroke-width": 2, "stroke-linecap": "round" }, stg);
+
+    el("text", { x: BASE.x, y: 874, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, stg, env === "real" ? "Franka 3" : "仿真臂");
+
+    // 右上角：当前 VLM 看到的相机视窗
+    var camCls = stage === 2 ? "c-coral" : (stage === 0 ? "c-purple" : "c-teal");
+    var camG = el("g", { class: camCls }, stg);
+    el("rect", { x: 516, y: 704, width: 132, height: 56, rx: 6 }, camG);
+    el("text", { x: 582, y: 718, "text-anchor": "middle", "dominant-baseline": "central", class: "th", style: "font-size:11px" }, camG, stage >= 2 && stage <= 3 ? "腕部 RGB-D 特写" : "外部相机视角");
+    if (stage === 0) {
+      el("text", { x: 582, y: 739, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, camG, "输出 块7 + 槽位掩码");
+    } else if (stage === 1) {
+      el("text", { x: 582, y: 739, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, camG, "点云估计 pose_7");
+    } else if (stage === 2) {
+      el("text", { x: 582, y: 739, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, camG, "传入 pose_7 精修抓取");
+    } else {
+      el("text", { x: 582, y: 739, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, camG, "闭环抓取放入槽位");
+    }
+  }
+
+  var envBtn = document.getElementById("fd-env");
+  envBtn.onclick = function () {
+    env = env === "real" ? "sim" : "real";
+    envBtn.textContent = env === "real" ? "环境: 真机 Franka 3" : "环境: 仿真环境";
+    document.getElementById("fd-sim-pill").setAttribute("class", env === "sim" ? "c-teal" : "c-gray");
+    document.getElementById("fd-real-pill").setAttribute("class", env === "real" ? "c-teal" : "c-gray");
+    render();
+  };
+
+  var spBtn = document.getElementById("fd-speed");
+  spBtn.onclick = function () {
+    speed = speed === 0.5 ? 1.0 : 0.5;
+    spBtn.textContent = speed === 0.5 ? "速度: 0.5× 慢速" : "速度: 1.0× 正常";
+  };
+
+  var plBtn = document.getElementById("fd-play");
+  plBtn.textContent = running ? "暂停" : "播放";
+  plBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    plBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) t += Math.min(0.1, (ts - lastTs) / 1000) * speed;
+      lastTs = ts;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

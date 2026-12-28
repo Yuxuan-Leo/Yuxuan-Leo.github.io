@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>robot_use_agents_comparison</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">机器人操控智能体 (Robot-Use Agents) 演进与 Fast-RUA 架构动态对比图</h2>
+<style>
+.rua-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rua-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.rua-tabs button,.rua-ctrl button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.rua-tabs button.active{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.rua-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.rua-stat{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.rua-stat-k{font-size:11px;color:var(--text-muted);margin:0 0 3px}
+.rua-stat-v{font-size:13px;font-weight:500;color:var(--text-primary);margin:0}
+.rua-track{transition:opacity .2s ease;cursor:pointer}
+</style>
+
+<div class="rua-bar">
+  <div class="rua-tabs" id="rua-tabs">
+    <button type="button" data-mode="all" class="active">全部对比</button>
+    <button type="button" data-mode="vla">VLA / WAM</button>
+    <button type="button" data-mode="closed">闭源 VLM</button>
+    <button type="button" data-mode="pear">PEAR 等开源 RL</button>
+    <button type="button" data-mode="fast">Fast-RUA</button>
+  </div>
+  <div class="rua-ctrl">
+    <button type="button" id="rua-toggle">暂停</button>
+    <button type="button" id="rua-reset">重置周期</button>
+  </div>
+</div>
+
+<svg id="rua-svg" width="100%" viewBox="0 0 680 420" role="img">
+  <title>Robot-Use Agents 演进与 Fast-RUA 动态对比</title>
+  <desc>对比端到端视觉运动策略、闭源 VLM、开源无工具 RL 与 Fast-RUA 在数据依赖、推理延迟、算力成本与泛化能力上的差异。</desc>
+
+  <text class="ts" x="106" y="24" text-anchor="middle" dominant-baseline="central">方案范式</text>
+  <text class="ts" x="278" y="24" text-anchor="middle" dominant-baseline="central">感知 / 数据 / 训练</text>
+  <text class="ts" x="438" y="24" text-anchor="middle" dominant-baseline="central">推理与策略核心</text>
+  <text class="ts" x="588" y="24" text-anchor="middle" dominant-baseline="central">操控表现与瓶颈</text>
+
+  <g class="rua-track c-gray" id="track-vla" data-mode="vla">
+    <rect x="20" y="42" width="640" height="76" rx="10" fill="none"/>
+    <rect x="30" y="50" width="152" height="46" rx="8"/>
+    <text class="th" x="106" y="65" text-anchor="middle" dominant-baseline="central">VLA / WAM</text>
+    <text class="ts" x="106" y="83" text-anchor="middle" dominant-baseline="central">端到端视觉运动</text>
+    <line class="arr" x1="182" y1="73" x2="206" y2="73" marker-end="url(#arrow)"/>
+    <rect x="210" y="50" width="136" height="46" rx="8"/>
+    <text class="th" x="278" y="65" text-anchor="middle" dominant-baseline="central">特定领域数据</text>
+    <text class="ts" x="278" y="83" text-anchor="middle" dominant-baseline="central">高度依赖专有样本</text>
+    <line class="arr" x1="346" y1="73" x2="366" y2="73" marker-end="url(#arrow)"/>
+    <rect x="370" y="50" width="136" height="46" rx="8"/>
+    <text class="th" x="438" y="65" text-anchor="middle" dominant-baseline="central">快速执行策略</text>
+    <text class="ts" x="438" y="83" text-anchor="middle" dominant-baseline="central">跳过高层显式推理</text>
+    <line class="arr" x1="506" y1="73" x2="522" y2="73" marker-end="url(#arrow)"/>
+    <rect x="526" y="50" width="124" height="46" rx="8"/>
+    <text class="th" x="588" y="65" text-anchor="middle" dominant-baseline="central">泛化受限</text>
+    <text class="ts" x="588" y="83" text-anchor="middle" dominant-baseline="central">未见任务/布局失效</text>
+    <line x1="210" y1="106" x2="650" y2="106" stroke-width="2" opacity="0.25"/>
+    <line id="bar-vla" x1="210" y1="106" x2="210" y2="106" stroke-width="3" stroke-linecap="round"/>
+    <circle id="dot-vla" cx="210" cy="106" r="4.5"/>
+    <line id="blk-vla" x1="526" y1="100" x2="526" y2="112" stroke-width="2.5"/>
+    <text class="ts" id="cnt-vla" x="106" y="106" text-anchor="middle" dominant-baseline="central">阻塞: 未见布局</text>
+  </g>
+
+  <g class="rua-track c-coral" id="track-closed" data-mode="closed">
+    <rect x="20" y="128" width="640" height="76" rx="10" fill="none"/>
+    <rect x="30" y="136" width="152" height="46" rx="8"/>
+    <text class="th" x="106" y="151" text-anchor="middle" dominant-baseline="central">闭源 VLM RUA</text>
+    <text class="ts" x="106" y="169" text-anchor="middle" dominant-baseline="central">GPT-6 / Claude 5.2</text>
+    <line class="arr" x1="182" y1="159" x2="206" y2="159" marker-end="url(#arrow)"/>
+    <rect x="210" y="136" width="136" height="46" rx="8"/>
+    <text class="th" x="278" y="151" text-anchor="middle" dominant-baseline="central">观测与状态追踪</text>
+    <text class="ts" x="278" y="169" text-anchor="middle" dominant-baseline="central">强零样本理解</text>
+    <line class="arr" x1="346" y1="159" x2="366" y2="159" marker-end="url(#arrow)"/>
+    <rect x="370" y="136" width="136" height="46" rx="8"/>
+    <text class="th" x="438" y="151" text-anchor="middle" dominant-baseline="central">高成本云端 API</text>
+    <text class="ts" x="438" y="169" text-anchor="middle" dominant-baseline="central">耗时数十分钟</text>
+    <line class="arr" x1="506" y1="159" x2="522" y2="159" marker-end="url(#arrow)"/>
+    <rect x="526" y="136" width="124" height="46" rx="8"/>
+    <text class="th" x="588" y="151" text-anchor="middle" dominant-baseline="central">延迟极高</text>
+    <text class="ts" x="588" y="169" text-anchor="middle" dominant-baseline="central">难满足实时控制</text>
+    <line x1="210" y1="192" x2="650" y2="192" stroke-width="2" opacity="0.25"/>
+    <line id="bar-closed" x1="210" y1="192" x2="210" y2="192" stroke-width="3" stroke-linecap="round"/>
+    <circle id="dot-closed" cx="210" cy="192" r="4.5"/>
+    <text class="ts" id="cnt-closed" x="106" y="192" text-anchor="middle" dominant-baseline="central">完成 0 步</text>
+  </g>
+
+  <g class="rua-track c-purple" id="track-pear" data-mode="pear">
+    <rect x="20" y="214" width="640" height="76" rx="10" fill="none"/>
+    <rect x="30" y="222" width="152" height="46" rx="8"/>
+    <text class="th" x="106" y="237" text-anchor="middle" dominant-baseline="central">PEAR 等开源 RL</text>
+    <text class="ts" x="106" y="255" text-anchor="middle" dominant-baseline="central">及早期工具链后训练</text>
+    <line class="arr" x1="182" y1="245" x2="206" y2="245" marker-end="url(#arrow)"/>
+    <rect x="210" y="222" width="136" height="46" rx="8"/>
+    <text class="th" x="278" y="237" text-anchor="middle" dominant-baseline="central">无工具仿真 RL</text>
+    <text class="ts" x="278" y="255" text-anchor="middle" dominant-baseline="central">耗数万 GPU 小时</text>
+    <line class="arr" x1="346" y1="245" x2="366" y2="245" marker-end="url(#arrow)"/>
+    <rect x="370" y="222" width="136" height="46" rx="8"/>
+    <text class="th" x="438" y="237" text-anchor="middle" dominant-baseline="central">冗长思维推理</text>
+    <text class="ts" x="438" y="255" text-anchor="middle" dominant-baseline="central">推理链未精简</text>
+    <line class="arr" x1="506" y1="245" x2="522" y2="245" marker-end="url(#arrow)"/>
+    <rect x="526" y="222" width="124" height="46" rx="8"/>
+    <text class="th" x="588" y="237" text-anchor="middle" dominant-baseline="central">高算力高延迟</text>
+    <text class="ts" x="588" y="255" text-anchor="middle" dominant-baseline="central">训练与推理均重</text>
+    <line x1="210" y1="278" x2="650" y2="278" stroke-width="2" opacity="0.25"/>
+    <line id="bar-pear" x1="210" y1="278" x2="210" y2="278" stroke-width="3" stroke-linecap="round"/>
+    <circle id="dot-pear" cx="210" cy="278" r="4.5"/>
+    <text class="ts" id="cnt-pear" x="106" y="278" text-anchor="middle" dominant-baseline="central">完成 0 步</text>
+  </g>
+
+  <g class="rua-track c-teal" id="track-fast" data-mode="fast">
+    <rect x="20" y="300" width="640" height="76" rx="10" stroke-width="2"/>
+    <rect x="30" y="308" width="152" height="46" rx="8"/>
+    <text class="th" x="106" y="323" text-anchor="middle" dominant-baseline="central">Fast-RUA</text>
+    <text class="ts" x="106" y="341" text-anchor="middle" dominant-baseline="central">高效本地智能体</text>
+    <line class="arr" x1="182" y1="331" x2="206" y2="331" marker-end="url(#arrow)"/>
+    <rect x="210" y="308" width="136" height="46" rx="8"/>
+    <text class="th" x="278" y="323" text-anchor="middle" dominant-baseline="central">3D 感知工具</text>
+    <text class="ts" x="278" y="341" text-anchor="middle" dominant-baseline="central">精准空间定位</text>
+    <line class="arr" x1="346" y1="331" x2="366" y2="331" marker-end="url(#arrow)"/>
+    <rect x="370" y="308" width="136" height="46" rx="8"/>
+    <text class="th" x="438" y="323" text-anchor="middle" dominant-baseline="central">精简 SFT + 仿真 RL</text>
+    <text class="ts" x="438" y="341" text-anchor="middle" dominant-baseline="central">算力降 10× 以上</text>
+    <line class="arr" x1="506" y1="331" x2="522" y2="331" marker-end="url(#arrow)"/>
+    <rect x="526" y="308" width="124" height="46" rx="8"/>
+    <text class="th" x="588" y="323" text-anchor="middle" dominant-baseline="central">亚秒级本地</text>
+    <text class="ts" x="588" y="341" text-anchor="middle" dominant-baseline="central">强泛化实时操控</text>
+    <line x1="210" y1="364" x2="650" y2="364" stroke-width="2" opacity="0.25"/>
+    <line id="bar-fast" x1="210" y1="364" x2="210" y2="364" stroke-width="3" stroke-linecap="round"/>
+    <circle id="dot-fast" cx="210" cy="364" r="5"/>
+    <text class="ts" id="cnt-fast" x="106" y="364" text-anchor="middle" dominant-baseline="central">完成 0 步</text>
+  </g>
+
+  <g class="c-gray">
+    <rect x="20" y="392" width="12" height="12" rx="3"/>
+    <text class="ts" x="38" y="398" dominant-baseline="central">传统端到端基线</text>
+  </g>
+  <g class="c-coral">
+    <rect x="150" y="392" width="12" height="12" rx="3"/>
+    <text class="ts" x="168" y="398" dominant-baseline="central">高成本 / 极高延迟</text>
+  </g>
+  <g class="c-purple">
+    <rect x="292" y="392" width="12" height="12" rx="3"/>
+    <text class="ts" x="310" y="398" dominant-baseline="central">高算力 / 冗长推理</text>
+  </g>
+  <g class="c-teal">
+    <rect x="438" y="392" width="12" height="12" rx="3"/>
+    <text class="ts" x="456" y="398" dominant-baseline="central">Fast-RUA (亚秒级 + 低算力)</text>
+  </g>
+</svg>
+
+<div class="rua-stats">
+  <div class="rua-stat">
+    <p class="rua-stat-k">当前焦点</p>
+    <p class="rua-stat-v" id="stat-name">全部范式实时对比</p>
+  </div>
+  <div class="rua-stat">
+    <p class="rua-stat-k">推理耗时与算力</p>
+    <p class="rua-stat-v" id="stat-cost">Fast-RUA: 亚秒级本地 · 算力降 &gt;10×</p>
+  </div>
+  <div class="rua-stat">
+    <p class="rua-stat-k">空间泛化能力</p>
+    <p class="rua-stat-v" id="stat-gen">3D 感知工具 + SFT/RL 协同</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var meta = {
+    all: {
+      name: "全部范式实时对比",
+      cost: "Fast-RUA: 亚秒级本地 · 算力降 >10×",
+      gen: "3D 感知工具 + 精简 SFT + 仿真 RL"
+    },
+    vla: {
+      name: "端到端视觉运动策略 (VLA / WAM)",
+      cost: "执行快 · 高度依赖特定领域机器人数据",
+      gen: "受限 · 难以泛化到未见任务或布局"
+    },
+    closed: {
+      name: "闭源 VLM RUA (GPT-6 Astra / Claude Fable 5.2)",
+      cost: "高成本云端 API · 耗时可达数十分钟",
+      gen: "强零样本 · 但无法满足实时低延迟操控"
+    },
+    pear: {
+      name: "PEAR 与早期工具链后训练方案",
+      cost: "数万 GPU 小时 · 高延迟或保留冗长推理",
+      gen: "工具链辅助定位 · 但推理与训练负担重"
+    },
+    fast: {
+      name: "Fast-RUA (专用 3D 工具 + 精简思考 SFT + 仿真 RL)",
+      cost: "RL 算力降一个数量级+ · 亚秒级本地推理",
+      gen: "高精度 3D 空间定位 · 高效泛化与控制"
+    }
+  };
+
+  var tracks = ["vla", "closed", "pear", "fast"];
+  var mode = "all";
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var elapsed = 0;
+  var lastTs = null;
+  var counts = { closed: 0, pear: 0, fast: 0 };
+  var prevPhase = { closed: 0, pear: 0, fast: 0 };
+
+  var x0 = 210;
+  var xEnd = 650;
+  var span = xEnd - x0;
+  var vlaBlock = 526;
+
+  function setMode(next) {
+    mode = next;
+    var btns = document.querySelectorAll("#rua-tabs button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-mode") === mode);
+    }
+    for (var j = 0; j < tracks.length; j++) {
+      var id = tracks[j];
+      var el = document.getElementById("track-" + id);
+      el.style.opacity = (mode === "all" || mode === id) ? "1" : "0.28";
+    }
+    document.getElementById("stat-name").textContent = meta[mode].name;
+    document.getElementById("stat-cost").textContent = meta[mode].cost;
+    document.getElementById("stat-gen").textContent = meta[mode].gen;
+  }
+
+  var tabWrap = document.getElementById("rua-tabs");
+  tabWrap.onclick = function (e) {
+    if (e.target && e.target.getAttribute("data-mode")) {
+      setMode(e.target.getAttribute("data-mode"));
+    }
+  };
+  for (var i = 0; i < tracks.length; i++) {
+    (function (id) {
+      document.getElementById("track-" + id).onclick = function () {
+        setMode(mode === id ? "all" : id);
+      };
+    })(tracks[i]);
+  }
+
+  var toggleBtn = document.getElementById("rua-toggle");
+  toggleBtn.textContent = running ? "暂停" : "播放";
+  toggleBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    toggleBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  document.getElementById("rua-reset").onclick = function () {
+    elapsed = 0;
+    counts = { closed: 0, pear: 0, fast: 0 };
+    prevPhase = { closed: 0, pear: 0, fast: 0 };
+    render(0);
+  };
+
+  function render(t) {
+    var vlaCycle = 1.6;
+    var vlaP = (t % vlaCycle) / vlaCycle;
+    var vlaX = vlaP < 0.55
+      ? x0 + (vlaBlock - x0) * (vlaP / 0.55)
+      : vlaBlock - Math.sin(((vlaP - 0.55) / 0.45) * Math.PI) * 14;
+    document.getElementById("dot-vla").setAttribute("cx", vlaX.toFixed(1));
+    document.getElementById("bar-vla").setAttribute("x2", vlaX.toFixed(1));
+    document.getElementById("blk-vla").setAttribute("opacity", vlaP >= 0.5 ? "1" : "0.35");
+
+    var closedCycle = 12.0;
+    var closedTotal = t / closedCycle;
+    counts.closed = Math.floor(closedTotal);
+    var closedP = closedTotal - counts.closed;
+    var closedEase = closedP < 0.2 ? closedP * 1.6 : (closedP < 0.85 ? 0.32 + (closedP - 0.2) * 0.48 : 0.632 + (closedP - 0.85) * 2.45);
+    var closedX = x0 + span * Math.min(1, closedEase);
+    document.getElementById("dot-closed").setAttribute("cx", closedX.toFixed(1));
+    document.getElementById("bar-closed").setAttribute("x2", closedX.toFixed(1));
+    document.getElementById("cnt-closed").textContent = "完成 " + counts.closed + " 步";
+
+    var pearCycle = 7.5;
+    var pearTotal = t / pearCycle;
+    counts.pear = Math.floor(pearTotal);
+    var pearP = pearTotal - counts.pear;
+    var pearX = x0 + span * pearP;
+    document.getElementById("dot-pear").setAttribute("cx", pearX.toFixed(1));
+    document.getElementById("bar-pear").setAttribute("x2", pearX.toFixed(1));
+    document.getElementById("cnt-pear").textContent = "完成 " + counts.pear + " 步";
+
+    var fastCycle = 1.05;
+    var fastTotal = t / fastCycle;
+    counts.fast = Math.floor(fastTotal);
+    var fastP = fastTotal - counts.fast;
+    var fastX = x0 + span * fastP;
+    document.getElementById("dot-fast").setAttribute("cx", fastX.toFixed(1));
+    document.getElementById("bar-fast").setAttribute("x2", fastX.toFixed(1));
+    document.getElementById("cnt-fast").textContent = "完成 " + counts.fast + " 步";
+  }
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) {
+        elapsed += Math.min(0.1, (ts - lastTs) / 1000);
+      }
+      lastTs = ts;
+      render(elapsed);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  render(0.4);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_illustrated_comparison</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">机器人操控智能体 (Robot-Use Agents) 演进与 Fast-RUA 图文动态对比</h2>
+<style>
+.r-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.r-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.r-bar button{font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.r-bar button.on{background:var(--bg-accent);color:var(--accent);border-color:var(--accent);font-weight:500}
+.r-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.r-grid{grid-template-columns:1fr}}
+.r-card{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.r-card.best{border-color:var(--c-teal-stroke);border-width:1.5px}
+.r-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.r-ttl{font-size:13px;font-weight:500;color:var(--text-primary);margin:0}
+.r-tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500;white-space:nowrap}
+.r-svg{display:block;width:100%;height:auto;background:var(--surface-0);border:1px solid var(--border);border-radius:6px}
+.r-txt{font-size:12px;line-height:1.5;color:var(--text-secondary);margin:0}
+.r-txt b{font-weight:500;color:var(--text-primary)}
+.r-meta{display:flex;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted)}
+.r-chain{margin-top:10px;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--text-secondary)}
+.r-pill{padding:2px 8px;border-radius:6px;font-weight:500}
+</style>
+
+<div class="r-bar">
+  <div class="r-grp" id="r-scenes">
+    <button type="button" data-scene="unseen" class="on">场景：未见新布局 (Unseen)</button>
+    <button type="button" data-scene="seen">场景：已知训练布局 (Seen)</button>
+  </div>
+  <div class="r-grp">
+    <button type="button" id="r-play">暂停</button>
+    <button type="button" id="r-reset">重置</button>
+  </div>
+</div>
+
+<div class="r-grid">
+  <div class="r-card">
+    <div class="r-hd">
+      <p class="r-ttl">1. 端到端视觉运动策略 (VLA / WAM)</p>
+      <span class="r-tag c-gray" id="tag-vla">执行快 · 泛化受限</span>
+    </div>
+    <svg class="r-svg" viewBox="0 0 320 162" role="img">
+      <title>VLA 与 WAM 端到端策略动态图</title>
+      <desc>展示端到端视觉运动策略依赖特定领域数据，在未见布局中抓空的局限。</desc>
+      <g class="c-gray">
+        <rect x="8" y="12" width="136" height="32" rx="6"/>
+        <text class="th" x="76" y="28" text-anchor="middle" dominant-baseline="central" style="font-size:11px">特定领域机器人数据</text>
+        <line x1="76" y1="44" x2="76" y2="56" stroke="currentColor" stroke-width="1.5"/>
+        <polygon points="73,54 79,54 76,59" fill="currentColor"/>
+        <rect x="8" y="60" width="136" height="34" rx="6"/>
+        <text class="th" x="76" y="72" text-anchor="middle" dominant-baseline="central" style="font-size:11px">端到端映射策略</text>
+        <text class="ts" x="76" y="86" text-anchor="middle" dominant-baseline="central" style="font-size:11px">VLA / WAM 快速直出</text>
+        <line x1="76" y1="94" x2="76" y2="106" stroke="currentColor" stroke-width="1.5"/>
+        <polygon points="73,104 79,104 76,109" fill="currentColor"/>
+      </g>
+      <g id="vla-pill" class="c-red">
+        <rect x="8" y="110" width="136" height="36" rx="6"/>
+        <text class="th" id="vla-pill-t1" x="76" y="122" text-anchor="middle" dominant-baseline="central" style="font-size:11px">未见布局泛化受限</text>
+        <text class="ts" id="vla-pill-t2" x="76" y="136" text-anchor="middle" dominant-baseline="central" style="font-size:11px">沿用记忆坐标抓空</text>
+      </g>
+      <g id="scene-vla"></g>
+    </svg>
+    <p class="r-txt"><b>优势与短板：</b>执行迅速，但<b>高度依赖特定领域机器人数据</b>，缺少显式空间推理，面对未见任务或新布局时往往失效。</p>
+    <div class="r-meta">
+      <span id="st-vla">状态：飞向旧坐标抓空</span>
+      <span id="ct-vla">命中 0 次</span>
+    </div>
+  </div>
+
+  <div class="r-card">
+    <div class="r-hd">
+      <p class="r-ttl">2. 闭源 VLM RUA (GPT-6 Astra / Claude 5.2)</p>
+      <span class="r-tag c-coral">零样本强 · API 极慢</span>
+    </div>
+    <svg class="r-svg" viewBox="0 0 320 162" role="img">
+      <title>闭源 VLM RUA 动态图</title>
+      <desc>展示闭源模型通过云端 API 理解观测与追踪状态，但耗时数十分钟且成本高。</desc>
+      <g class="c-coral">
+        <rect x="8" y="12" width="136" height="36" rx="6"/>
+        <text class="th" x="76" y="24" text-anchor="middle" dominant-baseline="central" style="font-size:11px">高成本云端 API</text>
+        <text class="ts" x="76" y="38" text-anchor="middle" dominant-baseline="central" style="font-size:11px">GPT-6 / Claude 5.2</text>
+        <line x1="76" y1="48" x2="76" y2="66" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <circle id="closed-pkt" cx="76" cy="57" r="3.5" fill="currentColor"/>
+        <rect x="8" y="66" width="136" height="36" rx="6"/>
+        <text class="th" x="76" y="78" text-anchor="middle" dominant-baseline="central" style="font-size:11px">VLM 理解观测与状态</text>
+        <text class="ts" x="76" y="92" text-anchor="middle" dominant-baseline="central" style="font-size:11px">强零样本任务追踪</text>
+        <rect x="8" y="112" width="136" height="34" rx="6"/>
+        <circle cx="25" cy="129" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+        <path id="closed-arc" d="M25 121 A8 8 0 0 1 25 121" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <text class="th" x="84" y="123" text-anchor="middle" dominant-baseline="central" style="font-size:11px">耗时数十分钟</text>
+        <text class="ts" x="84" y="137" text-anchor="middle" dominant-baseline="central" style="font-size:11px">难实时闭环控制</text>
+      </g>
+      <g id="scene-closed"></g>
+    </svg>
+    <p class="r-txt"><b>机制与瓶颈：</b>利用 VLM <b>理解观测、追踪任务状态并直接控制</b>，零样本泛化强，但受限于<b>高成本 API 与长达数十分钟</b>的推理耗时。</p>
+    <div class="r-meta">
+      <span id="st-closed">状态：等待云端 API 响应...</span>
+      <span id="ct-closed">完成 0 次</span>
+    </div>
+  </div>
+
+  <div class="r-card">
+    <div class="r-hd">
+      <p class="r-ttl">3. 工具链探索与 PEAR 开源 RL</p>
+      <span class="r-tag c-purple">数万 GPU·h · 推理冗长</span>
+    </div>
+    <svg class="r-svg" viewBox="0 0 320 162" role="img">
+      <title>早期工具链与 PEAR 开源 RL 动态图</title>
+      <desc>展示 VoxPoser 等工具链探索与 PEAR 无工具仿真 RL 的高算力消耗与冗长推理瓶颈。</desc>
+      <g class="c-purple">
+        <rect x="8" y="10" width="136" height="36" rx="6"/>
+        <text class="th" x="76" y="22" text-anchor="middle" dominant-baseline="central" style="font-size:11px">代码 / 函数库 / 工具链</text>
+        <text class="ts" x="76" y="36" text-anchor="middle" dominant-baseline="central" style="font-size:11px">VoxPoser · Hexashell 等</text>
+        <rect x="8" y="54" width="136" height="36" rx="6"/>
+        <text class="th" x="76" y="66" text-anchor="middle" dominant-baseline="central" style="font-size:11px">PEAR 无工具仿真 RL</text>
+        <text class="ts" x="76" y="80" text-anchor="middle" dominant-baseline="central" style="font-size:11px">耗数万 GPU 小时</text>
+        <rect x="8" y="98" width="136" height="48" rx="6"/>
+        <text class="th" x="76" y="111" text-anchor="middle" dominant-baseline="central" style="font-size:11px">仍保留冗长思维推理</text>
+        <g id="pear-tokens"></g>
+        <text class="ts" x="76" y="137" text-anchor="middle" dominant-baseline="central" style="font-size:11px">算力重 · 延迟依然高</text>
+      </g>
+      <g id="scene-pear"></g>
+    </svg>
+    <p class="r-txt"><b>探索与不足：</b><b>VoxPoser、Hexashell、uni-robot-agent</b> 等借工具链提升定位；<b>PEAR</b> 消耗<b>数万 GPU 小时</b>且延迟高，近期后训练也仍留<b>冗长推理</b>。</p>
+    <div class="r-meta">
+      <span id="st-pear">状态：生成冗长思维链...</span>
+      <span id="ct-pear">完成 0 次</span>
+    </div>
+  </div>
+
+  <div class="r-card best">
+    <div class="r-hd">
+      <p class="r-ttl">4. Fast-RUA（高效本地智能体）</p>
+      <span class="r-tag c-teal">亚秒级 · RL 算力降 &gt;10×</span>
+    </div>
+    <svg class="r-svg" viewBox="0 0 320 162" role="img">
+      <title>Fast-RUA 架构与亚秒级本地操控动态图</title>
+      <desc>展示 Fast-RUA 结合专用 3D 感知工具、精简思考 SFT 与仿真 RL 实现亚秒级本地操控。</desc>
+      <g class="c-teal">
+        <rect id="f-b1" x="8" y="10" width="136" height="28" rx="6"/>
+        <text class="th" x="76" y="24" text-anchor="middle" dominant-baseline="central" style="font-size:11px">① 专用 3D 感知工具</text>
+        <line x1="76" y1="38" x2="76" y2="45" stroke="currentColor" stroke-width="1.5"/>
+        <polygon points="73,43 79,43 76,47" fill="currentColor"/>
+        <rect id="f-b2" x="8" y="48" width="136" height="28" rx="6"/>
+        <text class="th" x="76" y="62" text-anchor="middle" dominant-baseline="central" style="font-size:11px">② 精简思考 SFT</text>
+        <line x1="76" y1="76" x2="76" y2="83" stroke="currentColor" stroke-width="1.5"/>
+        <polygon points="73,81 79,81 76,85" fill="currentColor"/>
+        <rect id="f-b3" x="8" y="86" width="136" height="28" rx="6"/>
+        <text class="th" x="76" y="100" text-anchor="middle" dominant-baseline="central" style="font-size:11px">③ 仿真 RL (算力降10×+)</text>
+        <rect x="8" y="122" width="136" height="24" rx="6"/>
+        <text class="th" x="76" y="134" text-anchor="middle" dominant-baseline="central" style="font-size:11px">亚秒级本地实时闭环</text>
+      </g>
+      <g id="scene-fast"></g>
+    </svg>
+    <p class="r-txt"><b>核心突破：</b>融合<b>专用 3D 感知工具</b>、<b>精简思考 SFT</b> 与<b>仿真 RL</b>，在将 RL 算力<b>降低一个数量级以上</b>的同时实现<b>亚秒级本地推理</b>。</p>
+    <div class="r-meta">
+      <span id="st-fast">状态：3D 锁定 + 精简推理</span>
+      <span id="ct-fast">完成 0 次</span>
+    </div>
+  </div>
+</div>
+
+<div class="r-chain">
+  <span style="font-weight:500;color:var(--text-primary)">演进主线：</span>
+  <span class="r-pill c-gray">VLA/WAM：快但泛化受限</span>
+  <span>→</span>
+  <span class="r-pill c-coral">闭源 VLM：零样本强但贵且极慢</span>
+  <span>→</span>
+  <span class="r-pill c-purple">PEAR/早期工具链：重算力与冗长推理</span>
+  <span>→</span>
+  <span class="r-pill c-teal">Fast-RUA：3D 工具 + 精简 SFT + RL（算力-10× · 亚秒级）</span>
+</div>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var scene = "unseen";
+  var running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var t = 0.6;
+  var lastTs = null;
+
+  var BASE = { x: 180, y: 124 }, L1 = 74, L2 = 68;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function smooth(k) { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function solveIK(tx, ty) {
+    var dx = tx - BASE.x, dy = ty - BASE.y;
+    var rawD = Math.hypot(dx, dy);
+    var d = clamp(rawD, 24, L1 + L2 - 2);
+    var cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+    var a1 = Math.atan2(dy, dx) - Math.acos(cosA);
+    var ex = BASE.x + L1 * Math.cos(a1);
+    var ey = BASE.y + L1 * Math.sin(a1);
+    var scale = d / Math.max(1, rawD);
+    return { ex: ex, ey: ey, hx: BASE.x + dx * scale, hy: BASE.y + dy * scale };
+  }
+
+  function getLayout() {
+    if (scene === "seen") {
+      return {
+        cube: { x: 266, y: 135 },
+        bin: { x: 214, y: 135 },
+        shelf: false,
+        obstacle: false,
+        ghost: null
+      };
+    }
+    return {
+      cube: { x: 284, y: 100 },
+      bin: { x: 212, y: 135 },
+      shelf: { x: 262, y: 108, w: 44, h: 34 },
+      obstacle: { x: 238, y: 124, w: 14, h: 18 },
+      ghost: { x: 248, y: 135 }
+    };
+  }
+
+  function drawScene(container, opts) {
+    while (container.firstChild) container.removeChild(container.firstChild);
+    var lay = getLayout();
+
+    el("line", { x1: 152, y1: 142, x2: 312, y2: 142, stroke: "var(--border-strong)", "stroke-width": 1.5 }, container);
+
+    if (lay.shelf) {
+      el("rect", { x: lay.shelf.x, y: lay.shelf.y, width: lay.shelf.w, height: lay.shelf.h, rx: 4, fill: "var(--surface-2)", stroke: "var(--border-strong)", "stroke-width": 1.2 }, container);
+      var st = el("text", { x: lay.shelf.x + 22, y: lay.shelf.y + 18, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px" }, container);
+      st.textContent = "新台架";
+    }
+
+    if (lay.obstacle) {
+      el("rect", { x: lay.obstacle.x, y: lay.obstacle.y, width: lay.obstacle.w, height: lay.obstacle.h, rx: 2, fill: "var(--bg-warning)", stroke: "var(--warning)", "stroke-width": 1.2 }, container);
+    }
+
+    if (lay.ghost && opts.showGhost) {
+      el("rect", { x: lay.ghost.x - 7, y: lay.ghost.y - 7, width: 14, height: 14, rx: 2, fill: "none", stroke: "var(--text-muted)", "stroke-width": 1.2, "stroke-dasharray": "3 2" }, container);
+      var gt = el("text", { x: lay.ghost.x, y: lay.ghost.y - 14, "text-anchor": "middle", class: "ts", style: "font-size:11px" }, container);
+      gt.textContent = "旧位置";
+    }
+
+    var bx = lay.bin.x, by = lay.bin.y;
+    el("polygon", { points: (bx - 13) + "," + (by - 3) + " " + (bx - 10) + "," + (by + 7) + " " + (bx + 10) + "," + (by + 7) + " " + (bx + 13) + "," + (by - 3), fill: "var(--surface-2)", stroke: "var(--text-muted)", "stroke-width": 1.4 }, container);
+
+    if (opts.scanCone > 0) {
+      el("circle", { cx: 164, cy: 24, r: 4, fill: opts.accent }, container);
+      el("polygon", {
+        points: "164,24 " + (lay.cube.x - 14) + "," + (lay.cube.y - 10) + " " + (lay.cube.x + 14) + "," + (lay.cube.y + 10),
+        fill: opts.accent, opacity: (0.16 * opts.scanCone).toFixed(2)
+      }, container);
+    }
+
+    if (opts.box3d) {
+      var cx0 = opts.cx, cy0 = opts.cy;
+      el("rect", { x: cx0 - 11, y: cy0 - 11, width: 22, height: 22, rx: 2, fill: "none", stroke: opts.accent, "stroke-width": 1.3, "stroke-dasharray": "3 2" }, container);
+      el("line", { x1: cx0, y1: cy0, x2: cx0 + 15, y2: cy0, stroke: "var(--c-teal)", "stroke-width": 1.3 }, container);
+      el("line", { x1: cx0, y1: cy0, x2: cx0, y2: cy0 - 15, stroke: "var(--c-coral)", "stroke-width": 1.3 }, container);
+    }
+
+    el("rect", { x: opts.cx - 7, y: opts.cy - 7, width: 14, height: 14, rx: 2, fill: "var(--c-teal-fill)", stroke: "var(--c-teal)", "stroke-width": 1.5 }, container);
+
+    if (opts.gpuLabel) {
+      el("rect", { x: 230, y: 12, width: 80, height: 18, rx: 4, fill: "var(--surface-1)", stroke: "var(--border)" }, container);
+      var gl = el("text", { x: 270, y: 21, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px;fill:" + opts.accent }, container);
+      gl.textContent = opts.gpuLabel;
+    }
+
+    if (opts.statusText) {
+      var sl = el("text", { x: 232, y: 40, "text-anchor": "middle", "dominant-baseline": "central", class: "ts", style: "font-size:11px;fill:" + opts.accent }, container);
+      sl.textContent = opts.statusText;
+    }
+
+    var ik = solveIK(opts.hx, opts.hy);
+    el("rect", { x: BASE.x - 14, y: 134, width: 28, height: 8, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, container);
+    el("rect", { x: BASE.x - 7, y: 124, width: 14, height: 10, rx: 3, fill: "var(--surface-2)", stroke: "var(--border-strong)" }, container);
+    el("line", { x1: BASE.x, y1: BASE.y, x2: ik.ex, y2: ik.ey, stroke: "var(--text-primary)", "stroke-width": 5.5, "stroke-linecap": "round" }, container);
+    el("line", { x1: ik.ex, y1: ik.ey, x2: ik.hx, y2: ik.hy, stroke: "var(--text-secondary)", "stroke-width": 4.2, "stroke-linecap": "round" }, container);
+    el("circle", { cx: BASE.x, cy: BASE.y, r: 4.5, fill: opts.accent }, container);
+    el("circle", { cx: ik.ex, cy: ik.ey, r: 4, fill: opts.accent }, container);
+
+    var gap = opts.open ? 7.5 : 5;
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy, stroke: opts.accent, "stroke-width": 2 }, container);
+    el("line", { x1: ik.hx - gap, y1: ik.hy, x2: ik.hx - gap, y2: ik.hy + 7, stroke: opts.accent, "stroke-width": 2, "stroke-linecap": "round" }, container);
+    el("line", { x1: ik.hx + gap, y1: ik.hy, x2: ik.hx + gap, y2: ik.hy + 7, stroke: opts.accent, "stroke-width": 2, "stroke-linecap": "round" }, container);
+
+    if (opts.missCross) {
+      el("line", { x1: ik.hx - 7, y1: ik.hy - 14, x2: ik.hx + 7, y2: ik.hy - 2, stroke: "var(--danger)", "stroke-width": 2.2, "stroke-linecap": "round" }, container);
+      el("line", { x1: ik.hx + 7, y1: ik.hy - 14, x2: ik.hx - 7, y2: ik.hy - 2, stroke: "var(--danger)", "stroke-width": 2.2, "stroke-linecap": "round" }, container);
+    }
+  }
+
+  function pickPlace(p, lay) {
+    var home = { x: 196, y: 72 };
+    var topC = { x: lay.cube.x, y: lay.cube.y - 10 };
+    var liftA = { x: lay.cube.x, y: 58 };
+    var liftB = { x: lay.bin.x, y: 58 };
+    var dropB = { x: lay.bin.x, y: lay.bin.y - 12 };
+    var hx, hy, cx = lay.cube.x, cy = lay.cube.y, open = true, carried = false;
+
+    if (p < 0.25) {
+      var k = smooth(p / 0.25);
+      hx = lerp(home.x, topC.x, k); hy = lerp(home.y, topC.y, k);
+    } else if (p < 0.35) {
+      hx = topC.x; hy = topC.y; open = false;
+    } else if (p < 0.55) {
+      var k2 = smooth((p - 0.35) / 0.20);
+      hx = lerp(topC.x, liftA.x, k2); hy = lerp(topC.y, liftA.y, k2);
+      open = false; carried = true;
+    } else if (p < 0.75) {
+      var k3 = smooth((p - 0.55) / 0.20);
+      hx = lerp(liftA.x, liftB.x, k3); hy = lerp(liftA.y, liftB.y, k3);
+      open = false; carried = true;
+    } else if (p < 0.90) {
+      var k4 = smooth((p - 0.75) / 0.15);
+      hx = lerp(liftB.x, dropB.x, k4); hy = lerp(liftB.y, dropB.y, k4);
+      open = k4 > 0.78; carried = k4 <= 0.78;
+      if (!carried) { cx = lay.bin.x; cy = lay.bin.y - 2; }
+    } else {
+      var k5 = smooth((p - 0.90) / 0.10);
+      hx = lerp(dropB.x, home.x, k5); hy = lerp(dropB.y, home.y, k5);
+      cx = lay.bin.x; cy = lay.bin.y - 2;
+    }
+    if (carried) { cx = hx; cy = hy + 9; }
+    return { hx: hx, hy: hy, cx: cx, cy: cy, open: open };
+  }
+
+  function renderAll() {
+    var lay = getLayout();
+
+    var vlaCyc = 1.6, vlaN = Math.floor(t / vlaCyc), vlaP = (t % vlaCyc) / vlaCyc;
+    var vlaPill = document.getElementById("vla-pill");
+    if (scene === "seen") {
+      vlaPill.setAttribute("class", "c-teal");
+      document.getElementById("vla-pill-t1").textContent = "已知布局命中迅速";
+      document.getElementById("vla-pill-t2").textContent = "跳过显式高层推理";
+      document.getElementById("tag-vla").textContent = "已知场景：极快";
+      var sv = pickPlace(vlaP, lay);
+      drawScene(document.getElementById("scene-vla"), {
+        hx: sv.hx, hy: sv.hy, cx: sv.cx, cy: sv.cy, open: sv.open,
+        accent: "var(--c-gray)", statusText: "直出执行"
+      });
+      document.getElementById("st-vla").textContent = "状态：快速完成 (已知布局)";
+      document.getElementById("ct-vla").textContent = "成功 " + vlaN + " 次";
+    } else {
+      vlaPill.setAttribute("class", "c-red");
+      document.getElementById("vla-pill-t1").textContent = "未见布局泛化受限";
+      document.getElementById("vla-pill-t2").textContent = "沿用记忆坐标抓空";
+      document.getElementById("tag-vla").textContent = "执行快 · 泛化受限";
+      var homeV = { x: 196, y: 72 }, tgtV = { x: lay.ghost.x, y: lay.ghost.y - 12 };
+      var kv = vlaP < 0.45 ? smooth(vlaP / 0.45) : (vlaP < 0.72 ? 1 : 1 - smooth((vlaP - 0.72) / 0.28));
+      var miss = vlaP >= 0.42 && vlaP <= 0.75;
+      drawScene(document.getElementById("scene-vla"), {
+        hx: lerp(homeV.x, tgtV.x, kv) + (miss ? Math.sin(vlaP * 55) * 2.5 : 0),
+        hy: lerp(homeV.y, tgtV.y, kv),
+        cx: lay.cube.x, cy: lay.cube.y, open: vlaP < 0.45,
+        showGhost: true, missCross: miss,
+        accent: "var(--danger)", statusText: miss ? "未见新布局抓空" : "飞向记忆坐标"
+      });
+      document.getElementById("st-vla").textContent = "状态：飞向旧坐标抓空";
+      document.getElementById("ct-vla").textContent = "失败 " + (vlaN + 1) + " 次";
+    }
+
+    var clCyc = 8.8, clN = Math.floor(t / clCyc), clP = (t % clCyc) / clCyc;
+    var pktY = 49 + ((t * 28) % 16);
+    document.getElementById("closed-pkt").setAttribute("cy", pktY.toFixed(1));
+    var waitEnd = 0.75;
+    var arcAng = (clP < waitEnd ? clP / waitEnd : 1) * Math.PI * 1.95;
+    var ax = 25 + 8 * Math.sin(arcAng), ay = 129 - 8 * Math.cos(arcAng);
+    var large = arcAng > Math.PI ? 1 : 0;
+    document.getElementById("closed-arc").setAttribute("d", "M25 121 A8 8 0 " + large + " 1 " + ax.toFixed(1) + " " + ay.toFixed(1));
+    if (clP < waitEnd) {
+      drawScene(document.getElementById("scene-closed"), {
+        hx: 196, hy: 72, cx: lay.cube.x, cy: lay.cube.y, open: true,
+        accent: "var(--c-coral)", gpuLabel: "API $$$", statusText: "云端长推理等待中..."
+      });
+      document.getElementById("st-closed").textContent = "状态：等待 GPT-6 / Claude API...";
+    } else {
+      var sc = pickPlace((clP - waitEnd) / (1 - waitEnd), lay);
+      drawScene(document.getElementById("scene-closed"), {
+        hx: sc.hx, hy: sc.hy, cx: sc.cx, cy: sc.cy, open: sc.open,
+        accent: "var(--c-coral)", gpuLabel: "API $$$", statusText: "零样本抓放成功"
+      });
+      document.getElementById("st-closed").textContent = "状态：完成动作 (耗时数十分钟)";
+    }
+    document.getElementById("ct-closed").textContent = "完成 " + clN + " 次";
+
+    var prCyc = 5.4, prN = Math.floor(t / prCyc), prP = (t % prCyc) / prCyc;
+    var rEnd = 0.60;
+    var tokWrap = document.getElementById("pear-tokens");
+    while (tokWrap.firstChild) tokWrap.removeChild(tokWrap.firstChild);
+    var activeToks = prP < rEnd ? Math.ceil((prP / rEnd) * 6) : 6;
+    for (var b = 0; b < 6; b++) {
+      el("rect", {
+        x: 20 + b * 19, y: 120, width: 15, height: 6, rx: 2,
+        fill: b < activeToks ? "var(--c-purple)" : "var(--surface-2)",
+        opacity: b < activeToks ? "1" : "0.45"
+      }, tokWrap);
+    }
+    if (prP < rEnd) {
+      drawScene(document.getElementById("scene-pear"), {
+        hx: 196, hy: 72, cx: lay.cube.x, cy: lay.cube.y, open: true,
+        accent: "var(--c-purple)", gpuLabel: "数万 GPU·h", statusText: "冗长推理 (" + activeToks + "/6)"
+      });
+      document.getElementById("st-pear").textContent = "状态：冗长思维链 (" + activeToks + "/6 段)";
+    } else {
+      var sp = pickPlace((prP - rEnd) / (1 - rEnd), lay);
+      drawScene(document.getElementById("scene-pear"), {
+        hx: sp.hx, hy: sp.hy, cx: sp.cx, cy: sp.cy, open: sp.open,
+        accent: "var(--c-purple)", gpuLabel: "数万 GPU·h", statusText: "高延迟执行中"
+      });
+      document.getElementById("st-pear").textContent = "状态：高算力低速完成";
+    }
+    document.getElementById("ct-pear").textContent = "完成 " + prN + " 次";
+
+    var fCyc = 1.45, fN = Math.floor(t / fCyc), fP = (t % fCyc) / fCyc;
+    var scanEnd = 0.22;
+    document.getElementById("f-b1").setAttribute("stroke-width", fP < 0.25 ? "2" : "1");
+    document.getElementById("f-b2").setAttribute("stroke-width", (fP >= 0.18 && fP < 0.45) ? "2" : "1");
+    document.getElementById("f-b3").setAttribute("stroke-width", fP >= 0.4 ? "2" : "1");
+    if (fP < scanEnd) {
+      var kScan = fP / scanEnd;
+      drawScene(document.getElementById("scene-fast"), {
+        hx: 196, hy: 72, cx: lay.cube.x, cy: lay.cube.y, open: true,
+        scanCone: kScan, box3d: kScan > 0.35,
+        accent: "var(--c-teal)", gpuLabel: "算力降 >10×", statusText: "3D 工具锁定目标"
+      });
+      document.getElementById("st-fast").textContent = "状态：3D 定位 + 精简 SFT";
+    } else {
+      var sf = pickPlace((fP - scanEnd) / (1 - scanEnd), lay);
+      drawScene(document.getElementById("scene-fast"), {
+        hx: sf.hx, hy: sf.hy, cx: sf.cx, cy: sf.cy, open: sf.open,
+        scanCone: 0.25, box3d: (fP - scanEnd) < 0.35,
+        accent: "var(--c-teal)", gpuLabel: "算力降 >10×", statusText: "亚秒级本地闭环"
+      });
+      document.getElementById("st-fast").textContent = "状态：亚秒级精准抓放";
+    }
+    document.getElementById("ct-fast").textContent = "完成 " + fN + " 次";
+  }
+
+  document.getElementById("r-scenes").onclick = function (e) {
+    var s = e.target && e.target.getAttribute("data-scene");
+    if (!s) return;
+    scene = s;
+    var btns = document.querySelectorAll("#r-scenes button");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-scene") === scene);
+    t = 0.2;
+    renderAll();
+  };
+
+  var playBtn = document.getElementById("r-play");
+  playBtn.textContent = running ? "暂停" : "播放";
+  playBtn.onclick = function () {
+    running = !running;
+    lastTs = null;
+    playBtn.textContent = running ? "暂停" : "播放";
+  };
+
+  document.getElementById("r-reset").onclick = function () {
+    t = 0;
+    renderAll();
+  };
+
+  function tick(ts) {
+    if (running) {
+      if (lastTs !== null) t += Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      renderAll();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  renderAll();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
