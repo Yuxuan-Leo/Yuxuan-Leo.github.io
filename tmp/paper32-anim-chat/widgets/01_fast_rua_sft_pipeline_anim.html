@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_sft_pipeline_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.2 节监督微调（SFT）双流数据构建、混合采样与双源归一化更新动态流程图</h2>
+<style>
+.rua-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rua-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.rua-tabs button,.rua-ctrl button{font-size:12px;font-weight:500;padding:5px 10px;border-radius:var(--radius)}
+.rua-ctrl{display:flex;align-items:center;gap:6px}
+.rua-stage-box{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);overflow:hidden}
+.rua-canvas{display:block;width:100%;height:auto}
+.rua-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--text-secondary)}
+.rua-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.rua-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+
+<div class="rua-bar">
+  <div class="rua-tabs" id="p1-tabs">
+    <button data-mode="auto" class="primary">全流程循环</button>
+    <button data-mode="0">1. 仿真轨迹过滤</button>
+    <button data-mode="1">2. 双模式样本编码</button>
+    <button data-mode="2">3. 等量分组采样</button>
+    <button data-mode="3">4. 冻结视觉与双源更新</button>
+  </div>
+  <div class="rua-ctrl">
+    <button id="p1-toggle">暂停</button>
+    <button id="p1-speed">1.0x</button>
+  </div>
+</div>
+
+<div class="rua-stage-box">
+  <canvas id="p1-canvas" class="rua-canvas"></canvas>
+</div>
+
+<div class="rua-foot">
+  <div class="rua-legend">
+    <span><span class="rua-dot" style="background:var(--c-teal)"></span>Robot 操控分支 (Non-thinking)</span>
+    <span><span class="rua-dot" style="background:var(--c-purple)"></span>通用 VQA 分支 (Thinking)</span>
+    <span><span class="rua-dot" style="background:var(--c-amber)"></span>双源独立归一化 / 梯度回传</span>
+    <span><span class="rua-dot" style="background:var(--c-gray)"></span>冻结模块 / 被掩码片段</span>
+  </div>
+  <span id="p1-phase-readout" class="chip">阶段 1/4 · 轨迹采集与判定过滤</span>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('p1-canvas');
+  var ctx = canvas.getContext('2d');
+  var tabs = document.querySelectorAll('#p1-tabs button');
+  var toggleBtn = document.getElementById('p1-toggle');
+  var speedBtn = document.getElementById('p1-speed');
+  var readout = document.getElementById('p1-phase-readout');
+
+  var W = 740, H = 450;
+  var playing = true;
+  var speed = 1.0;
+  var mode = 'auto';
+  var simTime = 0;
+  var lastTs = null;
+
+  var PHASE_NAMES = [
+    '阶段 1/4 · 四仿真器轨迹采集与成功过滤',
+    '阶段 2/4 · (Hk, ak) 非思考 vs VQA 思考编码',
+    '阶段 3/4 · CotrainSampler 50:50 等量长度分组',
+    '阶段 4/4 · 冻结视觉 + 全局双源 Token 归一化'
+  ];
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function c(name) { return cssVar(name) || '#888'; }
+
+  function colors() {
+    return {
+      s1: c('--surface-1'),
+      s2: c('--surface-2'),
+      txt: c('--text-primary'),
+      txt2: c('--text-secondary'),
+      muted: c('--text-muted'),
+      bdr: c('--border'),
+      bdrS: c('--border-strong'),
+      teal: c('--c-teal'),
+      tealF: c('--c-teal-fill'),
+      tealS: c('--c-teal-stroke'),
+      tealT: c('--c-teal-text'),
+      purp: c('--c-purple'),
+      purpF: c('--c-purple-fill'),
+      purpS: c('--c-purple-stroke'),
+      purpT: c('--c-purple-text'),
+      amb: c('--c-amber'),
+      ambF: c('--c-amber-fill'),
+      ambS: c('--c-amber-stroke'),
+      ambT: c('--c-amber-text'),
+      gray: c('--c-gray'),
+      grayF: c('--c-gray-fill'),
+      grayS: c('--c-gray-stroke'),
+      grayT: c('--c-gray-text'),
+      red: c('--c-red'),
+      green: c('--c-green'),
+      sans: c('--font-sans') || 'sans-serif',
+      mono: c('--font-mono') || 'monospace'
+    };
+  }
+
+  function rrect(x, y, w, h, r, fill, stroke, lw, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r || 8);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || 1.2;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function txt(str, x, y, color, size, weight, align, mono) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + (mono ? colors().mono : colors().sans);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  function arrow(x1, y1, x2, y2, color, lw, dash) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 1.5;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    var ang = Math.atan2(y2 - y1, x2 - x1);
+    var hl = 6;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function activePhase() {
+    if (mode !== 'auto') return parseInt(mode, 10);
+    return Math.floor((simTime / 4.2) % 4);
+  }
+
+  function phaseProgress() {
+    if (mode !== 'auto') return (simTime % 3.2) / 3.2;
+    return (simTime % 4.2) / 4.2;
+  }
+
+  function drawPacket(x, y, w, h, color, fill, label) {
+    rrect(x - w / 2, y - h / 2, w, h, 4, fill, color, 1.5);
+    if (label) txt(label, x, y, color, 11, 500, 'center', true);
+  }
+
+  function drawScene() {
+    var col = colors();
+    var ph = activePhase();
+    var prog = phaseProgress();
+    readout.textContent = PHASE_NAMES[ph];
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Top & Bottom branch container frames
+    rrect(12, 12, 476, 224, 12, col.s2, ph === 0 || ph === 1 ? col.tealS : col.bdr, ph === 0 || ph === 1 ? 1.6 : 1);
+    txt('分支 A · 机器人操控轨迹 (Fast-RUA-SFT-Action · 33,932 步)', 24, 28, col.tealT, 12, 500);
+
+    rrect(12, 248, 476, 190, 12, col.s2, ph === 0 || ph === 1 ? col.purpS : col.bdr, ph === 0 || ph === 1 ? 1.6 : 1);
+    txt('分支 B · 通用视觉推理 VQA (Fast-RUA-SFT-VQA · 100,722 轮)', 24, 264, col.purpT, 12, 500);
+
+    // Right side: Sampler + Model + Loss
+    rrect(500, 12, 228, 426, 12, col.s2, ph === 2 || ph === 3 ? col.ambS : col.bdr, ph === 2 || ph === 3 ? 1.6 : 1);
+    txt('联合采样与双源监督更新', 512, 28, col.ambT, 12, 500);
+
+    // ================= BRANCH A: 4 SIMULATORS =================
+    var sims = [
+      ['RoboDojo', '50场景 · 594轨'],
+      ['LIBERO-PRO', '155场景 · 1240轨'],
+      ['RoboTwin 2.0', '50场景 · 482轨'],
+      ['RoboCasa', '51场景 · 477轨']
+    ];
+    for (var i = 0; i < 4; i++) {
+      var sy = 44 + i * 44;
+      rrect(24, sy, 122, 36, 6, col.s1, ph === 0 ? col.teal : col.bdr, 1.2);
+      txt(sims[i][0], 32, sy + 12, col.txt, 11, 500);
+      txt(sims[i][1], 32, sy + 26, col.txt2, 11, 400);
+      // Connecting lines to Teacher + Filter
+      ctx.save();
+      ctx.strokeStyle = ph === 0 ? col.teal : col.bdrS;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(146, sy + 18);
+      ctx.lineTo(170, 132);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // GPT-6 Astra + Filter Box
+    rrect(170, 56, 138, 154, 8, col.tealF, ph === 0 ? col.teal : col.tealS, ph === 0 ? 1.8 : 1.2);
+    txt('GPT-6 Astra', 239, 74, col.tealT, 12, 500, 'center');
+    txt('统一 3D 工具链采集', 239, 91, col.txt2, 11, 400, 'center');
+    rrect(182, 104, 114, 34, 6, col.s1, col.tealS, 1);
+    txt('离线成功筛选', 239, 116, col.txt, 11, 500, 'center');
+    txt('保留 2,793 条成功轨', 239, 129, col.tealT, 11, 400, 'center');
+
+    rrect(182, 146, 114, 34, 6, col.s1, col.bdrS, 1, [3, 3]);
+    txt('剥离最终判定标签', 239, 158, col.txt, 11, 500, 'center');
+    txt('防作弊 · 切分 (Hk, ak)', 239, 171, col.txt2, 11, 400, 'center');
+
+    // Animated success / fail trajectory dots in Phase 0
+    var t0 = (simTime * 0.7) % 1;
+    // Success packet flowing from RoboDojo/LIBERO into filter & out
+    var sx = 146 + t0 * 165;
+    if (sx < 298) {
+      var syP = (t0 < 0.25) ? (62 + (t0 / 0.25) * 60) : 122;
+      drawPacket(sx, syP, 38, 18, col.green, col.s1, 'R=1');
+    }
+    // Failed trajectory dropping down & fading
+    var ft = (simTime * 0.7 + 0.5) % 1;
+    if (ft < 0.7) {
+      var fx = 146 + ft * 120;
+      var fy = ft < 0.35 ? 186 - (ft / 0.35) * 40 : 146 + ((ft - 0.35) / 0.35) * 78;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.15, 1 - ft * 1.3);
+      drawPacket(fx, fy, 38, 18, col.red, col.s1, 'R=0');
+      ctx.restore();
+    }
+
+    arrow(308, 132, 326, 132, ph === 0 || ph === 1 ? col.teal : col.bdrS, 1.5);
+
+    // Decisions Non-thinking Encoding Box
+    rrect(328, 48, 148, 174, 8, col.s1, ph === 1 ? col.teal : col.tealS, ph === 1 ? 1.8 : 1.2);
+    txt('Decisions 样本编码', 402, 65, col.tealT, 12, 500, 'center');
+    txt('Non-thinking 部署格式', 402, 81, col.txt2, 11, 400, 'center');
+
+    // Mini token blocks inside Decisions
+    rrect(338, 94, 128, 24, 4, col.grayF, col.grayS, 1);
+    txt('Hk: 多视角图+历史 (-100)', 402, 106, col.grayT, 11, 400, 'center');
+
+    rrect(338, 123, 128, 24, 4, col.grayF, col.grayS, 1, [3, 2]);
+    txt('<think>\\n\\n</think> (-100)', 402, 135, col.grayT, 11, 400, 'center', true);
+
+    rrect(338, 152, 128, 42, 4, col.tealF, col.teal, ph === 1 ? 1.8 : 1.2);
+    txt('ak: 精简意图 + Python', 402, 165, col.tealT, 11, 500, 'center');
+    txt('robot.measure / goto', 402, 181, col.txt, 11, 400, 'center', true);
+
+    txt('仅在空思考块后监督 ~106 tok', 402, 208, col.tealT, 11, 500, 'center');
+
+    // ================= BRANCH B: GENERAL VQA =================
+    rrect(24, 284, 122, 64, 8, col.s1, ph === 0 ? col.purp : col.bdr, 1.2);
+    txt('FineVision', 85, 304, col.txt, 11, 500, 'center');
+    txt('空间关系 / 图表', 85, 320, col.txt2, 11, 400, 'center');
+    txt('示意图理解', 85, 334, col.txt2, 11, 400, 'center');
+
+    rrect(24, 358, 122, 64, 8, col.s1, ph === 0 ? col.purp : col.bdr, 1.2);
+    txt('LLaVA-OV-1.5', 85, 378, col.txt, 11, 500, 'center');
+    txt('通用指令数据', 85, 394, col.txt2, 11, 400, 'center');
+    txt('过滤 <= 8192 tok', 85, 408, col.purpT, 11, 400, 'center');
+
+    arrow(146, 316, 170, 344, ph === 0 ? col.purp : col.bdrS, 1.3);
+    arrow(146, 390, 170, 362, ph === 0 ? col.purp : col.bdrS, 1.3);
+
+    // Base Model Thinking Rollout
+    rrect(170, 294, 138, 120, 8, col.purpF, ph === 0 ? col.purp : col.purpS, ph === 0 ? 1.8 : 1.2);
+    txt('基座 Qwen3.8-27B', 239, 313, col.purpT, 12, 500, 'center');
+    txt('开启 Thinking 生成', 239, 329, col.txt2, 11, 400, 'center');
+    rrect(182, 342, 114, 32, 6, col.s1, col.purpS, 1);
+    txt('TeacherAnswers', 239, 353, col.txt, 11, 500, 'center', true);
+    txt('low / med / xhigh', 239, 366, col.purpT, 11, 400, 'center');
+    txt('保留通用视觉推理', 239, 394, col.txt2, 11, 400, 'center');
+
+    arrow(308, 354, 326, 354, ph === 0 || ph === 1 ? col.purp : col.bdrS, 1.5);
+
+    // VQA Encoding Box
+    rrect(328, 286, 148, 140, 8, col.s1, ph === 1 ? col.purp : col.purpS, ph === 1 ? 1.8 : 1.2);
+    txt('VQA 样本编码', 402, 303, col.purpT, 12, 500, 'center');
+    txt('Thinking Enabled 格式', 402, 319, col.txt2, 11, 400, 'center');
+
+    rrect(338, 331, 128, 24, 4, col.grayF, col.grayS, 1);
+    txt('图像 + 问题 (-100)', 402, 343, col.grayT, 11, 400, 'center');
+
+    rrect(338, 360, 128, 42, 4, col.purpF, col.purp, ph === 1 ? 1.8 : 1.2);
+    txt('<think>完整推理</think>', 402, 373, col.purpT, 11, 500, 'center', true);
+    txt('+ 最终答案 (全程监督)', 402, 389, col.txt, 11, 400, 'center');
+
+    txt('保留长链 CoT 能力', 402, 414, col.purpT, 11, 500, 'center');
+
+    // ================= RIGHT COLUMN: SAMPLER + MODEL + LOSS =================
+    // Arrows from Branch A & B into CotrainSampler
+    arrow(476, 132, 514, 92, ph === 2 ? col.teal : col.bdrS, 1.5);
+    arrow(476, 354, 514, 112, ph === 2 ? col.purp : col.bdrS, 1.5);
+
+    // CotrainSampler Box
+    rrect(514, 46, 200, 108, 8, col.s1, ph === 2 ? col.amb : col.bdrS, ph === 2 ? 1.8 : 1.2);
+    txt('CotrainSampler (50:50)', 614, 63, col.txt, 12, 500, 'center');
+    txt('按长度窗口排序 · gbs = 64', 614, 79, col.txt2, 11, 400, 'center');
+
+    // Animated micro-batch grid (8 slots: 4 teal, 4 purple)
+    var slotStartX = 526;
+    var pulse = Math.floor((simTime * 3) % 8);
+    for (var s = 0; s < 8; s++) {
+      var isRobot = (s % 2 === 0);
+      var sx2 = slotStartX + s * 22;
+      var sy2 = 96;
+      var activeSlot = (ph === 2 && s === pulse);
+      rrect(
+        sx2, sy2, 18, 28, 3,
+        isRobot ? col.tealF : col.purpF,
+        activeSlot ? col.amb : (isRobot ? col.teal : col.purp),
+        activeSlot ? 2 : 1.2
+      );
+      txt(isRobot ? 'R' : 'V', sx2 + 9, sy2 + 14, isRobot ? col.tealT : col.purpT, 11, 500, 'center');
+    }
+    txt('R=32 操控样本   V=32 VQA样本', 614, 140, col.txt2, 11, 400, 'center');
+
+    // Animated packets flowing down from Sampler to Model
+    var pFlow = (simTime * 0.9) % 1;
+    var pyFlow = 154 + pFlow * 26;
+    drawPacket(580, pyFlow, 22, 14, col.teal, col.tealF, 'R');
+    drawPacket(648, pyFlow, 22, 14, col.purp, col.purpF, 'V');
+
+    arrow(614, 154, 614, 180, ph === 2 || ph === 3 ? col.amb : col.bdrS, 1.5);
+
+    // Student Model Box: Qwen3.8-27B
+    rrect(514, 182, 200, 112, 8, col.s1, ph === 3 ? col.amb : col.bdrS, ph === 3 ? 1.8 : 1.2);
+    txt('学生模型 Qwen3.8-27B', 614, 199, col.txt, 12, 500, 'center');
+    txt('DeepSpeed ZeRO-2 · bf16', 614, 214, col.txt2, 11, 400, 'center');
+
+    // Frozen Vision Encoder
+    rrect(526, 226, 82, 56, 6, col.grayF, col.grayS, 1.2, [4, 3]);
+    txt('视觉编码器', 567, 243, col.grayT, 11, 500, 'center');
+    txt('visual', 567, 257, col.grayT, 11, 400, 'center', true);
+    txt('冻结参数', 567, 271, col.red, 11, 500, 'center');
+
+    // Trainable LLM + lm_head
+    rrect(616, 226, 86, 56, 6, col.ambF, col.amb, ph === 3 ? 1.8 : 1.2);
+    txt('LLM + Head', 659, 243, col.ambT, 11, 500, 'center');
+    txt('Chunk CE', 659, 257, col.txt, 11, 400, 'center', true);
+    txt('可训练更新', 659, 271, col.ambT, 11, 500, 'center');
+
+    arrow(614, 294, 614, 318, ph === 3 ? col.amb : col.bdrS, 1.5);
+
+    // Dual-Source Loss Normalization Box (Eq. 2)
+    rrect(514, 320, 200, 104, 8, col.ambF, ph === 3 ? col.amb : col.ambS, ph === 3 ? 1.8 : 1.2);
+    txt('双源独立 Token 归一化', 614, 337, col.ambT, 12, 500, 'center');
+    txt('全局 gather |T_robot|, |T_VQA|', 614, 353, col.txt2, 11, 400, 'center', true);
+
+    rrect(524, 366, 180, 28, 5, col.s1, col.ambS, 1);
+    txt('L = 0.5*L_robot + 0.5*L_VQA', 614, 380, col.txt, 11, 500, 'center', true);
+
+    txt('均等权重 · 防长回复吞没操控', 614, 409, col.ambT, 11, 400, 'center');
+
+    // Animated Gradient Backward pulse in Phase 3 (from Loss -> LLM only!)
+    if (ph === 3 || mode === 'auto') {
+      var gp = (simTime * 1.1) % 1;
+      var gy = 320 - gp * 54;
+      if (ph === 3) {
+        ctx.save();
+        ctx.strokeStyle = col.amb;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(659, 320);
+        ctx.lineTo(659, 284);
+        ctx.stroke();
+        ctx.restore();
+        drawPacket(659, gy, 34, 16, col.amb, col.s1, 'grad');
+      }
+    }
+  }
+
+  function loop(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (playing) simTime += dt * speed;
+    drawScene();
+    requestAnimationFrame(loop);
+  }
+
+  tabs.forEach(function (btn) {
+    btn.onclick = function () {
+      mode = btn.getAttribute('data-mode');
+      tabs.forEach(function (b) { b.classList.remove('primary'); });
+      btn.classList.add('primary');
+      drawScene();
+    };
+  });
+
+  toggleBtn.onclick = function () {
+    playing = !playing;
+    toggleBtn.textContent = playing ? '暂停' : '继续';
+  };
+
+  speedBtn.onclick = function () {
+    speed = speed === 1.0 ? 2.0 : (speed === 2.0 ? 0.5 : 1.0);
+    speedBtn.textContent = speed.toFixed(1) + 'x';
+  };
+
+  window.addEventListener('themechange', drawScene);
+  setupCanvas();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

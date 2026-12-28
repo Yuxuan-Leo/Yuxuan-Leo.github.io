@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_sft_deep_dive_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.2 节监督微调五幕交互式详解：轨迹过滤、空思考切片、VQA 思考蒸馏、分布式采样与公式 2 交互验算</h2>
+<style>
+.fd-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fd-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.fd-tabs button,.fd-ctrl button{font-size:12px;font-weight:500;padding:5px 9px;border-radius:var(--radius)}
+.fd-ctrl{display:flex;align-items:center;gap:6px}
+.fd-box{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);overflow:hidden}
+.fd-canvas{display:block;width:100%;height:auto}
+.fd-panel{margin-top:8px;padding:10px 12px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);font-size:13px;line-height:1.55;color:var(--text-primary)}
+.fd-slider-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+.fd-slider-row input{flex:1;min-width:160px}
+</style>
+
+<div class="fd-bar">
+  <div class="fd-tabs" id="fd-tabs">
+    <button data-sc="auto" class="primary">自动连播 (1-5幕)</button>
+    <button data-sc="0">1. 采轨与删标签</button>
+    <button data-sc="1">2. 切片与空思考</button>
+    <button data-sc="2">3. VQA 开启思考</button>
+    <button data-sc="3">4. 采样与冻视觉</button>
+    <button data-sc="4">5. 公式(2)算一算</button>
+  </div>
+  <div class="fd-ctrl">
+    <button id="fd-play">暂停</button>
+    <button id="fd-speed">1.0x</button>
+  </div>
+</div>
+
+<div class="fd-box">
+  <canvas id="fd-canvas" class="fd-canvas"></canvas>
+</div>
+
+<div class="fd-panel">
+  <div id="fd-cap">正在加载第 1 幕...</div>
+  <div class="fd-slider-row" id="fd-slider-row">
+    <span>调节 VQA 单题平均思考长度（对比公式 2 作用）：</span>
+    <input id="fd-vqa-len" type="range" min="150" max="4000" step="50" value="1600" />
+    <span id="fd-vqa-badge" class="chip c-purple">VQA = 1600 tokens</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('fd-canvas');
+  var ctx = canvas.getContext('2d');
+  var tabs = document.querySelectorAll('#fd-tabs button');
+  var playBtn = document.getElementById('fd-play');
+  var speedBtn = document.getElementById('fd-speed');
+  var capEl = document.getElementById('fd-cap');
+  var slider = document.getElementById('fd-vqa-len');
+  var badge = document.getElementById('fd-vqa-badge');
+
+  var W = 740, H = 438;
+  var playing = true;
+  var speed = 1.0;
+  var mode = 'auto';
+  var simTime = 0;
+  var lastTs = null;
+  var DUR = 6.5;
+
+  var CAPS = [
+    '【第1幕 · 为什么只挑成功轨迹，还要剪掉终局判定？】教师 GPT-6 Astra 在 4 个仿真器用同一套 3D 工具做题。拿错方块“8”的失败轨迹（R=0）直接丢弃，防止学坏；拿对方块“7”的成功轨迹（R=1）保留，但必须在写入历史前删掉“success=True”终局判定——否则学生会靠偷看结尾标签来敷衍，且真机部署时根本没有仿真器裁判！',
+    '【第2幕 · 怎么把一条轨迹变成学生能秒级响应的题？】把 3 轮成功轨迹按回合切成 3 道样本 (Hk, ak)。以第 2 轮为例：上下文 H1（图+历史）和空思考块 <think>\\n\\n</think> 全标为 -100（不算损失），只监督后面的精简意图 + Python 调用（约 106 tokens）。data.py 还会严查 BPE 边界，防止 </think> 和代码粘连。',
+    '【第3幕 · 光练机械臂变笨了怎么办？混入开启思考的 VQA！】如果只背 106 字的机械臂短代码，模型通用的空间理解、读图算数能力会遗忘。于是从 FineVision 和 LLaVA-OneVision-1.5 找来读图题，让基座模型自己在【开启思考模式】下推理作答（<=8192 tokens，并用 prompt_sha256 校验提示词一致），把完整推理链也当作监督目标。',
+    '【第4幕 · 50:50 怎么喂进 GPU 才又快又省显存？】CotrainSampler 每步凑齐 64 题（32 机械臂 + 32 VQA），并在 20 步窗口内按长度排队减少卡间等待。进模型后先冻结视觉编码器 visual，只微调 LLM；前向时通过 logits_to_keep 跳过 -100 位置，再以 128 tokens 为一块做梯度检查点交叉熵，省下巨量显存！',
+    '【第5幕 · 为什么必须按来源分别归一化（公式 2）？】拖动下方滑块试试！32 题机械臂平均每题 106 字（共 3,392 字），32 题 VQA 若平均 1,600 字（共 51,200 字），直接混在一起算平均，机械臂梯度只剩 6.2%！DecisionTrainer 在全卡汇总出各自的 |T_robot| 与 |T_VQA|，各自除以自己的字数再各乘 0.5，永远锁定 50% : 50% 公平更新。'
+  ];
+
+  function setup() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function c(n) { return cssVar(n) || '#888'; }
+
+  function pal() {
+    return {
+      s1: c('--surface-1'), s2: c('--surface-2'),
+      txt: c('--text-primary'), txt2: c('--text-secondary'),
+      bdr: c('--border'), bdrS: c('--border-strong'),
+      teal: c('--c-teal'), tealF: c('--c-teal-fill'), tealT: c('--c-teal-text'),
+      purp: c('--c-purple'), purpF: c('--c-purple-fill'), purpT: c('--c-purple-text'),
+      amb: c('--c-amber'), ambF: c('--c-amber-fill'), ambT: c('--c-amber-text'),
+      gray: c('--c-gray'), grayF: c('--c-gray-fill'), grayT: c('--c-gray-text'),
+      red: c('--c-red'), redF: c('--c-red-fill'),
+      green: c('--c-green'), greenF: c('--c-green-fill'),
+      sans: c('--font-sans') || 'sans-serif',
+      mono: c('--font-mono') || 'monospace'
+    };
+  }
+
+  function rrect(x, y, w, h, r, fill, stroke, lw, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r || 8);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || 1.2;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function txt(str, x, y, color, size, weight, align, mono) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + (mono ? pal().mono : pal().sans);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  function arrow(x1, y1, x2, y2, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), hl = 6;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45));
+    ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function lerp(a, b, t) {
+    t = Math.max(0, Math.min(1, t));
+    return a + (b - a) * t;
+  }
+
+  function drawTile(x, y, label, fill, stroke, tc) {
+    rrect(x - 15, y - 15, 30, 30, 5, fill, stroke, 1.4);
+    txt(label, x, y, tc, 13, 500, 'center', true);
+  }
+
+  function drawGripper(x, y, closed, col) {
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 24);
+    ctx.lineTo(x, y - 9);
+    var g = closed ? 10 : 17;
+    ctx.moveTo(x - g, y - 9); ctx.lineTo(x + g, y - 9);
+    ctx.moveTo(x - g, y - 9); ctx.lineTo(x - g, y + 6);
+    ctx.moveTo(x + g, y - 9); ctx.lineTo(x + g, y + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ========= SCENE 0: 4 Simulators + 9-2=7 Filter + Remove Verdict =========
+  function scene0(p, prog) {
+    rrect(12, 10, 716, 34, 8, p.s2, p.bdr, 1);
+    txt('第 1 幕 · 轨迹采集与清洗：四仿真器演示 + 淘汰失败轨 + 剥离终局判定标签', 24, 27, p.txt, 13, 500);
+
+    // Top strip: 4 simulators exact counts
+    var sims = [
+      ['RoboDojo', '50场景 · 594轨'],
+      ['LIBERO-PRO', '155场景 · 1240轨'],
+      ['RoboTwin 2.0', '50场景 · 482轨'],
+      ['RoboCasa', '51场景 · 477轨']
+    ];
+    for (var i = 0; i < 4; i++) {
+      var sx = 12 + i * 181;
+      rrect(sx, 54, 173, 44, 6, p.s2, p.tealF === p.s2 ? p.bdr : p.tealS || p.bdr, 1.2);
+      txt(sims[i][0], sx + 86, 69, p.tealT, 12, 500, 'center');
+      txt(sims[i][1], sx + 86, 86, p.txt2, 11, 400, 'center');
+    }
+
+    // Left: Fail trajectory
+    rrect(12, 110, 348, 314, 10, p.s2, p.red, 1.4);
+    txt('例1：教师 GPT-6 Astra 误抓了“8”号方块', 26, 131, p.red, 12, 500);
+    rrect(26, 148, 320, 148, 8, p.s1, p.bdr, 1);
+    drawTile(62, 186, '9', p.grayF, p.gray, p.txt);
+    drawTile(98, 186, '-', p.grayF, p.gray, p.txt);
+    drawTile(134, 186, '2', p.grayF, p.gray, p.txt);
+    drawTile(170, 186, '=', p.grayF, p.gray, p.txt);
+    rrect(192, 171, 30, 30, 5, p.s2, p.bdrS, 1.2, [3, 3]);
+
+    var tA = Math.min(1, prog * 1.45);
+    var bx8 = tA < 0.35 ? 254 : lerp(254, 207, (tA - 0.35) / 0.55);
+    var by8 = tA < 0.35 ? 256 : (tA < 0.65 ? lerp(256, 218, (tA - 0.35) / 0.3) : lerp(218, 186, (tA - 0.65) / 0.25));
+    var gx8 = tA < 0.35 ? lerp(130, 254, tA / 0.35) : bx8;
+    var gy8 = tA < 0.35 ? lerp(164, 246, tA / 0.35) : by8 - 10;
+    drawTile(168, 256, '7', p.tealF, p.teal, p.tealT);
+    drawTile(bx8, by8, '8', p.redF, p.red, p.red);
+    drawGripper(gx8, gy8, tA > 0.32 && tA < 0.92, p.txt);
+
+    if (prog > 0.52) {
+      rrect(236, 154, 102, 28, 6, p.redF, p.red, 1.8);
+      txt('整条淘汰！', 287, 168, p.red, 12, 500, 'center');
+    }
+    rrect(26, 308, 320, 48, 6, p.redF, p.red, 1.2);
+    txt('仿真器终局判定：9 - 2 = 8  (success = False)', 186, 324, p.red, 11, 500, 'center');
+    txt('不进 SFT 训练集，避免学生模仿错误动作', 186, 342, p.txt2, 11, 400, 'center');
+    txt('代码对应：export_episodes_to_sft.py -> skipped_unsuccessful', 186, 386, p.txt2, 11, 400, 'center', true);
+
+    // Right: Success trajectory + Cut verdict
+    rrect(380, 110, 348, 314, 10, p.s2, p.teal, 1.6);
+    txt('例2：教师正确抓起“7”号方块', 394, 131, p.tealT, 12, 500);
+    rrect(394, 148, 320, 148, 8, p.s1, p.bdr, 1);
+    drawTile(430, 186, '9', p.grayF, p.gray, p.txt);
+    drawTile(466, 186, '-', p.grayF, p.gray, p.txt);
+    drawTile(502, 186, '2', p.grayF, p.gray, p.txt);
+    drawTile(538, 186, '=', p.grayF, p.gray, p.txt);
+    rrect(560, 171, 30, 30, 5, p.s2, p.teal, 1.3, [3, 3]);
+
+    var bx7 = tA < 0.35 ? 536 : lerp(536, 575, (tA - 0.35) / 0.55);
+    var by7 = tA < 0.35 ? 256 : (tA < 0.65 ? lerp(256, 218, (tA - 0.35) / 0.3) : lerp(218, 186, (tA - 0.65) / 0.25));
+    var gx7 = tA < 0.35 ? lerp(460, 536, tA / 0.35) : bx7;
+    var gy7 = tA < 0.35 ? lerp(164, 246, tA / 0.35) : by7 - 10;
+    drawTile(628, 256, '8', p.grayF, p.gray, p.txt2);
+    drawTile(bx7, by7, '7', p.tealF, p.teal, p.tealT);
+    drawGripper(gx7, gy7, tA > 0.32 && tA < 0.92, p.tealT);
+
+    if (prog > 0.52) {
+      rrect(604, 154, 102, 28, 6, p.greenF, p.green, 1.8);
+      txt('保留入库！', 655, 168, p.green, 12, 500, 'center');
+    }
+
+    rrect(394, 308, 320, 62, 6, p.tealF, p.teal, 1.2);
+    txt('终局判定：9 - 2 = 7  (success = True)', 554, 323, p.tealT, 11, 500, 'center');
+    if (prog > 0.62) {
+      // Animated removal of terminal verdict
+      var fade = Math.max(0.25, 1 - (prog - 0.62) * 2.5);
+      rrect(412, 336, 284, 24, 4, p.ambF, p.amb, 1.3, [3, 2]);
+      txt('从上下文剔除最终判定标签（防作弊/对齐真机）', 554, 348, p.ambT, 11, 500, 'center');
+    } else {
+      txt('正在检查动作语法与报错记录...', 554, 348, p.txt2, 11, 400, 'center');
+    }
+    txt('总计保留：306 场景 · 2,793 条轨迹 · 33,932 步决策', 554, 396, p.tealT, 11, 500, 'center');
+  }
+
+  // ========= SCENE 1: Slice (Hk, ak) + Non-thinking Boundary =========
+  function scene1(p, prog) {
+    rrect(12, 10, 716, 34, 8, p.s2, p.bdr, 1);
+    txt('第 2 幕 · 样本构建：把成功轨迹拆成 (Hk, ak)，并在空思考块之后监督', 24, 27, p.txt, 13, 500);
+
+    // Top: 3 turns in the 9-2=7 episode
+    var turns = [
+      ['第 1 轮 (H0, a0)', 'find/measure("7") 测坐标'],
+      ['第 2 轮 (H1, a1)', 'goto + grasp("7") + place'],
+      ['第 3 轮 (H2, a2)', 'look() 复核等式 9-2=7']
+    ];
+    for (var i = 0; i < 3; i++) {
+      var tx = 12 + i * 242;
+      var sel = (i === 1);
+      rrect(tx, 54, 230, 50, 8, sel ? p.tealF : p.s2, sel ? p.teal : p.bdr, sel ? 1.8 : 1);
+      txt(turns[i][0], tx + 115, 70, sel ? p.tealT : p.txt, 12, 500, 'center');
+      txt(turns[i][1], tx + 115, 89, p.txt2, 11, 400, 'center');
+    }
+
+    arrow(370, 104, 370, 126, p.teal, 1.8);
+
+    // Zoomed-in token strip for (H1, a1)
+    rrect(12, 128, 716, 174, 10, p.s2, p.bdr, 1.2);
+    txt('展开第 2 轮训练样本 (H1, a1) 的精确 Token 结构（sft/data.py -> Decisions.__getitem__）：', 24, 147, p.txt, 12, 500);
+
+    // 1) H1 context (-100)
+    rrect(24, 166, 260, 104, 8, p.grayF, p.gray, 1.3);
+    txt('上下文 H1（掩码 -100，不学）', 154, 184, p.grayT, 12, 500, 'center');
+    txt('• 系统指令 + [python] 工具声明', 34, 205, p.txt2, 11, 400);
+    txt('• 初始视角图 + 最新腕部图像', 34, 223, p.txt2, 11, 400);
+    txt('• 第1轮输出: [0.32, 0.14, 0.02]', 34, 241, p.txt2, 11, 400, 'left', true);
+    txt('（超20张图则用文本占位省略旧中间图）', 34, 258, p.grayT, 11, 400);
+
+    // 2) Empty think block (-100)
+    rrect(294, 166, 134, 104, 8, p.grayF, p.gray, 1.3, [4, 3]);
+    txt('空思考块 (-100)', 361, 184, p.grayT, 12, 500, 'center');
+    txt('<think>', 361, 208, p.txt, 12, 500, 'center', true);
+    txt('(故意留空)', 361, 226, p.txt2, 11, 400, 'center');
+    txt('</think>', 361, 244, p.txt, 12, 500, 'center', true);
+    txt('Non-thinking', 361, 260, p.grayT, 11, 400, 'center');
+
+    // Animated BPE boundary laser scan at x = 433
+    var scanY = 166 + ((prog * 2) % 1) * 104;
+    ctx.save();
+    ctx.strokeStyle = p.amb;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(433, 162); ctx.lineTo(433, 274); ctx.stroke();
+    ctx.fillStyle = p.amb;
+    ctx.beginPath(); ctx.arc(433, scanY, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    txt('BPE边界', 433, 286, p.ambT, 11, 500, 'center');
+
+    // 3) Target ak (Supervised!)
+    rrect(440, 166, 274, 104, 8, p.tealF, p.teal, 1.8);
+    txt('监督目标 a1（从此开始算 Loss！）', 577, 184, p.tealT, 12, 500, 'center');
+    txt('精简说明: 抓7放到等号右侧空位。', 452, 206, p.txt, 11, 500);
+    txt('robot.goto([0.32, 0.14, 0.05])', 452, 225, p.tealT, 11, 400, 'left', true);
+    txt('robot.grasp()', 452, 242, p.tealT, 11, 400, 'left', true);
+    txt('robot.place([0.48, 0.10, 0.03])<|im_end|>', 452, 259, p.tealT, 11, 400, 'left', true);
+
+    // Bottom comparison: Why Non-thinking matters
+    rrect(12, 314, 716, 110, 10, p.s1, p.bdr, 1);
+    txt('为什么非要“关掉思考”？看实际部署与训练效果对比：', 24, 333, p.txt, 12, 500);
+
+    txt('直接长链推理 (PEAR)', 24, 362, p.txt2, 11, 500);
+    rrect(168, 350, 440, 22, 5, p.redF, p.red, 1.2);
+    txt('~4,670 tokens / 轮（算相机内外参+漫长犹豫，一轮等数秒，RL 需 ~20,000 GPU小时）', 388, 361, p.red, 11, 400, 'center');
+
+    txt('Fast-RUA 关思考', 24, 396, p.tealT, 11, 500);
+    var fw = lerp(40, 130, Math.min(1, prog * 2.2));
+    rrect(168, 384, fw, 22, 5, p.tealF, p.teal, 1.6);
+    txt('~106 tokens / 轮  ->  工具呼叫延迟 < 1 秒，RL 仅 ~650 GPU小时（省 30 倍）', 310, 395, p.tealT, 11, 500);
+  }
+
+  // ========= SCENE 2: VQA Co-training (Thinking Enabled) =========
+  function scene2(p, prog) {
+    rrect(12, 10, 716, 34, 8, p.s2, p.bdr, 1);
+    txt('第 3 幕 · 通用 VQA 协同训练：用“开启思考模式”保住通用视觉与数学推理', 24, 27, p.txt, 13, 500);
+
+    // Left: FineVision & LLaVA-OneVision-1.5 sources
+    rrect(12, 54, 214, 226, 10, p.s2, p.purp, 1.3);
+    txt('两大通用 VQA 来源', 119, 75, p.purpT, 12, 500, 'center');
+    rrect(26, 92, 186, 56, 6, p.s1, p.bdr, 1);
+    txt('FineVision', 119, 109, p.txt, 12, 500, 'center');
+    txt('空间关系 · 示意图理解', 119, 129, p.txt2, 11, 400, 'center');
+
+    rrect(26, 158, 186, 56, 6, p.s1, p.bdr, 1);
+    txt('LLaVA-OneVision-1.5', 119, 175, p.txt, 12, 500, 'center');
+    txt('图表读取 · 指令问答', 119, 195, p.txt2, 11, 400, 'center');
+
+    txt('共 100,722 轮 (<=8192 tok)', 119, 250, p.purpT, 11, 500, 'center');
+
+    arrow(226, 166, 252, 166, p.purp, 1.8);
+
+    // Right: Concrete VQA Example with Base Model Thinking
+    rrect(254, 54, 474, 226, 10, p.s2, p.purp, 1.6);
+    txt('例子：图表 + 空间关系问答（基座 Qwen3.8-27B 开启思考生成目标）', 270, 75, p.purpT, 12, 500);
+
+    // Chart inside
+    rrect(268, 94, 134, 128, 6, p.s1, p.bdr, 1);
+    txt('图：各月产量对比', 335, 109, p.txt2, 11, 400, 'center');
+    rrect(284, 162, 22, 38, 3, p.grayF, p.gray, 1); txt('A:45', 295, 210, p.txt2, 11, 400, 'center');
+    rrect(324, 130, 22, 70, 3, p.purpF, p.purp, 1.4); txt('B:72', 335, 210, p.purpT, 11, 500, 'center');
+    rrect(364, 146, 22, 54, 3, p.grayF, p.gray, 1); txt('C:60', 375, 210, p.txt2, 11, 400, 'center');
+
+    // Thinking target
+    txt('问（-100）：B 柱比 A 柱高多少？', 416, 105, p.txt, 12, 500);
+    rrect(416, 120, 296, 102, 6, p.purpF, p.purp, 1.5);
+    txt('监督目标（Thinking Enabled，全程算 Loss）：', 426, 136, p.purpT, 11, 500);
+    var reveal = Math.min(1, prog * 1.6);
+    if (reveal > 0.15) txt('<think>1. 找到A柱对应纵轴为45', 426, 155, p.txt, 11, 400, 'left', true);
+    if (reveal > 0.4) txt('2. B柱高于C且对齐72，72-45=27</think>', 426, 173, p.txt, 11, 400, 'left', true);
+    if (reveal > 0.65) txt('答：B 比 A 高出 27。<|im_end|>', 426, 195, p.purpT, 11, 500);
+    txt('vqa_distill.py: 校验 prompt_sha256 与 token 长度完全匹配', 491, 250, p.txt2, 11, 400, 'center');
+
+    // Bottom contrast box: Dual mode in ONE model
+    rrect(12, 294, 716, 130, 10, p.s1, p.bdr, 1);
+    txt('同一学生模型同时学会“两套开关”（表 1 实测通用能力几乎不掉）：', 24, 314, p.txt, 12, 500);
+
+    rrect(24, 332, 336, 76, 8, p.tealF, p.teal, 1.3);
+    txt('收到机械臂工具指令 -> 关思考模式', 192, 352, p.tealT, 12, 500, 'center');
+    txt('跳过 <think> 直接吐出 106 字精确 Python 动作', 192, 372, p.txt, 11, 400, 'center');
+    txt('RoboDojo 通用拾取准确率：90.0% (45/50)', 192, 392, p.tealT, 11, 500, 'center');
+
+    rrect(380, 332, 336, 76, 8, p.purpF, p.purp, 1.3);
+    txt('收到视觉推理问题 -> 开思考模式', 548, 352, p.purpT, 12, 500, 'center');
+    txt('保留完整推理链，不发生灾难性遗忘', 548, 372, p.txt, 11, 400, 'center');
+    txt('MMMU: 80.78% (基座 80.70%, 几乎零损失!)', 548, 392, p.purpT, 11, 500, 'center');
+  }
+
+  // ========= SCENE 3: CotrainSampler + Freeze Visual + Chunk CE =========
+  function scene3(p, prog) {
+    rrect(12, 10, 716, 34, 8, p.s2, p.bdr, 1);
+    txt('第 4 幕 · 工程与训练流：50:50 长度分组采样 + 冻结视觉 + 分块省显存计算', 24, 27, p.txt, 13, 500);
+
+    // Left: CotrainSampler
+    rrect(12, 54, 332, 370, 10, p.s2, p.amb, 1.4);
+    txt('1. CotrainSampler 等量长度分组', 178, 76, p.ambT, 12, 500, 'center');
+    txt('sft/cotrain.py · teacher_sample_percent = 50', 178, 94, p.txt2, 11, 400, 'center', true);
+
+    rrect(26, 110, 304, 56, 6, p.s1, p.bdr, 1);
+    txt('全局批大小 gbs = 64 (如 4x8 H100, mb=1, ga=2)', 178, 128, p.txt, 11, 500, 'center');
+    txt('每步严格锁定：32 题 Robot + 32 题 VQA', 178, 148, p.ambT, 11, 500, 'center');
+
+    // Animated length-sorted slots
+    txt('20 个采样单元窗口内按长度排序（防长等短）：', 26, 186, p.txt2, 11, 400);
+    var activeRank = Math.floor((prog * 8) % 8);
+    for (var r = 0; r < 8; r++) {
+      var ry = 204 + r * 24;
+      var isR = (r % 2 === 0);
+      var barW = 80 + r * 18;
+      var hl = (r === activeRank);
+      rrect(26, ry, 58, 18, 4, p.s1, p.bdr, 1);
+      txt('GPU ' + r, 55, ry + 9, p.txt2, 11, 400, 'center');
+      rrect(92, ry, barW, 18, 4, isR ? p.tealF : p.purpF, hl ? p.amb : (isR ? p.teal : p.purp), hl ? 1.8 : 1);
+      txt(isR ? 'Robot (短)' : 'VQA (长)', 92 + barW / 2, ry + 9, isR ? p.tealT : p.purpT, 11, 500, 'center');
+    }
+    txt('同一步内各卡长度接近 -> 分布式吞吐拉满', 178, 406, p.txt2, 11, 400, 'center');
+
+    arrow(344, 240, 370, 240, p.amb, 1.8);
+
+    // Right: Model + Freeze Visual + Selective Logits + Chunk CE
+    rrect(372, 54, 356, 370, 10, p.s2, p.bdrS, 1.3);
+    txt('2. 模型微调策略（sft/train.py & trainer_utils.py）', 550, 76, p.txt, 12, 500, 'center');
+
+    // Visual Encoder Frozen
+    rrect(390, 96, 320, 68, 8, p.grayF, p.gray, 1.4, [4, 3]);
+    txt('视觉编码器 model.model.visual', 550, 116, p.grayT, 12, 500, 'center');
+    txt('[已冻结] requires_grad = False', 550, 136, p.red, 12, 500, 'center');
+    txt('直接输出图像特征，不浪费梯度也不破坏原视觉表征', 550, 153, p.txt2, 11, 400, 'center');
+
+    arrow(550, 164, 550, 186, p.amb, 1.6);
+
+    // LLM Trainable
+    rrect(390, 188, 320, 76, 8, p.ambF, p.amb, 1.5);
+    txt('语言模型主干（DeepSpeed ZeRO-2 · bf16）', 550, 208, p.ambT, 12, 500, 'center');
+    txt('只学这里：lr = 1e-5, cosine, epochs = 2', 550, 228, p.txt, 11, 400, 'center');
+    txt('每半个 epoch 自动验证并保存模型', 550, 247, p.txt2, 11, 400, 'center');
+
+    arrow(550, 264, 550, 286, p.amb, 1.6);
+
+    // Chunked CE optimization
+    rrect(390, 288, 320, 118, 8, p.s1, p.teal, 1.4);
+    txt('显存杀手锏：选择性投影 + 128-token 分块 CE', 550, 308, p.tealT, 12, 500, 'center');
+    txt('1) logits_to_keep = positions（跳过全部 -100）', 404, 332, p.txt, 11, 400);
+    txt('2) 词表高达 248,320，不一次生成整张 fp32 表', 404, 352, p.txt, 11, 400);
+    txt('3) 按每 128 个监督 token 分块 checkpoint 算损失', 404, 372, p.txt, 11, 400);
+
+    var chk = Math.floor((prog * 4) % 4);
+    for (var k = 0; k < 4; k++) {
+      rrect(418 + k * 66, 384, 58, 14, 3, k === chk ? p.ambF : p.s2, k === chk ? p.amb : p.bdr, 1);
+    }
+  }
+
+  // ========= SCENE 4: Eq. (2) Live Interactive Calculator =========
+  function scene4(p, prog) {
+    var vqaLen = parseInt(slider.value, 10);
+    var rLen = 106;
+    var rCount = 32, vCount = 32;
+    var T_robot = rCount * rLen;
+    var T_vqa = vCount * vqaLen;
+    var T_all = T_robot + T_vqa;
+
+    var naiveR = (T_robot / T_all) * 100;
+    var naiveV = (T_vqa / T_all) * 100;
+
+    rrect(12, 10, 716, 34, 8, p.s2, p.bdr, 1);
+    txt('第 5 幕 · 公式 (2) 现场验算：为什么独立归一化能让长短任务平起平坐？', 24, 27, p.txt, 13, 500);
+
+    // Step 1: Global all_reduce counts
+    rrect(12, 54, 716, 76, 10, p.s2, p.bdrS, 1.2);
+    txt('第一步：DecisionTrainer 在整轮梯度累积 + 全部 GPU 上 all_reduce 统计各自的总监督字数', 24, 73, p.txt, 12, 500);
+    rrect(24, 88, 336, 30, 6, p.tealF, p.teal, 1.3);
+    txt('|T_robot| = 32题 × 106字 = ' + T_robot.toLocaleString() + ' tokens', 192, 103, p.tealT, 12, 500, 'center', true);
+    rrect(380, 88, 336, 30, 6, p.purpF, p.purp, 1.3);
+    txt('|T_VQA| = 32题 × ' + vqaLen + '字 = ' + T_vqa.toLocaleString() + ' tokens', 548, 103, p.purpT, 12, 500, 'center', true);
+
+    // Step 2: Contrast Naive vs Eq.(2)
+    rrect(12, 142, 716, 118, 10, p.s1, p.red, 1.3);
+    txt('反面对比：如果直接混在一起除以总字数 (' + T_all.toLocaleString() + ') —— 长度比 1 : ' + (vqaLen / rLen).toFixed(1), 24, 162, p.red, 12, 500);
+
+    var bx = 24, bw = 692, bh = 38;
+    var rw = Math.max(22, bw * (T_robot / T_all));
+    var vw = bw - rw;
+    rrect(bx, 180, rw, bh, 6, p.tealF, p.teal, 1.4);
+    rrect(bx + rw + 4, 180, vw - 4, bh, 6, p.purpF, p.purp, 1.4);
+    txt(rw > 90 ? 'Robot ' + naiveR.toFixed(1) + '%' : naiveR.toFixed(1) + '%', bx + rw / 2, 199, p.red, 11, 500, 'center');
+    txt('VQA 抢走了 ' + naiveV.toFixed(1) + '% 的梯度话语权！（机器人动作几乎白学）', bx + rw + (vw - 4) / 2, 199, p.purpT, 12, 500, 'center');
+    txt('原因：每多写 1 个 <think> 推理字，就在总分母里稀释掉 1 份机器人代码的权重', 24, 240, p.txt2, 11, 400);
+
+    // Step 3: Fast-RUA Eq.(2)
+    rrect(12, 272, 716, 152, 10, p.s2, p.amb, 1.7);
+    txt('Fast-RUA 公式 (2) 做法：各自除以自己的分母，再各乘 0.5！', 24, 293, p.ambT, 13, 500);
+    rrect(24, 310, 692, 32, 6, p.s1, p.ambS, 1);
+    txt('L_SFT = 0.5 × [ Σ NLL_robot / ' + T_robot.toLocaleString() + ' ]  +  0.5 × [ Σ NLL_VQA / ' + T_vqa.toLocaleString() + ' ]', 370, 326, p.txt, 12, 500, 'center', true);
+
+    var half = (bw - 10) / 2;
+    rrect(bx, 354, half, 42, 6, p.tealF, p.teal, 1.8);
+    rrect(bx + half + 10, 354, half, 42, 6, p.purpF, p.purp, 1.8);
+
+    // Animated equal pulse dots
+    var dotP = (prog * 1.5) % 1;
+    ctx.save();
+    ctx.fillStyle = p.amb;
+    ctx.beginPath(); ctx.arc(bx + 16 + dotP * (half - 32), 388, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx + half + 26 + dotP * (half - 32), 388, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    txt('Robot 固定贡献 50.0% 梯度（快、准工具调用）', bx + half / 2, 370, p.tealT, 12, 500, 'center');
+    txt('VQA 固定贡献 50.0% 梯度（保住长链视觉推理）', bx + half + 10 + half / 2, 370, p.purpT, 12, 500, 'center');
+    txt('无论 VQA 长度是 150 还是 4000，两项任务永远保持均等权重！', 370, 410, p.ambT, 11, 500, 'center');
+  }
+
+  function render() {
+    var p = pal();
+    var sc = mode === 'auto' ? Math.floor((simTime / DUR) % 5) : parseInt(mode, 10);
+    var prog = mode === 'auto' ? ((simTime % DUR) / DUR) : ((simTime % 5.0) / 5.0);
+
+    capEl.textContent = CAPS[sc];
+    badge.textContent = 'VQA = ' + slider.value + ' tokens';
+    ctx.clearRect(0, 0, W, H);
+
+    if (sc === 0) scene0(p, prog);
+    else if (sc === 1) scene1(p, prog);
+    else if (sc === 2) scene2(p, prog);
+    else if (sc === 3) scene3(p, prog);
+    else scene4(p, prog);
+  }
+
+  function loop(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (playing) simTime += dt * speed;
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  tabs.forEach(function (b) {
+    b.onclick = function () {
+      mode = b.getAttribute('data-sc');
+      tabs.forEach(function (x) { x.classList.remove('primary'); });
+      b.classList.add('primary');
+      simTime = 0;
+      render();
+    };
+  });
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    playBtn.textContent = playing ? '暂停' : '继续';
+  };
+
+  speedBtn.onclick = function () {
+    speed = speed === 1.0 ? 1.5 : (speed === 1.5 ? 0.6 : 1.0);
+    speedBtn.textContent = speed.toFixed(1) + 'x';
+  };
+
+  slider.oninput = function () {
+    if (mode === 'auto') {
+      mode = '4';
+      tabs.forEach(function (x) {
+        x.classList.toggle('primary', x.getAttribute('data-sc') === '4');
+      });
+    }
+    render();
+  };
+
+  window.addEventListener('themechange', render);
+  setup();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

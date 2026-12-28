@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`a7bb5930-da88-4133-ad5e-d1a28f6f852f`
-- 导出时间：2026-12-28 18:14（北京时间）
-- 规模：5 轮提问、6 次回答、0 个交互图、2 个附件
+- 导出时间：2026-12-28 20:15（北京时间）
+- 规模：6 轮提问、7 次回答、2 个交互图、4 个附件
 - 使用过的模型：gemini-4-hydrogen
 
 ## 文件
@@ -20,6 +20,8 @@
 
 | 文件 | 标题 | 模型 |
 |---|---|---|
+| `01_rl_mario_interaction.html` | rl_mario_interaction | gemini-4-hydrogen |
+| `02_rl_trajectory_and_return.html` | rl_trajectory_and_return | gemini-4-hydrogen |
 
 ## 查看方式
 

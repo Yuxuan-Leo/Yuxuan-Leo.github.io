@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_sft_update_loop_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.2 节每步训练更新动图：50:50 采样、冻结视觉编码器、分块 CE 与双源归一化梯度回传</h2>
+<style>
+.ul-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ul-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--text-secondary)}
+.ul-ctrl button{font-size:12px;font-weight:500;padding:5px 10px;border-radius:var(--radius)}
+.ul-stage{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);overflow:hidden}
+.ul-canvas{display:block;width:100%;height:auto}
+.ul-note{margin-top:8px;padding:10px 12px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);font-size:12px;line-height:1.55;color:var(--text-primary)}
+</style>
+
+<div class="ul-top">
+  <div class="ul-ctrl">
+    <button id="ul-play" class="primary">暂停动画</button>
+    <button id="ul-norm-toggle">当前：公式(2) 独立归一化 ON</button>
+  </div>
+  <div class="ul-ctrl">
+    <span>调节 VQA 长度:</span>
+    <input id="ul-vqa" type="range" min="150" max="4000" step="50" value="1600" style="width:130px" />
+    <span id="ul-vqa-val" class="chip c-purple">1600 tok</span>
+  </div>
+</div>
+
+<div class="ul-stage">
+  <canvas id="ul-canvas" class="ul-canvas"></canvas>
+</div>
+
+<div id="ul-note" class="ul-note">
+  开启「公式(2) 独立归一化」时：即便 32 条 VQA 的字数是 32 条 Robot 的 15 倍，各自先除以自己的全局 token 总数 |T_s|，再各乘 0.5，回传到 LLM 主干的梯度永远是均等的 50% : 50%！点上方按钮切换“关闭”看看后果。
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('ul-canvas');
+  var ctx = canvas.getContext('2d');
+  var playBtn = document.getElementById('ul-play');
+  var normBtn = document.getElementById('ul-norm-toggle');
+  var slider = document.getElementById('ul-vqa');
+  var valChip = document.getElementById('ul-vqa-val');
+  var noteEl = document.getElementById('ul-note');
+
+  var W = 740, H = 370;
+  var playing = true;
+  var useEq2 = true;
+  var t = 0;
+  var lastTs = null;
+
+  function setup() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function c(n) { return cssVar(n) || '#888'; }
+
+  function pal() {
+    return {
+      s1: c('--surface-1'), s2: c('--surface-2'),
+      txt: c('--text-primary'), txt2: c('--text-secondary'),
+      bdr: c('--border'), bdrS: c('--border-strong'),
+      teal: c('--c-teal'), tealF: c('--c-teal-fill'), tealT: c('--c-teal-text'),
+      purp: c('--c-purple'), purpF: c('--c-purple-fill'), purpT: c('--c-purple-text'),
+      amb: c('--c-amber'), ambF: c('--c-amber-fill'), ambT: c('--c-amber-text'),
+      gray: c('--c-gray'), grayF: c('--c-gray-fill'), grayT: c('--c-gray-text'),
+      red: c('--c-red'), redF: c('--c-red-fill'),
+      sans: c('--font-sans') || 'sans-serif',
+      mono: c('--font-mono') || 'monospace'
+    };
+  }
+
+  function rrect(x, y, w, h, r, fill, stroke, lw, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r || 8);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || 1.3;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function txt(str, x, y, color, size, weight, align, mono) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + (mono ? pal().mono : pal().sans);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  function arrow(x1, y1, x2, y2, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = lw || 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), hl = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45));
+    ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    var p = pal();
+    var vqaLen = parseInt(slider.value, 10);
+    var rLen = 106;
+    var T_r = 32 * rLen;
+    var T_v = 32 * vqaLen;
+    var T_all = T_r + T_v;
+    var wR = useEq2 ? 50.0 : (T_r / T_all * 100);
+    var wV = useEq2 ? 50.0 : (T_v / T_all * 100);
+
+    valChip.textContent = vqaLen + ' tok';
+    ctx.clearRect(0, 0, W, H);
+
+    // ===== COLUMN 1: CotrainSampler (gbs=64, 32+32) =====
+    rrect(12, 12, 206, 346, 10, p.s2, p.bdrS, 1.3);
+    txt('1. 等量采样器 (gbs=64)', 115, 32, p.txt, 12, 500, 'center');
+    txt('CotrainSampler · 50:50', 115, 50, p.txt2, 11, 400, 'center', true);
+
+    rrect(24, 68, 86, 46, 6, p.tealF, p.teal, 1.2);
+    txt('32 题 Robot', 67, 84, p.tealT, 11, 500, 'center');
+    txt(T_r.toLocaleString() + ' tok', 67, 101, p.txt, 11, 400, 'center', true);
+
+    rrect(120, 68, 86, 46, 6, p.purpF, p.purp, 1.2);
+    txt('32 题 VQA', 163, 84, p.purpT, 11, 500, 'center');
+    txt(T_v.toLocaleString() + ' tok', 163, 101, p.txt, 11, 400, 'center', true);
+
+    txt('窗口内按长度排序防卡间空等：', 115, 134, p.txt2, 11, 400, 'center');
+
+    // Moving mixed batch rows
+    var shift = (t * 28) % 36;
+    for (var i = 0; i < 5; i++) {
+      var ry = 152 + i * 36;
+      var isR = (i % 2 === 0);
+      var wBar = isR ? 72 : Math.min(168, 82 + (vqaLen / 4000) * 86);
+      rrect(28, ry, wBar, 24, 5, isR ? p.tealF : p.purpF, isR ? p.teal : p.purp, 1.2);
+      txt(isR ? 'R (106t)' : 'V (' + vqaLen + 't)', 28 + wBar / 2, ry + 12, isR ? p.tealT : p.purpT, 11, 500, 'center');
+    }
+    txt('同步分发给 32 张 H100', 115, 342, p.txt2, 11, 400, 'center');
+
+    // Animated batch packets moving from Col 1 -> Col 2
+    var p12 = (t * 0.7) % 1;
+    arrow(218, 178, 254, 178, p.amb, 1.8);
+    rrect(216 + p12 * 26, 146, 20, 16, 3, p.tealF, p.teal, 1.3);
+    txt('R', 226 + p12 * 26, 154, p.tealT, 11, 500, 'center');
+    rrect(216 + p12 * 26, 194, 20, 16, 3, p.purpF, p.purp, 1.3);
+    txt('V', 226 + p12 * 26, 202, p.purpT, 11, 500, 'center');
+
+    // ===== COLUMN 2: Student Model (Frozen Visual + Trainable LLM) =====
+    rrect(256, 12, 214, 346, 10, p.s2, p.bdrS, 1.3);
+    txt('2. 学生 Qwen3.8-27B', 363, 32, p.txt, 12, 500, 'center');
+    txt('DeepSpeed ZeRO-2 · bf16', 363, 50, p.txt2, 11, 400, 'center', true);
+
+    // Visual Encoder (Frozen)
+    rrect(272, 70, 182, 74, 8, p.grayF, p.gray, 1.4, [4, 3]);
+    txt('视觉编码器 visual', 363, 90, p.grayT, 12, 500, 'center');
+    txt('冻结参数 (grad = 0)', 363, 110, p.red, 11, 500, 'center');
+    txt('只提图像特征，不更新权重', 363, 129, p.txt2, 11, 400, 'center');
+
+    arrow(363, 144, 363, 166, p.bdrS, 1.5);
+
+    // Trainable LLM
+    rrect(272, 168, 182, 104, 8, p.ambF, p.amb, 1.6);
+    txt('语言模型 + lm_head', 363, 188, p.ambT, 12, 500, 'center');
+    txt('logits_to_keep 跳过 -100', 363, 208, p.txt, 11, 400, 'center');
+    txt('128-token 分块检查点 CE', 363, 226, p.txt, 11, 400, 'center');
+    txt('接收双源回传梯度 ↓↑', 363, 250, p.ambT, 11, 500, 'center');
+
+    // Animated gradient flow returning from Col 3 -> LLM ONLY!
+    var gp = (t * 0.9) % 1;
+    var gx = 496 - gp * 38;
+    rrect(gx - 18, 286, 36, 18, 4, p.s1, p.amb, 1.5);
+    txt('grad', gx, 295, p.ambT, 11, 500, 'center', true);
+    txt('梯度只进 LLM，不到 visual!', 363, 336, p.ambT, 11, 500, 'center');
+
+    arrow(470, 212, 504, 212, p.amb, 1.8);
+
+    // ===== COLUMN 3: Formula (2) Normalization & Balance =====
+    rrect(506, 12, 222, 346, 10, p.s2, useEq2 ? p.amb : p.red, 1.6);
+    txt(useEq2 ? '3. 公式(2) 独立归一化' : '3. 朴素混池平均 (错误)', 617, 32, useEq2 ? p.ambT : p.red, 12, 500, 'center');
+    txt(useEq2 ? 'DecisionTrainer' : '未分开除分母', 617, 50, p.txt2, 11, 400, 'center', true);
+
+    // Source denominators
+    rrect(520, 68, 194, 58, 6, p.s1, p.bdr, 1);
+    txt('all_reduce 统计全局分母:', 617, 83, p.txt2, 11, 400, 'center');
+    txt('|T_r|=' + T_r.toLocaleString() + '  |T_v|=' + T_v.toLocaleString(), 617, 106, p.txt, 11, 500, 'center', true);
+
+    // Formula box
+    rrect(520, 138, 194, 50, 6, useEq2 ? p.ambF : p.redF, useEq2 ? p.amb : p.red, 1.2);
+    txt(useEq2 ? '0.5*(Lr/|T_r|) + 0.5*(Lv/|T_v|)' : '(Lr + Lv) / (|T_r| + |T_v|)', 617, 163, useEq2 ? p.ambT : p.red, 11, 500, 'center', true);
+
+    // Live Weight Bars
+    txt('最终回传梯度占比：', 520, 208, p.txt, 11, 500);
+
+    // Robot bar
+    rrect(520, 224, 194, 24, 5, p.s1, p.bdr, 1);
+    rrect(520, 224, Math.max(12, 194 * (wR / 100)), 24, 5, p.tealF, p.teal, 1.4);
+    txt('Robot: ' + wR.toFixed(1) + '%', 617, 236, wR < 20 ? p.red : p.tealT, 11, 500, 'center');
+
+    // VQA bar
+    rrect(520, 256, 194, 24, 5, p.s1, p.bdr, 1);
+    rrect(520, 256, Math.max(12, 194 * (wV / 100)), 24, 5, p.purpF, p.purp, 1.4);
+    txt('VQA: ' + wV.toFixed(1) + '%', 617, 268, p.purpT, 11, 500, 'center');
+
+    // Status verdict
+    rrect(520, 298, 194, 46, 6, p.s1, useEq2 ? p.amb : p.red, 1.2);
+    txt(useEq2 ? '权重严格五五开！' : 'VQA 吞没了机械臂！', 617, 314, useEq2 ? p.ambT : p.red, 12, 500, 'center');
+    txt(useEq2 ? '快动作与通用推理双赢' : 'Robot 梯度被长文稀释', 617, 332, p.txt2, 11, 400, 'center');
+  }
+
+  function loop(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (playing) t += dt;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    playBtn.textContent = playing ? '暂停动画' : '继续动画';
+  };
+  normBtn.onclick = function () {
+    useEq2 = !useEq2;
+    normBtn.textContent = useEq2 ? '当前：公式(2) 独立归一化 ON' : '当前：朴素混池平均 OFF';
+    noteEl.textContent = useEq2
+      ? '开启「公式(2) 独立归一化」时：即便 32 条 VQA 的字数是 32 条 Robot 的 ' + (parseInt(slider.value, 10) / 106).toFixed(1) + ' 倍，各自先除以自己的全局 token 总数 |T_s|，再各乘 0.5，回传到 LLM 主干的梯度永远是均等的 50% : 50%！'
+      : '关闭独立归一化后：所有 token 混在一个大池子里算平均，VQA 长推理瞬间占走近 9 成以上梯度，机械臂的短指令几乎分不到更新权重！';
+    draw();
+  };
+  slider.oninput = function () {
+    draw();
+  };
+
+  window.addEventListener('themechange', draw);
+  setup();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

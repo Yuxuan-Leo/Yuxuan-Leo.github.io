@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fast_rua_sft_data_flow_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Fast-RUA 3.2 节双路样本构建连续动图：机器人轨迹过滤、切片与关思考编码 vs 通用 VQA 开思考蒸馏</h2>
+<style>
+.df-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.df-ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.df-ctrl button{font-size:12px;font-weight:500;padding:5px 10px;border-radius:var(--radius)}
+.df-stage{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);overflow:hidden}
+.df-canvas{display:block;width:100%;height:auto}
+.df-inspect{margin-top:8px;padding:10px 12px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);font-size:12px;line-height:1.55}
+.df-code{font-family:var(--font-mono);font-size:11px;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--surface-1);border:1px solid var(--border);white-space:pre-wrap;color:var(--text-primary)}
+</style>
+
+<div class="df-top">
+  <div class="df-ctrl">
+    <button id="df-play" class="primary">暂停动画</button>
+    <button id="df-speed">1.0x</button>
+    <button id="df-ex-fail">看失败丢弃例 (9-2=8)</button>
+    <button id="df-ex-ok">看成功切片例 (9-2=7)</button>
+    <button id="df-ex-vqa">看 VQA 思考例</button>
+  </div>
+  <span id="df-status" class="chip c-teal">流水线运行中</span>
+</div>
+
+<div class="df-stage">
+  <canvas id="df-canvas" class="df-canvas"></canvas>
+</div>
+
+<div class="df-inspect">
+  <div style="font-weight:500;color:var(--text-primary)" id="df-ins-title">真实样本透视：点击上方按钮可切换查看每条轨道产出的具体 JSON/Token 格式</div>
+  <div class="df-code" id="df-ins-code">[Robot 成功样本 (H1, a1) · sft/data.py]
+H1 (label=-100):  系统提示 + 桌面相机图 + 第1轮测量坐标 [0.32, 0.14] + (已剪除 success=True 判定)
+空思考 (label=-100): &lt;think&gt;\n\n&lt;/think&gt;\n\n
+a1 (算Loss ~106 tok): "把7号方块放到等号右边。" + python(code="robot.goto([0.32,0.14,0.05]); robot.grasp(); robot.place([0.48,0.10,0.03])")</div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('df-canvas');
+  var ctx = canvas.getContext('2d');
+  var playBtn = document.getElementById('df-play');
+  var speedBtn = document.getElementById('df-speed');
+  var statusEl = document.getElementById('df-status');
+  var insTitle = document.getElementById('df-ins-title');
+  var insCode = document.getElementById('df-ins-code');
+
+  var W = 740, H = 370;
+  var playing = true;
+  var speed = 1.0;
+  var t = 0;
+  var lastTs = null;
+  var focusMode = 'ok';
+
+  var SAMPLES = {
+    fail: {
+      title: '轨道 A · 失败轨迹拦截示例（export_episodes_to_sft.py）',
+      chip: '已拦截 R=0 轨迹',
+      code: '仿真过程: GPT-6 Astra 误抓 "8" 放到等号右侧 -> 桌面变成 9 - 2 = 8\nresult.json: {"success": false, "bench": "robodojo"}\n脚本处理: if not success: stats["skipped_unsuccessful"] += 1  --> 整条直接丢弃，绝不喂给学生！'
+    },
+    ok: {
+      title: '轨道 A · 成功轨迹切片与 Non-thinking 编码示例（sft/data.py -> Decisions）',
+      chip: 'Non-thinking · ~106 tok',
+      code: '[前置上下文 H1 · 全部标 -100]  历史图(滑动窗口<=20张) + 第1轮输出 [0.32, 0.14]  (末尾 success=True 已被剥离)\n[空思考前缀 · 同样标 -100]    <think>\\n\\n</think>\\n\\n   <-- 强制校验 BPE 边界未发生 Token 粘连\n[监督目标 a1 · 唯一算 Loss]    "把7号放到等号右侧。" + python("robot.goto([0.32,0.14,0.05]); robot.grasp(); robot.place(...)")'
+    },
+    vqa: {
+      title: '轨道 B · 通用 VQA Thinking 蒸馏示例（sft/vqa_distill.py -> TeacherAnswers）',
+      chip: 'Thinking Enabled · <=8192 tok',
+      code: '[输入上下文 · 标 -100]        FineVision / LLaVA-OV-1.5 柱状图 + "B比A高多少？" + "<think>\\n"  (校验 prompt_sha256)\n[监督目标 · 全程算 Loss]       <think>1. 找到A柱=45; 2. B柱=72; 3. 计算 72-45=27。</think>\\n\\n答：高出 27。<|im_end|>'
+    }
+  };
+
+  function setFocus(k) {
+    focusMode = k;
+    insTitle.textContent = SAMPLES[k].title;
+    insCode.textContent = SAMPLES[k].code;
+    statusEl.textContent = SAMPLES[k].chip;
+  }
+
+  document.getElementById('df-ex-fail').onclick = function () { setFocus('fail'); };
+  document.getElementById('df-ex-ok').onclick = function () { setFocus('ok'); };
+  document.getElementById('df-ex-vqa').onclick = function () { setFocus('vqa'); };
+
+  function setup() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function c(n) { return cssVar(n) || '#888'; }
+
+  function pal() {
+    return {
+      s1: c('--surface-1'), s2: c('--surface-2'),
+      txt: c('--text-primary'), txt2: c('--text-secondary'),
+      bdr: c('--border'), bdrS: c('--border-strong'),
+      teal: c('--c-teal'), tealF: c('--c-teal-fill'), tealT: c('--c-teal-text'),
+      purp: c('--c-purple'), purpF: c('--c-purple-fill'), purpT: c('--c-purple-text'),
+      amb: c('--c-amber'), ambF: c('--c-amber-fill'), ambT: c('--c-amber-text'),
+      gray: c('--c-gray'), grayF: c('--c-gray-fill'), grayT: c('--c-gray-text'),
+      red: c('--c-red'), redF: c('--c-red-fill'),
+      green: c('--c-green'), greenF: c('--c-green-fill'),
+      sans: c('--font-sans') || 'sans-serif',
+      mono: c('--font-mono') || 'monospace'
+    };
+  }
+
+  function rrect(x, y, w, h, r, fill, stroke, lw, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r || 8);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || 1.3;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function txt(str, x, y, color, size, weight, align, mono) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + (mono ? pal().mono : pal().sans);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  function arrow(x1, y1, x2, y2, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = lw || 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), hl = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45));
+    ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function lerp(a, b, u) { u = Math.max(0, Math.min(1, u)); return a + (b - a) * u; }
+
+  function drawTile(x, y, ch, fill, stroke, tc) {
+    rrect(x - 10, y - 10, 20, 20, 4, fill, stroke, 1.2);
+    txt(ch, x, y, tc, 11, 500, 'center', true);
+  }
+
+  function drawGrip(x, y, closed, col) {
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 16); ctx.lineTo(x, y - 6);
+    var g = closed ? 7 : 12;
+    ctx.moveTo(x - g, y - 6); ctx.lineTo(x + g, y - 6);
+    ctx.moveTo(x - g, y - 6); ctx.lineTo(x - g, y + 4);
+    ctx.moveTo(x + g, y - 6); ctx.lineTo(x + g, y + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    var p = pal();
+    ctx.clearRect(0, 0, W, H);
+
+    // ================= TRACK A (TOP): ROBOT DEMONSTRATION =================
+    rrect(10, 10, 720, 202, 12, p.s2, p.teal, 1.3);
+    txt('上轨道 · 机器人操控样本流水线（GPT-6 Astra 四仿真器采集 -> 33,932 条关思考训练样本）', 24, 28, p.tealT, 12, 500);
+
+    // Stage A1: Live Sim Tabletop (alternates Fail '8' and Success '7' every 4s)
+    rrect(22, 46, 176, 152, 8, p.s1, p.bdr, 1.2);
+    var cycle = Math.floor(t / 4.0) % 2; // 0 = fail (8), 1 = success (7)
+    var ph = (t % 4.0) / 4.0;
+    var isFail = (cycle === 0);
+    txt(isFail ? '仿真演示: 误抓 8 (将淘汰)' : '仿真演示: 抓对 7 (将保留)', 110, 62, isFail ? p.red : p.tealT, 11, 500, 'center');
+
+    // Equation 9 - 2 = [?]
+    drawTile(46, 94, '9', p.grayF, p.gray, p.txt);
+    drawTile(70, 94, '-', p.grayF, p.gray, p.txt);
+    drawTile(94, 94, '2', p.grayF, p.gray, p.txt);
+    drawTile(118, 94, '=', p.grayF, p.gray, p.txt);
+    rrect(134, 84, 20, 20, 4, p.s2, isFail ? p.red : p.teal, 1.2, [3, 2]);
+
+    // Blocks on lower table
+    var moveU = Math.min(1, Math.max(0, (ph - 0.15) / 0.55));
+    var tx, ty;
+    if (isFail) {
+      drawTile(82, 152, '7', p.tealF, p.teal, p.tealT);
+      tx = lerp(144, 144, moveU);
+      ty = lerp(152, 94, moveU);
+      drawTile(tx, ty, '8', p.redF, p.red, p.red);
+      drawGrip(tx, ty - 6, ph > 0.12 && ph < 0.75, p.red);
+      txt(ph > 0.72 ? '判错 R=0 丢弃!' : '9 - 2 = 8 ?', 110, 182, p.red, 11, 500, 'center');
+    } else {
+      drawTile(152, 152, '8', p.grayF, p.gray, p.txt2);
+      tx = lerp(82, 144, moveU);
+      ty = lerp(152, 94, moveU);
+      drawTile(tx, ty, '7', p.tealF, p.teal, p.tealT);
+      drawGrip(tx, ty - 6, ph > 0.12 && ph < 0.75, p.tealT);
+      txt(ph > 0.72 ? '判对 R=1 入库!' : '9 - 2 = 7', 110, 182, p.tealT, 11, 500, 'center');
+    }
+
+    // Track line A1 -> A2 -> A3 -> A4
+    arrow(198, 122, 224, 122, p.teal, 1.6);
+
+    // Stage A2: Verdict Filter & Scissors
+    rrect(226, 46, 134, 152, 8, p.s1, p.bdr, 1.2);
+    txt('过滤 & 撕标签', 293, 64, p.txt, 12, 500, 'center');
+    rrect(238, 82, 110, 32, 5, p.greenF, p.green, 1);
+    txt('只留 R=1 (2,793轨)', 293, 98, p.green, 11, 500, 'center');
+    rrect(238, 124, 110, 32, 5, p.ambF, p.amb, 1.2, [3, 2]);
+    txt('移除终局判定标签', 293, 140, p.ambT, 11, 500, 'center');
+    txt('R=0 轨进垃圾桶 ↓', 293, 178, p.red, 11, 400, 'center');
+
+    // Animated falling rejected trajectory below A2
+    var dropU = (t * 0.45) % 1;
+    if (dropU < 0.65) {
+      ctx.save();
+      ctx.globalAlpha = 1 - dropU / 0.65;
+      rrect(210, 198 + dropU * 30, 48, 16, 4, p.redF, p.red, 1.2);
+      txt('R=0', 234, 206 + dropU * 30, p.red, 11, 500, 'center', true);
+      ctx.restore();
+    }
+
+    arrow(360, 122, 386, 122, p.teal, 1.6);
+
+    // Stage A3: Slicer (Hk, ak) + Non-thinking Switch OFF
+    rrect(388, 46, 162, 152, 8, p.s1, p.teal, 1.4);
+    txt('切片 + 思考开关 OFF', 469, 64, p.tealT, 12, 500, 'center');
+    txt('1轨 -> 多轮 (Hk, ak)', 469, 82, p.txt2, 11, 400, 'center');
+
+    // Visual token strip inside A3
+    rrect(400, 98, 60, 34, 4, p.grayF, p.gray, 1);
+    txt('Hk(-100)', 430, 115, p.grayT, 11, 400, 'center');
+    rrect(464, 98, 34, 34, 4, p.grayF, p.gray, 1, [2, 2]);
+    txt('<Ø>', 481, 115, p.grayT, 11, 400, 'center', true);
+    rrect(502, 98, 36, 34, 4, p.tealF, p.teal, 1.6);
+    txt('ak', 520, 115, p.tealT, 11, 500, 'center', true);
+
+    txt('仅空思考块后算 Loss', 469, 154, p.tealT, 11, 500, 'center');
+    txt('~106 tok -> <1s响应', 469, 174, p.txt2, 11, 400, 'center');
+
+    arrow(550, 122, 576, 122, p.teal, 1.6);
+
+    // Stage A4: Action SFT Queue
+    rrect(578, 46, 138, 152, 8, p.tealF, p.teal, 1.5);
+    txt('Robot SFT 队列', 647, 66, p.tealT, 12, 500, 'center');
+    for (var i = 0; i < 3; i++) {
+      var qy = 86 + ((i * 34 + t * 28) % 98);
+      rrect(592, qy, 110, 24, 5, p.s1, p.teal, 1.2);
+      txt('短代码 #' + (i + 1) + ' (106t)', 647, qy + 12, p.tealT, 11, 500, 'center');
+    }
+
+    // Animated packet moving along Track A
+    var pktA = (t * 0.35) % 1;
+    var ax = lerp(200, 576, pktA);
+    rrect(ax - 22, 113, 44, 18, 4, p.s1, p.teal, 1.6);
+    txt('(Hk,ak)', ax, 122, p.tealT, 11, 500, 'center', true);
+
+    // ================= TRACK B (BOTTOM): VQA CO-TRAIN =================
+    rrect(10, 224, 720, 136, 12, p.s2, p.purp, 1.3);
+    txt('下轨道 · 通用 VQA 协同样本流水线（FineVision / LLaVA-OV-1.5 -> 100,722 条开思考样本）', 24, 242, p.purpT, 12, 500);
+
+    // Stage B1: Chart / Spatial QA Input
+    rrect(22, 258, 176, 90, 8, p.s1, p.bdr, 1.2);
+    txt('看图答题源', 110, 274, p.txt, 12, 500, 'center');
+    // Tiny bars
+    rrect(40, 304, 14, 24, 2, p.grayF, p.gray, 1);
+    rrect(58, 290, 14, 38, 2, p.purpF, p.purp, 1.2);
+    rrect(76, 298, 14, 30, 2, p.grayF, p.gray, 1);
+    txt('空间/图表题', 142, 300, p.txt2, 11, 400, 'center');
+    txt('问: B-A=?', 142, 320, p.purpT, 11, 500, 'center');
+
+    arrow(198, 303, 224, 303, p.purp, 1.6);
+
+    // Stage B2: Base Model Thinking Switch ON
+    rrect(226, 258, 174, 90, 8, p.s1, p.purp, 1.4);
+    txt('基座 Qwen · 思考 ON', 313, 274, p.purpT, 12, 500, 'center');
+    txt('reasoning_effort:', 313, 294, p.txt2, 11, 400, 'center', true);
+    txt('low / med / xhigh', 313, 312, p.purpT, 11, 500, 'center', true);
+    txt('<=8192 tok + SHA256验', 313, 332, p.txt2, 11, 400, 'center');
+
+    arrow(400, 303, 426, 303, p.purp, 1.6);
+
+    // Stage B3: Full CoT + Answer Supervision
+    rrect(428, 258, 122, 90, 8, p.s1, p.bdr, 1.2);
+    txt('完整链监督', 489, 274, p.txt, 12, 500, 'center');
+    rrect(438, 290, 36, 36, 4, p.grayF, p.gray, 1);
+    txt('图问', 456, 308, p.grayT, 11, 400, 'center');
+    rrect(478, 290, 62, 36, 4, p.purpF, p.purp, 1.5);
+    txt('<think>+答', 509, 308, p.purpT, 11, 500, 'center');
+
+    arrow(550, 303, 576, 303, p.purp, 1.6);
+
+    // Stage B4: VQA SFT Queue
+    rrect(578, 258, 138, 90, 8, p.purpF, p.purp, 1.5);
+    txt('VQA SFT 队列', 647, 276, p.purpT, 12, 500, 'center');
+    for (var j = 0; j < 2; j++) {
+      var vy = 292 + ((j * 26 + t * 22) % 48);
+      rrect(590, vy, 114, 22, 5, p.s1, p.purp, 1.2);
+      txt('长思考 #' + (j + 1) + ' (~1600t)', 647, vy + 11, p.purpT, 11, 500, 'center');
+    }
+
+    // Animated packet moving along Track B
+    var pktB = (t * 0.28) % 1;
+    var bx = lerp(200, 576, pktB);
+    rrect(bx - 30, 294, 60, 18, 4, p.s1, p.purp, 1.6);
+    txt('<think>', bx, 303, p.purpT, 11, 500, 'center', true);
+  }
+
+  function loop(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (playing) t += dt * speed;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    playBtn.textContent = playing ? '暂停动画' : '继续动画';
+  };
+  speedBtn.onclick = function () {
+    speed = speed === 1.0 ? 1.8 : (speed === 1.8 ? 0.5 : 1.0);
+    speedBtn.textContent = speed.toFixed(1) + 'x';
+  };
+
+  window.addEventListener('themechange', draw);
+  setup();
+  setFocus('ok');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
