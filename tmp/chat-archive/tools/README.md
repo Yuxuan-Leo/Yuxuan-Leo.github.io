@@ -7,7 +7,7 @@
 | Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 7 / 0 |
 | Meng | `wang-mengran` | Mengran Wang（王梦然） | 7 / 0 |
 | Fan | `peiyuan-fan` | Peiyuan Fan | 7 / 0 |
-| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 1 / 0 |
+| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 2 / 0 |
 | Wang | `siyue-wang` | Siyue Wang | 1 / 0 |
 
 > 账号的学号与密码不在此公开仓库中记录。
