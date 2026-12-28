@@ -231,6 +231,78 @@
 
   var HEIGHT_SCRIPT = '<script>(function(){var last=0;function s(){var d=document.documentElement,b=document.body;var v=Math.max(d?d.scrollHeight:0,b?b.scrollHeight:0);if(v&&v!==last){last=v;parent.postMessage({type:"fig-height",h:v},"*");}}window.addEventListener("load",s);window.addEventListener("resize",s);if(window.ResizeObserver){try{new ResizeObserver(s).observe(document.documentElement);}catch(e){}}setTimeout(s,200);setTimeout(s,1000);})();<\/script>';
 
+  /* ---------- widget shell: mirror the ai.cuhk.edu.cn widget sandbox ---------- */
+  var WIDGET_LIB_FILES = { chart: 'assets/vendor/chart.umd.min.js', three: 'assets/vendor/three.min.js' };
+  var WIDGET_RUNTIME_FILE = 'assets/widget-runtime.js';
+
+  function widgetThemeName() {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function widgetLibsNeeded(html) {
+    var libs = [];
+    if (/\bChart\s*[.(]/.test(html)) libs.push('chart');
+    if (/\bTHREE\s*\./.test(html)) libs.push('three');
+    return libs;
+  }
+
+  // The platform wraps each widget in a shell that provides Chart / three / cssVar / isExpanded;
+  // exported widget HTML has none of that, so the viewer supplies the same pieces itself.
+  function applyWidgetShell(html, theme) {
+    var t = theme === 'dark' ? 'dark' : 'light';
+    if (/<html\b/i.test(html)) {
+      html = html.replace(/<html\b([^>]*)>/i, function (all, attrs) {
+        attrs = attrs.replace(/\s+data-theme\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i, '');
+        return '<html' + attrs + ' data-theme="' + t + '">';
+      });
+    }
+    var tags = '';
+    widgetLibsNeeded(html).forEach(function (n) {
+      tags += '<script src="' + WIDGET_LIB_FILES[n] + '" data-widget-lib="' + n + '"><\/script>\n';
+    });
+    tags += '<script src="' + WIDGET_RUNTIME_FILE + '" data-widget-lib="runtime"><\/script>\n';
+    if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, tags + '</head>');
+    if (/<body\b/i.test(html)) return html.replace(/<body\b/i, function (m) { return '<head>' + tags + '</head>' + m; });
+    return '<head>' + tags + '</head>' + html;
+  }
+
+  var widgetLibCache = {};
+  function widgetLibSource(name) {
+    var file = name === 'runtime' ? WIDGET_RUNTIME_FILE : WIDGET_LIB_FILES[name];
+    if (!file) return Promise.resolve('');
+    if (!widgetLibCache[file]) {
+      widgetLibCache[file] = fetch(new URL(file, BASE)).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' · ' + file);
+        return r.text();
+      });
+    }
+    return widgetLibCache[file];
+  }
+
+  // For standalone / exported HTML: scripts become inline source so the file works offline.
+  function inlineWidgetLibs(html) {
+    var re = /<script[^>]*data-widget-lib="([^"]+)"[^>]*><\/script>\n?/gi;
+    var names = [], m;
+    while ((m = re.exec(html))) names.push(m[1]);
+    if (!names.length) return Promise.resolve(html);
+    return Promise.all(names.map(widgetLibSource)).then(function (srcs) {
+      var map = {};
+      names.forEach(function (n, i) { map[n] = srcs[i]; });
+      return html.replace(re, function (all, name) {
+        return '<script>' + String(map[name]).replace(/<\/script/gi, '<\\/script') + '<\/script>\n';
+      });
+    });
+  }
+
+  function broadcastWidgetTheme(theme) {
+    var t = theme === 'dark' ? 'dark' : 'light';
+    state.figs.forEach(function (fig) {
+      if (fig.frame && fig.frame.contentWindow) {
+        try { fig.frame.contentWindow.postMessage({ type: 'theme', theme: t }, '*'); } catch (e) { /* not mounted */ }
+      }
+    });
+  }
+
   var figObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       if (en.isIntersecting && en.target.__fig) {
@@ -255,7 +327,7 @@
     state.pending++;
     setTimeout(function () { settleFigure(fig); }, 4000);
     fig.load().then(function (html) {
-      fig.frame.srcdoc = renderWidgetMath(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
+      fig.frame.srcdoc = applyWidgetShell(renderWidgetMath(html), widgetThemeName()).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
     }).catch(function (err) {
       settleFigure(fig);
       fig.frame.remove();
@@ -360,7 +432,9 @@
   // Standalone widget HTML: LaTeX rendered and KaTeX CSS inlined so the file opens anywhere.
   function widgetStandaloneHtml(rec) {
     return rec.load().then(function (html) {
-      var out = renderWidgetMath(html);
+      var out = applyWidgetShell(renderWidgetMath(html), widgetThemeName());
+      return inlineWidgetLibs(out);
+    }).then(function (out) {
       if (out.indexOf('data-katex-link') < 0) return out;
       return fetch(new URL('assets/vendor/katex.min.css', BASE)).then(function (r) { return r.text(); })
         .then(function (css) { return inlineCssUrls(css, new URL('assets/vendor/katex.min.css', BASE)); })
@@ -538,9 +612,10 @@
     state.figFiles[key] = true;
     return buildPlate(w.title, null, ap, function () {
       return getTheme().then(function (theme) {
-        return '<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>' + theme +
-          '</style><style>html,body{margin:0;background:#fff}body{padding:8px}</style></head><body>' +
-          w.code + '</body></html>';
+        var shell = '<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>' + theme +
+          '</style><style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:8px}</style></head><body><div id="widget-root">' +
+          w.code + '</div></body></html>';
+        return applyWidgetShell(shell, widgetThemeName());
       });
     });
   }
@@ -644,7 +719,9 @@
       var fr = pl.querySelector('iframe');
       if (!rec || !fr) return;
       jobs.push(rec.load().then(function (html) {
-        fr.setAttribute('srcdoc', renderWidgetMath(html).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>'));
+        return inlineWidgetLibs(applyWidgetShell(renderWidgetMath(html), widgetThemeName()));
+      }).then(function (out) {
+        fr.setAttribute('srcdoc', out.replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>'));
         fr.removeAttribute('src');
         if (rec.frame && rec.frame.style && rec.frame.style.height) fr.style.height = rec.frame.style.height;
       }).catch(function () { /* keep the untouched iframe */ }));
@@ -1301,6 +1378,7 @@
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('chat-archive-theme', next); } catch (e) { /* private mode */ }
+    broadcastWidgetTheme(next);
   });
 
   function openLightbox(src, alt) {
