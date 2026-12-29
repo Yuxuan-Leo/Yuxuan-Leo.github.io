@@ -256,6 +256,8 @@
         return '<html' + attrs + ' data-theme="' + t + '">';
       });
     }
+    // 已经包过一次（含 runtime lib 标签）就直接返回，避免重复注入 runtime → 两个实例争夺缩放状态
+    if (/data-widget-lib="runtime"/.test(html)) return html;
     var tags = '';
     widgetLibsNeeded(html).forEach(function (n) {
       tags += '<script src="' + WIDGET_LIB_FILES[n] + '" data-widget-lib="' + n + '"><\/script>\n';
@@ -696,7 +698,7 @@
         var shell = '<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>' + theme +
           '</style><style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:8px}</style></head><body><div id="widget-root">' +
           w.code + '</div></body></html>';
-        return applyWidgetShell(shell, widgetThemeName());
+        return shell;
       });
     });
   }
@@ -790,8 +792,20 @@
   var SNAP_SCRIPT = '<script>window.addEventListener("message",function(e){var d=e.data;if(!d||d.type!=="fig-height"||!e.source)return;var fs=document.querySelectorAll(".plate iframe");for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var h=Math.max(60,Math.min(12000,Math.round(+d.h||0)));fs[i].style.height=h+"px";return;}}});<\/script>';
 
   function downloadHtml(button) {
-    if (button) { button.disabled = true; button.textContent = '正在打包…'; }
-    var restore = function () { if (button) { button.disabled = false; button.textContent = '下载 HTML'; } };
+    if (!state.idx || !state.conv) return;
+    var isIcon = button && button.classList.contains('icon-btn');
+    if (button) {
+      button.disabled = true;
+      if (isIcon) button.setAttribute('aria-busy', 'true');
+      else button.textContent = '正在打包…';
+    }
+    var restore = function () {
+      if (button) {
+        button.disabled = false;
+        if (isIcon) button.removeAttribute('aria-busy');
+        else button.textContent = '下载 HTML';
+      }
+    };
     var clone = els.transcript.cloneNode(true);
     $$('.btn-download', clone).forEach(function (b) { b.remove(); });
     var jobs = [inlineImages(clone)];
@@ -1454,6 +1468,9 @@
 
   document.addEventListener('click', function () { closePlateMenus(null); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closePlateMenus(null); });
+
+  var downloadBtnEl = $('#downloadBtn');
+  if (downloadBtnEl) downloadBtnEl.addEventListener('click', function () { downloadHtml(downloadBtnEl); });
 
   els.themeBtn.addEventListener('click', function () {
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
