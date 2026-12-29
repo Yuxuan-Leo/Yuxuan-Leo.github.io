@@ -10,7 +10,13 @@
   window.cssVar = function (name) {
     return getComputedStyle(document.documentElement).getPropertyValue(String(name)).trim();
   };
-  window.isExpanded = function () { return false; };
+  // 放大状态：与平台 bridge 一致；图的代码调用 isExpanded() 就由它自己在 resize 时重排，桥接不再缩放。
+  var expanded = false;
+  var selfSizing = false;
+  var layoutWidth = 0;
+  var restoreZoom = null;
+  var ZOOM_MAX = 3;
+  window.isExpanded = function () { selfSizing = true; return expanded; };
   window.openLink = function (url) { window.open(String(url), '_blank', 'noopener,noreferrer'); };
   window.sendPrompt = function () {};
   // Exported widget HTML sometimes references an undeclared `sysFont` global (the platform's
@@ -135,5 +141,96 @@
     if (!data || data.type !== 'theme') return;
     applyTheme(data.theme);
     window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: data.theme } }));
+  });
+
+  /* ---- expand / 放大：与 AI 平台 bridge 的缩放逻辑一致 ---- */
+  function rootElement() {
+    var r = document.getElementById('widget-root');
+    if (!r) {
+      r = document.createElement('div');
+      r.id = 'widget-root';
+      var body = document.body;
+      if (body) {
+        while (body.firstChild) r.appendChild(body.firstChild);
+        body.appendChild(r);
+      }
+    }
+    return r;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { rootElement(); });
+  } else {
+    rootElement();
+  }
+
+  function zoomSupported() {
+    try { return typeof CSS !== 'undefined' && CSS.supports && CSS.supports('zoom', '2'); } catch (e) { return false; }
+  }
+  function zoomScale(width, height, availableWidth, availableHeight) {
+    if (width <= 0 || height <= 0) return 1;
+    return Math.min(ZOOM_MAX, Math.max(1, Math.min(availableWidth / width, availableHeight / height)));
+  }
+  function setStyles(element, styles) {
+    var prev = {};
+    var keys = Object.keys(styles);
+    keys.forEach(function (key) { prev[key] = [element.style.getPropertyValue(key), element.style.getPropertyPriority(key)]; });
+    keys.forEach(function (key) { element.style.setProperty(key, styles[key]); });
+    return function () {
+      keys.forEach(function (key) { element.style.setProperty(key, prev[key][0], prev[key][1]); });
+    };
+  }
+  function clearZoom() {
+    if (!restoreZoom) return;
+    restoreZoom();
+    restoreZoom = null;
+    document.documentElement.removeAttribute('data-widget-zoom');
+    window.dispatchEvent(new CustomEvent('widget-zoom', { detail: { scale: 1 } }));
+  }
+  function updateZoom() {
+    if (!expanded || selfSizing) { clearZoom(); return; }
+    if (restoreZoom) restoreZoom();
+    var root = rootElement();
+    var doc = document;
+    var useZoom = zoomSupported();
+    var base = { 'box-sizing': 'border-box', width: layoutWidth + 'px', flex: 'none' };
+    if (useZoom) base.zoom = '1';
+    var restoreRoot = setStyles(root, base);
+    var height = root.getBoundingClientRect().height;
+    var availableWidth = window.innerWidth;
+    var availableHeight = window.innerHeight;
+    var scale = zoomScale(layoutWidth, height, availableWidth, availableHeight);
+    var restoreScaled = null;
+    if (useZoom) {
+      root.style.setProperty('zoom', String(scale));
+    } else {
+      restoreScaled = setStyles(root, {
+        'margin-right': (layoutWidth * (scale - 1)) + 'px',
+        'margin-bottom': (height * (scale - 1)) + 'px',
+        'transform': 'scale(' + scale + ')',
+        'transform-origin': '0 0'
+      });
+    }
+    var restoreBody = setStyles(doc.body, {
+      display: 'flex',
+      'min-height': '100vh',
+      'justify-content': layoutWidth * scale <= availableWidth ? 'center' : 'flex-start',
+      'align-items': height * scale <= availableHeight ? 'center' : 'flex-start'
+    });
+    restoreZoom = function () { restoreBody(); if (restoreScaled) restoreScaled(); restoreRoot(); };
+    document.documentElement.setAttribute('data-widget-zoom', String(scale));
+    window.dispatchEvent(new CustomEvent('widget-zoom', { detail: { scale: scale } }));
+  }
+  window.addEventListener('resize', function () {
+    if (restoreZoom) updateZoom();
+  });
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || data.type !== 'expand') return;
+    expanded = data.on === true;
+    var width = Number(data.layoutWidth);
+    layoutWidth = width > 0 && width < 10000 ? width : 760;
+    document.documentElement.setAttribute('data-widget-expanded', expanded ? 'true' : 'false');
+    window.dispatchEvent(new Event('resize'));
+    if (expanded) updateZoom(); else clearZoom();
   });
 })();

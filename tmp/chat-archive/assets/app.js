@@ -233,7 +233,7 @@
 
   /* ---------- widget shell: mirror the ai.cuhk.edu.cn widget sandbox ---------- */
   var WIDGET_LIB_FILES = { chart: 'assets/vendor/chart.umd.min.js', three: 'assets/vendor/three.min.js' };
-  var WIDGET_RUNTIME_FILE = 'assets/widget-runtime.js';
+  var WIDGET_RUNTIME_FILE = 'assets/widget-runtime.js?v=20261229a';
 
   function widgetThemeName() {
     return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -327,6 +327,9 @@
     state.pending++;
     setTimeout(function () { settleFigure(fig); }, 4000);
     fig.load().then(function (html) {
+      if (plateExpanded.fig === fig) {
+        fig.frame.addEventListener('load', function () { postExpand(fig, true); }, { once: true });
+      }
       fig.frame.srcdoc = applyWidgetShell(renderWidgetMath(html), widgetThemeName()).replace(/<\/body>/i, HEIGHT_SCRIPT + '</body>');
     }).catch(function (err) {
       settleFigure(fig);
@@ -341,6 +344,7 @@
     for (var i = 0; i < state.figs.length; i++) {
       var fig = state.figs[i];
       if (fig.frame && fig.frame.contentWindow === e.source) {
+        if (plateExpanded.fig === fig) { settleFigure(fig); return; }
         var hgt = Math.max(60, Math.min(12000, Math.round(+d.h || 0)));
         fig.frame.style.height = hgt + 'px';
         settleFigure(fig);
@@ -381,6 +385,7 @@
   var ICONS = {
     more: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
     expand: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 20v-5h5"/></svg>',
     code: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5 4 12l4.5 4.5"/><path d="M15.5 7.5 20 12l-4.5 4.5"/></svg>',
     copy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="10.5" height="10.5" rx="2"/><path d="M6 15V6.5A2.5 2.5 0 0 1 8.5 4H15"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>'
@@ -511,11 +516,19 @@
 
     var exp = h('button', 'plate-tool plate-expand');
     exp.type = 'button';
-    exp.title = '展开查看';
-    exp.setAttribute('aria-label', '展开查看');
+    exp.title = '全屏查看';
+    exp.setAttribute('aria-label', '全屏查看');
     exp.innerHTML = ICONS.expand;
-    exp.addEventListener('click', function () { openWidgetStandalone(rec); });
+    exp.addEventListener('click', function () { requestPlateExpand(rec); });
     wrap.appendChild(exp);
+
+    var exit = h('button', 'plate-tool plate-exit');
+    exit.type = 'button';
+    exit.title = '退出全屏（Esc）';
+    exit.setAttribute('aria-label', '退出全屏');
+    exit.innerHTML = ICONS.exit;
+    exit.addEventListener('click', function (ev) { ev.stopPropagation(); exitPlateExpand(); });
+    wrap.appendChild(exit);
 
     var more = h('button', 'plate-tool plate-more');
     more.type = 'button';
@@ -559,6 +572,74 @@
     return wrap;
   }
 
+  /* ---------- 全屏查看：原生 fullscreen，失败/不支持回退为浮层 ---------- */
+  var plateExpanded = { fig: null, mode: null, backdrop: null };
+
+  function plateBox(fig) {
+    return (fig && fig.box) || (fig && fig.root ? fig.root.querySelector('.plate-frame') : null);
+  }
+
+  function postExpand(fig, on) {
+    if (!fig || !fig.frame || !fig.frame.contentWindow) return;
+    try {
+      fig.frame.contentWindow.postMessage({ type: 'expand', on: !!on, layoutWidth: fig.baseWidth || 760 }, '*');
+    } catch (e) { /* not mounted */ }
+  }
+
+  function enterPlateExpand(fig, mode, baseWidth) {
+    if (plateExpanded.fig && plateExpanded.fig !== fig) exitPlateExpand();
+    var box = plateBox(fig);
+    fig.baseWidth = baseWidth || Math.round(box.getBoundingClientRect().width) || 760;
+    plateExpanded.fig = fig;
+    plateExpanded.mode = mode;
+    box.classList.add('is-expanded');
+    if (mode === 'overlay') {
+      box.classList.add('is-overlay');
+      var backdrop = h('div', 'plate-expand-backdrop');
+      backdrop.addEventListener('click', exitPlateExpand);
+      document.body.appendChild(backdrop);
+      plateExpanded.backdrop = backdrop;
+    }
+    document.body.classList.add('fig-expanded');
+    void box.offsetWidth;
+    postExpand(fig, true);
+  }
+
+  function exitPlateExpand() {
+    var fig = plateExpanded.fig;
+    if (!fig) return;
+    var mode = plateExpanded.mode;
+    plateExpanded.fig = null;
+    plateExpanded.mode = null;
+    var box = plateBox(fig);
+    var backdrop = plateExpanded.backdrop;
+    plateExpanded.backdrop = null;
+    box.classList.remove('is-expanded', 'is-overlay');
+    document.body.classList.remove('fig-expanded');
+    if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    postExpand(fig, false);
+    if (mode === 'native' && document.fullscreenElement) {
+      try { document.exitFullscreen(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function requestPlateExpand(fig) {
+    if (plateExpanded.fig === fig) { exitPlateExpand(); return; }
+    if (plateExpanded.fig) exitPlateExpand();
+    closePlateMenus();
+    mountFigure(fig);
+    var box = plateBox(fig);
+    var baseWidth = fig.baseWidth = Math.round(box.getBoundingClientRect().width) || 760;
+    if (!box.requestFullscreen) { enterPlateExpand(fig, 'overlay', baseWidth); return; }
+    var p = null;
+    try { p = box.requestFullscreen(); } catch (e) { enterPlateExpand(fig, 'overlay', baseWidth); return; }
+    if (p && p.then) {
+      p.then(function () { enterPlateExpand(fig, 'native', baseWidth); }).catch(function () { enterPlateExpand(fig, 'overlay', baseWidth); });
+    } else {
+      enterPlateExpand(fig, 'native', baseWidth);
+    }
+  }
+
   // url may be null for figures built from inline source (no standalone page to open)
   function buildPlate(title, url, ap, load) {
     var n = state.figs.length + 1;
@@ -575,7 +656,7 @@
     var cap = h('figcaption');
     cap.appendChild(h('span', 'fig-no', '图 ' + n));
     cap.appendChild(h('span', 'fig-title', title));
-    var rec = { n: n, url: url, title: title, model: ap.approach_id, root: root, frame: frame, mounted: false, load: load };
+    var rec = { n: n, url: url, title: title, model: ap.approach_id, root: root, box: box, frame: frame, mounted: false, load: load };
     if (url) {
       var open = h('a', 'fig-open', '单独打开 ↗');
       open.href = url; open.target = '_blank'; open.rel = 'noopener';
@@ -1745,9 +1826,25 @@
   if (usageClose) usageClose.addEventListener('click', function () { usageDialog.close(); });
   if (usageDialog) usageDialog.addEventListener('click', function (e) { if (e.target === usageDialog) usageDialog.close(); });
 
+  /* ---------- 全屏查看的全局事件 ---------- */
+
+  document.addEventListener('fullscreenchange', function () {
+    if (!plateExpanded.fig) return;
+    if (plateExpanded.mode === 'native' && document.fullscreenElement !== plateBox(plateExpanded.fig)) exitPlateExpand();
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && plateExpanded.fig) exitPlateExpand();
+  });
+  window.addEventListener('resize', function () {
+    if (plateExpanded.fig) postExpand(plateExpanded.fig, true);
+  });
+
   /* ---------- boot ---------- */
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () {
+    if (plateExpanded.fig) exitPlateExpand();
+    route();
+  });
   fetchJSON(new URL('data/index.json', BASE)).then(function (data) {
     state.archive = data;
     renderNav();
