@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm_lm_head_vs_reward_score_head</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">标准大模型 LM Head 与 Reward 模型 Score Head 融合结构对比</h2>
+<style>
+  .rh-wrap{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.45}
+  .rh-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .rh-btns{display:flex;flex-wrap:wrap;gap:6px}
+  .rh-btn{padding:4px 10px;font-size:12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .rh-btn.on-b{background:var(--c-blue-fill);color:var(--c-blue-text);border-color:var(--c-blue-stroke)}
+  .rh-btn.on-t{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)}
+  .rh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+  @media(max-width:640px){.rh-grid{grid-template-columns:1fr}}
+  .rh-panel{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .rh-panel.rm{border-color:var(--c-teal-stroke)}
+  .rh-phd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .rh-out{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+  .rh-cells{display:flex;align-items:center;gap:2px}
+  .rh-cell{height:18px;flex:1;border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);border-radius:2px;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--c-blue-text)}
+  .rh-score-box{width:54px;height:24px;border:1.5px solid var(--c-teal-stroke);background:var(--c-teal-fill);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:500;color:var(--c-teal-text);font-family:var(--font-mono)}
+  .rh-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px;border:1px dashed var(--border-strong);background:var(--surface-1);font-size:11.5px}
+  .rh-llm{border-radius:8px;padding:12px 10px;text-align:center;font-weight:500;font-size:13px;border:1.2px solid var(--c-blue-stroke);background:var(--c-blue-fill);color:var(--c-blue-text);display:flex;flex-direction:column;gap:2px}
+  .rh-panel.rm .rh-llm{border-color:var(--c-teal-stroke);background:var(--c-teal-fill);color:var(--c-teal-text)}
+  .rh-toks{display:flex;flex-wrap:wrap;gap:4px}
+  .rh-tok{padding:3px 6px;border-radius:5px;border:1px solid var(--border-strong);background:var(--surface-1);font-size:11.5px;cursor:pointer;transition:opacity .15s}
+  .rh-tok.seen{background:var(--c-blue-fill);border-color:var(--c-blue-stroke);color:var(--c-blue-text)}
+  .rh-tok.seen-rm{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+  .rh-tok.cur{font-weight:500;outline:2px solid var(--text-primary)}
+  .rh-tok.blind{opacity:0.35;background:var(--surface-2)}
+  .rh-mono{font-family:var(--font-mono);font-size:11.5px}
+</style>
+
+<div class="rh-wrap">
+  <div class="card rh-bar">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="chip c-purple">拼接输入 [Q + A]</span>
+      <span style="font-size:12px" class="muted">点击任意 Token 观察它的视野与输出</span>
+    </div>
+    <div class="rh-btns">
+      <button type="button" id="ex-short" class="rh-btn on-b">例 1：数据库用于存储数据。（较简略）</button>
+      <button type="button" id="ex-good" class="rh-btn">例 2：按数据结构高效管理数据。（更完整）</button>
+    </div>
+  </div>
+
+  <div class="rh-grid">
+    <!-- 左栏：标准大模型 LM Head -->
+    <div class="rh-panel">
+      <div class="rh-phd">
+        <span style="font-weight:500;font-size:13px">改造前：标准大模型（生成任务）</span>
+        <span class="chip c-blue">所有位置共享 LM Head</span>
+      </div>
+
+      <div class="rh-out">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px">
+          <span>词表维度输出（<span class="rh-mono">vocab_size</span> 维）</span>
+          <span id="lm-pred" style="font-weight:500;color:var(--c-blue-text)">预测下一词：用于</span>
+        </div>
+        <div class="rh-cells" aria-label="词表概率分布格子">
+          <div class="rh-cell">0.01</div>
+          <div class="rh-cell">0.03</div>
+          <div class="rh-cell" style="background:var(--c-blue);color:#fff;font-weight:500">0.74</div>
+          <div class="rh-cell">0.08</div>
+          <div class="rh-cell">0.02</div>
+          <div class="rh-cell">…</div>
+          <div class="rh-cell">0.01</div>
+        </div>
+        <div id="lm-eye" class="muted" style="font-size:11px">当前位置「数据库」只能看到前面 4 个词，预测第 5 个词</div>
+      </div>
+
+      <div class="rh-head-row">
+        <span><strong>LM Head</strong> 线性层（参数共享）</span>
+        <span class="rh-mono">H × |V| (4096 × 151936)</span>
+      </div>
+
+      <div class="rh-llm">
+        <span>LLM 主干网络（单向注意力 Transformer）</span>
+        <span style="font-size:11px;font-weight:400">每个 Token 输出 1 个 H 维向量 (hidden_size = 4096)</span>
+      </div>
+
+      <div>
+        <div class="muted" style="font-size:11px;margin-bottom:4px">点击 Token 切换位置（蓝色 = 它能看到的左侧上下文）：</div>
+        <div id="lm-toks" class="rh-toks"></div>
+      </div>
+    </div>
+
+    <!-- 右栏：Reward 模型 Score Head -->
+    <div class="rh-panel rm">
+      <div class="rh-phd">
+        <span style="font-weight:500;font-size:13px">改造后：Reward 模型（打分裁判）</span>
+        <span class="chip c-teal">仅末位 Token 调用 Score Head</span>
+      </div>
+
+      <div class="rh-out">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px">
+          <span>标量奖励输出（1 维总得分）</span>
+          <span id="rm-score-tag" class="rh-score-box">−0.35</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="chip c-amber" style="font-size:11px">跳过前面所有位置</span>
+          <span style="font-size:11.5px;color:var(--c-teal-text);font-weight:500">只对末尾「。」调用 1 次线性映射</span>
+        </div>
+        <div id="rm-eye" class="muted" style="font-size:11px">只有末位 Token 看全了「问题 + 回答」全部 8 个词，才有资格打总分</div>
+      </div>
+
+      <div class="rh-head-row" style="border-color:var(--c-teal-stroke)">
+        <span><strong>Score Head</strong> 线性层（替换输出头）</span>
+        <span class="rh-mono">H × 1 (4096 × 1)</span>
+      </div>
+
+      <div class="rh-llm">
+        <span>LLM 主干网络（同源底座，仅换掉输出头）</span>
+        <span style="font-size:11px;font-weight:400">前面词只负责传递信息，末位词汇聚全局语义</span>
+      </div>
+
+      <div>
+        <div class="muted" style="font-size:11px;margin-bottom:4px">末位视野覆盖全句（高光 = 已被它读入评分）：</div>
+        <div id="rm-toks" class="rh-toks"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var examples = {
+    short: {
+      tokens: ["什么是", "数据库", "？", "数据库", "用于", "存储", "数据", "。"],
+      preds: ["数据库", "？", "数据库", "用于", "存储", "数据", "。", "<EOS>"],
+      score: "−0.35",
+      scoreDesc: "只答出“存储数据”，过于笼统，Reward 偏低"
+    },
+    good: {
+      tokens: ["什么是", "数据库", "？", "按", "数据结构", "高效", "管理", "数据", "。"],
+      preds: ["数据库", "？", "按", "数据结构", "高效", "管理", "数据", "。", "<EOS>"],
+      score: "+2.85",
+      scoreDesc: "点出“数据结构”和“高效管理”，Reward 高分"
+    }
+  };
+
+  var curEx = "short";
+  var activeIdx = 3;
+
+  var btnShort = document.getElementById("ex-short");
+  var btnGood = document.getElementById("ex-good");
+
+  function render(){
+    var d = examples[curEx];
+    var toks = d.tokens;
+    if(activeIdx >= toks.length) activeIdx = toks.length - 1;
+
+    btnShort.className = "rh-btn" + (curEx === "short" ? " on-b" : "");
+    btnGood.className = "rh-btn" + (curEx === "good" ? " on-t" : "");
+
+    // Left: LM Head tokens
+    var lmBox = document.getElementById("lm-toks");
+    lmBox.innerHTML = "";
+    toks.forEach(function(t, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rh-tok " + (i <= activeIdx ? "seen" : "blind") + (i === activeIdx ? " cur" : "");
+      b.textContent = t;
+      b.onclick = function(){ activeIdx = i; render(); };
+      lmBox.appendChild(b);
+    });
+
+    document.getElementById("lm-pred").textContent = "预测下一词：" + d.preds[activeIdx];
+    document.getElementById("lm-eye").textContent =
+      "位置 " + (activeIdx + 1) + "「" + toks[activeIdx] + "」只能看到前 " + (activeIdx + 1) + " 个词，通过共享 LM Head 预测「" + d.preds[activeIdx] + "」";
+
+    // Right: Score Head tokens (last token sees all)
+    var rmBox = document.getElementById("rm-toks");
+    rmBox.innerHTML = "";
+    toks.forEach(function(t, i){
+      var sp = document.createElement("span");
+      sp.className = "rh-tok seen-rm" + (i === toks.length - 1 ? " cur" : "");
+      sp.style.cursor = "default";
+      sp.textContent = t;
+      rmBox.appendChild(sp);
+    });
+
+    var tag = document.getElementById("rm-score-tag");
+    tag.textContent = d.score;
+    tag.style.color = curEx === "good" ? "var(--c-teal-text)" : "var(--c-coral-text)";
+    tag.style.borderColor = curEx === "good" ? "var(--c-teal-stroke)" : "var(--c-coral-stroke)";
+    tag.style.background = curEx === "good" ? "var(--c-teal-fill)" : "var(--c-coral-fill)";
+
+    document.getElementById("rm-eye").textContent =
+      "末位「" + toks[toks.length - 1] + "」看全全部 " + toks.length + " 个词 → " + d.scoreDesc;
+  }
+
+  btnShort.onclick = function(){ curEx = "short"; activeIdx = 3; render(); };
+  btnGood.onclick = function(){ curEx = "good"; activeIdx = 4; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

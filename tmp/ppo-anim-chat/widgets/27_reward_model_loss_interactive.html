@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reward_model_loss_interactive</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Reward 模型偏好对两次打分与 LogSigmoid Loss 曲线交互图解</h2>
+<style>
+  .rl-wrap{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.45}
+  .rl-flow{display:grid;grid-template-columns:1.15fr 20px 1.05fr 20px 1.1fr;gap:0;align-items:stretch}
+  @media(max-width:640px){.rl-flow{grid-template-columns:1fr;gap:8px}.rl-arr{display:none!important}}
+  .rl-box{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:10px 11px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .rl-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:500;font-size:12.5px}
+  .rl-item{border-radius:6px;border:1px solid var(--border);background:var(--surface-2);padding:6px 8px;font-size:11.5px;display:flex;flex-direction:column;gap:2px}
+  .rl-item.c-t{background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}
+  .rl-item.c-c{background:var(--c-coral-fill);border-color:var(--c-coral-stroke)}
+  .rl-item.c-p{background:var(--c-purple-fill);border-color:var(--c-purple-stroke)}
+  .rl-arr{display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:15px}
+  .rl-bot{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:stretch}
+  @media(max-width:640px){.rl-bot{grid-template-columns:1fr}}
+  .rl-ctrl{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+  .rl-sl-row{display:flex;flex-direction:column;gap:4px}
+  .rl-sl-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .rl-presets{display:flex;flex-wrap:wrap;gap:6px}
+  .rl-pbtn{padding:4px 9px;font-size:11.5px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .rl-pbtn.act{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:1.35;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub{font-size:0.74em;line-height:0;position:relative;bottom:-0.23em}
+  .rl-stat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .rl-sc{border-radius:6px;border:1px solid var(--border);background:var(--surface-2);padding:6px 9px}
+</style>
+
+<div class="rl-wrap">
+  <!-- 上半部分：TRL 数据三元组 → 调用两次 RM → 相减求 Loss -->
+  <div class="rl-flow">
+    <!-- 1. TRL 偏好数据三元组 -->
+    <div class="rl-box">
+      <div class="rl-hd">
+        <span>1. TRL 数据格式（3 部分）</span>
+        <span class="chip c-purple">1 条样本</span>
+      </div>
+      <div class="rl-item c-p">
+        <span style="font-weight:500;color:var(--c-purple-text)">Question</span>
+        <span>「什么是数据库？」</span>
+      </div>
+      <div class="rl-item c-t">
+        <span style="font-weight:500;color:var(--c-teal-text)">Chosen（更优回答）</span>
+        <span>“按数据结构高效管理数据的仓库…”</span>
+      </div>
+      <div class="rl-item c-c">
+        <span style="font-weight:500;color:var(--c-coral-text)">Rejected（较差回答）</span>
+        <span>“就是一个放东西的盒子…”</span>
+      </div>
+    </div>
+
+    <div class="rl-arr" aria-hidden="true">→</div>
+
+    <!-- 2. 两次前向调用同一个 Reward 模型 -->
+    <div class="rl-box">
+      <div class="rl-hd">
+        <span>2. 调用 2 次 Reward 模型</span>
+        <span class="chip c-blue">权重共享</span>
+      </div>
+      <div class="rl-item c-t" style="flex:1;justify-content:center">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:500;color:var(--c-teal-text)">第 1 次：[Q + Chosen]</span>
+          <strong id="out-rc" class="tex" style="color:var(--c-teal-text)">+2.0</strong>
+        </div>
+        <span class="muted">输出标量分 <span class="tex"><var>r</var><sub>chosen</sub></span></span>
+      </div>
+      <div class="rl-item c-c" style="flex:1;justify-content:center">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:500;color:var(--c-coral-text)">第 2 次：[Q + Rejected]</span>
+          <strong id="out-rr" class="tex" style="color:var(--c-coral-text)">−1.0</strong>
+        </div>
+        <span class="muted">输出标量分 <span class="tex"><var>r</var><sub>rejected</sub></span></span>
+      </div>
+    </div>
+
+    <div class="rl-arr" aria-hidden="true">→</div>
+
+    <!-- 3. 差值与 Loss -->
+    <div class="rl-box">
+      <div class="rl-hd">
+        <span>3. 差值与 Loss 计算</span>
+        <span id="status-chip" class="chip c-teal">判对了</span>
+      </div>
+      <div class="rl-item">
+        <span class="muted">得分差值</span>
+        <div class="tex" style="font-weight:500">
+          Δ = <var>r</var><sub>chosen</sub> − <var>r</var><sub>rejected</sub> = <span id="out-diff">+3.0</span>
+        </div>
+      </div>
+      <div class="rl-item" id="loss-card" style="flex:1;justify-content:center;background:var(--c-teal-fill);border-color:var(--c-teal-stroke)">
+        <span class="muted">Pairwise Ranking Loss</span>
+        <div class="tex" style="font-size:13.5px;font-weight:500">
+          ℒ = −log σ(Δ) = <span id="out-loss" style="color:var(--c-teal-text)">0.049</span>
+        </div>
+        <span id="out-hint" style="font-size:11px;color:var(--c-teal-text)">Chosen 远高于 Rejected，损失接近 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下半部分：交互调节滑块 + Loss 曲线 -->
+  <div class="rl-bot">
+    <div class="rl-ctrl">
+      <div style="font-weight:500;font-size:12.5px">调节两个打分，观察 Loss 如何变化</div>
+
+      <div class="rl-sl-row">
+        <div class="rl-sl-hd">
+          <span style="color:var(--c-teal-text);font-weight:500">Chosen 得分 (<span class="tex"><var>r</var><sub>chosen</sub></span>)</span>
+          <strong id="lbl-rc" class="tex">+2.0</strong>
+        </div>
+        <input id="sl-rc" type="range" min="-3.5" max="3.5" step="0.1" value="2.0">
+      </div>
+
+      <div class="rl-sl-row">
+        <div class="rl-sl-hd">
+          <span style="color:var(--c-coral-text);font-weight:500">Rejected 得分 (<span class="tex"><var>r</var><sub>rejected</sub></span>)</span>
+          <strong id="lbl-rr" class="tex">−1.0</strong>
+        </div>
+        <input id="sl-rr" type="range" min="-3.5" max="3.5" step="0.1" value="-1.0">
+      </div>
+
+      <div class="rl-presets">
+        <button type="button" id="pre-bad" class="rl-pbtn">判反了 (Δ = −3.5)</button>
+        <button type="button" id="pre-tie" class="rl-pbtn">分不出 (Δ = 0.0)</button>
+        <button type="button" id="pre-good" class="rl-pbtn act">判对了 (Δ = +3.0)</button>
+      </div>
+
+      <div class="rl-stat">
+        <div class="rl-sc">
+          <div class="muted" style="font-size:11px">Sigmoid 胜率 σ(Δ)</div>
+          <div id="out-sig" style="font-weight:500;font-size:14px">95.3%</div>
+        </div>
+        <div class="rl-sc">
+          <div class="muted" style="font-size:11px">当前梯度惩罚力度</div>
+          <div id="out-grad" style="font-weight:500;font-size:14px">微弱 (0.05)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loss 曲线 SVG -->
+    <div class="rl-box" style="padding:10px 12px;justify-content:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500">
+        <span>Loss 曲线：<span class="tex">ℒ(Δ) = −log σ(Δ) = log(1 + e<sup>−Δ</sup>)</span></span>
+        <span class="muted" style="font-size:11px">横轴 Δ = r_c − r_r</span>
+      </div>
+      <svg id="curve-svg" width="100%" viewBox="0 0 360 182" role="img">
+        <title>Reward 模型损失函数曲线图</title>
+        <desc>横轴为 Chosen 与 Rejected 的得分差值 Δ，纵轴为负对数 Sigmoid 损失值。当 Δ 为负时损失急剧升高，当 Δ 为正时损失快速下降趋近于 0。</desc>
+
+        <!-- 背景分区：左侧 Δ < 0 惩罚区，右侧 Δ > 0 收敛区 -->
+        <rect x="42" y="18" width="148" height="132" fill="var(--c-coral-fill)" opacity="0.45"/>
+        <rect x="190" y="18" width="148" height="132" fill="var(--c-teal-fill)" opacity="0.45"/>
+
+        <text x="116" y="32" text-anchor="middle" font-size="10.5" fill="var(--c-coral-text)">Δ &lt; 0：判反了（Loss 剧增）</text>
+        <text x="264" y="32" text-anchor="middle" font-size="10.5" fill="var(--c-teal-text)">Δ &gt; 0：判对了（Loss 下降）</text>
+
+        <!-- 坐标轴 -->
+        <line x1="42" y1="150" x2="344" y2="150" stroke="var(--border-strong)" stroke-width="1.2"/>
+        <line x1="190" y1="18" x2="190" y2="154" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="42" y1="18" x2="42" y2="150" stroke="var(--border-strong)" stroke-width="1.2"/>
+
+        <!-- 刻度 -->
+        <text x="42" y="165" text-anchor="middle" font-size="10" fill="var(--text-secondary)">−4</text>
+        <text x="116" y="165" text-anchor="middle" font-size="10" fill="var(--text-secondary)">−2</text>
+        <text x="190" y="165" text-anchor="middle" font-size="10" fill="var(--text-secondary)">0</text>
+        <text x="264" y="165" text-anchor="middle" font-size="10" fill="var(--text-secondary)">+2</text>
+        <text x="338" y="165" text-anchor="middle" font-size="10" fill="var(--text-secondary)">+4</text>
+        <text x="36" y="153" text-anchor="end" font-size="10" fill="var(--text-secondary)">0</text>
+        <text x="36" y="92" text-anchor="end" font-size="10" fill="var(--text-secondary)">2</text>
+        <text x="36" y="29" text-anchor="end" font-size="10" fill="var(--text-secondary)">4</text>
+
+        <!-- 曲线路径 -->
+        <polyline id="loss-curve" fill="none" stroke="var(--c-purple-stroke)" stroke-width="2.4" stroke-linecap="round"
+          points="42,25.6 79,55.5 116,84.2 153,109.4 190,128.5 227,140.3 264,146.1 301,148.5 338,149.4"/>
+
+        <!-- 当前点十字准线与圆点 -->
+        <line id="pt-vx" x1="301" y1="148.5" x2="301" y2="150" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line id="pt-hy" x1="42" y1="148.5" x2="301" y2="148.5" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle id="pt-dot" cx="301" cy="148.5" r="5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <text id="pt-lbl" x="292" y="138" text-anchor="end" font-size="11" font-weight="500" fill="var(--text-primary)">(3.0, 0.05)</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var slRc = document.getElementById("sl-rc");
+  var slRr = document.getElementById("sl-rr");
+  var preBad = document.getElementById("pre-bad");
+  var preTie = document.getElementById("pre-tie");
+  var preGood = document.getElementById("pre-good");
+  function $(id){ return document.getElementById(id); }
+
+  function px(d){ return 42 + ((Math.max(-4, Math.min(4, d)) + 4) / 8) * 296; }
+  function py(l){ return 150 - (Math.min(4.2, l) / 4.2) * 130; }
+
+  // 生成平滑曲线点
+  var pts = [];
+  for(var x = -4; x <= 4.01; x += 0.25){
+    var l = Math.log(1 + Math.exp(-x));
+    pts.push(px(x).toFixed(1) + "," + py(l).toFixed(1));
+  }
+  $("loss-curve").setAttribute("points", pts.join(" "));
+
+  function fmt(v){ return (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(v).toFixed(1); }
+
+  function update(){
+    var rc = parseFloat(slRc.value);
+    var rr = parseFloat(slRr.value);
+    var diff = rc - rr;
+    var sig = 1 / (1 + Math.exp(-diff));
+    var loss = Math.log(1 + Math.exp(-diff));
+    var grad = 1 - sig;
+
+    $("lbl-rc").textContent = fmt(rc);
+    $("lbl-rr").textContent = fmt(rr);
+    $("out-rc").textContent = fmt(rc);
+    $("out-rr").textContent = fmt(rr);
+    $("out-diff").textContent = fmt(diff);
+    $("out-loss").textContent = loss.toFixed(3);
+    $("out-sig").textContent = (sig * 100).toFixed(1) + "%";
+    $("out-grad").textContent = (grad > 0.6 ? "强烈 (" : (grad > 0.2 ? "中等 (" : "微弱 (")) + grad.toFixed(2) + ")";
+
+    var chip = $("status-chip");
+    var lCard = $("loss-card");
+    var hint = $("out-hint");
+    var dot = $("pt-dot");
+    var oLoss = $("out-loss");
+
+    if(diff < -0.2){
+      chip.className = "chip c-coral"; chip.textContent = "判反了";
+      lCard.style.background = "var(--c-coral-fill)"; lCard.style.borderColor = "var(--c-coral-stroke)";
+      oLoss.style.color = "var(--c-coral-text)"; hint.style.color = "var(--c-coral-text)";
+      hint.textContent = "差值为负，惩罚暴涨，强迫模型拉开差距";
+      dot.setAttribute("fill", "var(--c-coral)");
+    } else if(diff <= 0.2){
+      chip.className = "chip c-amber"; chip.textContent = "难分伯仲";
+      lCard.style.background = "var(--c-amber-fill)"; lCard.style.borderColor = "var(--c-amber-stroke)";
+      oLoss.style.color = "var(--c-amber-text)"; hint.style.color = "var(--c-amber-text)";
+      hint.textContent = "两者同分 (Δ≈0)，Loss 约为 ln(2) ≈ 0.693";
+      dot.setAttribute("fill", "var(--c-amber)");
+    } else {
+      chip.className = "chip c-teal"; chip.textContent = "判对了";
+      lCard.style.background = "var(--c-teal-fill)"; lCard.style.borderColor = "var(--c-teal-stroke)";
+      oLoss.style.color = "var(--c-teal-text)"; hint.style.color = "var(--c-teal-text)";
+      hint.textContent = "Chosen 高于 Rejected，Loss 快速趋近于 0";
+      dot.setAttribute("fill", "var(--c-teal)");
+    }
+
+    var cx = px(diff), cy = py(loss);
+    dot.setAttribute("cx", cx.toFixed(1));
+    dot.setAttribute("cy", cy.toFixed(1));
+    $("pt-vx").setAttribute("x1", cx.toFixed(1)); $("pt-vx").setAttribute("x2", cx.toFixed(1)); $("pt-vx").setAttribute("y1", cy.toFixed(1));
+    $("pt-hy").setAttribute("y1", cy.toFixed(1)); $("pt-hy").setAttribute("y2", cy.toFixed(1)); $("pt-hy").setAttribute("x2", cx.toFixed(1));
+
+    var lbl = $("pt-lbl");
+    lbl.textContent = "(" + diff.toFixed(1) + ", " + loss.toFixed(2) + ")";
+    if(cx > 235){
+      lbl.setAttribute("x", (cx - 8).toFixed(1));
+      lbl.setAttribute("text-anchor", "end");
+    } else {
+      lbl.setAttribute("x", (cx + 8).toFixed(1));
+      lbl.setAttribute("text-anchor", "start");
+    }
+    lbl.setAttribute("y", Math.max(46, cy - 8).toFixed(1));
+
+    preBad.className = "rl-pbtn" + (Math.abs(diff + 3.5) < 0.05 ? " act" : "");
+    preTie.className = "rl-pbtn" + (Math.abs(diff) < 0.05 ? " act" : "");
+    preGood.className = "rl-pbtn" + (Math.abs(diff - 3.0) < 0.05 ? " act" : "");
+  }
+
+  slRc.oninput = update;
+  slRr.oninput = update;
+  preBad.onclick = function(){ slRc.value = -1.5; slRr.value = 2.0; update(); };
+  preTie.onclick = function(){ slRc.value = 0.5; slRr.value = 0.5; update(); };
+  preGood.onclick = function(){ slRc.value = 2.0; slRr.value = -1.0; update(); };
+
+  update();
+})();
+</script>
+</body>
+</html>

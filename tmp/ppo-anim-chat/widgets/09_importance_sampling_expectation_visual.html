@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>importance_sampling_expectation_visual</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用抽奖箱与权重放大镜生动演示“对分布求期望”及重要性采样</h2>
+<style>
+  .is-wrap{width:100%;box-sizing:border-box;font-family:var(--font-sans);color:var(--text-primary);display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5}
+  .is-bar{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .is-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .is-tab{padding:5px 11px;font-size:12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-family:var(--font-sans)}
+  .is-tab.act-ok{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke);font-weight:500}
+  .is-tab.act-zero{background:var(--c-coral-fill);color:var(--c-coral-text);border-color:var(--c-coral-stroke);font-weight:500}
+  .is-tab.act-var{background:var(--c-amber-fill);color:var(--c-amber-text);border-color:var(--c-amber-stroke);font-weight:500}
+  .is-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+  .is-sim-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:stretch}
+  @media(max-width:640px){.is-sim-grid{grid-template-columns:1fr}}
+  .is-box{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.5;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub,.tex sup{font-size:0.74em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.22em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:12px;line-height:1.1;margin:0 2px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 4px 1px}
+  .frac > span:last-child{padding:1px 4px 0}
+  .is-drawbtn{padding:6px 12px;font-size:12px;font-weight:500;border-radius:6px;border:1px solid var(--c-purple-stroke);background:var(--c-purple-fill);color:var(--c-purple-text);cursor:pointer;font-family:var(--font-sans)}
+  .is-drawbtn:active{transform:scale(0.98)}
+  .is-balls{display:flex;flex-wrap:wrap;gap:4px;min-height:46px;align-content:flex-start}
+  .ball{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:999px;font-size:11px;font-weight:500;border:1px solid transparent}
+  .is-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .is-stat-item{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:7px 9px}
+  .is-stat-lbl{font-size:11px;color:var(--text-secondary)}
+  .is-stat-val{font-size:15px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
+</style>
+
+<div class="is-wrap">
+  <div class="is-bar">
+    <div style="font-weight:500">切换分布 <span class="tex"><var>q</var></span> 的状态，对照截图里的两条前提：</div>
+    <div class="is-tabs">
+      <button type="button" id="t-ok" class="is-tab act-ok">1. 正常纠偏（分布相近）</button>
+      <button type="button" id="t-zero" class="is-tab">2. 踩坑：<var>q</var>(大奖) = 0 盲区</button>
+      <button type="button" id="t-var" class="is-tab">3. 踩坑：<var>p, q</var> 差太远方差爆炸</button>
+    </div>
+  </div>
+
+  <!-- 主图解 SVG：目标箱 p -> 抽样箱 q -> 权重透镜 p/q -->
+  <div class="is-card" style="padding:10px">
+    <svg width="100%" viewBox="0 0 680 356" role="img">
+      <title>目标分布 p 求期望与通过分布 q 进行重要性采样的原理图</title>
+      <desc>左箱为锁住的目标分布 p，中箱为可抽样的替代分布 q，右区通过重要性权重 p(x)/q(x) 缩放每个样本的话语权，使得按 q 抽样计算的期望完全等于按 p 计算的期望。</desc>
+
+      <!-- 顶部大标题：直白翻译公式 -->
+      <rect x="12" y="8" width="656" height="44" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+      <text x="26" y="26" font-size="12.5" font-weight="500" fill="var(--text-primary)">什么是“对分布求期望”？</text>
+      <text x="180" y="26" font-size="12" fill="var(--text-secondary)">就是：按每个奖品在箱子里的“出场占比”算平均奖金！</text>
+      <text x="26" y="43" font-size="11.5" fill="var(--c-purple-text)" font-family="Georgia,serif">𝔼<tspan font-size="9" dy="2">x~p</tspan><tspan dy="-2">[f(x)] = ∑ f(x) · p(x)   =   </tspan><tspan fill="var(--c-teal-text)">∑ [ f(x) · p(x)/q(x) ] · q(x) = 𝔼<tspan font-size="9" dy="2">x~q</tspan><tspan dy="-2">[ f(x) · p(x)/q(x) ]</tspan></tspan></text>
+
+      <!-- 1. 左箱：目标分布 p（锁住） -->
+      <rect x="12" y="64" width="194" height="280" rx="10" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.4"/>
+      <rect x="20" y="72" width="178" height="26" rx="6" fill="var(--c-purple-fill)"/>
+      <text x="109" y="85" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--c-purple-text)">目标箱 p（想要它的均值）</text>
+
+      <!-- 小锁图标与说明 -->
+      <rect x="24" y="106" width="170" height="28" rx="5" fill="var(--surface-2)"/>
+      <text x="109" y="120" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--text-secondary)">🔒 锁在柜里不能直接伸手抽</text>
+
+      <!-- p 的三个球比例条 -->
+      <g font-size="11.5">
+        <circle cx="34" cy="158" r="9" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.2"/>
+        <text x="34" y="162" text-anchor="middle" font-size="10" font-weight="500" fill="var(--c-blue-text)">10</text>
+        <text x="50" y="156" fill="var(--text-primary)">小奖 f = 10 元</text>
+        <text x="188" y="156" text-anchor="end" font-weight="500" fill="var(--c-purple-text)">p = 20%</text>
+        <rect x="50" y="162" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect x="50" y="162" width="28" height="7" rx="3.5" fill="var(--c-blue)"/>
+
+        <circle cx="34" cy="198" r="9" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+        <text x="34" y="202" text-anchor="middle" font-size="10" font-weight="500" fill="var(--c-teal-text)">20</text>
+        <text x="50" y="196" fill="var(--text-primary)">中奖 f = 20 元</text>
+        <text x="188" y="196" text-anchor="end" font-weight="500" fill="var(--c-purple-text)">p = 50%</text>
+        <rect x="50" y="202" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect x="50" y="202" width="69" height="7" rx="3.5" fill="var(--c-teal)"/>
+
+        <circle cx="34" cy="238" r="9" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.2"/>
+        <text x="34" y="242" text-anchor="middle" font-size="9.5" font-weight="500" fill="var(--c-amber-text)">100</text>
+        <text x="50" y="236" fill="var(--text-primary)">大奖 f = 100 元</text>
+        <text x="188" y="236" text-anchor="end" font-weight="500" fill="var(--c-purple-text)">p = 30%</text>
+        <rect x="50" y="242" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect x="50" y="242" width="41" height="7" rx="3.5" fill="var(--c-amber)"/>
+      </g>
+
+      <!-- p 的真期望 -->
+      <rect x="22" y="266" width="174" height="68" rx="7" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="109" y="284" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">p 的真实期望（加权平均）：</text>
+      <text x="109" y="302" text-anchor="middle" font-size="11" fill="var(--text-primary)">10×0.2 + 20×0.5 + 100×0.3</text>
+      <text x="109" y="322" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--c-purple-text)">𝔼[f(x)] = 42.0 元</text>
+
+      <!-- 连接箭头 1 -->
+      <path d="M206 196 L228 196" fill="none" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+      <!-- 2. 中箱：采样分布 q（可抽样） -->
+      <rect x="232" y="64" width="194" height="280" rx="10" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/>
+      <rect x="240" y="72" width="178" height="26" rx="6" fill="var(--c-teal-fill)"/>
+      <text x="329" y="85" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--c-teal-text)">手头箱 q（真正能伸手抽）</text>
+
+      <rect x="244" y="106" width="170" height="28" rx="5" fill="var(--surface-2)"/>
+      <text id="q-sub" x="329" y="120" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--text-secondary)">🖐 比例变歪了，直接算均值会错！</text>
+
+      <g font-size="11.5">
+        <circle cx="254" cy="158" r="9" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.2"/>
+        <text x="254" y="162" text-anchor="middle" font-size="10" font-weight="500" fill="var(--c-blue-text)">10</text>
+        <text x="270" y="156" fill="var(--text-primary)">小奖 f = 10 元</text>
+        <text id="q-p1" x="408" y="156" text-anchor="end" font-weight="500" fill="var(--c-teal-text)">q = 50%</text>
+        <rect x="270" y="162" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect id="q-b1" x="270" y="162" width="69" height="7" rx="3.5" fill="var(--c-blue)"/>
+
+        <circle cx="254" cy="198" r="9" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+        <text x="254" y="202" text-anchor="middle" font-size="10" font-weight="500" fill="var(--c-teal-text)">20</text>
+        <text x="270" y="196" fill="var(--text-primary)">中奖 f = 20 元</text>
+        <text id="q-p2" x="408" y="196" text-anchor="end" font-weight="500" fill="var(--c-teal-text)">q = 40%</text>
+        <rect x="270" y="202" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect id="q-b2" x="270" y="202" width="55" height="7" rx="3.5" fill="var(--c-teal)"/>
+
+        <circle cx="254" cy="238" r="9" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.2"/>
+        <text x="254" y="242" text-anchor="middle" font-size="9.5" font-weight="500" fill="var(--c-amber-text)">100</text>
+        <text x="270" y="236" fill="var(--text-primary)">大奖 f = 100 元</text>
+        <text id="q-p3" x="408" y="236" text-anchor="end" font-weight="500" fill="var(--c-teal-text)">q = 10%</text>
+        <rect x="270" y="242" width="138" height="7" rx="3.5" fill="var(--surface-2)"/>
+        <rect id="q-b3" x="270" y="242" width="14" height="7" rx="3.5" fill="var(--c-amber)"/>
+      </g>
+
+      <rect x="242" y="266" width="174" height="68" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+      <text x="329" y="284" text-anchor="middle" font-size="11" fill="var(--text-secondary)">若傻傻直接求平均（未纠偏）：</text>
+      <text id="q-raw-eq" x="329" y="302" text-anchor="middle" font-size="11" fill="var(--text-primary)">10×0.5 + 20×0.4 + 100×0.1</text>
+      <text id="q-raw-val" x="329" y="322" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--c-coral-text)">= 23.0 元（严重算错！）</text>
+
+      <!-- 连接箭头 2 -->
+      <path d="M426 196 L448 196" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+      <!-- 3. 右箱：重要性权重放大/缩小镜 p/q -->
+      <rect x="452" y="64" width="216" height="280" rx="10" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="1.4"/>
+      <rect x="460" y="72" width="200" height="26" rx="6" fill="var(--surface-2)"/>
+      <text x="560" y="85" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--text-primary)">重要性权重镜：p(x) / q(x)</text>
+
+      <rect x="464" y="106" width="192" height="28" rx="5" fill="var(--surface-2)"/>
+      <text x="560" y="120" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--text-secondary)">⚖️ 多的打折，稀缺的翻倍补回！</text>
+
+      <!-- 三个权重修正条 -->
+      <g font-size="11">
+        <rect x="462" y="143" width="196" height="34" rx="6" fill="var(--surface-2)"/>
+        <text x="470" y="157" fill="var(--text-primary)">小奖太泛滥：</text>
+        <text id="w-1" x="650" y="157" text-anchor="end" font-weight="500" fill="var(--c-blue-text)">0.2/0.5 = 0.40×（打折）</text>
+        <text id="c-1" x="470" y="171" fill="var(--text-secondary)">贡献 = 10 × 0.40× × 0.5 = 2.0 元</text>
+
+        <rect x="462" y="183" width="196" height="34" rx="6" fill="var(--surface-2)"/>
+        <text x="470" y="197" fill="var(--text-primary)">中奖略偏少：</text>
+        <text id="w-2" x="650" y="197" text-anchor="end" font-weight="500" fill="var(--c-teal-text)">0.5/0.4 = 1.25×（补回）</text>
+        <text id="c-2" x="470" y="211" fill="var(--text-secondary)">贡献 = 20 × 1.25× × 0.4 = 10.0 元</text>
+
+        <rect id="w3-bg" x="462" y="223" width="196" height="34" rx="6" fill="var(--c-amber-fill)"/>
+        <text id="w3-lbl" x="470" y="237" fill="var(--c-amber-text)">大奖很稀缺：</text>
+        <text id="w-3" x="650" y="237" text-anchor="end" font-weight="500" fill="var(--c-amber-text)">0.3/0.1 = 3.00×（放大）</text>
+        <text id="c-3" x="470" y="251" fill="var(--text-secondary)">贡献 = 100 × 3.00× × 0.1 = 30.0 元</text>
+      </g>
+
+      <!-- 最终等价验证 -->
+      <rect id="res-bg" x="462" y="266" width="196" height="68" rx="7" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.1"/>
+      <text id="res-t1" x="560" y="284" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">纠偏后的期望（与 p 完全一致）：</text>
+      <text id="res-t2" x="560" y="302" text-anchor="middle" font-size="11" fill="var(--text-primary)">2.0 + 10.0 + 30.0</text>
+      <text id="res-t3" x="560" y="322" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--c-teal-text)">= 42.0 元（完美还原！）</text>
+    </svg>
+  </div>
+
+  <!-- 下半部分：亲手从 q 箱抽样体验 -->
+  <div class="is-card">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+      <div>
+        <span style="font-weight:500">实操抽样台：</span>
+        <span id="sim-hint" style="font-size:12px;color:var(--text-secondary)">从 q 箱抽 40 次球，对比“直接求平均”和“乘以 p/q 权重再求平均”</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="btn-draw40" class="is-drawbtn">从 q 抽 40 次试试</button>
+        <button type="button" id="btn-draw200" class="is-tab">连续抽 200 次看收敛</button>
+      </div>
+    </div>
+
+    <div class="is-sim-grid">
+      <div class="is-box">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary)">
+          <span>抽到的样本球（最新 36 颗）：</span>
+          <span id="draw-cnt">累计 0 次</span>
+        </div>
+        <div id="balls-box" class="is-balls"></div>
+      </div>
+
+      <div class="is-box" style="justify-content:space-between">
+        <div class="is-stat">
+          <div class="is-stat-item">
+            <div class="is-stat-lbl">目标真期望 (p)</div>
+            <div class="is-stat-val" style="color:var(--c-purple-text)">42.0 元</div>
+          </div>
+          <div class="is-stat-item">
+            <div class="is-stat-lbl">不纠偏均值</div>
+            <div id="st-raw" class="is-stat-val" style="color:var(--c-coral-text)">—</div>
+          </div>
+          <div class="is-stat-item">
+            <div class="is-stat-lbl">重要性加权均值</div>
+            <div id="st-is" class="is-stat-val" style="color:var(--c-teal-text)">—</div>
+          </div>
+        </div>
+        <div id="sim-verdict" style="font-size:12px;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:7px 9px">
+          点击按钮开始从 q 抽样，亲眼看“乘 p/q 后求平均”如何神奇地凑回 42.0 元！
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var presets = {
+    ok: {
+      q: [0.5, 0.4, 0.1],
+      sub: "🖐 比例变歪了，直接算均值会错！",
+      rawEq: "10×0.5 + 20×0.4 + 100×0.1",
+      rawVal: "= 23.0 元（严重算错！）",
+      w3lbl: "大奖很稀缺：",
+      res1: "纠偏后的期望（与 p 完全一致）：",
+      res2: "2.0 + 10.0 + 30.0",
+      res3: "= 42.0 元（完美还原！）",
+      okColor: "teal",
+      hint: "正常场景：q 里大奖只有 10%，但每次抽中都乘 3.00× 权重，均值稳稳还原 42 元。"
+    },
+    zero: {
+      q: [0.5, 0.5, 0.0],
+      sub: "🚫 箱子 q 里压根没有 100 元大奖！",
+      rawEq: "10×0.5 + 20×0.5 + 100×0.0",
+      rawVal: "= 15.0 元（永远缺了大奖）",
+      w3lbl: "大奖缺失！",
+      res1: "违背前提 q(x) > 0：",
+      res2: "2.0 + 10.0 + 0（抽不到！）",
+      res3: "= 12.0 元（彻底漏掉 30 元！）",
+      okColor: "coral",
+      hint: "踩坑 1：p(大奖)=0.3 > 0 但 q(大奖)=0，分母为 0 且永远抽不到大奖，怎么加权都救不回来！"
+    },
+    var: {
+      q: [0.5, 0.49, 0.01],
+      sub: "⚠️ 大奖只有 1%，极少出现但权重超大",
+      rawEq: "10×0.5 + 20×0.49 + 100×0.01",
+      rawVal: "= 15.8 元（平时偏低）",
+      w3lbl: "权重爆炸！",
+      res1: "理论期望仍为 42，但单次波动极剧烈：",
+      res2: "99% 抽到 ≤20 元；1% 爆出 3000 元！",
+      res3: "方差暴增 → 训练剧烈震荡",
+      okColor: "amber",
+      hint: "踩坑 2：p(大奖)/q(大奖) = 30×！平时 99 次抽样都在 15 元徘徊，一旦抽中 1 次大奖直接乘成 3000 元，均值坐过山车。"
+    }
+  };
+
+  var cur = "ok";
+  var totN = 0, sumRaw = 0, sumIS = 0, balls = [];
+  var p = [0.2, 0.5, 0.3], f = [10, 20, 100];
+
+  function $(id){ return document.getElementById(id); }
+
+  function setMode(m){
+    cur = m;
+    totN = 0; sumRaw = 0; sumIS = 0; balls = [];
+    $("t-ok").className = "is-tab" + (m === "ok" ? " act-ok" : "");
+    $("t-zero").className = "is-tab" + (m === "zero" ? " act-zero" : "");
+    $("t-var").className = "is-tab" + (m === "var" ? " act-var" : "");
+
+    var d = presets[m];
+    $("q-sub").textContent = d.sub;
+    $("q-p1").textContent = "q = " + Math.round(d.q[0]*100) + "%";
+    $("q-p2").textContent = "q = " + Math.round(d.q[1]*100) + "%";
+    $("q-p3").textContent = "q = " + Math.round(d.q[2]*100) + "%";
+    $("q-b1").setAttribute("width", (138 * d.q[0]).toFixed(1));
+    $("q-b2").setAttribute("width", (138 * d.q[1]).toFixed(1));
+    $("q-b3").setAttribute("width", Math.max(d.q[2] > 0 ? 3 : 0, 138 * d.q[2]).toFixed(1));
+    $("q-raw-eq").textContent = d.rawEq;
+    $("q-raw-val").textContent = d.rawVal;
+
+    var w1 = p[0] / d.q[0];
+    $("w-1").textContent = "0.2/" + d.q[0].toFixed(2) + " = " + w1.toFixed(2) + "×";
+    $("c-1").textContent = "贡献 = 10 × " + w1.toFixed(2) + "× × " + d.q[0].toFixed(2) + " = " + (10*w1*d.q[0]).toFixed(1) + " 元";
+
+    var w2 = p[1] / d.q[1];
+    $("w-2").textContent = "0.5/" + d.q[1].toFixed(2) + " = " + w2.toFixed(2) + "×";
+    $("c-2").textContent = "贡献 = 20 × " + w2.toFixed(2) + "× × " + d.q[1].toFixed(2) + " = " + (20*w2*d.q[1]).toFixed(1) + " 元";
+
+    $("w3-lbl").textContent = d.w3lbl;
+    if(d.q[2] === 0){
+      $("w-3").textContent = "0.3 / 0 = 无穷大(无法算)";
+      $("c-3").textContent = "在 q 里根本抽不到大奖，直接丢失！";
+      $("w3-bg").setAttribute("fill", "var(--c-coral-fill)");
+      $("w3-lbl").setAttribute("fill", "var(--c-coral-text)");
+      $("w-3").setAttribute("fill", "var(--c-coral-text)");
+    } else {
+      var w3 = p[2] / d.q[2];
+      $("w-3").textContent = "0.3/" + d.q[2].toFixed(2) + " = " + w3.toFixed(1) + "×（" + (w3 > 10 ? "爆表!" : "放大") + "）";
+      $("c-3").textContent = "贡献 = 100 × " + w3.toFixed(1) + "× × " + d.q[2].toFixed(2) + " = " + (100*w3*d.q[2]).toFixed(1) + " 元";
+      $("w3-bg").setAttribute("fill", "var(--c-amber-fill)");
+      $("w3-lbl").setAttribute("fill", "var(--c-amber-text)");
+      $("w-3").setAttribute("fill", "var(--c-amber-text)");
+    }
+
+    var cFill = "var(--c-" + d.okColor + "-fill)";
+    var cStroke = "var(--c-" + d.okColor + "-stroke)";
+    var cText = "var(--c-" + d.okColor + "-text)";
+    $("res-bg").setAttribute("fill", cFill);
+    $("res-bg").setAttribute("stroke", cStroke);
+    $("res-t1").setAttribute("fill", cText);
+    $("res-t3").setAttribute("fill", cText);
+    $("res-t1").textContent = d.res1;
+    $("res-t2").textContent = d.res2;
+    $("res-t3").textContent = d.res3;
+    $("sim-hint").textContent = d.hint;
+
+    drawN(40);
+  }
+
+  function drawN(n){
+    var q = presets[cur].q;
+    for(var i = 0; i < n; i++){
+      var r = Math.random();
+      var idx = (r < q[0]) ? 0 : (r < q[0] + q[1] ? 1 : 2);
+      var val = f[idx];
+      var w = (q[idx] > 0) ? (p[idx] / q[idx]) : 0;
+      totN++;
+      sumRaw += val;
+      sumIS += val * w;
+      balls.push({ idx: idx, val: val, w: w });
+    }
+    if(balls.length > 36) balls = balls.slice(balls.length - 36);
+
+    $("draw-cnt").textContent = "累计 " + totN + " 次";
+    $("st-raw").textContent = (sumRaw / totN).toFixed(1) + " 元";
+    var isMean = (sumIS / totN);
+    $("st-is").textContent = isMean.toFixed(1) + " 元";
+
+    var box = $("balls-box");
+    box.innerHTML = "";
+    balls.forEach(function(b){
+      var sp = document.createElement("span");
+      sp.className = "ball";
+      if(b.idx === 0){
+        sp.style.background = "var(--c-blue-fill)";
+        sp.style.color = "var(--c-blue-text)";
+        sp.style.borderColor = "var(--c-blue-stroke)";
+      } else if(b.idx === 1){
+        sp.style.background = "var(--c-teal-fill)";
+        sp.style.color = "var(--c-teal-text)";
+        sp.style.borderColor = "var(--c-teal-stroke)";
+      } else {
+        sp.style.background = "var(--c-amber-fill)";
+        sp.style.color = "var(--c-amber-text)";
+        sp.style.borderColor = "var(--c-amber-stroke)";
+      }
+      sp.textContent = b.val + "×" + b.w.toFixed(1);
+      box.appendChild(sp);
+    });
+
+    var vd = $("sim-verdict");
+    if(cur === "ok"){
+      vd.textContent = "不纠偏只算得 " + (sumRaw/totN).toFixed(1) + " 元（偏低）；乘上 p/q 后加权均值 = " + isMean.toFixed(1) + " 元，正逼近真期望 42.0 元！再点“连续抽 200 次”会更稳。";
+    } else if(cur === "zero"){
+      vd.textContent = "因为 q 里完全没有 100 元大奖，抽再多次也算不到 42.0 元（加权均值被死死锁在 " + isMean.toFixed(1) + " 元）。";
+    } else {
+      vd.textContent = "当前加权均值 = " + isMean.toFixed(1) + " 元。由于大奖权重高达 30×，每抽中一颗 100 元球（3000 元权重）就会让均值剧烈跳变！";
+    }
+  }
+
+  $("t-ok").onclick = function(){ setMode("ok"); };
+  $("t-zero").onclick = function(){ setMode("zero"); };
+  $("t-var").onclick = function(){ setMode("var"); };
+  $("btn-draw40").onclick = function(){ drawN(40); };
+  $("btn-draw200").onclick = function(){ drawN(200); };
+
+  setMode("ok");
+})();
+</script>
+</body>
+</html>

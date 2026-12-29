@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rm_lm_head_to_score_head</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 398" role="img">
+  <title>将大语言模型从 LM Head 改造为 Reward 模型的 Score Head 结构图</title>
+  <desc>对比标准大模型所有位置共享 LM Head 预测下一词，以及 Reward 模型仅在拼接后的最后一个 Token 接出 1 维 Score Head 输出总得分。</desc>
+
+  <!-- 上半部分：标准大模型 LM Head -->
+  <rect x="20" y="14" width="640" height="162" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1.2"/>
+  <text class="th" x="36" y="36" dominant-baseline="central">改造前：标准大模型（预测下一个 Token）</text>
+  <text class="ts" x="644" y="36" text-anchor="end" dominant-baseline="central">所有位置共享 LM Head 参数</text>
+
+  <!-- 4 个 Token 输入 -->
+  <g class="c-gray">
+    <rect x="52" y="128" width="98" height="32" rx="6"/>
+    <text class="ts" x="101" y="144" text-anchor="middle" dominant-baseline="central">什么是</text>
+    <rect x="192" y="128" width="98" height="32" rx="6"/>
+    <text class="ts" x="241" y="144" text-anchor="middle" dominant-baseline="central">数据库</text>
+    <rect x="332" y="128" width="98" height="32" rx="6"/>
+    <text class="ts" x="381" y="144" text-anchor="middle" dominant-baseline="central">它是一种</text>
+    <rect x="472" y="128" width="136" height="32" rx="6"/>
+    <text class="ts" x="540" y="144" text-anchor="middle" dominant-baseline="central">管理软件 &lt;EOS&gt;</text>
+  </g>
+
+  <!-- Hidden States -->
+  <line class="arr" x1="101" y1="128" x2="101" y2="106" marker-end="url(#arrow)"/>
+  <line class="arr" x1="241" y1="128" x2="241" y2="106" marker-end="url(#arrow)"/>
+  <line class="arr" x1="381" y1="128" x2="381" y2="106" marker-end="url(#arrow)"/>
+  <line class="arr" x1="540" y1="128" x2="540" y2="106" marker-end="url(#arrow)"/>
+
+  <g class="c-purple">
+    <rect x="52" y="64" width="98" height="38" rx="6"/>
+    <text class="ts" x="101" y="77" text-anchor="middle" dominant-baseline="central">LM Head</text>
+    <text class="ts" x="101" y="92" text-anchor="middle" dominant-baseline="central">H → |V|</text>
+
+    <rect x="192" y="64" width="98" height="38" rx="6"/>
+    <text class="ts" x="241" y="77" text-anchor="middle" dominant-baseline="central">LM Head</text>
+    <text class="ts" x="241" y="92" text-anchor="middle" dominant-baseline="central">H → |V|</text>
+
+    <rect x="332" y="64" width="98" height="38" rx="6"/>
+    <text class="ts" x="381" y="77" text-anchor="middle" dominant-baseline="central">LM Head</text>
+    <text class="ts" x="381" y="92" text-anchor="middle" dominant-baseline="central">H → |V|</text>
+
+    <rect x="472" y="64" width="136" height="38" rx="6"/>
+    <text class="ts" x="540" y="77" text-anchor="middle" dominant-baseline="central">LM Head</text>
+    <text class="ts" x="540" y="92" text-anchor="middle" dominant-baseline="central">H → |V|（词表维）</text>
+  </g>
+
+  <!-- 向下改造箭头 -->
+  <line class="arr" x1="340" y1="176" x2="340" y2="206" marker-end="url(#arrow)"/>
+  <g class="c-teal">
+    <rect x="218" y="180" width="244" height="22" rx="11"/>
+    <text class="ts" x="340" y="191" text-anchor="middle" dominant-baseline="central">把输出头换成 1 维线性层 Score Head</text>
+  </g>
+
+  <!-- 下半部分：Reward 模型 Score Head -->
+  <rect x="20" y="210" width="640" height="172" rx="12" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+  <text class="th" x="36" y="232" dominant-baseline="central">改造后：Reward 模型（对整段问答只打一个总分）</text>
+  <text class="ts" x="644" y="232" text-anchor="end" dominant-baseline="central">仅对最后一个 Token 调用 Score Head</text>
+
+  <!-- 拼接输入框 -->
+  <g class="c-blue">
+    <rect x="44" y="330" width="212" height="34" rx="6"/>
+    <text class="ts" x="150" y="347" text-anchor="middle" dominant-baseline="central">提问 Q：什么是数据库？</text>
+  </g>
+  <g class="c-teal">
+    <rect x="262" y="330" width="218" height="34" rx="6"/>
+    <text class="ts" x="371" y="347" text-anchor="middle" dominant-baseline="central">回答 A：它是一种管理软件…</text>
+  </g>
+  <g class="c-amber">
+    <rect x="486" y="330" width="142" height="34" rx="6"/>
+    <text class="th" x="557" y="347" text-anchor="middle" dominant-baseline="central">末位 Token</text>
+  </g>
+
+  <!-- 因果注意力汇聚弧线 -->
+  <path d="M150 330 Q350 294 544 328" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <path d="M371 330 Q456 306 544 328" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text class="ts" x="288" y="302" text-anchor="middle" fill="var(--c-amber-text)">单向注意力：只有末位能看全前面整段 Q + A</text>
+
+  <!-- 前面位置不输出分数 -->
+  <text class="ts" x="260" y="274" text-anchor="middle">前面 Token 仅传递上下文表征，不调用 Score Head</text>
+
+  <!-- 末位 Token -> Score Head -> 标量得分 -->
+  <line class="arr" x1="557" y1="330" x2="557" y2="300" marker-end="url(#arrow)"/>
+  <g class="c-teal">
+    <rect x="486" y="254" width="142" height="42" rx="6"/>
+    <text class="th" x="557" y="268" text-anchor="middle" dominant-baseline="central">Score Head</text>
+    <text class="ts" x="557" y="285" text-anchor="middle" dominant-baseline="central">H → 1 维标量 Reward</text>
+  </g>
+</svg>
+</body>
+</html>

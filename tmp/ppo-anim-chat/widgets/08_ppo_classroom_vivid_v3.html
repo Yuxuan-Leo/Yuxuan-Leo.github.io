@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_classroom_vivid_v3</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用生动的课堂漫画与规范数学符号演示 On-policy 与 Off-policy 重要性采样</h2>
+<style>
+  .pp-wrap{width:100%;box-sizing:border-box;font-family:var(--font-sans);color:var(--text-primary);display:flex;flex-direction:column;gap:10px}
+  .pp-bar{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .pp-btn{padding:5px 12px;font-size:12.5px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-family:var(--font-sans)}
+  .pp-btn.on-bad{background:var(--c-coral-fill);color:var(--c-coral-text);border-color:var(--c-coral-stroke);font-weight:500}
+  .pp-btn.on-good{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke);font-weight:500}
+  .pp-calc{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+  .pp-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:center}
+  @media(max-width:620px){.pp-grid{grid-template-columns:1fr}}
+  .pp-eqbox{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.5;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub,.tex sup{font-size:0.74em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.22em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:12.5px;line-height:1.15;margin:0 3px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 5px 2px}
+  .frac > span:last-child{padding:2px 5px 0}
+  .pp-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:500}
+  .pp-meter{height:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;overflow:hidden;position:relative}
+  .pp-fill{height:100%;border-radius:999px;transition:width .15s}
+</style>
+
+<div class="pp-wrap">
+  <div class="pp-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:12.5px;font-weight:500">选一个课堂瞬间：</span>
+      <button type="button" id="b-bad" class="pp-btn on-bad">场景 A：小明上课偷玩手机（挨批）</button>
+      <button type="button" id="b-good" class="pp-btn">场景 B：小明主动答对难题（受夸）</button>
+    </div>
+    <span style="font-size:11.5px;color:var(--text-secondary)">看看“当事人”和“旁听同学”怎么用同一句话</span>
+  </div>
+
+  <svg width="100%" viewBox="0 0 680 416" role="img">
+    <title>教室场景演示 On-policy 与 Off-policy 重要性采样</title>
+    <desc>老师在讲台上针对小明表扬或批评，小明直接按 1 倍权重调整自己属于 On-policy；同桌大强和班长学霸旁听老师对小明的反馈，分别按自身概率与小明概率的比值加倍或缩小调整幅度，属于 Off-policy。</desc>
+
+    <!-- 教室黑板 -->
+    <g class="c-teal">
+      <rect x="16" y="10" width="194" height="90" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <text x="113" y="32" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--c-teal-text)">今日黑板：怎么蹭经验？</text>
+      <line x1="34" y1="42" x2="192" y2="42" stroke="var(--c-teal-stroke)" stroke-width="0.8" stroke-dasharray="3 3"/>
+      <text x="113" y="60" text-anchor="middle" font-size="11.5" fill="var(--c-teal-text)">调整力度 = 你的习惯 ÷ 小明习惯</text>
+      <!-- 规范排版的公式：分式 r(θ) = πθ(a|s) / πold(a|s) -->
+      <g font-family="Georgia,'Times New Roman',serif" font-style="italic" fill="var(--c-teal-text)">
+        <text x="74" y="86" text-anchor="middle" font-size="13.5">r(θ) =</text>
+        <text x="130" y="74" text-anchor="middle" font-size="11">π<tspan font-size="8" dy="2">θ</tspan><tspan dy="-2" font-style="normal">(</tspan>a|s<tspan font-style="normal">)</tspan></text>
+        <line x1="106" y1="79" x2="154" y2="79" stroke="var(--c-teal-text)" stroke-width="1"/>
+        <text x="130" y="94" text-anchor="middle" font-size="11">π<tspan font-size="8" dy="2">old</tspan><tspan dy="-2" font-style="normal">(</tspan>a|s<tspan font-style="normal">)</tspan></text>
+      </g>
+    </g>
+
+    <!-- 老师立绘 -->
+    <g class="c-purple">
+      <rect x="220" y="76" width="54" height="24" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.1"/>
+      <text x="247" y="92" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-secondary)">老师</text>
+      <path d="M231 76 C231 56, 263 56, 263 76 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.4"/>
+      <circle cx="247" cy="24" r="5" fill="var(--c-purple-stroke)"/>
+      <circle cx="247" cy="39" r="13" fill="var(--surface-1)" stroke="var(--c-purple-stroke)" stroke-width="1.4"/>
+      <circle cx="242" cy="39" r="3.2" fill="none" stroke="var(--c-purple-text)" stroke-width="1.1"/>
+      <circle cx="252" cy="39" r="3.2" fill="none" stroke="var(--c-purple-text)" stroke-width="1.1"/>
+      <line x1="245.2" y1="39" x2="248.8" y2="39" stroke="var(--c-purple-text)" stroke-width="1.1"/>
+      <path id="t-mouth" d="M243 47 Q247 44 251 47" fill="none" stroke="var(--c-purple-text)" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="262" y1="62" x2="279" y2="52" stroke="var(--c-purple-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- 老师大话泡 -->
+    <g id="t-bubble">
+      <path d="M294 56 L282 51 L294 44 Z" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.2"/>
+      <rect x="294" y="12" width="370" height="86" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.2"/>
+      <text id="t-l1" x="310" y="37" font-size="13.5" font-weight="500" fill="var(--c-coral-text)">“小明！别以为你在桌底玩手机我没看见！”</text>
+      <text id="t-l2" x="310" y="59" font-size="11.5" fill="var(--text-secondary)">产生 1 条现成样本：(上课状态 s, 玩手机 a)</text>
+      <text id="t-l3" x="310" y="80" font-size="11.5" fill="var(--text-secondary)">全班都能听见，但谁该怎么改？</text>
+      <rect id="t-tag-bg" x="572" y="55" width="80" height="30" rx="6" fill="var(--surface-1)" stroke="var(--c-coral-stroke)" stroke-width="1.1"/>
+      <text id="t-tag" x="612" y="70" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--c-coral-text)">差评 A = −1</text>
+    </g>
+
+    <!-- 分流引导箭头 -->
+    <line x1="119" y1="100" x2="119" y2="128" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="127" y="118" font-size="11" fill="var(--text-secondary)">亲自体验，直接改</text>
+
+    <path d="M478 98 L478 114 L340 114 L340 128" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M478 98 L478 114 L561 114 L561 128" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <text x="478" y="110" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">旁听复用（Off-policy）</text>
+
+    <!-- 卡片 1：小明 (On-policy) -->
+    <rect x="16" y="132" width="206" height="270" rx="10" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <rect x="24" y="140" width="190" height="24" rx="6" fill="var(--surface-2)"/>
+    <text x="119" y="152" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--text-primary)">小明 · 当事人 (On-policy)</text>
+
+    <rect x="26" y="170" width="186" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.9"/>
+    <text id="xm-s1" x="119" y="183" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">“完蛋，当场被抓包了… ”</text>
+    <text id="xm-s2" x="119" y="199" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">“以后上课得少玩点手机”</text>
+
+    <circle cx="114" cy="231" r="13" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <circle cx="109" cy="229" r="1.4" fill="var(--text-primary)"/>
+    <circle cx="119" cy="229" r="1.4" fill="var(--text-primary)"/>
+    <path id="xm-mouth" d="M109 237 Q114 234 119 237" fill="none" stroke="var(--text-primary)" stroke-width="1.3" stroke-linecap="round"/>
+    <path id="xm-sweat" d="M130 222 C133 226, 133 230, 130 230 C127 230, 127 226, 130 222 Z" fill="var(--c-blue-stroke)"/>
+    <text id="xm-star" x="132" y="227" font-size="13" fill="var(--c-teal-text)" opacity="0">★</text>
+    <path d="M96 262 C96 246, 132 246, 132 262 Z" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <rect id="xm-prop-phone" x="134" y="242" width="12" height="19" rx="2" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.3"/>
+    <line id="xm-prop-hand" x1="132" y1="248" x2="144" y2="220" stroke="var(--c-teal-stroke)" stroke-width="2.6" stroke-linecap="round" opacity="0"/>
+    <rect x="78" y="261" width="82" height="8" rx="3" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+
+    <text id="xm-p" x="28" y="287" font-size="11.5" fill="var(--text-secondary)">小明概率：30%</text>
+    <rect x="138" y="274" width="74" height="19" rx="9" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.8"/>
+    <text x="175" y="283.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--text-primary)">权重 1.00×</text>
+
+    <text x="28" y="311" font-size="11" fill="var(--text-secondary)">调整幅度（1 份标准力度）</text>
+    <rect x="28" y="318" width="182" height="10" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.8"/>
+    <rect id="xm-bar" x="28" y="318" width="70" height="10" rx="5" fill="var(--c-coral)"/>
+
+    <rect id="xm-foot-bg" x="26" y="340" width="186" height="50" rx="7" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text id="xm-f1" x="119" y="357" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">按 1.0× 力度下调该行为</text>
+    <text x="119" y="376" text-anchor="middle" font-size="11" fill="var(--text-secondary)">缺点：改完一次这条数据就作废</text>
+
+    <!-- 卡片 2：同学甲 大强 -->
+    <rect x="237" y="132" width="206" height="270" rx="10" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+    <rect x="245" y="140" width="190" height="24" rx="6" fill="var(--c-teal-fill)"/>
+    <text x="340" y="152" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--c-teal-text)">同桌大强 · Off-policy</text>
+
+    <rect x="247" y="170" width="186" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.9"/>
+    <text id="a-s1" x="340" y="183" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">“糟糕！我比小明还爱玩”</text>
+    <text id="a-s2" x="340" y="199" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">“老师虽没点我，我得加倍改！”</text>
+
+    <circle cx="335" cy="231" r="13" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <circle cx="330" cy="229" r="1.8" fill="var(--text-primary)"/>
+    <circle cx="340" cy="229" r="1.8" fill="var(--text-primary)"/>
+    <ellipse id="a-mouth" cx="335" cy="237" rx="3" ry="2.2" fill="var(--text-primary)"/>
+    <path id="a-sweat1" d="M351 221 C354 225, 354 229, 351 229 C348 229, 348 225, 351 221 Z" fill="var(--c-blue-stroke)"/>
+    <path id="a-sweat2" d="M357 228 C359 231, 359 234, 357 234 C355 234, 355 231, 357 228 Z" fill="var(--c-blue-stroke)"/>
+    <path d="M317 262 C317 246, 353 246, 353 262 Z" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <rect id="a-prop-phone" x="355" y="239" width="14" height="22" rx="2.5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.4"/>
+    <line id="a-prop-hand" x1="353" y1="248" x2="365" y2="216" stroke="var(--c-teal-stroke)" stroke-width="2.8" stroke-linecap="round" opacity="0"/>
+    <rect x="299" y="261" width="82" height="8" rx="3" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+
+    <text id="a-p" x="249" y="287" font-size="11.5" fill="var(--text-secondary)">大强概率：60%</text>
+    <rect x="353" y="274" width="80" height="19" rx="9" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="0.8"/>
+    <text x="393" y="283.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--c-purple-text)">权重 2.00×</text>
+
+    <text x="249" y="311" font-size="11" fill="var(--text-secondary)">调整幅度（60% ÷ 30% = 2 倍）</text>
+    <rect x="249" y="318" width="182" height="10" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.8"/>
+    <rect id="a-bar" x="249" y="318" width="140" height="10" rx="5" fill="var(--c-coral)"/>
+
+    <rect id="a-foot-bg" x="247" y="340" width="186" height="50" rx="7" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text id="a-f1" x="340" y="357" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">加倍警醒：2.0× 力度下调</text>
+    <text x="340" y="376" text-anchor="middle" font-size="11" fill="var(--text-secondary)">比小明更容易犯错，步子迈更大</text>
+
+    <!-- 卡片 3：同学乙 学霸 -->
+    <rect x="458" y="132" width="206" height="270" rx="10" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.3"/>
+    <rect x="466" y="140" width="190" height="24" rx="6" fill="var(--c-teal-fill)"/>
+    <text x="561" y="152" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--c-teal-text)">班长学霸 · Off-policy</text>
+
+    <rect x="468" y="170" width="186" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.9"/>
+    <text id="b-s1" x="561" y="183" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">“我平时几乎不玩手机呀~”</text>
+    <text id="b-s2" x="561" y="199" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">“稍微提醒自己一下就够了”</text>
+
+    <circle cx="561" cy="231" r="13" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <circle cx="556" cy="230" r="3.4" fill="none" stroke="var(--text-primary)" stroke-width="1.1"/>
+    <circle cx="566" cy="230" r="3.4" fill="none" stroke="var(--text-primary)" stroke-width="1.1"/>
+    <line x1="559.4" y1="230" x2="562.6" y2="230" stroke="var(--text-primary)" stroke-width="1.1"/>
+    <path d="M557 238 Q561 241 565 238" fill="none" stroke="var(--text-primary)" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M543 262 C543 246, 579 246, 579 262 Z" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <polygon points="541,261 581,261 577,252 545,252" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1"/>
+    <rect x="520" y="261" width="82" height="8" rx="3" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+
+    <text id="b-p" x="470" y="287" font-size="11.5" fill="var(--text-secondary)">学霸概率：10%</text>
+    <rect x="574" y="274" width="80" height="19" rx="9" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="0.8"/>
+    <text x="614" y="283.5" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--c-blue-text)">权重 0.33×</text>
+
+    <text x="470" y="311" font-size="11" fill="var(--text-secondary)">调整幅度（10% ÷ 30% = 1/3）</text>
+    <rect x="470" y="318" width="182" height="10" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-width="0.8"/>
+    <rect id="b-bar" x="470" y="318" width="23" height="10" rx="5" fill="var(--c-blue)"/>
+
+    <rect x="468" y="340" width="186" height="50" rx="7" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1"/>
+    <text id="b-f1" x="561" y="357" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">轻轻微调：0.33× 力度即可</text>
+    <text id="b-f2" x="561" y="376" text-anchor="middle" font-size="11" fill="var(--text-secondary)">本来就很少犯，不用猛踩刹车</text>
+  </svg>
+
+  <!-- 互动实验室 -->
+  <div class="pp-calc">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-size:13px;font-weight:500">轮到你上场算一算（拖动滑块改变你的习惯概率）</div>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px">
+        <span>你平时这样做的概率 <span class="tex">π<sub>θ</sub>(<var>a</var>|<var>s</var>)</span> = <strong id="u-pct">60%</strong></span>
+        <input id="u-sl" type="range" min="5" max="90" step="5" value="60" style="width:130px">
+      </label>
+    </div>
+
+    <div class="pp-grid">
+      <div class="pp-eqbox">
+        <div class="tex" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+          <span>重要性权重</span>
+          <var>r</var>(θ) =
+          <span class="frac"><span>π<sub>θ</sub>(<var>a</var>|<var>s</var>)</span><span>π<sub>old</sub>(<var>a</var>|<var>s</var>)</span></span>
+          =
+          <span class="frac"><span id="f-num">0.60</span><span>0.30</span></span>
+          = <strong id="f-res" style="color:var(--c-purple-text)">2.00</strong>
+        </div>
+        <div class="tex" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--text-secondary)">
+          <span>更新信号 =</span>
+          <var>r</var>(θ) · <var>Â</var> =
+          <span id="f-adv">2.00 × (−1) = −2.00</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px">
+          <span style="color:var(--text-secondary)">相对小明的调整倍率：</span>
+          <span id="u-badge" class="pp-pill c-amber">PPO 会截断到 1.20×（防止改过头）</span>
+        </div>
+        <div class="pp-meter"><div id="u-fill" class="pp-fill" style="width:66%;background:var(--c-coral)"></div></div>
+        <div id="u-human" style="font-size:12px;color:var(--text-primary)">你上课玩手机的概率是小明的 2.00 倍，老师批评小明相当于给你敲了双倍警钟！</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mode = "bad";
+  var bBad = document.getElementById("b-bad");
+  var bGood = document.getElementById("b-good");
+  var sl = document.getElementById("u-sl");
+
+  function $(id){ return document.getElementById(id); }
+  function setA(id, k, v){ var e = $(id); if(e) e.setAttribute(k, v); }
+  function setT(id, v){ var e = $(id); if(e) e.textContent = v; }
+
+  function render(){
+    var bad = (mode === "bad");
+    bBad.className = "pp-btn" + (bad ? " on-bad" : "");
+    bGood.className = "pp-btn" + (!bad ? " on-good" : "");
+
+    var fill = bad ? "var(--c-coral-fill)" : "var(--c-teal-fill)";
+    var stroke = bad ? "var(--c-coral-stroke)" : "var(--c-teal-stroke)";
+    var text = bad ? "var(--c-coral-text)" : "var(--c-teal-text)";
+    var bar = bad ? "var(--c-coral)" : "var(--c-teal)";
+
+    var tb = $("t-bubble");
+    tb.querySelector("path").setAttribute("fill", fill);
+    tb.querySelector("path").setAttribute("stroke", stroke);
+    tb.querySelectorAll("rect")[0].setAttribute("fill", fill);
+    tb.querySelectorAll("rect")[0].setAttribute("stroke", stroke);
+    tb.querySelectorAll("rect")[1].setAttribute("stroke", stroke);
+    setA("t-l1", "fill", text);
+    setA("t-tag", "fill", text);
+
+    setA("xm-bar", "fill", bar);
+    setA("a-bar", "fill", bar);
+    setA("xm-foot-bg", "fill", fill); setA("xm-foot-bg", "stroke", stroke);
+    setA("xm-f1", "fill", text);
+    setA("a-foot-bg", "fill", fill); setA("a-foot-bg", "stroke", stroke);
+    setA("a-f1", "fill", text);
+
+    if(bad){
+      setA("t-mouth", "d", "M243 47 Q247 44 251 47");
+      setT("t-l1", "“小明！别以为你在桌底玩手机我没看见！”");
+      setT("t-l2", "产生 1 条现成样本：(上课状态 s, 玩手机 a)");
+      setT("t-tag", "差评 A = −1");
+
+      setT("xm-s1", "“完蛋，当场被抓包了…”");
+      setT("xm-s2", "“以后上课得少玩点手机”");
+      setA("xm-mouth", "d", "M109 237 Q114 234 119 237");
+      setA("xm-sweat", "opacity", "1"); setA("xm-star", "opacity", "0");
+      setA("xm-prop-phone", "opacity", "1"); setA("xm-prop-hand", "opacity", "0");
+      setT("xm-p", "小明概率：30%");
+      setT("xm-f1", "按 1.0× 力度下调该行为");
+
+      setT("a-s1", "“糟糕！我比小明还爱玩”");
+      setT("a-s2", "“老师虽没点我，我得加倍改！”");
+      setA("a-sweat1", "opacity", "1"); setA("a-sweat2", "opacity", "1");
+      setA("a-prop-phone", "opacity", "1"); setA("a-prop-hand", "opacity", "0");
+      setT("a-p", "大强概率：60%");
+      setT("a-f1", "加倍警醒：2.0× 力度下调");
+
+      setT("b-s1", "“我平时几乎不玩手机呀~”");
+      setT("b-s2", "“稍微提醒自己一下就够了”");
+      setT("b-p", "学霸概率：10%");
+      setT("b-f1", "轻轻微调：0.33× 力度即可");
+      setT("b-f2", "本来就很少犯，不用猛踩刹车");
+    } else {
+      setA("t-mouth", "d", "M243 45 Q247 49 251 45");
+      setT("t-l1", "“小明主动回答太精彩了，值得全班学习！”");
+      setT("t-l2", "产生 1 条现成样本：(上课状态 s, 举手答对 a)");
+      setT("t-tag", "好评 A = +1");
+
+      setT("xm-s1", "“耶！回答对还被表扬了！”");
+      setT("xm-s2", "“下次碰到题我还积极举手”");
+      setA("xm-mouth", "d", "M109 235 Q114 239 119 235");
+      setA("xm-sweat", "opacity", "0"); setA("xm-star", "opacity", "1");
+      setA("xm-prop-phone", "opacity", "0"); setA("xm-prop-hand", "opacity", "1");
+      setT("xm-p", "小明概率：30%");
+      setT("xm-f1", "按 1.0× 力度加强该行为");
+
+      setT("a-s1", "“太好了！我也爱这样抢答”");
+      setT("a-s2", "“老师表扬小明，我更要保持！”");
+      setA("a-sweat1", "opacity", "0"); setA("a-sweat2", "opacity", "0");
+      setA("a-prop-phone", "opacity", "0"); setA("a-prop-hand", "opacity", "1");
+      setT("a-p", "大强概率：60%");
+      setT("a-f1", "大幅强化：2.0× 力度鼓励");
+
+      setT("b-s1", "“我平时不太敢举手抢答…”");
+      setT("b-s2", "“既然受表扬，我也试着多举手”");
+      setT("b-p", "学霸概率：10%");
+      setT("b-f1", "小幅鼓励：0.33× 力度即可");
+      setT("b-f2", "偶尔才做一次，慢慢加一点概率");
+    }
+    updateSl();
+  }
+
+  function updateSl(){
+    var p = parseInt(sl.value, 10);
+    var pDec = (p / 100).toFixed(2);
+    var ratio = p / 30;
+    var adv = (mode === "bad") ? -1 : 1;
+    var prod = (ratio * adv).toFixed(2);
+
+    setT("u-pct", p + "%");
+    setT("f-num", pDec);
+    setT("f-res", ratio.toFixed(2));
+    setT("f-adv", ratio.toFixed(2) + " × (" + (adv > 0 ? "+1" : "−1") + ") = " + (adv > 0 ? "+" : "") + prod);
+
+    var uFill = $("u-fill");
+    uFill.style.width = Math.min(100, (ratio / 3) * 100).toFixed(1) + "%";
+    uFill.style.background = (mode === "bad") ? "var(--c-coral)" : "var(--c-teal)";
+
+    var ub = $("u-badge");
+    if(ratio > 1.2 || ratio < 0.8){
+      var c = Math.max(0.8, Math.min(1.2, ratio));
+      ub.className = "pp-pill c-amber";
+      ub.textContent = "PPO-Clip 会截断到 " + c.toFixed(2) + "×（防步子迈太大）";
+    } else {
+      ub.className = "pp-pill c-teal";
+      ub.textContent = "在安全范围 [0.80, 1.20] 内，直接更新";
+    }
+
+    var uh = $("u-human");
+    if(mode === "bad"){
+      if(ratio > 1.05) uh.textContent = "你玩手机概率是小明的 " + ratio.toFixed(2) + " 倍——小明挨一次批，你要按 " + ratio.toFixed(2) + " 倍力度狠狠改正！";
+      else if(ratio < 0.95) uh.textContent = "你玩手机概率只有小明的 " + ratio.toFixed(2) + " 倍——你本来就很收敛，轻轻提醒自己一下就好。";
+      else uh.textContent = "你和小明一模一样（30%），老师这一句批，你俩按完全一样的 1.00 倍力度改。";
+    } else {
+      if(ratio > 1.05) uh.textContent = "你举手抢答概率是小明的 " + ratio.toFixed(2) + " 倍——这个好习惯你更常做，按 " + ratio.toFixed(2) + " 倍力度巩固它！";
+      else if(ratio < 0.95) uh.textContent = "你举手概率只有小明的 " + ratio.toFixed(2) + " 倍——你平时不太爱举手，借小明的光小幅鼓励自己多试试。";
+      else uh.textContent = "你和小明一模一样（30%），按标准的 1.00 倍力度强化这个好行为。";
+    }
+  }
+
+  bBad.onclick = function(){ mode = "bad"; render(); };
+  bGood.onclick = function(){ mode = "good"; render(); };
+  sl.oninput = updateSl;
+  render();
+})();
+</script>
+</body>
+</html>

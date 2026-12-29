@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rm_score_head_html</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">大模型从 LM Head 改造为 Score Head 对问答序列打分的工作过程</h2>
+<style>
+  .rm3{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.45}
+  .rm3-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .rm3-switch{display:flex;gap:6px;flex-wrap:wrap}
+  .rm3-tab{padding:5px 12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-size:12px;font-weight:500}
+  .rm3-tab.act-lm{background:var(--c-purple-fill);color:var(--c-purple-text);border-color:var(--c-purple-stroke)}
+  .rm3-tab.act-sc{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)}
+  .rm3-seq{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:600px){.rm3-seq{grid-template-columns:repeat(2,1fr)}}
+  .rm3-col{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .rm3-head{border:1.3px solid var(--border);border-radius:7px;padding:7px 6px;text-align:center;min-height:54px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:opacity .15s}
+  .rm3-arr{text-align:center;font-size:13px;color:var(--text-secondary);line-height:1}
+  .rm3-hid{border:1px solid var(--border);border-radius:6px;padding:5px 6px;text-align:center;background:var(--surface-2);font-size:11px;color:var(--text-secondary)}
+  .rm3-tok{border:1px solid var(--border-strong);border-radius:6px;padding:7px 6px;text-align:center;background:var(--surface-1);font-weight:500;font-size:12px}
+  .rm3-tok.q{background:var(--c-blue-fill);border-color:var(--c-blue-stroke);color:var(--c-blue-text)}
+  .rm3-tok.a{background:var(--c-teal-fill);border-color:var(--c-teal-stroke);color:var(--c-teal-text)}
+  .rm3-tok.eos{background:var(--c-amber-fill);border-color:var(--c-amber-stroke);color:var(--c-amber-text)}
+  .rm3-dim{opacity:0.28}
+  .rm3-out{font-size:11px;font-weight:500}
+</style>
+
+<div class="rm3">
+  <div class="card rm3-bar">
+    <div style="font-weight:500;font-size:13px">输入序列：[提问 Q] + [回答 A] 拼接送入 Transformer</div>
+    <div class="rm3-switch">
+      <button type="button" id="btn-lm" class="rm3-tab">改造前：标准 LM Head（预测下一词）</button>
+      <button type="button" id="btn-sc" class="rm3-tab act-sc">改造后：Reward 模型 Score Head（只取末位打分）</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <div class="rm3-seq">
+      <div class="rm3-col">
+        <div id="h1" class="rm3-head rm3-dim">
+          <span style="font-size:11px">无输出</span>
+          <span class="rm3-out muted">跳过评分</span>
+        </div>
+        <div id="a1" class="rm3-arr rm3-dim">↑</div>
+        <div class="rm3-hid">Hidden (H 维)</div>
+        <div class="rm3-tok q">什么是</div>
+      </div>
+
+      <div class="rm3-col">
+        <div id="h2" class="rm3-head rm3-dim">
+          <span style="font-size:11px">无输出</span>
+          <span class="rm3-out muted">跳过评分</span>
+        </div>
+        <div id="a2" class="rm3-arr rm3-dim">↑</div>
+        <div class="rm3-hid">Hidden (H 维)</div>
+        <div class="rm3-tok q">数据库？</div>
+      </div>
+
+      <div class="rm3-col">
+        <div id="h3" class="rm3-head rm3-dim">
+          <span style="font-size:11px">无输出</span>
+          <span class="rm3-out muted">跳过评分</span>
+        </div>
+        <div id="a3" class="rm3-arr rm3-dim">↑</div>
+        <div class="rm3-hid">Hidden (H 维)</div>
+        <div class="rm3-tok a">它是管理</div>
+      </div>
+
+      <div class="rm3-col">
+        <div id="h4" class="rm3-head rm3-dim">
+          <span style="font-size:11px">无输出</span>
+          <span class="rm3-out muted">跳过评分</span>
+        </div>
+        <div id="a4" class="rm3-arr rm3-dim">↑</div>
+        <div class="rm3-hid">Hidden (H 维)</div>
+        <div class="rm3-tok a">数据的仓库</div>
+      </div>
+
+      <div class="rm3-col">
+        <div id="h5" class="rm3-head c-teal" style="background:var(--c-teal-fill);border-color:var(--c-teal-stroke)">
+          <span id="h5-t" style="font-size:12px;font-weight:500;color:var(--c-teal-text)">Score Head</span>
+          <span id="h5-s" class="rm3-out" style="color:var(--c-teal-text)">H → 1 维 = +2.4</span>
+        </div>
+        <div id="a5" class="rm3-arr" style="color:var(--c-teal-text);font-weight:500">↑</div>
+        <div class="rm3-hid" style="border-color:var(--c-amber-stroke);color:var(--text-primary)">看全了整段 Q+A</div>
+        <div class="rm3-tok eos">&lt;EOS&gt; 末位</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rm3-foot" class="card c-teal" style="padding:10px 12px;background:var(--c-teal-fill);border-color:var(--c-teal-stroke);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+    <span style="font-weight:500;color:var(--c-teal-text)">为什么只取最后一个 Token？</span>
+    <span style="color:var(--text-primary)">大模型是单向注意力，前面 Token 只能看到自己和左边；只有末尾 &lt;EOS&gt; 看全了整段问题和回答，最有资格打总分！</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var btnLm = document.getElementById("btn-lm");
+  var btnSc = document.getElementById("btn-sc");
+  var lmOuts = [
+    ["LM Head", "预测: 数据"],
+    ["LM Head", "预测: 它是"],
+    ["LM Head", "预测: 数据的"],
+    ["LM Head", "预测: <EOS>"],
+    ["LM Head", "H → 词表 |V|"]
+  ];
+
+  function setMode(isScore){
+    btnLm.className = "rm3-tab" + (!isScore ? " act-lm" : "");
+    btnSc.className = "rm3-tab" + (isScore ? " act-sc" : "");
+
+    for(var i = 1; i <= 4; i++){
+      var h = document.getElementById("h" + i);
+      var a = document.getElementById("a" + i);
+      if(isScore){
+        h.className = "rm3-head rm3-dim";
+        h.style.background = "";
+        h.style.borderColor = "";
+        h.innerHTML = '<span style="font-size:11px">无输出</span><span class="rm3-out muted">跳过评分</span>';
+        a.className = "rm3-arr rm3-dim";
+      } else {
+        h.className = "rm3-head c-purple";
+        h.style.background = "var(--c-purple-fill)";
+        h.style.borderColor = "var(--c-purple-stroke)";
+        h.innerHTML = '<span style="font-size:11.5px;font-weight:500;color:var(--c-purple-text)">' + lmOuts[i-1][0] + '</span><span class="rm3-out" style="color:var(--c-purple-text)">' + lmOuts[i-1][1] + '</span>';
+        a.className = "rm3-arr";
+      }
+    }
+
+    var h5 = document.getElementById("h5");
+    var a5 = document.getElementById("a5");
+    var foot = document.getElementById("rm3-foot");
+    if(isScore){
+      h5.className = "rm3-head c-teal";
+      h5.style.background = "var(--c-teal-fill)";
+      h5.style.borderColor = "var(--c-teal-stroke)";
+      h5.innerHTML = '<span style="font-size:12px;font-weight:500;color:var(--c-teal-text)">Score Head</span><span class="rm3-out" style="color:var(--c-teal-text)">H → 1 维 = +2.4</span>';
+      a5.style.color = "var(--c-teal-text)";
+      foot.className = "card c-teal";
+      foot.style.background = "var(--c-teal-fill)";
+      foot.style.borderColor = "var(--c-teal-stroke)";
+      foot.innerHTML = '<span style="font-weight:500;color:var(--c-teal-text)">为什么只取最后一个 Token？</span><span style="color:var(--text-primary)">大模型是单向注意力，前面 Token 只能看到自己和左边；只有末尾 &lt;EOS&gt; 看全了整段问题和回答，最有资格打总分！</span>';
+    } else {
+      h5.className = "rm3-head c-purple";
+      h5.style.background = "var(--c-purple-fill)";
+      h5.style.borderColor = "var(--c-purple-stroke)";
+      h5.innerHTML = '<span style="font-size:11.5px;font-weight:500;color:var(--c-purple-text)">LM Head</span><span class="rm3-out" style="color:var(--c-purple-text)">H → 词表 |V| 维</span>';
+      a5.style.color = "var(--c-purple-text)";
+      foot.className = "card c-purple";
+      foot.style.background = "var(--c-purple-fill)";
+      foot.style.borderColor = "var(--c-purple-stroke)";
+      foot.innerHTML = '<span style="font-weight:500;color:var(--c-purple-text)">标准 LM Head 的工作方式：</span><span style="color:var(--text-primary)">所有 Token 位置共享同一个 LM Head（H → 词表维 |V|），因为每个位置都要预测下一个词是什么。</span>';
+    }
+  }
+
+  btnLm.onclick = function(){ setMode(false); };
+  btnSc.onclick = function(){ setMode(true); };
+})();
+</script>
+</body>
+</html>

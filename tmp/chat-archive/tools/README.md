@@ -4,12 +4,13 @@
 
 | 侧栏显示名 | `user-id` | 平台姓名 | 平台侧已导入 / 未导入会话 |
 |---|---|---|---|
-| Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 7 / 0 |
+| Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 4 / 0 |
 | Meng | `wang-mengran` | Mengran Wang（王梦然） | 7 / 0 |
 | Fan | `peiyuan-fan` | Peiyuan Fan | 7 / 0 |
-| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 3 / 0 |
-| Wang | `siyue-wang` | Siyue Wang | 3 / 0 |
+| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 2 / 0 |
+| Wang | `siyue-wang` | Siyue Wang | 2 / 0 |
 
+> 2026-12-29 平台侧栏只返回上述会话（Yuxuan Liu 4 条、Zhang 2 条、Wang 2 条）；此前已归档但平台侧栏不再显示的会话仍保留在存档里。
 > 账号的学号与密码不在此公开仓库中记录。
 
 ## 时间戳约定（供后续读取/更新记录）

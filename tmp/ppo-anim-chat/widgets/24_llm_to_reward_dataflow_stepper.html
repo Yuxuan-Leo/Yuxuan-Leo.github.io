@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm_to_reward_dataflow_stepper</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">标准大模型 LM Head 与 Reward 模型 Score Head 的输入输出及数据流向分步动画</h2>
+<style>
+  .df-wrap{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.4}
+  .df-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .df-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .df-btn{padding:5px 10px;font-size:12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .df-btn.pri{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)}
+  .df-btn.on{background:var(--c-purple-fill);color:var(--c-purple-text);border-color:var(--c-purple-stroke)}
+  .df-banner{padding:8px 12px;border-radius:8px;border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .df-dots{display:flex;gap:5px;align-items:center}
+  .df-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);font-size:11px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .df-dot.cur{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .df-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.df-grid{grid-template-columns:1fr}}
+  .df-col{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:11px;display:flex;flex-direction:column;gap:6px}
+  .df-stage{border-radius:7px;border:1.2px solid var(--border);padding:8px 10px;background:var(--surface-2);transition:opacity .2s,border-color .2s;display:flex;flex-direction:column;gap:4px}
+  .df-stage.dim{opacity:0.35}
+  .df-stage.hot-b{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .df-stage.hot-t{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .df-stage.hot-p{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+  .df-arrow{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--text-secondary);padding:1px 0;transition:opacity .2s}
+  .df-arrow.dim{opacity:0.28}
+  .df-arrow.hot{color:var(--text-primary);font-weight:500}
+  .df-shape{font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary)}
+  .df-toks{display:flex;flex-wrap:wrap;gap:3px}
+  .df-tok{padding:2px 5px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface-1);font-size:11px}
+  .df-tok.q{border-color:var(--c-purple-stroke);color:var(--c-purple-text);background:var(--c-purple-fill)}
+  .df-tok.a{border-color:var(--c-blue-stroke);color:var(--c-blue-text);background:var(--c-blue-fill)}
+  .df-tok.last{border-color:var(--c-amber-stroke);color:var(--c-amber-text);background:var(--c-amber-fill);font-weight:500}
+  .df-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+  .df-cell{border:1px solid var(--c-blue-stroke);background:var(--surface-1);border-radius:3px;text-align:center;font-size:11px;padding:2px 0;font-family:var(--font-mono)}
+  .df-cell.top{background:var(--c-blue);color:#fff;font-weight:500}
+</style>
+
+<div class="df-wrap">
+  <!-- 控制条 -->
+  <div class="card df-ctrl">
+    <div class="df-btns">
+      <button type="button" id="btn-prev" class="df-btn">上一步</button>
+      <button type="button" id="btn-play" class="df-btn pri">暂停演示</button>
+      <button type="button" id="btn-next" class="df-btn">下一步</button>
+      <div class="df-dots" id="step-dots" style="margin-left:4px">
+        <button type="button" class="df-dot cur" data-s="0">1</button>
+        <button type="button" class="df-dot" data-s="1">2</button>
+        <button type="button" class="df-dot" data-s="2">3</button>
+        <button type="button" class="df-dot" data-s="3">4</button>
+        <button type="button" class="df-dot" data-s="4">5</button>
+      </div>
+    </div>
+    <div class="df-btns">
+      <button type="button" id="ex-1" class="df-btn on">例 1：较简略回答</button>
+      <button type="button" id="ex-2" class="df-btn">例 2：高质量回答</button>
+    </div>
+  </div>
+
+  <!-- 当前步骤说明条 -->
+  <div class="df-banner">
+    <div>
+      <strong id="st-title" style="color:var(--c-blue-text)">步骤 1 / 5 · 拼接输入序列 [Q + A]</strong>
+      <div id="st-desc" style="font-size:12px;margin-top:2px">把提问和回答首尾拼成完整序列（共 L 个 Token），同时送入两侧模型最底层。</div>
+    </div>
+    <span id="st-flow" class="df-shape">数据流向：原始文本 → Token IDs [1 × L]</span>
+  </div>
+
+  <!-- 主对比区：严格遵循 自下而上 (Bottom-to-Top) 数据流向 -->
+  <div class="df-grid">
+    <!-- 左列：标准 LLM (LM Head) -->
+    <div class="df-col">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500;font-size:13px">改造前：标准 LLM（生成任务）</span>
+        <span class="chip c-blue">自下而上 ↑ 全位置输出</span>
+      </div>
+
+      <!-- 顶部：输出层 -->
+      <div id="l-out" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">输出：每个位置预测下一词概率</span>
+          <span class="df-shape">[L × |V|]</span>
+        </div>
+        <div id="l-cells" class="df-cells">
+          <div class="df-cell">0.02</div>
+          <div class="df-cell">0.05</div>
+          <div class="df-cell top">用于</div>
+          <div class="df-cell">0.09</div>
+          <div class="df-cell">…</div>
+          <div class="df-cell">0.01</div>
+        </div>
+        <div class="muted" style="font-size:11px">输出维度 = 字典大小 vocab_size (如 151,936)</div>
+      </div>
+
+      <div id="l-a3" class="df-arrow dim">
+        <span>↑ 线性投影</span>
+        <span class="df-shape">输出词表概率</span>
+      </div>
+
+      <!-- Head 层 -->
+      <div id="l-head" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">LM Head（所有 Token 共享参数）</span>
+          <span class="df-shape">H × |V|</span>
+        </div>
+        <div class="muted" style="font-size:11px">因为每个位置都要预测下一个词，L 个位置全部要过它</div>
+      </div>
+
+      <div id="l-a2" class="df-arrow dim">
+        <span>↑ 全部 L 个位置向上传</span>
+        <span class="df-shape">[L × H]</span>
+      </div>
+
+      <!-- 主干网络 -->
+      <div id="l-llm" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">LLM 主干（单向因果注意力）</span>
+          <span class="df-shape">H = 4096</span>
+        </div>
+        <svg width="100%" viewBox="0 0 280 34" role="img">
+          <title>标准大模型每个位置保留各自左侧上下文</title>
+          <desc>各位置向上发出平行箭头进入 LM Head</desc>
+          <line x1="25" y1="28" x2="25" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="65" y1="28" x2="65" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="105" y1="28" x2="105" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="145" y1="28" x2="145" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="185" y1="28" x2="185" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="225" y1="28" x2="225" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+          <line x1="260" y1="28" x2="260" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.4" marker-end="url(#arrow)"/>
+        </svg>
+        <div class="muted" style="font-size:11px">每个词仅融合自己及左边词的语义</div>
+      </div>
+
+      <div id="l-a1" class="df-arrow hot">
+        <span>↑ 嵌入层输入</span>
+        <span class="df-shape">[1 × L]</span>
+      </div>
+
+      <!-- 底部：输入序列 -->
+      <div id="l-in" class="df-stage hot-p">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">输入：问答拼接序列 [Q + A]</span>
+          <span id="l-len" class="df-shape">L = 8</span>
+        </div>
+        <div id="l-toks" class="df-toks"></div>
+      </div>
+    </div>
+
+    <!-- 右列：Reward 模型 (Score Head) -->
+    <div class="df-col" style="border-color:var(--c-teal-stroke)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500;font-size:13px">改造后：Reward 模型（打分裁判）</span>
+        <span class="chip c-teal">自下而上 ↑ 仅末位输出</span>
+      </div>
+
+      <!-- 顶部：输出层 -->
+      <div id="r-out" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">输出：整段问答的标量得分</span>
+          <span class="df-shape">[1 × 1]</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0">
+          <span id="r-verdict" style="font-size:11.5px">回答太笼统，给予低分反馈</span>
+          <span id="r-score" class="df-shape" style="font-size:14px;font-weight:500;padding:2px 10px">Reward = −0.35</span>
+        </div>
+      </div>
+
+      <div id="r-a3" class="df-arrow dim">
+        <span>↑ 线性投影</span>
+        <span class="df-shape">输出 1 维标量</span>
+      </div>
+
+      <!-- Head 层 -->
+      <div id="r-head" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">Score Head（替换 LM Head）</span>
+          <span class="df-shape">H × 1</span>
+        </div>
+        <div class="muted" style="font-size:11px">输入仍是 H 维向量，但输出维度压成只有 1 维</div>
+      </div>
+
+      <div id="r-a2" class="df-arrow dim">
+        <span>✗ 丢弃前 L−1 位</span>
+        <span>·</span>
+        <span>↑ 仅取末位</span>
+        <span class="df-shape">[1 × H]</span>
+      </div>
+
+      <!-- 主干网络 -->
+      <div id="r-llm" class="df-stage dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">LLM 主干（信息向末位汇聚）</span>
+          <span class="df-shape">H = 4096</span>
+        </div>
+        <svg width="100%" viewBox="0 0 280 34" role="img">
+          <title>单向注意力将前面所有词的信息汇聚到最后一个 Token</title>
+          <desc>前几个位置虚线弧线汇聚到最右侧末位位置，再向上箭头输出</desc>
+          <path d="M25 28 Q140 6 254 24" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <path d="M85 28 Q170 10 254 24" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <path d="M145 28 Q200 14 254 24" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <path d="M205 28 Q230 18 254 24" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <line x1="258" y1="28" x2="258" y2="5" stroke="var(--c-teal-stroke)" stroke-width="2" marker-end="url(#arrow)"/>
+        </svg>
+        <div class="muted" style="font-size:11px">只有最后一个 Token 看全了「提问 + 回答」全序列</div>
+      </div>
+
+      <div id="r-a1" class="df-arrow hot">
+        <span>↑ 嵌入层输入</span>
+        <span class="df-shape">[1 × L]</span>
+      </div>
+
+      <!-- 底部：输入序列 -->
+      <div id="r-in" class="df-stage hot-p">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
+          <span style="font-weight:500">输入：问答拼接序列 [Q + A]</span>
+          <span id="r-len" class="df-shape">L = 8</span>
+        </div>
+        <div id="r-toks" class="df-toks"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var steps = [
+    {
+      title: "步骤 1 / 5 · 拼接输入序列 [Q + A]",
+      desc: "把提问和回答首尾拼成一条长度 L 的序列，从最底层输入大模型。",
+      flow: "原始文本 → Token IDs [1 × L]",
+      lit: ["l-in","r-in","l-a1","r-a1"]
+    },
+    {
+      title: "步骤 2 / 5 · 经 LLM 主干提取隐状态",
+      desc: "单向注意力逐层传递信息：前 L−1 位只能看到左侧局部；唯有末位汇聚了整段 Q+A 全局语义。",
+      flow: "Token IDs [1 × L] → 隐状态 [L × H]",
+      lit: ["l-in","r-in","l-a1","r-a1","l-llm","r-llm"]
+    },
+    {
+      title: "步骤 3 / 5 · 改造前：全位置过 LM Head",
+      desc: "标准 LLM 让所有 L 个位置共享同一个 LM Head (H × |V|)，输出每个位置预测下一词的概率分布。",
+      flow: "隐状态 [L × H] → LM Head → 词表概率 [L × |V|]",
+      lit: ["l-in","r-in","l-a1","r-a1","l-llm","r-llm","l-a2","l-head","l-a3","l-out"]
+    },
+    {
+      title: "步骤 4 / 5 · 改造后：截取末位送入 Score Head",
+      desc: "Reward 模型丢弃前 L−1 个未看全句的位置，只把最后 1 个 Token 的 H 维向量送入 Score Head (H × 1)。",
+      flow: "末位隐状态 [1 × H] → Score Head (H × 1)",
+      lit: ["l-in","r-in","l-a1","r-a1","l-llm","r-llm","r-a2","r-head"]
+    },
+    {
+      title: "步骤 5 / 5 · 输出整句 Reward 标量得分",
+      desc: "Score Head 把 4096 维向量压成 1 个实数，作为整段问答对的最终 Reward 分数传给 PPO。",
+      flow: "Score Head → 标量得分 [1 × 1]",
+      lit: ["l-in","r-in","l-a1","r-a1","l-llm","r-llm","r-a2","r-head","r-a3","r-out"]
+    }
+  ];
+
+  var examples = {
+    1: {
+      toks: [
+        {t:"什么是",k:"q"},{t:"数据库",k:"q"},{t:"？",k:"q"},
+        {t:"数据库",k:"a"},{t:"用于",k:"a"},{t:"存储",k:"a"},{t:"数据",k:"a"},{t:"。",k:"last"}
+      ],
+      topWord: "用于",
+      score: "Reward = −0.35",
+      verdict: "回答过于笼统，给出低分信号",
+      good: false
+    },
+    2: {
+      toks: [
+        {t:"什么是",k:"q"},{t:"数据库",k:"q"},{t:"？",k:"q"},
+        {t:"按",k:"a"},{t:"数据结构",k:"a"},{t:"高效",k:"a"},{t:"管理",k:"a"},{t:"数据",k:"a"},{t:"。",k:"last"}
+      ],
+      topWord: "管理",
+      score: "Reward = +2.85",
+      verdict: "逻辑完整、抓住了关键特征，给出高分",
+      good: true
+    }
+  };
+
+  var curStep = 0, curEx = 1, playing = true, timer = null;
+  var allIds = ["l-in","l-llm","l-head","l-out","r-in","r-llm","r-head","r-out"];
+  var arrIds = ["l-a1","l-a2","l-a3","r-a1","r-a2","r-a3"];
+
+  function $(id){ return document.getElementById(id); }
+
+  function renderTokens(){
+    var d = examples[curEx];
+    ["l-toks","r-toks"].forEach(function(id){
+      var box = $(id);
+      box.innerHTML = "";
+      d.toks.forEach(function(o){
+        var sp = document.createElement("span");
+        sp.className = "df-tok " + o.k;
+        sp.textContent = o.t;
+        box.appendChild(sp);
+      });
+    });
+    $("l-len").textContent = "L = " + d.toks.length;
+    $("r-len").textContent = "L = " + d.toks.length;
+    $("l-cells").querySelector(".top").textContent = d.topWord;
+    $("r-score").textContent = d.score;
+    $("r-score").style.color = d.good ? "var(--c-teal-text)" : "var(--c-coral-text)";
+    $("r-score").style.borderColor = d.good ? "var(--c-teal-stroke)" : "var(--c-coral-stroke)";
+    $("r-score").style.background = d.good ? "var(--c-teal-fill)" : "var(--c-coral-fill)";
+    $("r-verdict").textContent = d.verdict;
+    $("ex-1").className = "df-btn" + (curEx === 1 ? " on" : "");
+    $("ex-2").className = "df-btn" + (curEx === 2 ? " on" : "");
+  }
+
+  function renderStep(){
+    var s = steps[curStep];
+    $("st-title").textContent = s.title;
+    $("st-desc").textContent = s.desc;
+    $("st-flow").textContent = "数据流向：" + s.flow;
+
+    document.querySelectorAll("#step-dots .df-dot").forEach(function(b, i){
+      b.className = "df-dot" + (i === curStep ? " cur" : "");
+    });
+
+    allIds.forEach(function(id){
+      var el = $(id);
+      var on = s.lit.indexOf(id) !== -1;
+      var hotCls = "";
+      if(on){
+        if(id.endsWith("-in")) hotCls = " hot-p";
+        else if(id.startsWith("l-")) hotCls = " hot-b";
+        else hotCls = " hot-t";
+      }
+      el.className = "df-stage" + (on ? hotCls : " dim");
+    });
+
+    arrIds.forEach(function(id){
+      var on = s.lit.indexOf(id) !== -1;
+      $(id).className = "df-arrow" + (on ? " hot" : " dim");
+    });
+  }
+
+  function setPlay(p){
+    playing = p;
+    $("btn-play").textContent = playing ? "暂停演示" : "继续播放";
+    $("btn-play").className = "df-btn" + (playing ? " pri" : "");
+    if(timer){ clearInterval(timer); timer = null; }
+    if(playing){
+      timer = setInterval(function(){
+        if(!document.hidden){
+          curStep = (curStep + 1) % steps.length;
+          renderStep();
+        }
+      }, 2200);
+    }
+  }
+
+  $("btn-prev").onclick = function(){ setPlay(false); curStep = (curStep + steps.length - 1) % steps.length; renderStep(); };
+  $("btn-next").onclick = function(){ setPlay(false); curStep = (curStep + 1) % steps.length; renderStep(); };
+  $("btn-play").onclick = function(){ setPlay(!playing); };
+  document.querySelectorAll("#step-dots .df-dot").forEach(function(b){
+    b.onclick = function(){ setPlay(false); curStep = parseInt(b.getAttribute("data-s"), 10); renderStep(); };
+  });
+  $("ex-1").onclick = function(){ curEx = 1; renderTokens(); };
+  $("ex-2").onclick = function(){ curEx = 2; renderTokens(); };
+
+  renderTokens();
+  renderStep();
+  setPlay(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fused_llm_rm_latex_stepper</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">标准大模型 LM Head 与 Reward 模型 Score Head 融合结构及数据流向交互图</h2>
+<style>
+  .fm{display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45}
+  .fm-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}
+  .fm-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .fm-btn{padding:4px 10px;font-size:12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .fm-btn.pri{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)}
+  .fm-btn.on{background:var(--c-purple-fill);color:var(--c-purple-text);border-color:var(--c-purple-stroke)}
+  .fm-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);font-size:11px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .fm-dot.cur{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .fm-ban{border-radius:8px;border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .fm-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+  @media(max-width:620px){.fm-split{grid-template-columns:1fr}}
+  .fm-branch{background:var(--surface-1);border:1.3px solid var(--border-strong);border-radius:var(--radius);padding:10px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .fm-branch.rm{border-color:var(--c-teal-stroke)}
+  .fm-box{border-radius:7px;border:1.2px solid var(--border);background:var(--surface-2);padding:8px 10px;display:flex;flex-direction:column;gap:4px;transition:opacity .2s,border-color .2s,background .2s}
+  .fm-box.dim{opacity:0.32}
+  .fm-box.hb{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .fm-box.ht{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .fm-box.hp{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+  .fm-arr{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--text-secondary);transition:opacity .2s}
+  .fm-arr.dim{opacity:0.25}
+  .fm-arr.hot{color:var(--text-primary);font-weight:500}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:1.35;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub,.tex sup{font-size:0.74em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.23em}
+  .fm-tag{padding:1px 6px;border-radius:4px;border:1px solid var(--border);background:var(--surface-1);font-size:11.5px;color:var(--text-primary)}
+  .fm-cells{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+  .fm-cell{border:1px solid var(--c-blue-stroke);background:var(--surface-1);border-radius:4px;padding:3px 2px;text-align:center;font-size:11px;color:var(--text-primary)}
+  .fm-cell.win{background:var(--c-blue-fill);color:var(--c-blue-text);border-width:1.5px;font-weight:500}
+  .fm-score{padding:4px 12px;border-radius:6px;border:1.5px solid var(--c-teal-stroke);background:var(--surface-1);font-size:14px;font-weight:500}
+  .fm-toks{display:flex;flex-wrap:wrap;gap:4px}
+  .fm-tok{padding:2px 6px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface-1);font-size:11.5px}
+  .fm-tok.q{border-color:var(--c-purple-stroke);color:var(--c-purple-text);background:var(--c-purple-fill)}
+  .fm-tok.a{border-color:var(--c-blue-stroke);color:var(--c-blue-text);background:var(--c-blue-fill)}
+  .fm-tok.last{border-color:var(--c-amber-stroke);color:var(--c-amber-text);background:var(--c-amber-fill);font-weight:500}
+</style>
+
+<div class="fm">
+  <div class="card fm-ctrl">
+    <div class="fm-grp">
+      <button type="button" id="p-prev" class="fm-btn">上一步</button>
+      <button type="button" id="p-play" class="fm-btn pri">暂停演示</button>
+      <button type="button" id="p-next" class="fm-btn">下一步</button>
+      <span style="width:4px"></span>
+      <button type="button" class="fm-dot cur" data-s="0">1</button>
+      <button type="button" class="fm-dot" data-s="1">2</button>
+      <button type="button" class="fm-dot" data-s="2">3</button>
+      <button type="button" class="fm-dot" data-s="3">4</button>
+    </div>
+    <div class="fm-grp">
+      <button type="button" id="e-1" class="fm-btn on">例 1：简略回答</button>
+      <button type="button" id="e-2" class="fm-btn">例 2：完整回答</button>
+    </div>
+  </div>
+
+  <div class="fm-ban">
+    <div>
+      <strong id="b-ttl" style="color:var(--c-blue-text)">步骤 1 / 4 · 拼接输入序列 [Q + A]</strong>
+      <div id="b-dsc" style="font-size:12px;margin-top:1px">把问题与回答拼接成长度 L 的 Token 序列，作为两侧共同的底层输入。</div>
+    </div>
+    <span id="b-shp" class="fm-tag tex"><var>X</var> = [<var>x</var><sub>1</sub>, …, <var>x</var><sub><var>L</var></sub>] ∈ ℤ<sup>1×<var>L</var></sup></span>
+  </div>
+
+  <!-- 上半部分：从共享 LLM 分岔出两个输出头 -->
+  <div class="fm-split">
+    <!-- 左分支：标准 LLM (LM Head) -->
+    <div class="fm-branch">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500;font-size:13px">分支 A：标准 LM Head（生成）</span>
+        <span class="chip c-blue">输出 = 词表概率</span>
+      </div>
+
+      <div id="l-out" class="fm-box dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span style="font-weight:500;font-size:12px">最终输出：预测下一词（非分数）</span>
+          <span class="fm-tag tex"><var>P</var> ∈ ℝ<sup><var>L</var>×|<var>V</var>|</sup></span>
+        </div>
+        <div id="l-cells" class="fm-cells">
+          <div class="fm-cell">的 0.02</div>
+          <div class="fm-cell win">用于 0.74</div>
+          <div class="fm-cell">是 0.05</div>
+          <div class="fm-cell">…</div>
+          <div class="fm-cell">在 0.01</div>
+        </div>
+        <div class="muted" style="font-size:11px">每个位置吐出 <span class="tex">|<var>V</var>|</span> 个概率，挑最大词往下接</div>
+      </div>
+
+      <div id="l-a2" class="fm-arr dim">
+        <span>↑</span>
+        <span class="tex"><var>p</var><sub><var>t</var></sub> = Softmax(<var>h</var><sub><var>t</var></sub><var>W</var><sub>lm</sub>)</span>
+      </div>
+
+      <div id="l-head" class="fm-box dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span style="font-weight:500;font-size:12px">LM Head（<span class="tex"><var>L</var></span> 个位置共享）</span>
+          <span class="fm-tag tex"><var>W</var><sub>lm</sub> ∈ ℝ<sup><var>d</var>×|<var>V</var>|</sup></span>
+        </div>
+        <div class="muted" style="font-size:11px">维度：<span class="tex"><var>d</var><sub>hidden</sub> × |<var>V</var>|</span>（如 4096 × 151936）</div>
+      </div>
+
+      <div id="l-a1" class="fm-arr dim">
+        <span>↑ 全位置上传</span>
+        <span class="fm-tag tex"><var>h</var><sub>1</sub>, …, <var>h</var><sub><var>L</var></sub> ∈ ℝ<sup><var>L</var>×<var>d</var></sup></span>
+      </div>
+    </div>
+
+    <!-- 右分支：Reward 模型 (Score Head) -->
+    <div class="fm-branch rm">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500;font-size:13px">分支 B：Score Head（Reward）</span>
+        <span class="chip c-teal">输出 = 1 个分数</span>
+      </div>
+
+      <div id="r-out" class="fm-box dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span style="font-weight:500;font-size:12px">最终输出：整段问答 1 个总分</span>
+          <span class="fm-tag tex"><var>r</var> ∈ ℝ<sup>1</sup></span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0">
+          <span id="r-verdict" style="font-size:11.5px">回答太笼统，打出低分</span>
+          <span id="r-score" class="fm-score tex"><var>r</var> = −0.35</span>
+        </div>
+        <div class="muted" style="font-size:11px">不预测任何文字，只输出这 1 个标量分给 PPO</div>
+      </div>
+
+      <div id="r-a2" class="fm-arr dim">
+        <span>↑</span>
+        <span class="tex"><var>r</var> = <var>h</var><sub><var>L</var></sub><var>w</var><sub>score</sub> ∈ ℝ</span>
+      </div>
+
+      <div id="r-head" class="fm-box dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span style="font-weight:500;font-size:12px">Score Head（仅末位调用）</span>
+          <span class="fm-tag tex"><var>w</var><sub>score</sub> ∈ ℝ<sup><var>d</var>×1</sup></span>
+        </div>
+        <div class="muted" style="font-size:11px">维度：<span class="tex"><var>d</var><sub>hidden</sub> × 1</span>（如 4096 × 1）</div>
+      </div>
+
+      <div id="r-a1" class="fm-arr dim">
+        <span>✗ 舍弃前 <span class="tex"><var>L</var>−1</span> 位 · ↑ 仅取末位</span>
+        <span class="fm-tag tex"><var>h</var><sub><var>L</var></sub> ∈ ℝ<sup>1×<var>d</var></sup></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中部：共享的 LLM 主干 -->
+  <div id="m-llm" class="fm-box dim" style="padding:10px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500;font-size:13px">共享主干：LLM Transformer（单向因果注意力）</span>
+      <span class="fm-tag tex"><var>H</var> = LLM(<var>X</var>) ∈ ℝ<sup><var>L</var>×<var>d</var></sup>, &nbsp; <var>d</var> = 4096</span>
+    </div>
+    <svg width="100%" viewBox="0 0 640 42" role="img">
+      <title>共享 LLM 内部信息流向左右两个输出分支</title>
+      <desc>左侧各个 Token 各自向上输出到 LM Head，右侧通过单向注意力将整段信息汇聚到最后一个 Token 后输出到 Score Head。</desc>
+      <!-- 左侧各位置平行向上 -->
+      <line x1="35" y1="36" x2="35" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <line x1="80" y1="36" x2="80" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <line x1="125" y1="36" x2="125" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <line x1="170" y1="36" x2="170" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <line x1="215" y1="36" x2="215" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <line x1="260" y1="36" x2="260" y2="6" stroke="var(--c-blue-stroke)" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <text x="150" y="25" text-anchor="middle" font-size="11" fill="var(--c-blue-text)" style="paint-order:stroke;stroke:var(--surface-2);stroke-width:4px">左路：每个位置都要预测下个词</text>
+
+      <line x1="320" y1="6" x2="320" y2="36" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <!-- 右侧全部汇聚到末位 -->
+      <path d="M350 35 Q475 8 598 30" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <path d="M415 35 Q508 12 598 30" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <path d="M480 35 Q540 16 598 30" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <path d="M545 35 Q572 22 598 30" fill="none" stroke="var(--c-amber-stroke)" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <line x1="604" y1="36" x2="604" y2="5" stroke="var(--c-teal-stroke)" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="462" y="15" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">右路：只有末位看全了 Q + A</text>
+    </svg>
+  </div>
+
+  <div id="m-a0" class="fm-arr hot">
+    <span>↑ 嵌入层同时送入 LLM 主干</span>
+    <span class="fm-tag tex"><var>X</var> ∈ ℤ<sup>1×<var>L</var></sup></span>
+  </div>
+
+  <!-- 底部：共享输入 -->
+  <div id="m-in" class="fm-box hp" style="padding:9px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500;font-size:12.5px">共享输入：将问题 <span class="tex"><var>Q</var></span> 与回答 <span class="tex"><var>A</var></span> 拼接</span>
+      <span id="m-len" class="fm-tag tex"><var>L</var> = 8</span>
+    </div>
+    <div id="m-toks" class="fm-toks"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var steps = [
+    {
+      ttl: "步骤 1 / 4 · 拼接输入序列 [Q + A]",
+      dsc: "把问题和回答拼成一条长度 L 的序列，这是普通大模型和 Reward 模型完全相同的输入。",
+      shp: '<var>X</var> = [<var>x</var><sub>1</sub>, …, <var>x</var><sub><var>L</var></sub>] ∈ ℤ<sup>1×<var>L</var></sup>',
+      lit: ["m-in","m-a0"]
+    },
+    {
+      ttl: "步骤 2 / 4 · 经共享 LLM 主干提取隐状态",
+      dsc: "单向注意力逐层计算：前 L−1 个词只看到左侧局部；唯有最后一个 Token 汇聚了整段问答的全局信息。",
+      shp: '<var>H</var> = LLM(<var>X</var>) ∈ ℝ<sup><var>L</var>×<var>d</var></sup>',
+      lit: ["m-in","m-a0","m-llm"]
+    },
+    {
+      ttl: "步骤 3 / 4 · 分岔过输出头（LM Head vs Score Head）",
+      dsc: "关键改造：左路所有位置共享 LM Head (d×|V|)；右路丢弃前 L−1 位，只让末位过 Score Head (d×1)。",
+      shp: 'ℝ<sup><var>d</var>×|<var>V</var>|</sup> &nbsp;vs&nbsp; ℝ<sup><var>d</var>×1</sup>',
+      lit: ["m-in","m-a0","m-llm","l-a1","l-head","r-a1","r-head"]
+    },
+    {
+      ttl: "步骤 4 / 4 · 对比最终输出（词表概率 vs 1 个分数）",
+      dsc: "左路输出 15 万个词的概率以预测下个词；右路只吐出 1 个标量数字 r，专门用于给整段回答打分！",
+      shp: '<var>P</var> ∈ ℝ<sup><var>L</var>×|<var>V</var>|</sup> &nbsp;vs&nbsp; <var>r</var> ∈ ℝ<sup>1</sup>',
+      lit: ["m-in","m-a0","m-llm","l-a1","l-head","l-a2","l-out","r-a1","r-head","r-a2","r-out"]
+    }
+  ];
+
+  var exs = {
+    1: {
+      toks: [
+        {t:"什么是",k:"q"},{t:"数据库",k:"q"},{t:"？",k:"q"},
+        {t:"数据库",k:"a"},{t:"用于",k:"a"},{t:"存储",k:"a"},{t:"数据",k:"a"},{t:"。",k:"last"}
+      ],
+      win: "用于 0.74",
+      score: '<var>r</var> = −0.35',
+      verdict: "回答过于笼统，打出低分",
+      good: false
+    },
+    2: {
+      toks: [
+        {t:"什么是",k:"q"},{t:"数据库",k:"q"},{t:"？",k:"q"},
+        {t:"按",k:"a"},{t:"数据结构",k:"a"},{t:"高效",k:"a"},{t:"管理",k:"a"},{t:"数据",k:"a"},{t:"。",k:"last"}
+      ],
+      win: "管理 0.81",
+      score: '<var>r</var> = +2.85',
+      verdict: "逻辑完整、抓住核心特征，打出高分",
+      good: true
+    }
+  };
+
+  var curS = 0, curE = 1, playing = true, timer = null;
+  var boxes = ["m-in","m-llm","l-head","l-out","r-head","r-out"];
+  var arrs = ["m-a0","l-a1","l-a2","r-a1","r-a2"];
+  function $(id){ return document.getElementById(id); }
+
+  function renderEx(){
+    var d = exs[curE];
+    var box = $("m-toks");
+    box.innerHTML = "";
+    d.toks.forEach(function(o){
+      var sp = document.createElement("span");
+      sp.className = "fm-tok " + o.k;
+      sp.textContent = o.t;
+      box.appendChild(sp);
+    });
+    $("m-len").innerHTML = '<var>L</var> = ' + d.toks.length;
+    $("l-cells").querySelector(".win").textContent = d.win;
+    var rs = $("r-score");
+    rs.innerHTML = d.score;
+    rs.style.color = d.good ? "var(--c-teal-text)" : "var(--c-coral-text)";
+    rs.style.borderColor = d.good ? "var(--c-teal-stroke)" : "var(--c-coral-stroke)";
+    rs.style.background = d.good ? "var(--c-teal-fill)" : "var(--c-coral-fill)";
+    $("r-verdict").textContent = d.verdict;
+    $("e-1").className = "fm-btn" + (curE === 1 ? " on" : "");
+    $("e-2").className = "fm-btn" + (curE === 2 ? " on" : "");
+  }
+
+  function renderStep(){
+    var s = steps[curS];
+    $("b-ttl").textContent = s.ttl;
+    $("b-dsc").textContent = s.dsc;
+    $("b-shp").innerHTML = s.shp;
+
+    document.querySelectorAll(".fm-dot").forEach(function(b, i){
+      b.className = "fm-dot" + (i === curS ? " cur" : "");
+    });
+
+    boxes.forEach(function(id){
+      var on = s.lit.indexOf(id) !== -1;
+      var cls = "fm-box";
+      if(!on) cls += " dim";
+      else if(id === "m-in") cls += " hp";
+      else if(id === "m-llm") cls += " hb";
+      else if(id.startsWith("l-")) cls += " hb";
+      else cls += " ht";
+      $(id).className = cls;
+    });
+
+    arrs.forEach(function(id){
+      var on = s.lit.indexOf(id) !== -1;
+      $(id).className = "fm-arr" + (on ? " hot" : " dim");
+    });
+  }
+
+  function setPlay(p){
+    playing = p;
+    $("p-play").textContent = playing ? "暂停演示" : "继续播放";
+    $("p-play").className = "fm-btn" + (playing ? " pri" : "");
+    if(timer){ clearInterval(timer); timer = null; }
+    if(playing){
+      timer = setInterval(function(){
+        if(!document.hidden){
+          curS = (curS + 1) % steps.length;
+          renderStep();
+        }
+      }, 2300);
+    }
+  }
+
+  $("p-prev").onclick = function(){ setPlay(false); curS = (curS + steps.length - 1) % steps.length; renderStep(); };
+  $("p-next").onclick = function(){ setPlay(false); curS = (curS + 1) % steps.length; renderStep(); };
+  $("p-play").onclick = function(){ setPlay(!playing); };
+  document.querySelectorAll(".fm-dot").forEach(function(b){
+    b.onclick = function(){ setPlay(false); curS = parseInt(b.getAttribute("data-s"), 10); renderStep(); };
+  });
+  $("e-1").onclick = function(){ curE = 1; renderEx(); };
+  $("e-2").onclick = function(){ curE = 2; renderEx(); };
+
+  renderEx();
+  renderStep();
+  setPlay(true);
+})();
+</script>
+</body>
+</html>

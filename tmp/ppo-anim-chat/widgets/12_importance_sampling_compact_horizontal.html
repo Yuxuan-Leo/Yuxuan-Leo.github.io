@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>importance_sampling_compact_horizontal</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">重要性采样五步推导紧凑横向流程图</h2>
+<style>
+  .ih-wrap{width:100%;box-sizing:border-box;font-family:var(--font-sans);color:var(--text-primary);font-size:12px;line-height:1.4;display:flex;flex-direction:column;gap:6px}
+  .ih-row{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;gap:0;align-items:stretch}
+  @media(max-width:640px){
+    .ih-row{grid-template-columns:1fr;gap:6px}
+    .ih-arr-h,.ih-mid-row{display:none!important}
+  }
+  .ih-card{border-radius:var(--radius);padding:9px 11px;border:1.2px solid var(--border);background:var(--surface-1);display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-width:0}
+  .ih-card.c-purple{background:var(--c-purple-fill);border-color:var(--c-purple-stroke)}
+  .ih-card.c-blue{background:var(--c-blue-fill);border-color:var(--c-blue-stroke)}
+  .ih-card.c-teal{background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}
+  .ih-card.c-amber{background:var(--c-amber-fill);border-color:var(--c-amber-stroke)}
+  .ih-top{display:flex;align-items:center;gap:8px}
+  .ih-ico{width:28px;height:28px;border-radius:6px;background:var(--surface-1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ih-ttl{font-size:12.5px;font-weight:500;line-height:1.25}
+  .c-purple .ih-ttl{color:var(--c-purple-text)}
+  .c-blue .ih-ttl{color:var(--c-blue-text)}
+  .c-teal .ih-ttl{color:var(--c-teal-text)}
+  .c-amber .ih-ttl{color:var(--c-amber-text)}
+  .ih-sub{font-size:11px;color:var(--text-secondary)}
+  .ih-eq{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 8px;display:flex;align-items:center;justify-content:center;min-height:42px;overflow-x:auto}
+  .ih-arr-h{display:flex;align-items:center;justify-content:center}
+  .ih-mid-row{width:100%;height:26px;display:block}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:1.35;font-variant-numeric:lining-nums;white-space:nowrap;color:var(--text-primary)}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub,.tex sup{font-size:0.74em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.24em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:11.5px;line-height:1.1;margin:0 2px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}
+  .frac > span:last-child{padding:1px 3px 0}
+  .sum-op{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:0.85;margin:0 2px}
+  .sum-op .lim{font-size:9px;line-height:1.05}
+  .sum-op .sig{font-size:15.5px;line-height:0.95}
+  .hl-q{color:var(--c-teal-text);font-weight:500}
+  .hl-w{color:var(--c-blue-text);font-weight:500}
+  .ih-warn-list{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;gap:4px;font-size:11.5px}
+</style>
+
+<div class="ih-wrap">
+  <!-- 第 1 行：步骤 1 → 2 → 3 -->
+  <div class="ih-row">
+    <!-- Step 1 -->
+    <div class="ih-card c-purple">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-purple-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--c-purple-stroke)" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="var(--c-purple-stroke)" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="1.8" fill="var(--c-purple-text)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">1. 原始目标期望</div>
+          <div class="ih-sub">按分布 <span class="tex"><var>p</var>(<var>x</var>)</span> 加权求和</div>
+        </div>
+      </div>
+      <div class="ih-eq tex">
+        𝔼<sub><var>x</var>~<var>p</var>(<var>x</var>)</sub>[<var>f</var>(<var>x</var>)] =
+        <span class="sum-op"><span class="sig">∑</span><span class="lim"><var>x</var></span></span>
+        <var>f</var>(<var>x</var>) · <var>p</var>(<var>x</var>)
+      </div>
+    </div>
+
+    <div class="ih-arr-h">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+        <line x1="2" y1="7" x2="15" y2="7" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="ih-card c-blue">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-blue-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12 H19 M12 5 V19" stroke="var(--c-blue-stroke)" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--c-blue-stroke)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">2. 恒等乘除 <span class="tex"><var>q</var>(<var>x</var>)</span></div>
+          <div class="ih-sub">引入替代分布，总值不变</div>
+        </div>
+      </div>
+      <div class="ih-eq tex">
+        = <span class="sum-op"><span class="sig">∑</span><span class="lim"><var>x</var></span></span>
+        <var>f</var>(<var>x</var>) · <var>p</var>(<var>x</var>)
+        <span class="frac hl-q"><span><var>q</var>(<var>x</var>)</span><span><var>q</var>(<var>x</var>)</span></span>
+      </div>
+    </div>
+
+    <div class="ih-arr-h">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+        <line x1="2" y1="7" x2="15" y2="7" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="ih-card c-blue">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-blue-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="4" x2="12" y2="20" stroke="var(--c-blue-stroke)" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="5" y1="8" x2="19" y2="8" stroke="var(--c-blue-stroke)" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M5 8 L3 14 L7 14 Z M19 8 L17 14 L21 14 Z" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">3. 交换重组权重</div>
+          <div class="ih-sub">抽出比值 <span class="tex"><var>p</var>/<var>q</var></span> 与 <span class="tex"><var>q</var>(<var>x</var>)</span></div>
+        </div>
+      </div>
+      <div class="ih-eq tex">
+        = <span class="sum-op"><span class="sig">∑</span><span class="lim"><var>x</var></span></span>
+        <var>f</var>(<var>x</var>)
+        <span class="frac hl-w"><span><var>p</var>(<var>x</var>)</span><span><var>q</var>(<var>x</var>)</span></span>
+        · <span class="hl-q"><var>q</var>(<var>x</var>)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 蛇形过渡折线：从步骤 3 (右列) 折回步骤 4 (左列) -->
+  <svg class="ih-mid-row" viewBox="0 0 680 26" preserveAspectRatio="none" role="img">
+    <title>从步骤 3 过渡到步骤 4</title>
+    <desc>折线箭头从右上第 3 步连接至左下第 4 步</desc>
+    <path d="M570 0 L570 12 L110 12 L110 22" fill="none" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+  </svg>
+
+  <!-- 第 2 行：步骤 4 → 5 → 前提提示 -->
+  <div class="ih-row">
+    <!-- Step 4 -->
+    <div class="ih-card c-teal">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-teal-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9 H16 L13 6 M20 15 H8 L11 18" fill="none" stroke="var(--c-teal-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">4. 转化为 <span class="tex"><var>q</var></span> 分布期望</div>
+          <div class="ih-sub">只需从 <span class="tex"><var>q</var></span> 采样即可</div>
+        </div>
+      </div>
+      <div class="ih-eq tex">
+        = 𝔼<sub><var>x</var>~<var>q</var>(<var>x</var>)</sub>
+        <span>[ <var>f</var>(<var>x</var>) <span class="frac hl-w"><span><var>p</var>(<var>x</var>)</span><span><var>q</var>(<var>x</var>)</span></span> ]</span>
+      </div>
+    </div>
+
+    <div class="ih-arr-h">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+        <line x1="2" y1="7" x2="15" y2="7" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="ih-card c-teal">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-teal-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="var(--c-teal-stroke)" stroke-width="1.6"/>
+            <circle cx="9" cy="9" r="1.4" fill="var(--c-teal-text)"/>
+            <circle cx="15" cy="9" r="1.4" fill="var(--c-teal-text)"/>
+            <circle cx="12" cy="12" r="1.4" fill="var(--c-teal-text)"/>
+            <circle cx="9" cy="15" r="1.4" fill="var(--c-teal-text)"/>
+            <circle cx="15" cy="15" r="1.4" fill="var(--c-teal-text)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">5. <span class="tex"><var>N</var></span> 次采样求平均</div>
+          <div class="ih-sub">样本 <span class="tex"><var>x</var><sub><var>n</var></sub> ~ <var>q</var>(<var>x</var>)</span> 蒙特卡洛估计</div>
+        </div>
+      </div>
+      <div class="ih-eq tex">
+        ≈ <span class="frac"><span>1</span><span><var>N</var></span></span>
+        <span class="sum-op"><span class="lim"><var>N</var></span><span class="sig">∑</span><span class="lim"><var>n</var>=1</span></span>
+        <var>f</var>(<var>x</var><sub><var>n</var></sub>)
+        <span class="frac hl-w"><span><var>p</var>(<var>x</var><sub><var>n</var></sub>)</span><span><var>q</var>(<var>x</var><sub><var>n</var></sub>)</span></span>
+      </div>
+    </div>
+
+    <div class="ih-arr-h">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+        <line x1="2" y1="7" x2="15" y2="7" stroke="var(--c-amber-stroke)" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <!-- Prerequisites -->
+    <div class="ih-card c-amber">
+      <div class="ih-top">
+        <div class="ih-ico" style="border-color:var(--c-amber-stroke)">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4 L21 19 H3 Z" fill="none" stroke="var(--c-amber-text)" stroke-width="1.7" stroke-linejoin="round"/>
+            <line x1="12" y1="10" x2="12" y2="14" stroke="var(--c-amber-text)" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="16.7" r="1" fill="var(--c-amber-text)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ih-ttl">两条成立前提</div>
+          <div class="ih-sub">工程复用数据必须满足</div>
+        </div>
+      </div>
+      <div class="ih-warn-list">
+        <div>1. 覆盖：<span class="tex"><var>p</var>(<var>x</var>) &gt; 0 ⇒ <var>q</var>(<var>x</var>) &gt; 0</span></div>
+        <div>2. 接近：<span class="tex"><var>p, q</var></span> 差距大则方差爆炸</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
