@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>advantage_unroll_clear_viz</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用具体数字和“拆未来盲盒”动画解释如何只用 V_θ 计算 A¹、A²、A³ 和 Aᵀ</h2>
+<style>
+  .uc-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .uc-bar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .uc-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.primary, button.primary .tex, button.primary i, button.primary sup, button.primary sub { color: var(--surface-0) !important; }
+  .uc-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; line-height: 1.75; }
+  .uc-eqbox { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; line-height: 1.65; }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 10px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+  .c-q { color: var(--c-blue-text); }
+  .c-v { color: var(--c-red-text); }
+  .c-a { color: var(--c-teal-text); }
+</style>
+
+<div class="uc-wrap">
+  <div class="uc-bar">
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--text-primary);">核心把戏：把“未知的未来”拆成 <span class="tex c-q">真实拿到的奖励 <i>r</i></span> + <span class="tex c-v">Critic 猜的剩余价值 <i>V</i><sub><i>θ</i></sub></span></div>
+      <div class="muted" style="font-size:12px;">设定折扣因子 <span class="tex"><i>γ</i> = 0.8</span>，且 Critic 认为当前起跳前平均能拿 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>) = 50</span> 分（及格线）</div>
+    </div>
+    <div class="uc-btns">
+      <button class="uc-k primary" data-k="1">看 1 步 (<span class="tex"><i>A</i><sup>1</sup></span>)</button>
+      <button class="uc-k" data-k="2">看 2 步 (<span class="tex"><i>A</i><sup>2</sup></span>)</button>
+      <button class="uc-k" data-k="3">看 3 步 (<span class="tex"><i>A</i><sup>3</sup></span>)</button>
+      <button class="uc-k" data-k="4">看 <i>T</i> 步到底 (<span class="tex"><i>A</i><sup><i>T</i></sup></span>)</button>
+    </div>
+  </div>
+
+  <canvas id="uc-cv" width="640" height="264" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="uc-card">
+    <div id="uc-story"></div>
+    <div id="uc-eq" class="uc-eqbox"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("uc-cv");
+  var ctx = cv.getContext("2d");
+  var W = 640, H = 264, curDpr = 0;
+
+  function syncDpr() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+    if (cv.width !== tw || cv.height !== th || curDpr !== dpr) {
+      cv.width = tw; cv.height = th; curDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = '"Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif';
+
+  var activeK = 1;
+  var animP = 1;
+  var lastTime = 0;
+
+  // Concrete Mario numbers with gamma = 0.8:
+  // Baseline V(s_t) = 50
+  // Step 1: r_t = +20, V(s_{t+1}) = 75  => Q^1 = 20 + 0.8*75 = 80  => A^1 = 80 - 50 = +30.0
+  // Step 2: r_{t+1} = +10, V(s_{t+2}) = 85 => Q^2 = 20 + 0.8*10 + 0.64*85 = 82.4 => A^2 = +32.4
+  // Step 3: r_{t+2} = +15, V(s_{t+3}) = 100 => Q^3 = 20 + 8.0 + 9.6 + 51.2 = 88.8 => A^3 = +38.8
+  // Step T: r_{t+3}..r_T actual sum discounted = 51.2 + ... => say total Q^T = 92.0 => A^T = +42.0
+  var REAL_REWARDS = [
+    { label: "吃蘑菇", sym: "r", sub: "t", val: 20, factor: "1", discVal: 20.0 },
+    { label: "吃金币", sym: "r", sub: "t+1", val: 10, factor: "γ", discVal: 8.0 },
+    { label: "踩小怪", sym: "r", sub: "t+2", val: 15, factor: "γ²", discVal: 9.6 },
+    { label: "冲向终点", sym: "r", sub: "T", val: 100, factor: "γᵀ", discVal: 54.4 }
+  ];
+
+  var CRITIC_GUESS = [
+    { state: "s", sub: "t+1", v: 75, disc: "0.8×75 = 60.0", qSum: 80.0 },
+    { state: "s", sub: "t+2", v: 85, disc: "0.64×85 = 54.4", qSum: 82.4 },
+    { state: "s", sub: "t+3", v: 100, disc: "0.512×100 = 51.2", qSum: 88.8 }
+  ];
+
+  function drawRich(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.24);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.sup) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sup, cx, y - size * 0.34);
+        cx += ctx.measureText(pt.sup).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function measureRich(parts, size, weight) {
+    var w = 0;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        w += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.sup) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        w += ctx.measureText(pt.sup).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        w += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        w += ctx.measureText(pt.t).width;
+      }
+    });
+    return w;
+  }
+
+  function drawRichCentered(parts, cx, y, size, weight, color) {
+    var w = measureRich(parts, size, weight);
+    drawRich(parts, cx - w / 2, y, size, weight, color);
+  }
+
+  function updateText() {
+    var story = document.getElementById("uc-story");
+    var eq = document.getElementById("uc-eq");
+
+    if (activeK === 1) {
+      story.innerHTML =
+        '<b>为什么能省掉 <span class="tex c-q"><i>Q</i><sub><i>θ</i></sub></span>？</b> 因为做完动作 <i>a</i> 后，回报无非分成两半：<b>① 眼前刚拿到手的真实奖励 <span class="tex c-q"><i>r</i><sub><i>t</i></sub> = +20</span></b>，加上 <b>② 到达新状态 <span class="tex"><i>s</i><sub><i>t</i>+1</sub></span> 后剩下的平均期望（交给 Critic 猜：<span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>) = 75</span>）</b>。所以不用训练 <i>Q</i>，只靠 1 个 <i>V</i> 网络就能算出 <i>Q</i> ≈ 20 + 0.8×75 = 80！';
+      eq.innerHTML =
+        '<div class="tex"><span class="c-a"><b><i>A</i><sub><i>θ</i></sub><sup>1</sup></b></span> = (<span class="c-q">20</span> + <span class="c-v">0.8×75</span>) − <span class="c-v">50</span> = 80.0 − 50 = <b class="c-a">+30.0</b></div>' +
+        '<span class="chip c-teal">1 步实测 + Critic 猜未来（最稳，但依赖 Critic 猜得准）</span>';
+    } else if (activeK === 2) {
+      story.innerHTML =
+        '<b>多看 1 步发生了什么？</b> 我们不直接轻信 Critic 对 <span class="tex"><i>s</i><sub><i>t</i>+1</sub></span> 的估值 75，而是<b>再往前真走 1 步</b>：把 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span> 拆成“实际吃金币 <span class="tex c-q"><i>r</i><sub><i>t</i>+1</sub> = +10</span> + 再下一站 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>) = 85</span>”。这样就用 <b>2 步真实结果</b>替代了 1 次猜测！';
+      eq.innerHTML =
+        '<div class="tex"><span class="c-a"><b><i>A</i><sub><i>θ</i></sub><sup>2</sup></b></span> = (<span class="c-q">20 + 0.8×10</span> + <span class="c-v">0.8<sup>2</sup>×85</span>) − <span class="c-v">50</span> = 82.4 − 50 = <b class="c-a">+32.4</b></div>' +
+        '<span class="chip c-blue">展开 1 次：拆出 <i>r</i><sub><i>t</i>+1</sub>，Critic 退后一步</span>';
+    } else if (activeK === 3) {
+      story.innerHTML =
+        '<b>再多看 1 步（拆 3 层）：</b> 继续把 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span> 往后真走 1 步，拆成“踩小怪 <span class="tex c-q"><i>r</i><sub><i>t</i>+2</sub> = +15</span> + <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+3</sub>) = 100</span>”。实测部分越来越长，Critic 猜的部分因为乘了 <span class="tex">0.8<sup>3</sup> = 0.512</span>，影响越来越小！';
+      eq.innerHTML =
+        '<div class="tex"><span class="c-a"><b><i>A</i><sub><i>θ</i></sub><sup>3</sup></b></span> = (<span class="c-q">20 + 0.8×10 + 0.8<sup>2</sup>×15</span> + <span class="c-v">0.8<sup>3</sup>×100</span>) − <span class="c-v">50</span> = 88.8 − 50 = <b class="c-a">+38.8</b></div>' +
+        '<span class="chip c-blue">展开 2 次：实测 3 步，Critic 权重缩半</span>';
+    } else {
+      story.innerHTML =
+        '<b>一直展开到游戏结束（<i>T</i> 步）：</b> 从头到尾每一步奖励全是实打实玩出来的（再也不用 Critic 猜未来，完全没有估计偏差）；但因为一路上经历了很多随机事件，所有随机波动加起来会导致<b>方差变大</b>，这就是为什么实际中通常只展开几步或做加权平均（GAE）。';
+      eq.innerHTML =
+        '<div class="tex"><span class="c-a"><b><i>A</i><sub><i>θ</i></sub><sup><i>T</i></sup></b></span> = (<span class="c-q">20 + 0.8×10 + 0.8<sup>2</sup>×15 + … + 0.8<sup><i>T</i></sup>·<i>r</i><sub><i>T</i></sub></span>) − <span class="c-v">50</span> = <b class="c-a">+42.0</b></div>' +
+        '<span class="chip c-amber">全实测 Return-to-go − Baseline（完全无偏，但方差最大）</span>';
+    }
+  }
+
+  function drawScene(now) {
+    syncDpr();
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var textM = cssVar("--text-muted");
+    var blue = cssVar("--c-blue");
+    var blueF = cssVar("--c-blue-fill");
+    var blueT = cssVar("--c-blue-text");
+    var red = cssVar("--c-red");
+    var redF = cssVar("--c-red-fill");
+    var redT = cssVar("--c-red-text");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var tealT = cssVar("--c-teal-text");
+    var amber = cssVar("--c-amber");
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Outer container
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 632, 256, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // ============ TOP HALF: Timeline with "Observed Real Rewards" vs "Critic Mystery Box" (y: 12..148) ============
+    ctx.fillStyle = textP;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.fillText("1) 时间轴视角：蓝框 = 真实玩出来的奖励，红虚框 = 用 Critic 估值打包代替的剩余未来", 16, 26);
+
+    var nodeXs = [52, 178, 304, 430, 574];
+    var nodeY = 82;
+
+    // Draw Baseline -V(s_t) under s_t
+    ctx.fillStyle = redF;
+    ctx.strokeStyle = red;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(14, 114, 76, 30, 6);
+    ctx.fill();
+    ctx.stroke();
+    drawRichCentered([{ t: "基准 " }, { m: "V" }, { t: "=50" }], 52, 129, 10.5, 500, redT);
+    ctx.strokeStyle = red;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(52, 99);
+    ctx.lineTo(52, 114);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Critic "Mystery Future Box" wrapping everything from cutoff index onwards!
+    if (activeK < 4) {
+      var boxLeft = nodeXs[activeK] - 32;
+      var boxRight = 622;
+      ctx.fillStyle = redF;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.roundRect(boxLeft, 40, boxRight - boxLeft, 108, 8);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.roundRect(boxLeft, 40, boxRight - boxLeft, 108, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      var cg = CRITIC_GUESS[activeK - 1];
+      drawRich([
+        { t: "打包交给 Critic 猜剩余总和：" }, { m: "V" }, { sub: "θ" }, { t: "(" }, { m: cg.state }, { sub: cg.sub }, { t: ")=" + cg.v }
+      ], boxLeft + 10, 55, 10.5, 500, redT);
+
+      drawRich([
+        { t: "折算回起跳点贡献：+" + cg.disc }
+      ], boxLeft + 10, 134, 10.5, 500, redT);
+    }
+
+    // Draw Arrows & Real Reward Pills
+    for (var i = 0; i < 4; i++) {
+      var x1 = nodeXs[i] + 24;
+      var x2 = nodeXs[i + 1] - 28;
+      var midX = (nodeXs[i] + nodeXs[i + 1]) / 2;
+      var isReal = i < activeK;
+
+      ctx.strokeStyle = isReal ? blue : borderS;
+      ctx.lineWidth = isReal ? 2 : 1.1;
+      ctx.setLineDash(isReal ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, nodeY);
+      ctx.lineTo(x2, nodeY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (i < 3 || isReal) {
+        ctx.fillStyle = isReal ? blue : borderS;
+        ctx.beginPath();
+        ctx.moveTo(x2 + 4, nodeY);
+        ctx.lineTo(x2 - 2, nodeY - 3.5);
+        ctx.lineTo(x2 - 2, nodeY + 3.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Reward pill above arrow ONLY when real (or faint inside future box)
+      var rw = REAL_REWARDS[i];
+      if (isReal) {
+        ctx.fillStyle = blueF;
+        ctx.strokeStyle = blue;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(midX - 44, 42, 88, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+        drawRichCentered([
+          { t: rw.label + " " }, { m: rw.sym }, { sub: rw.sub }, { t: "=" + rw.val }
+        ], midX, 56, 10, 500, blueT);
+        ctx.fillStyle = blueT;
+        ctx.font = "500 9.5px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("实测折算 +" + rw.discVal.toFixed(1), midX, 102);
+        ctx.textAlign = "left";
+      } else {
+        ctx.fillStyle = textM;
+        ctx.font = "400 10px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText(i === 3 ? "…直到终点" : "待拆(已打包)", midX, 74);
+        ctx.textAlign = "left";
+      }
+    }
+
+    // Draw State Nodes s_t .. 终局
+    var sLabels = [
+      [{ m: "s" }, { sub: "t" }],
+      [{ m: "s" }, { sub: "t+1" }],
+      [{ m: "s" }, { sub: "t+2" }],
+      [{ m: "s" }, { sub: "t+3" }],
+      [{ t: "终局" }]
+    ];
+    for (var j = 0; j < 5; j++) {
+      var sx = nodeXs[j];
+      var visited = j <= activeK || activeK === 4;
+      var isCut = activeK < 4 && j === activeK;
+      ctx.fillStyle = isCut ? redF : (visited ? tealF : surf2);
+      ctx.strokeStyle = isCut ? red : (visited ? teal : border);
+      ctx.lineWidth = isCut ? 1.8 : 1.2;
+      ctx.beginPath();
+      ctx.roundRect(sx - 23, nodeY - 16, 46, 32, 7);
+      ctx.fill();
+      ctx.stroke();
+      drawRichCentered(sLabels[j], sx, nodeY, 11, 500, isCut ? redT : (visited ? tealT : textM));
+    }
+
+    // ============ BOTTOM HALF: Stacked Value Bar showing Q = Real + Critic vs Baseline V=50 (y: 158..252) ============
+    ctx.fillStyle = surf0;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(14, 158, 612, 92, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 11px " + FONT_SANS;
+    ctx.fillText("2) 算账对比：把“实测奖励(蓝)”和“Critic猜想(红)”拼成动作总分 Q，再减去起跳及格线 V=50", 24, 176);
+
+    var barX = 112, barMaxW = 410, maxScore = 100;
+    function wOf(score) { return (score / maxScore) * barMaxW; }
+
+    // Row 1: Baseline V(s_t) = 50
+    ctx.fillStyle = textS;
+    ctx.font = "500 10.5px " + FONT_SANS;
+    ctx.fillText("及格线 V(s_t)", 24, 200);
+
+    ctx.fillStyle = surf2;
+    ctx.fillRect(barX, 187, barMaxW, 18);
+    ctx.fillStyle = redF;
+    ctx.strokeStyle = red;
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(barX, 187, wOf(50), 18);
+    ctx.strokeRect(barX, 187, wOf(50), 18);
+    ctx.fillStyle = redT;
+    ctx.font = "500 10px " + FONT_SANS;
+    ctx.fillText("50.0 (起跳前平均能拿这么多)", barX + wOf(50) + 8, 200);
+
+    // Row 2: Stacked Q = Real (blue) + Critic Guess (red)
+    ctx.fillStyle = textP;
+    ctx.font = "500 10.5px " + FONT_SANS;
+    ctx.fillText("动作估算 Q", 24, 228);
+
+    ctx.fillStyle = surf2;
+    ctx.fillRect(barX, 215, barMaxW, 20);
+
+    var realSum = 0;
+    for (var rIdx = 0; rIdx < activeK; rIdx++) {
+      realSum += REAL_REWARDS[rIdx].discVal;
+    }
+    var guessVal = activeK < 4 ? (CRITIC_GUESS[activeK - 1].qSum - realSum) : 0;
+    var totalQ = realSum + guessVal;
+    var adv = totalQ - 50;
+
+    // Blue segment: Real observed rewards
+    var realW = wOf(realSum);
+    ctx.fillStyle = blueF;
+    ctx.strokeStyle = blue;
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(barX, 215, realW, 20);
+    ctx.strokeRect(barX, 215, realW, 20);
+    if (realW > 56) {
+      ctx.fillStyle = blueT;
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.textAlign = "center";
+      ctx.fillText("实测 " + realSum.toFixed(1), barX + realW / 2, 229);
+      ctx.textAlign = "left";
+    }
+
+    // Red segment: Critic remainder guess
+    if (guessVal > 0.1) {
+      var guessW = wOf(guessVal);
+      ctx.fillStyle = redF;
+      ctx.strokeStyle = red;
+      ctx.fillRect(barX + realW, 215, guessW, 20);
+      ctx.strokeRect(barX + realW, 215, guessW, 20);
+      if (guessW > 64) {
+        ctx.fillStyle = redT;
+        ctx.font = "500 10px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("猜 " + guessVal.toFixed(1), barX + realW + guessW / 2, 229);
+        ctx.textAlign = "left";
+      }
+    }
+
+    // Vertical dashed cutoff at Baseline = 50
+    var baseLineX = barX + wOf(50);
+    ctx.strokeStyle = red;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.moveTo(baseLineX, 184);
+    ctx.lineTo(baseLineX, 240);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Green bracket showing Advantage A = totalQ - 50
+    var qEndX = barX + wOf(totalQ);
+    ctx.strokeStyle = teal;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(baseLineX, 242);
+    ctx.lineTo(qEndX, 242);
+    ctx.stroke();
+    drawRich([
+      { t: "Q=" + totalQ.toFixed(1) + " → " }, { m: "A" }, { t: "=+" + adv.toFixed(1) }
+    ], qEndX + 8, 229, 10.5, 500, tealT);
+  }
+
+  function selectK(k) {
+    activeK = k;
+    document.querySelectorAll(".uc-k").forEach(function (b) {
+      b.classList.toggle("primary", Number(b.getAttribute("data-k")) === k);
+    });
+    updateText();
+    drawScene(performance.now());
+  }
+
+  document.querySelectorAll(".uc-k").forEach(function (btn) {
+    btn.onclick = function () {
+      selectK(Number(this.getAttribute("data-k")));
+    };
+  });
+
+  window.addEventListener("resize", function () { drawScene(performance.now()); });
+  window.addEventListener("themechange", function () { drawScene(performance.now()); });
+
+  selectK(1);
+})();
+</script>
+</body>
+</html>

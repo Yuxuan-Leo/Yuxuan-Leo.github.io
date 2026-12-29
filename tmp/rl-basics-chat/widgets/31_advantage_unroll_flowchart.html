@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>advantage_unroll_flowchart</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用单一 V_θ 网络多步展开估算优势函数 A_θ^1 到 A_θ^T 的交互流程图</h2>
+<style>
+  .au-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .au-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 13px; }
+  .au-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .au-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .au-step { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; transition: border-color 0.2s, background 0.2s; cursor: pointer; }
+  .au-step.active { border-color: var(--c-teal); background: var(--c-teal-fill); }
+  .au-arrow { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 1px 0; }
+  .au-arrow-lbl { font-size: 11.5px; color: var(--text-secondary); }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.65; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 9.5px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 9.5px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+  .c-q { color: var(--c-blue-text); }
+  .c-v { color: var(--c-red-text); }
+  .c-a { color: var(--c-teal-text); }
+</style>
+
+<div class="au-wrap">
+  <div class="au-card au-bar">
+    <div>
+      <div style="font-size:12.5px;font-weight:500;color:var(--text-primary);">桥梁：省掉 <span class="tex c-q"><i>Q</i><sub><i>θ</i></sub></span> 网络，全用 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub></span> 向前看 <span class="tex"><i>k</i></span> 步</div>
+      <div class="tex" style="font-size:13.5px;">
+        <span class="c-q"><i>Q</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> = <i>r</i><sub><i>t</i></sub> + <i>γ</i>·<span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span>
+        <span style="margin:0 8px;color:var(--border-strong);">⇒</span>
+        <span class="c-a"><i>A</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> = <i>r</i><sub><i>t</i></sub> + <i>γ</i>·<span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span> − <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>
+      </div>
+    </div>
+    <div class="au-btns">
+      <button class="k-btn primary" data-k="1">1 步 (<i>A</i><sup>1</sup>)</button>
+      <button class="k-btn" data-k="2">2 步 (<i>A</i><sup>2</sup>)</button>
+      <button class="k-btn" data-k="3">3 步 (<i>A</i><sup>3</sup>)</button>
+      <button class="k-btn" data-k="4"><i>T</i> 步到底 (<i>A</i><sup><i>T</i></sup>)</button>
+    </div>
+  </div>
+
+  <div class="au-card" style="padding:8px 10px;">
+    <svg id="au-svg" width="100%" viewBox="0 0 656 126" role="img">
+      <title>多步前瞻时间链图示</title>
+      <desc>直观展示从 s_t 出发向前看 1 步、2 步、3 步或直到终局时，真实奖励 r 与 Critic 估值 V_θ 分别处于哪一时刻。</desc>
+    </svg>
+  </div>
+
+  <div id="row-1" class="au-step active" data-k="1">
+    <div class="tex">
+      <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub><sup>1</sup>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> =
+      <span class="c-q"><i>r</i><sub><i>t</i></sub></span> +
+      <span class="c-v"><i>γ</i>·<i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span> −
+      <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>
+    </div>
+    <span class="chip c-teal">1 步实测 + Critic 接管（方差最小，偏差较大）</span>
+  </div>
+
+  <div class="au-arrow">
+    <svg width="14" height="16" viewBox="0 0 14 16" role="img">
+      <title>向下展开</title><desc>代入下一状态的价值近似式</desc>
+      <line x1="7" y1="1" x2="7" y2="10" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="7,15 4,10 10,10" style="fill:var(--text-secondary);"/>
+    </svg>
+    <span class="au-arrow-lbl">把 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span> 往后多走 1 步：代入 <span class="tex"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>) ≈ <i>r</i><sub><i>t</i>+1</sub> + <i>γ</i>·<i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span></span>
+  </div>
+
+  <div id="row-2" class="au-step" data-k="2">
+    <div class="tex">
+      <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub><sup>2</sup>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> =
+      <span class="c-q"><i>r</i><sub><i>t</i></sub> + <i>γ</i>·<i>r</i><sub><i>t</i>+1</sub></span> +
+      <span class="c-v"><i>γ</i><sup>2</sup>·<i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span> −
+      <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>
+    </div>
+    <span class="chip c-blue">2 步实测 + Critic 接管</span>
+  </div>
+
+  <div class="au-arrow">
+    <svg width="14" height="16" viewBox="0 0 14 16" role="img">
+      <title>向下展开</title><desc>再往后展开一步状态价值</desc>
+      <line x1="7" y1="1" x2="7" y2="10" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="7,15 4,10 10,10" style="fill:var(--text-secondary);"/>
+    </svg>
+    <span class="au-arrow-lbl">继续把 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span> 往后展开：代入 <span class="tex"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>) ≈ <i>r</i><sub><i>t</i>+2</sub> + <i>γ</i>·<i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+3</sub>)</span></span>
+  </div>
+
+  <div id="row-3" class="au-step" data-k="3">
+    <div class="tex">
+      <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub><sup>3</sup>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> =
+      <span class="c-q"><i>r</i><sub><i>t</i></sub> + <i>γ</i>·<i>r</i><sub><i>t</i>+1</sub> + <i>γ</i><sup>2</sup>·<i>r</i><sub><i>t</i>+2</sub></span> +
+      <span class="c-v"><i>γ</i><sup>3</sup>·<i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+3</sub>)</span> −
+      <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>
+    </div>
+    <span class="chip c-blue">3 步实测 + Critic 接管</span>
+  </div>
+
+  <div class="au-arrow">
+    <svg width="14" height="16" viewBox="0 0 14 16" role="img">
+      <title>持续展开至终局</title><desc>不断展开直至轨迹结束</desc>
+      <line x1="7" y1="1" x2="7" y2="10" style="stroke:var(--text-secondary);stroke-width:1.4;"/>
+      <polygon points="7,15 4,10 10,10" style="fill:var(--text-secondary);"/>
+    </svg>
+    <span class="au-arrow-lbl">依此类推，一直展开到游戏结束（无需再用后续 <span class="tex c-v"><i>V</i><sub><i>θ</i></sub></span> 估算）</span>
+  </div>
+
+  <div id="row-4" class="au-step" data-k="4">
+    <div class="tex">
+      <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub><sup><i>T</i></sup>(<i>s</i><sub><i>t</i></sub>, <i>a</i>)</span> =
+      <span class="c-q"><i>r</i><sub><i>t</i></sub> + <i>γ</i>·<i>r</i><sub><i>t</i>+1</sub> + <i>γ</i><sup>2</sup>·<i>r</i><sub><i>t</i>+2</sub> + <i>γ</i><sup>3</sup>·<i>r</i><sub><i>t</i>+3</sub> + … + <i>γ</i><sup><i>T</i></sup>·<i>r</i><sub><i>T</i></sub></span> −
+      <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>
+    </div>
+    <span class="chip c-amber">全实测 Return-to-go − Baseline（无偏，方差最大）</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var svg = document.getElementById("au-svg");
+  var activeK = 1;
+
+  var STATES = [
+    { x: 48, lbl: "s", sub: "t" },
+    { x: 186, lbl: "s", sub: "t+1" },
+    { x: 324, lbl: "s", sub: "t+2" },
+    { x: 462, lbl: "s", sub: "t+3" },
+    { x: 604, lbl: "s", sub: "T" }
+  ];
+
+  var REWARDS = [
+    { x: 117, txt: "r", sub: "t", g: "" },
+    { x: 255, txt: "r", sub: "t+1", g: "γ" },
+    { x: 393, txt: "r", sub: "t+2", g: "γ²" },
+    { x: 533, txt: "r", sub: "T", g: "γᵀ" }
+  ];
+
+  function el(tag, attrs, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderTimeline() {
+    while (svg.childNodes.length > 2) svg.removeChild(svg.lastChild);
+
+    // Baseline pill at s_t (always active red)
+    var baseBox = el("rect", {
+      x: 12, y: 82, width: 72, height: 32, rx: 6,
+      style: "fill:var(--c-red-fill);stroke:var(--c-red);stroke-width:1.3;"
+    });
+    svg.appendChild(baseBox);
+    svg.appendChild(el("line", {
+      x1: 48, y1: 66, x2: 48, y2: 82,
+      style: "stroke:var(--c-red);stroke-width:1.2;stroke-dasharray:2 2;"
+    }));
+    var bTxt = el("text", {
+      x: 48, y: 100, "text-anchor": "middle", "dominant-baseline": "central",
+      style: "fill:var(--c-red-text);font-size:11.5px;font-weight:500;"
+    }, "−V(sₜ)");
+    svg.appendChild(bTxt);
+
+    // Draw transition arrows & reward pills
+    REWARDS.forEach(function (rw, idx) {
+      var sx = STATES[idx].x + 28;
+      var ex = STATES[idx + 1].x - 32;
+      var inWindow = idx < activeK;
+      var isGap = idx === 3 && activeK < 4;
+
+      if (idx === 3) {
+        svg.appendChild(el("text", {
+          x: (sx + ex) / 2, y: 42, "text-anchor": "middle", "dominant-baseline": "central",
+          style: "fill:" + (inWindow ? "var(--c-blue-text)" : "var(--text-muted)") + ";font-size:13px;"
+        }, "… " + (rw.g ? rw.g + "·" : "") + "rₜ₊ …"));
+      } else {
+        svg.appendChild(el("line", {
+          x1: sx, y1: 48, x2: ex, y2: 48,
+          style: "stroke:" + (inWindow ? "var(--c-blue)" : "var(--border-strong)") + ";stroke-width:" + (inWindow ? "2" : "1.2") + ";" + (inWindow ? "" : "stroke-dasharray:3 3;")
+        }));
+        svg.appendChild(el("polygon", {
+          points: (ex + 4) + ",48 " + (ex - 2) + ",45 " + (ex - 2) + ",51",
+          style: "fill:" + (inWindow ? "var(--c-blue)" : "var(--border-strong)") + ";"
+        }));
+
+        // Reward pill above arrow
+        var pillW = 68;
+        svg.appendChild(el("rect", {
+          x: rw.x - pillW / 2, y: 12, width: pillW, height: 24, rx: 6,
+          style: "fill:" + (inWindow ? "var(--c-blue-fill)" : "var(--surface-2)") + ";stroke:" + (inWindow ? "var(--c-blue)" : "var(--border)") + ";stroke-width:" + (inWindow ? "1.3" : "1") + ";"
+        }));
+        var lblStr = (rw.g ? rw.g + "·" : "") + (idx === 0 ? "rₜ" : (idx === 1 ? "rₜ₊₁" : "rₜ₊₂"));
+        svg.appendChild(el("text", {
+          x: rw.x, y: 24, "text-anchor": "middle", "dominant-baseline": "central",
+          style: "fill:" + (inWindow ? "var(--c-blue-text)" : "var(--text-muted)") + ";font-size:11.5px;font-weight:" + (inWindow ? "500" : "400") + ";"
+        }, lblStr));
+      }
+    });
+
+    // Draw state nodes
+    STATES.forEach(function (st, idx) {
+      var visited = idx <= activeK || (activeK === 4);
+      var isCutoff = activeK < 4 && idx === activeK;
+
+      svg.appendChild(el("rect", {
+        x: st.x - 28, y: 30, width: 56, height: 36, rx: 8,
+        style: "fill:" + (isCutoff ? "var(--c-red-fill)" : (visited ? "var(--c-teal-fill)" : "var(--surface-2)")) +
+               ";stroke:" + (isCutoff ? "var(--c-red)" : (visited ? "var(--c-teal)" : "var(--border)")) +
+               ";stroke-width:" + (isCutoff ? "1.8" : "1.2") + ";"
+      }));
+
+      var subMap = { "t": "sₜ", "t+1": "sₜ₊₁", "t+2": "sₜ₊₂", "t+3": "sₜ₊₃", "T": "s_T" };
+      var stLabel = st.sub === "T" ? "终局" : subMap[st.sub];
+      svg.appendChild(el("text", {
+        x: st.x, y: 48, "text-anchor": "middle", "dominant-baseline": "central",
+        style: "fill:" + (isCutoff ? "var(--c-red-text)" : (visited ? "var(--c-teal-text)" : "var(--text-muted)")) + ";font-size:13px;font-weight:500;"
+      }, stLabel));
+
+      // Critic cutoff badge under s_{t+k}
+      if (isCutoff) {
+        var gPow = activeK === 1 ? "γ" : (activeK === 2 ? "γ²" : "γ³");
+        var vLabel = "+" + gPow + "·V(sₜ₊" + activeK + ")";
+        svg.appendChild(el("line", {
+          x1: st.x, y1: 66, x2: st.x, y2: 82,
+          style: "stroke:var(--c-red);stroke-width:1.4;"
+        }));
+        svg.appendChild(el("rect", {
+          x: st.x - 52, y: 82, width: 104, height: 32, rx: 6,
+          style: "fill:var(--c-red-fill);stroke:var(--c-red);stroke-width:1.4;"
+        }));
+        svg.appendChild(el("text", {
+          x: st.x, y: 98, "text-anchor": "middle", "dominant-baseline": "central",
+          style: "fill:var(--c-red-text);font-size:11px;font-weight:500;"
+        }, vLabel + " (收尾)"));
+      }
+    });
+
+    if (activeK === 4) {
+      svg.appendChild(el("rect", {
+        x: 526, y: 82, width: 118, height: 32, rx: 6,
+        style: "fill:var(--c-blue-fill);stroke:var(--c-blue);stroke-width:1.3;"
+      }));
+      svg.appendChild(el("text", {
+        x: 585, y: 98, "text-anchor": "middle", "dominant-baseline": "central",
+        style: "fill:var(--c-blue-text);font-size:11px;font-weight:500;"
+      }, "全程实测到终点"));
+    }
+  }
+
+  function selectK(k) {
+    activeK = k;
+    document.querySelectorAll(".k-btn").forEach(function (b) {
+      b.classList.toggle("primary", Number(b.getAttribute("data-k")) === k);
+    });
+    document.querySelectorAll(".au-step").forEach(function (r) {
+      r.classList.toggle("active", Number(r.getAttribute("data-k")) === k);
+    });
+    renderTimeline();
+  }
+
+  document.querySelectorAll(".k-btn, .au-step").forEach(function (el) {
+    el.onclick = function () {
+      selectK(Number(this.getAttribute("data-k")));
+    };
+  });
+
+  renderTimeline();
+})();
+</script>
+</body>
+</html>

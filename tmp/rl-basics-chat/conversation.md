@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`3d70ab25-a4f0-427c-9014-b214d3443e25`  
-> 导出时间：2026-12-28 23:03:02（北京时间）  
-> 最后更新：2026-12-28 22:47:09（北京时间）  
-> 26 轮提问、28 次回答、23 个交互图、18 个附件
+> 导出时间：2026-12-29 11:17:59（北京时间）  
+> 最后更新：2026-12-29 09:28:20（北京时间）  
+> 37 轮提问、40 次回答、36 个交互图、24 个附件
 
 ---
 
@@ -886,3 +886,472 @@ $$z_{\text{left}} \leftarrow z_{\text{old}} - \eta \cdot g_{\text{left}} = -0.12
 ### 一个容易看懵的细节
 
 你会发现 $z_{\text{left}}$ 从 $-0.12$ **降**到了 $-0.14$，但 $P_\theta(\text{left}\mid s)$ 却从 $0.25$ **升**到了 $0.27$——这不矛盾：Softmax 算的是**相对份额**。这一轮里 $z_{\text{right}}$ 被大幅压低（$+0.76 \to +0.56$）、$z_{\text{up}}$ 被抬高，而 $z_{\text{left}}$ 只微降了 $0.02$；分母里 right 的 $e^{z}$ 缩水更多，left 分到的比例反而变大了。这也解释了为什么 $g_{\text{left}}, g_{\text{up}}, g_{\text{right}}$ 三个分量必须**一起算、一起更新**——它们通过 Softmax 的归一化彼此耦合。
+
+## 第 27 轮 · 提问 · 2026-12-29 08:19:47
+
+更新 policy 网络。更新完网络，再玩 N 场游戏采集数据，再训练一个 batch，这样往复循环。
+
+这种更新策略叫作 **on-policy**：采集数据用的 policy 和训练的 policy 是同一个。问题在于大部分时间都在采集数据，训练非常慢。这正是 PPO 算法要解决的问题
+
+![msg54_1_d3075dcf.png](attachments/msg54_1_d3075dcf.png)
+
+### 回答 · glm-5.3-flash · 2026-12-29 08:19:47 → 2026-12-29 08:22:47 · aborted
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 08:22:46 → 2026-12-29 08:24:18
+
+已经根据你给的图和文字，把 **On-policy 为什么慢（瓶颈在哪里）** 以及 **PPO 怎么解决这个问题** 做成了对比动画（支持上一步 / 下一步逐拍对照，并配上了标准 LaTeX 说明）：
+
+---
+
+### 1. 为什么 On-policy 训练这么慢？
+看你截图里那个蓝色循环圈：**「运行模型采集数据 → 训练模型更新参数 → 用新模型重新采集数据」**，真正拖垮速度的并不是右边的“算梯度更新”，而是左边与底下两条线之间的**失衡**：
+
+1. **采集数据极慢（蓝色长条）**：每次都得让模型实打实地和环境交互完 $N$ 场游戏（在大模型 RLHF/RLVR 里，就是自回归地一个 token 一个 token 生成完整回答），非常耗时。
+2. **训练更新极快，却只能更新 1 次（紫色短条）**：好不容易攒够了一批数据，GPU 做一次反向传播瞬间就算完了。
+3. **更新完必须丢弃旧数据**：因为 On-policy 的数学推导前提是 $\tau \sim P_\theta(\tau)$——只要参数从 $\theta_0$ 更新成 $\theta_1$，这批由 $\theta_0$ 跑出来的旧数据就不再服从新策略 $P_{\theta_1}$ 的分布了，**用一次就作废**，只能立刻回去苦等下一轮采集。结果就是 **85%~90% 以上的时间都在跑数据，模型本身没更新几次**。
+
+---
+
+### 2. PPO 是怎么破局的？（核心预告）
+既然采集一次数据这么贵，**能不能“采一次数据，拿这同一批数据连着训练更新 $K$ 轮（例如 $K=4$ 轮）”**，然后再把旧模型同步过去重新采样？
+
+PPO 解决这个矛盾只靠两把钥匙：
+1. **用重要性采样比值修正“旧数据配新网络”的偏差**：记录下当初采集数据时的旧策略概率 $P_{\theta_{\text{old}}}(a_t \mid s_t)$，训练新策略 $P_\theta(a_t \mid s_t)$ 时乘上概率比值：
+   $$r_t(\theta) = \frac{P_\theta(a_t \mid s_t)}{P_{\theta_{\text{old}}}(a_t \mid s_t)}$$
+2. **用 Clip 限幅防止步子迈太大**：同一批旧数据不能无限次地猛训，否则新策略 $\theta$ 偏离 $\theta_{\text{old}}$ 太远，比值 $r_t(\theta)$ 会爆炸或失真。因此 PPO 把 $r_t(\theta)$ 限制在 $[1-\epsilon,\; 1+\epsilon]$ 区间内，既安全复用同一批数据连练多轮，又保证训练稳定。
+
+*(如果后面你接着发 PPO 的详细推导，我们可以再把概率比值 $r_t(\theta)$ 和 Clip 裁剪曲线画出来！)*
+
+本轮生成的交互图：
+
+- [on_policy_bottleneck_vs_ppo](widgets/24_on_policy_bottleneck_vs_ppo.html)
+
+## 第 28 轮 · 提问 · 2026-12-29 08:31:44
+
+上面的「on_policy_bottleneck_vs_ppo」图运行出错：surf2 is not defined。请修正后重新画。 P_old 要改成 Latex
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 08:31:44 → 2026-12-29 08:32:50
+
+已修复报错并完成数学排版更新：
+
+1. **修复 `surf2 is not defined` 运行错误**：在 `drawScene` 内部补全了 `surf2` 变量的声明，确保时间轴底色与右侧统计卡片都能正常渲染。
+2. **全面规范 $P_{\text{old}}$ 与 $\pi_{\text{old}}$ 的 LaTeX / 上下标排版**：无论是画布里的循环标签、时间轴文字，还是下方讲解卡片，都已把 `P_old`、`π_old`、`P_θ` 统一替换为标准的斜体与正体下标形式（如 $P_{\text{old}}(a \mid s)$、$\pi_{\text{old}}$、$\frac{P_\theta(a \mid s)}{P_{\text{old}}(a \mid s)}$）。
+
+本轮生成的交互图：
+
+- [on_policy_bottleneck_vs_ppo_fixed](widgets/25_on_policy_bottleneck_vs_ppo_fixed.html)
+
+## 第 29 轮 · 提问 · 2026-12-29 08:47:07
+
+## 5. 降低方差：return-to-go、折扣与 baseline
+
+刚才的直观意义还有改进空间。
+
+**第一点**：是否增大或减小在状态 s 下做动作 a 的概率，应该看做了这个动作**之后**到游戏结束累积的 reward，而不是整条 trajectory 累积的 reward。因为一个动作只能影响它后面的 reward，不能影响它之前的。
+
+**第二点**：这是对第一点的一点修正——一个动作可以对接下来 reward 产生影响，但可能只影响接下来几步，而且影响会逐步衰竭；后面的 reward 更多是由它当时的动作影响的。
+
+针对这两点修改公式：第一，对 reward 求和不是对整个 trajectory 求和，而是从当前步 t 到 trajectory 结束求和；第二，引入衰减因子 γ（γ<1），距离当前步 t 越远，当前动作对 reward 的影响越小，于是下一步 reward 乘 γ，下下步乘 γ²，依此类推。修改后的 return 记作 R_t：
+
+`R_t = r_t + γ·r_{t+1} + γ²·r_{t+2} + …`
+
+总的思想是让 R_t 尽可能表现当前动作对整个 trajectory return 的影响，去掉其他因素的影响。
+
+还有一种情况会影响算法稳定性，那就是“好的局势”和“坏的局势”。比如在好的局势下，不论你做什么动作都能得到正的 reward；反过来在坏的局势下，不论做什么动作都会得到负 reward。以好的局势为例，所有动作都能得到正的 reward，算法就会增加所有动作的概率——reward 大的动作概率增加得多一些，但这样训练很慢。最好是让相对好的动作概率增加、相对差的动作概率减小，训练就会快很多。办法是给所有动作的 return 都减去一个 baseline，这样就能反映动作相对其他动作的价值了。对于坏的局势也一样：只要 baseline 选得合适，即使在好的局势和坏的局势下，动作得到的 return 也会变成有正有负。于是我们在公式里再减去一个 baseline：
+
+`A ≈ R_t − baseline`
+
+这个 baseline 怎么确定？后面会讲，它也需要用神经网络来估算。这就是 **actor-critic** 算法：用来做动作的神经网络是 actor，负责做动作，就像体操运动员；给体操运动员的动作打分裁判是 critic 网络，用来评估 actor 动作的好坏。
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 08:47:07 → 2026-12-29 08:48:40
+
+下面用两个可交互图解，分别把第 5 节里的**「Return-to-go + 折扣因子 $\gamma$」**以及**「Baseline + Actor-Critic 架构」**演清楚。你可以直接点击切换时刻 $t$、拖动 $\gamma$ 或切换好/坏局势来观察公式数值的实时变化。
+
+### 一、Return-to-go 与折扣因子 $\gamma$：剔除无关历史、衰减远期影响
+
+先看下面这个 5 步超级玛丽轨迹的交互演示（试试点击不同的时刻 $t$ 和拖动 $\gamma$ 滑块）：
+
+
+
+两个图解把本节降低梯度方差的三板斧串在了一起：
+
+1. **Return-to-go（只算未来、不算过去）**：动作 $a_t$ 只能影响它之后的奖励，不能穿越回去改变 $t$ 之前的得分，因此把整条轨迹总回报 $R(\tau)$ 换成从当前时刻 $t$ 到终局的累积回报。
+2. **折扣因子 $\gamma \in (0, 1)$（越远影响越小）**：离 $a_t$ 越远的奖励，更多是后面动作的功劳，所以按 $\gamma^k$ 逐步衰减：
+   $$R_t = r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \cdots = \sum_{k=0}^{T-t} \gamma^k\, r_{t+k}$$
+   这样能让 $R_t$ 更纯粹地反映当前动作 $a_t$ 自身的贡献，去掉无关噪声带来的高方差。
+
+---
+
+### 二、Baseline 与 Actor-Critic：用“裁判”校准好/坏局势
+
+1. **为什么光有 $R_t$ 还不够？**
+   在**好局势**里所有动作都能拿正分（如 `+90, +55, +35`），算法会一股脑推高所有动作的概率；在**坏局势**里所有动作都扣分（如 `-20, -55, -85`），算法又会把相对最好的逃生动作也一起压低。
+
+2. **减去 Baseline 得到相对好坏（优势函数 $A$）**：
+   让 **Critic 网络（裁判）** 专门根据当前状态 $s_t$ 估算这一局势的平均期望得分作为 $\text{Baseline}$，再与实际得到的 $R_t$ 做差：
+   $$A_t \approx R_t - \text{Baseline}$$
+   - 比平均水准表现更好的动作（$A_t > 0$）：**增大概率**；
+   - 比平均水准表现更差的动作（$A_t < 0$）：**减小概率**。
+
+3. **Actor-Critic 双网络分工**：
+   - **Actor（体操运动员）**：策略网络 $\pi_\theta(a_t \mid s_t)$，负责看状态 $s_t$ 做动作；
+   - **Critic（打分裁判）**：价值网络，负责给当前状态估分（提供 $\text{Baseline}$），告诉 Actor 这一步到底是“超常发挥”还是“比平均水平差”，从而让策略训练又快又稳。
+
+本轮生成的交互图：
+
+- [return_to_go_discount_viz](widgets/26_return_to_go_discount_viz.html)
+- [baseline_actor_critic_viz](widgets/27_baseline_actor_critic_viz.html)
+
+## 第 30 轮 · 提问 · 2026-12-29 08:48:41
+
+不够生动直观
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 08:48:41 → 2026-12-29 08:50:14
+
+这次直接用**游戏场景动画**和**体操赛场比喻**重新做了两张动图，把抽象公式彻底“演”出来：
+
+1. **第一张动图：超级玛丽“时间隔离 + 衰减水波”（Return-to-go 与 $\gamma$）**
+   - 马里奥站在当前评估的时刻 $t$ 处，**左边已经发生过的历史画面会自动拉上一层灰幕**（比如先前吃到的金币 $+10$ 权重直接归 $0$）——直观告诉你**“过去的事与现在的动作无关”**；
+   - 右边未来关卡里，一条青色光波从马里奥脚下向前传递，**连线由粗变细、光点由大变小**，直观展示影响力按 $1 \to \gamma \to \gamma^2 \to \cdots$ 逐步衰竭：
+     $$R_t = r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \cdots$$
+
+2. **第二张动图：体操赛场 4 连拍对比（Baseline 裁判线 + Actor-Critic）**
+   - 小人（**Actor 运动员**）在好局势（全高分）和坏局势（全扣分）两种场地里做三种不同动作；
+   - 没有裁判线时，好局势下**连失误动作都是绿条（涨概率）**，坏局势下**连最佳逃生动作都是红条（降概率）**；
+   - 开启 **Critic 裁判（金色 Baseline 线）** 后，它就像体操裁判给出当前局势的及格线：好局势把标准线架在 $+60$，坏局势把标准线降到 $-50$，瞬间算出净表现 $A \approx R_t - \text{Baseline}$，让**真正比局势预期更出色的动作变成绿色↑、相对拉胯的动作变成红色↓**。
+
+本轮生成的交互图：
+
+- [return_to_go_ripple_anim](widgets/28_return_to_go_ripple_anim.html)
+- [actor_critic_gymnast_anim](widgets/29_actor_critic_gymnast_anim.html)
+
+## 第 31 轮 · 提问 · 2026-12-29 08:57:31
+
+变成比较生动的流程图
+
+![msg63_1_670c2885.png](attachments/msg63_1_670c2885.png)
+
+![msg63_2_53b5a1fd.png](attachments/msg63_2_53b5a1fd.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 08:57:31 → 2026-12-29 08:59:19
+
+已将你提供的两张讲义页拆解并重绘为两张**带小图标与交互联动机制的生动流程图**：
+
+---
+
+### 图 1：从高方差回报到优势函数 $A_\theta(s,a)$ 的演化流程图
+把第一张页的逻辑分成“左右分流 → 合并”的三层结构，并配了直观的小图标：
+- **左支路（蓝色 · 动作价值）**：单次采样 $R_t^n$ 像剧烈抖动的折线一样**方差很大** → 改为对未来求平均期望的动作价值函数 $Q_\theta(s,a)$。
+- **右支路（红色 · 状态基准）**：不同局势自带不同底分，需要一条公平“及格线” → 引入只看状态 $s$ 期望回报的状态价值函数 $V_\theta(s)$ 作为 $\text{Baseline}$。
+- **合并（青绿色 · 优势函数）**：用标尺形象展示 $Q_\theta(s,a)$ 高出 $V_\theta(s)$ 基准线的净差值：
+  $$A_\theta(s,a) = Q_\theta(s,a) - V_\theta(s)$$
+  最终代回策略梯度，得到低方差、高稳定性的更新公式 $\frac{1}{N}\sum_{n=1}^{N}\sum_{t=1}^{T_n} A_\theta(s_n^t, a_n^t)\nabla\log P_\theta(a_n^t \mid s_n^t)$。
+
+---
+
+### 图 2：如何只用一个 $V_\theta$ 网络？多步前瞻展开交互流程图
+针对第二张页的核心技巧——利用 $Q_\theta(s_t, a) = r_t + \gamma V_\theta(s_{t+1})$ 省掉单独训练 $Q_\theta$ 网络：
+- 你可以点击顶部的 **`1 步 (A¹)` / `2 步 (A²)` / `3 步 (A³)` / `T 步到底 (Aᵀ)`**（或直接点击下面任意一行公式），上方的时间链会自动高亮**实测奖励 $r$（蓝色）**走到了哪一步、**Critic 估值 $V_\theta$（红色）**又在哪个节点接管收尾：
+  - **1 步 ($A_\theta^1$)**：只看眼前 1 步真实奖励 $r_t$，后面全靠 $\gamma V_\theta(s_{t+1})$ 估（**方差最小，但依赖估值偏差**）；
+  - **2 步 / 3 步 ($A_\theta^2, A_\theta^3$)**：每多代入一次 $V_\theta(s_{t+k}) \approx r_{t+k} + \gamma V_\theta(s_{t+k+1})$，就多收集一步真实环境奖励；
+  - **一直展开到终局 ($A_\theta^T$)**：不再需要未来估值，退化为完整的 $\text{Return-to-go} - V_\theta(s_t)$（**无偏，但方差最大**）。
+
+> 这也恰好为下一节常用的 **GAE（广义优势估计）** 埋下了伏笔：把 $A^1, A^2, A^3, \dots, A^T$ 按权重加权平均，从而在“低偏差”与“低方差”之间取得完美平衡。
+
+本轮生成的交互图：
+
+- [advantage_function_flowchart](widgets/30_advantage_function_flowchart.html)
+- [advantage_unroll_flowchart](widgets/31_advantage_unroll_flowchart.html)
+
+## 第 32 轮 · 提问 · 2026-12-29 09:01:32
+
+融城一张吧 然后图片还是不够直观清晰
+
+![msg65_1_bb6bf291.png](attachments/msg65_1_bb6bf291.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:01:32 → 2026-12-29 09:02:57
+
+已经把两张图**融合成一张清晰紧凑的总览流程图**，同时加强了画布里的直观图解与高分辨率文字排版：
+
+1. **上半部分 · 为什么要引入优势函数 $A_\theta(s,a)$？（三步因果流）**
+   - 左边用 $Q_\theta(s,a)$（动作价值，做完动作 $a$ 的期望回报）替换掉高方差的单次采样 $R_t^n$；
+   - 右边用 $V_\theta(s)$（状态价值，状态 $s$ 下所有动作的平均期望）作为公平的局势基准 $B(s)$；
+   - 两者相减得到核心公式：
+     $$A_\theta(s,a) = Q_\theta(s,a) - V_\theta(s)$$
+     直接代回策略梯度 $\frac{1}{N}\sum_{n=1}^{N}\sum_{t=1}^{T_n} A_\theta(s_n^t, a_n^t)\nabla\log P_\theta(a_n^t \mid s_n^t)$。
+
+2. **下半部分 · 融合左图直观例子 + 右图多步前瞻展开（互动高清画布）**
+   - **左框直觉图**：用具体数字演给你看——当前局势基准 $V_\theta(s_t)=50$（其余动作均值约 $34$），而动作 $a$ 的价值 $Q(a)=82$，柱状图高出红虚线 $+32$，所以 $A=+32>0$，对应提高 $P_\theta(a\mid s)$。
+   - **右框 $k$ 步展开时间链 + 方差/偏差天平**：点击 **`1 步 (A¹)` / `2 步 (A²)` / `3 步 (A³)` / `T 步到底 (Aᵀ)`**（或点「自动演示」），实时看蓝色的真实奖励 $r$ 与红色的 Critic 收尾估值 $\gamma^k V_\theta(s_{t+k})$ 如何交接，以及底部**「方差」与「偏差」两根进度条**的此消彼长。
+
+本轮生成的交互图：
+
+- [advantage_unified_flowchart](widgets/32_advantage_unified_flowchart.html)
+
+## 第 33 轮 · 提问 · 2026-12-29 09:06:42
+
+上面的没问题下面的没看懂
+
+![msg67_1_f553b2c5.png](attachments/msg67_1_f553b2c5.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:06:42 → 2026-12-29 09:08:14
+
+这回换了一个彻底大白话的视角——**“拆未来盲盒 + 蓝红积木算总账”**，把下面那块重新画了一遍（顺手还修掉了之前按钮选中时 `A¹` 变黑看不见的 Bug）：
+
+你可以把它理解成**算总分时的两种拼法**：
+
+---
+
+### 核心一句话：为什么要把 $V_\theta$ 一层层往后展开？
+本来我们要算优势值 $A_\theta(s_t, a) = Q_\theta(s_t, a) - V_\theta(s_t)$，需要同时训练 $Q_\theta$ 和 $V_\theta$ 两个打分网络，太麻烦。
+
+**于是想了个省事的办法：只练一个 $V_\theta$（Critic），用“已经玩出来的真实奖励 $r$（蓝积木）” + “还没玩到的未来打包交给 $V_\theta$ 猜（红积木）”，拼出 $Q$：**
+
+1. **看 1 步（$A^1$）**：
+   只让游戏往前走 1 步，拿到眼前的真实得分 $r_t = +20$（蓝），后面剩下的所有关卡**全打包扔进红虚框里**，让 Critic 一口猜个总价 $0.8 \times V_\theta(s_{t+1}) = 60.0$（红）。
+   - **蓝积木 20 + 红积木 60 = 80**，减去起跳前的及格线 $50$，优势 $A^1 = +30.0$。
+
+2. **看 2 步 / 3 步（$A^2, A^3$）**：
+   觉得 Critic 猜一整段未来太草率？那就**把红色盲盒往后拆 1 步**！
+   点击 **`看 2 步 (A²)`** 和 **`看 3 步 (A³)`**，你会肉眼看到：
+   - **红色虚框往右缩了**（Critic 负责猜测的区间变短了，而且乘上的折扣 $\gamma^2=0.64$、$\gamma^3=0.512$ 越来越小）；
+   - **底部算账条里的“蓝色实测积木”一节节变长、“红色猜测积木”一节节变短**！
+
+3. **看 $T$ 步到底（$A^T$）**：
+   把盲盒彻底拆空，一直打到游戏结束！这时**整根积木全变成蓝色（100% 实测，没有一丁点猜测偏差）**；但因为经历的随机事件太多，每次玩出来的蓝积木总长度波动极大（**方差最大**）。
+
+> 所以，$A^1 \to A^2 \to A^3 \to \cdots \to A^T$ 本质上就是在问：**“你愿意用多少步真实结果，去换掉 Critic 的猜测？”** 拆得越多越真实但方差越大，拆得越少越稳但依赖 Critic 猜得准不准。
+
+本轮生成的交互图：
+
+- [advantage_unroll_clear_viz](widgets/33_advantage_unroll_clear_viz.html)
+
+## 第 34 轮 · 提问 · 2026-12-29 09:09:42
+
+可以了 给我完整的
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:09:42 → 2026-12-29 09:11:10
+
+已将**优势函数概念推导**与**“拆未来盲盒”多步展开交互图解**整合为一张完整流程图：
+
+---
+
+### 全图逻辑主线总结
+
+#### 1. 为什么用 $A_\theta(s,a) = Q_\theta(s,a) - V_\theta(s)$？
+原始策略梯度中的单次采样回报 $R_t^n$ 每次随机波动都很大，导致梯度方差过高、训练震荡；而不同局势本身的底分不同，也需要一个基准线 $B(s_n^t)$。因此把这两项分别升级为期望形式：
+- **$Q_\theta(s, a)$（Action-Value，动作价值函数）**：在状态 $s$ 下做出动作 $a$ 后的期望回报，替代高方差的 $R_t^n$；
+- **$V_\theta(s)$（State-Value，状态价值函数）**：在状态 $s$ 下所有动作的平均期望回报，替代状态基准 $B(s)$。
+
+两者相减就得到**优势函数（Advantage Function）**：
+$$A_\theta(s, a) = Q_\theta(s, a) - V_\theta(s)$$
+表示在状态 $s$ 下做出动作 $a$ 比平均水平多带来的净优势，最终策略梯度写为：
+$$\frac{1}{N}\sum_{n=1}^{N}\sum_{t=1}^{T_n} A_\theta(s_n^t, a_n^t)\,\nabla \log P_\theta(a_n^t \mid s_n^t)$$
+
+---
+
+#### 2. 怎么只用 1 个 $V_\theta$ 网络把 $A_\theta$ 展开成 $A^1, A^2, \dots, A^T$？
+利用桥梁公式 $Q_\theta(s_t, a) = r_t + \gamma\, V_\theta(s_{t+1})$，可以把原本需要单独训练的 $Q_\theta$ 拆成**“已实测拿到的奖励 $r$” + “剩余未来交给 Critic 猜的 $V_\theta$”**。每把剩余部分的 $V_\theta$ 往后展开一步（$V_\theta(s_{t+k}) \approx r_{t+k} + \gamma\, V_\theta(s_{t+k+1})$），实测部分就延长一节、猜测部分就缩短一节：
+
+- **看 1 步（方差最小，依赖估值准确度）**：
+  $$A_\theta^1(s_t, a) = r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t)$$
+- **看 2 步**：
+  $$A_\theta^2(s_t, a) = r_t + \gamma\, r_{t+1} + \gamma^2\, V_\theta(s_{t+2}) - V_\theta(s_t)$$
+- **看 3 步**：
+  $$A_\theta^3(s_t, a) = r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \gamma^3\, V_\theta(s_{t+3}) - V_\theta(s_t)$$
+- **一直展开到终局 $T$（完全无偏，但方差最大）**：
+  $$A_\theta^T(s_t, a) = r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \cdots + \gamma^T\, r_T - V_\theta(s_t)$$
+
+点击图中的 **`看 1 步` / `看 2 步` / `看 3 步` / `看 T 步到底`** 按钮，就能同步看到蓝色实测奖励与红色 Critic 估值在时间轴和算账条上的实时消长。
+
+本轮生成的交互图：
+
+- [advantage_complete_flowchart](widgets/34_advantage_complete_flowchart.html)
+
+## 第 35 轮 · 提问 · 2026-12-29 09:24:39
+
+推导
+
+![msg71_1_17f62875.png](attachments/msg71_1_17f62875.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:24:39 → 2026-12-29 09:25:32
+
+你图里下面那三行等式之所以成立，全靠中学数学里的**“裂项相消”**！先把 **TD 误差（Temporal Difference error）** 写出来：
+
+$$\delta_t^V = r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t)$$
+
+把下标往后挪一步，同样写出第 $t+1$ 步和第 $t+2$ 步的 TD 误差：
+
+$$\delta_{t+1}^V = r_{t+1} + \gamma\, V_\theta(s_{t+2}) - V_\theta(s_{t+1})$$
+$$\delta_{t+2}^V = r_{t+2} + \gamma\, V_\theta(s_{t+3}) - V_\theta(s_{t+2})$$
+
+---
+
+### 一、为什么 $A_\theta^k$ 能写成 $\delta^V$ 的折扣加权和？（逐行推导）
+
+#### 1. $k = 1$（1 步优势）
+直接对照定义，不需要任何变形：
+$$A_\theta^1(s_t, a) = r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t) = \delta_t^V$$
+
+---
+
+#### 2. $k = 2$（2 步优势）
+算一下 $\delta_t^V + \gamma\,\delta_{t+1}^V$：
+$$\begin{aligned}
+\delta_t^V + \gamma\,\delta_{t+1}^V
+&= \Big[r_t + \cancel{\gamma\, V_\theta(s_{t+1})} - V_\theta(s_t)\Big]
+ + \gamma\,\Big[r_{t+1} + \gamma\, V_\theta(s_{t+2}) - \cancel{V_\theta(s_{t+1})}\Big] \\
+&= r_t + \gamma\, r_{t+1} + \gamma^2\, V_\theta(s_{t+2}) - V_\theta(s_t) \\
+&= A_\theta^2(s_t, a)
+\end{aligned}$$
+
+你看，第一项里的 $+\gamma\, V_\theta(s_{t+1})$ 和第二项里的 $-\gamma\, V_\theta(s_{t+1})$ **一正一负刚好抵消**！
+
+---
+
+#### 3. $k = 3$（3 步优势）
+再加一项 $\gamma^2\,\delta_{t+2}^V$：
+$$\begin{aligned}
+\delta_t^V + \gamma\,\delta_{t+1}^V + \gamma^2\,\delta_{t+2}^V
+&= \Big[r_t + \gamma\, r_{t+1} + \cancel{\gamma^2\, V_\theta(s_{t+2})} - V_\theta(s_t)\Big]
+ + \gamma^2\,\Big[r_{t+2} + \gamma\, V_\theta(s_{t+3}) - \cancel{V_\theta(s_{t+2})}\Big] \\
+&= r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \gamma^3\, V_\theta(s_{t+3}) - V_\theta(s_t) \\
+&= A_\theta^3(s_t, a)
+\end{aligned}$$
+
+中间的 $\pm\gamma^2\, V_\theta(s_{t+2})$ 同样抵消，以此类推一般地有：
+$$A_\theta^k(s_t, a) = \sum_{l=0}^{k-1} \gamma^l\, \delta_{t+l}^V$$
+
+---
+
+### 二、右上角那两个蓝色箭头（偏差 ↓ vs 方差 ↑）是什么意思？
+
+从 $A_\theta^1$ 往下一直展开到 $A_\theta^T$：
+
+- **偏差越来越小（向下蓝色箭头：偏差 ↓）**
+  $V_\theta$ 是神经网络“猜”出来的估值，肯定有误差（偏差）。展开步数 $k$ 越多，用到真实环境奖励 $r$ 就越多，Critic 的估值被乘上越来越小的 $\gamma^k$，直到 $A_\theta^T$ 完全没有估值误差（无偏）。
+- **方差越来越大（向上蓝色箭头：方差 ↑）**
+  游戏里每走一步都有随机性。展开步数 $k$ 越多，累加进来的随机奖励 $r_{t}, r_{t+1}, \dots$ 就越多，每次采样跑出来的数值波动就越剧烈（方差大）。
+
+> **预告（下一步 GAE）**：既然 $A^1, A^2, A^3, \dots, A^T$ 各有各的甜头，下一节的 **GAE（广义优势估计）** 就会把它们按 $\lambda$ 指数加权平均——形式上正好把这里的 $\delta_{t+l}^V$ 统一起来：
+> $$\hat{A}_t^{\text{GAE}} = \sum_{l=0}^{\infty} (\gamma\lambda)^l\, \delta_{t+l}^V$$
+
+本轮生成的交互图：
+
+- [td_error_telescoping_derivation](widgets/35_td_error_telescoping_derivation.html)
+
+## 第 36 轮 · 提问 · 2026-12-29 09:27:55
+
+乱码了
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:27:55 → 2026-12-29 09:28:20
+
+抱歉，刚才公式里用了 `\cancel` 删除线命令，部分渲染器不支持这个宏导致公式报错乱码了。下面用**通用标准 LaTeX** 重新把 $A_\theta^1, A_\theta^2, A_\theta^3$ 的推导写一遍：
+
+---
+
+### 先写出相邻几步的 TD 误差定义
+
+$$\delta_t^V = r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t)$$
+
+$$\delta_{t+1}^V = r_{t+1} + \gamma\, V_\theta(s_{t+2}) - V_\theta(s_{t+1})$$
+
+$$\delta_{t+2}^V = r_{t+2} + \gamma\, V_\theta(s_{t+3}) - V_\theta(s_{t+2})$$
+
+---
+
+### 1. $k = 1$（1 步优势）
+
+直接对照定义：
+
+$$A_\theta^1(s_t, a) = r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t) = \delta_t^V$$
+
+---
+
+### 2. $k = 2$（2 步优势，裂项相消一次）
+
+把 $\delta_t^V$ 与 $\gamma\,\delta_{t+1}^V$ 相加：
+
+$$\delta_t^V + \gamma\,\delta_{t+1}^V = \big[r_t + \gamma\, V_\theta(s_{t+1}) - V_\theta(s_t)\big] + \gamma\,\big[r_{t+1} + \gamma\, V_\theta(s_{t+2}) - V_\theta(s_{t+1})\big]$$
+
+把第二项的 $\gamma$ 乘进去：
+
+$$= r_t + \underbrace{\gamma\, V_\theta(s_{t+1}) - \gamma\, V_\theta(s_{t+1})}_{=\,0\text{（一正一负抵消）}} + \gamma\, r_{t+1} + \gamma^2\, V_\theta(s_{t+2}) - V_\theta(s_t)$$
+
+整理后正好等于 2 步展开式：
+
+$$= r_t + \gamma\, r_{t+1} + \gamma^2\, V_\theta(s_{t+2}) - V_\theta(s_t) = A_\theta^2(s_t, a)$$
+
+---
+
+### 3. $k = 3$（3 步优势，再消一次）
+
+在 $A_\theta^2$ 的结果上再加一项 $\gamma^2\,\delta_{t+2}^V$：
+
+$$\delta_t^V + \gamma\,\delta_{t+1}^V + \gamma^2\,\delta_{t+2}^V = \big[r_t + \gamma\, r_{t+1} + \gamma^2\, V_\theta(s_{t+2}) - V_\theta(s_t)\big] + \gamma^2\,\big[r_{t+2} + \gamma\, V_\theta(s_{t+3}) - V_\theta(s_{t+2})\big]$$
+
+同样，中间的 $+\gamma^2\, V_\theta(s_{t+2})$ 与 $-\gamma^2\, V_\theta(s_{t+2})$ 相互抵消，得到：
+
+$$= r_t + \gamma\, r_{t+1} + \gamma^2\, r_{t+2} + \gamma^3\, V_\theta(s_{t+3}) - V_\theta(s_t) = A_\theta^3(s_t, a)$$
+
+---
+
+### 4. 一般规律与图中的「偏差 ↓ / 方差 ↑」
+
+- **一般式**：
+  $$A_\theta^k(s_t, a) = \sum_{l=0}^{k-1} \gamma^l\, \delta_{t+l}^V$$
+- **偏差向下减小（偏差 ↓）**：展开步数越多，用真实奖励 $r$ 替代 Critic 猜测值 $V_\theta$ 的比例越高，估值误差越小；
+- **方差向上增大（方差 ↑）**：展开步数越多，累加的随机采样奖励 $r_{t}, r_{t+1}, \dots$ 越多，单次采样的波动就越大。
+
+## 第 37 轮 · 提问 · 2026-12-29 09:28:03
+
+乱码了
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 09:28:20 → 2026-12-29 09:29:26
+
+已重新整理了一版无重叠、无删除线遮挡的**裂项相消推导图**（同色虚线框表示一正一负抵消为 $0$），并把下面的公式全部改为最通用的标准写法（不在公式内混写中文或特殊宏）：
+
+---
+
+### 1. 先写出相邻步的 TD 误差定义
+
+$$\delta_t^V = r_t + \gamma V_\theta(s_{t+1}) - V_\theta(s_t)$$
+
+$$\delta_{t+1}^V = r_{t+1} + \gamma V_\theta(s_{t+2}) - V_\theta(s_{t+1})$$
+
+$$\delta_{t+2}^V = r_{t+2} + \gamma V_\theta(s_{t+3}) - V_\theta(s_{t+2})$$
+
+---
+
+### 2. 逐项相加消去中间项
+
+- **1 步优势（$k=1$）**：直接对应定义：
+
+$$A_\theta^1(s_t, a) = r_t + \gamma V_\theta(s_{t+1}) - V_\theta(s_t) = \delta_t^V$$
+
+- **2 步优势（$k=2$）**：把 $\delta_t^V$ 与 $\gamma \delta_{t+1}^V$ 展开相加：
+
+$$\delta_t^V + \gamma \delta_{t+1}^V = \big[r_t + \gamma V_\theta(s_{t+1}) - V_\theta(s_t)\big] + \big[\gamma r_{t+1} + \gamma^2 V_\theta(s_{t+2}) - \gamma V_\theta(s_{t+1})\big]$$
+
+中间的 $+\gamma V_\theta(s_{t+1})$ 与 $-\gamma V_\theta(s_{t+1})$ 正好抵消，只剩下：
+
+$$A_\theta^2(s_t, a) = r_t + \gamma r_{t+1} + \gamma^2 V_\theta(s_{t+2}) - V_\theta(s_t) = \delta_t^V + \gamma \delta_{t+1}^V$$
+
+- **3 步优势（$k=3$）**：继续加上 $\gamma^2 \delta_{t+2}^V$：
+
+$$\delta_t^V + \gamma \delta_{t+1}^V + \gamma^2 \delta_{t+2}^V = \big[r_t + \gamma r_{t+1} + \gamma^2 V_\theta(s_{t+2}) - V_\theta(s_t)\big] + \big[\gamma^2 r_{t+2} + \gamma^3 V_\theta(s_{t+3}) - \gamma^2 V_\theta(s_{t+2})\big]$$
+
+中间的 $+\gamma^2 V_\theta(s_{t+2})$ 与 $-\gamma^2 V_\theta(s_{t+2})$ 同样抵消，得到：
+
+$$A_\theta^3(s_t, a) = r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \gamma^3 V_\theta(s_{t+3}) - V_\theta(s_t) = \delta_t^V + \gamma \delta_{t+1}^V + \gamma^2 \delta_{t+2}^V$$
+
+---
+
+### 3. 总结
+
+- **一般规律**：$A_\theta^k(s_t, a) = \sum_{l=0}^{k-1} \gamma^l \delta_{t+l}^V$。
+- **偏差 ↓ / 方差 ↑**：步数 $k$ 越大，用真实奖励 $r$ 替代 Critic 估值 $V_\theta$ 的部分越多，所以**偏差越小**；但累加的随机奖励越多，**方差越大**。
+
+本轮生成的交互图：
+
+- [td_telescoping_clean](widgets/36_td_telescoping_clean.html)

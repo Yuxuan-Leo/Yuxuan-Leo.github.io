@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>advantage_function_flowchart</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">从高方差采样回报到优势函数 A_θ(s,a) = Q_θ(s,a) − V_θ(s) 的流程图</h2>
+<style>
+  .af-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .af-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 13px; }
+  .af-blue { background: var(--c-blue-fill); border-color: var(--c-blue-stroke); }
+  .af-red { background: var(--c-red-fill); border-color: var(--c-red-stroke); }
+  .af-teal { background: var(--c-teal-fill); border-color: var(--c-teal-stroke); }
+  .af-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+  .af-col { display: flex; flex-direction: column; gap: 5px; }
+  .af-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .af-title { font-size: 12.5px; font-weight: 500; color: var(--text-primary); margin-bottom: 3px; }
+  .af-sub { font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; }
+  .af-arrow { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 1px 0; }
+  .af-arrow-lbl { font-size: 11.5px; color: var(--text-secondary); }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; line-height: 1.7; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 9.5px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 9.5px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+  .tex-op { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 2px; }
+  .tex-op .lim { font-size: 9px; line-height: 1.15; }
+  .tex-op .sym { font-size: 16px; line-height: 1; }
+  .tex-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 11.5px; line-height: 1.12; margin: 0 2px; }
+  .tex-frac .num { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+  .tex-frac .den { padding: 1px 3px 0; }
+  .c-q { color: var(--c-blue-text); }
+  .c-v { color: var(--c-red-text); }
+  .c-a { color: var(--c-teal-text); }
+</style>
+
+<div class="af-wrap">
+  <div class="af-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+    <div>
+      <div class="af-title">起点：带 Baseline 的策略梯度公式</div>
+      <div class="af-sub">用当前动作未来回报减去状态基准，决定增大还是减小动作概率</div>
+    </div>
+    <div class="tex">
+      <span class="tex-frac"><span class="num">1</span><span class="den"><i>N</i></span></span>
+      <span class="tex-op"><span class="lim"><i>N</i></span><span class="sym">∑</span><span class="lim"><i>n</i>=1</span></span>
+      <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∑</span><span class="lim"><i>t</i>=1</span></span>
+      (<span class="c-q"><i>R</i><sub><i>t</i></sub><sup><i>n</i></sup></span> − <span class="c-v"><i>B</i>(<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>)
+      ∇ log <i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup> | <i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)
+    </div>
+  </div>
+
+  <div class="af-arrow">
+    <svg width="260" height="22" viewBox="0 0 260 22" role="img">
+      <title>分流改造两项</title><desc>将随机采样回报与基准项分别改造为动作价值函数与状态价值函数</desc>
+      <path d="M 130 1 L 130 9 L 44 9 L 44 16" fill="none" style="stroke:var(--c-blue);stroke-width:1.4;"/>
+      <polygon points="44,21 41,15 47,15" style="fill:var(--c-blue);"/>
+      <path d="M 130 1 L 130 9 L 216 9 L 216 16" fill="none" style="stroke:var(--c-red);stroke-width:1.4;"/>
+      <polygon points="216,21 213,15 219,15" style="fill:var(--c-red);"/>
+    </svg>
+  </div>
+
+  <div class="af-cols">
+    <div class="af-col">
+      <div class="af-card">
+        <div class="af-row">
+          <div>
+            <div class="af-title">痛点：<span class="tex c-q"><i>R</i><sub><i>t</i></sub><sup><i>n</i></sup></span> 是单次随机采样</div>
+            <div class="af-sub">同状态同动作每次结果浮动大，梯度方差大、训练震荡</div>
+          </div>
+          <svg width="84" height="38" viewBox="0 0 84 38" role="img" style="flex-shrink:0;">
+            <title>高方差折线</title><desc>展示单次采样回报剧烈上下波动</desc>
+            <rect x="0" y="0" width="84" height="38" rx="5" style="fill:var(--surface-2);stroke:var(--border);"/>
+            <polyline points="6,26 18,9 30,31 42,7 54,28 66,12 78,24" fill="none" style="stroke:var(--c-blue);stroke-width:1.6;"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="af-arrow">
+        <svg width="14" height="18" viewBox="0 0 14 18" role="img">
+          <title>向下箭头</title><desc>用期望值替代随机采样</desc>
+          <line x1="7" y1="1" x2="7" y2="12" style="stroke:var(--c-blue);stroke-width:1.4;"/>
+          <polygon points="7,17 4,11 10,11" style="fill:var(--c-blue);"/>
+        </svg>
+        <span class="af-arrow-lbl">用期望回报代替单次采样</span>
+      </div>
+
+      <div class="af-card af-blue">
+        <div class="af-row">
+          <div>
+            <div class="af-title"><span class="tex c-q"><i>Q</i><sub><i>θ</i></sub>(<i>s</i>, <i>a</i>)</span> · Action-Value</div>
+            <div class="af-sub">在状态 <i>s</i> 下做出动作 <i>a</i> 的<b>期望回报</b>（动作价值函数）</div>
+          </div>
+          <svg width="78" height="44" viewBox="0 0 78 44" role="img" style="flex-shrink:0;">
+            <title>动作价值期望树</title><desc>从状态 s 执行动作 a 后对多种未来轨迹求平均期望</desc>
+            <circle cx="12" cy="22" r="5" style="fill:var(--c-blue);"/>
+            <line x1="17" y1="22" x2="34" y2="22" style="stroke:var(--c-blue);stroke-width:1.4;"/>
+            <circle cx="37" cy="22" r="4" style="fill:var(--surface-1);stroke:var(--c-blue);stroke-width:1.4;"/>
+            <path d="M 41 22 L 66 9 M 41 22 L 66 22 M 41 22 L 66 35" fill="none" style="stroke:var(--c-blue);stroke-width:1.2;stroke-dasharray:2 2;"/>
+            <circle cx="68" cy="9" r="3" style="fill:var(--c-blue);"/>
+            <circle cx="68" cy="22" r="3" style="fill:var(--c-blue);"/>
+            <circle cx="68" cy="35" r="3" style="fill:var(--c-blue);"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="af-col">
+      <div class="af-card">
+        <div class="af-row">
+          <div>
+            <div class="af-title">基准：<span class="tex c-v"><i>B</i>(<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span> 需要衡量局势</div>
+            <div class="af-sub">好局势整体分高、坏局势整体分低，需要公平“及格线”</div>
+          </div>
+          <svg width="84" height="38" viewBox="0 0 84 38" role="img" style="flex-shrink:0;">
+            <title>局势基准线</title><desc>展示一条横穿不同得分的基准参考线</desc>
+            <rect x="0" y="0" width="84" height="38" rx="5" style="fill:var(--surface-2);stroke:var(--border);"/>
+            <rect x="14" y="8" width="12" height="24" rx="2" style="fill:var(--c-blue-stroke);"/>
+            <rect x="36" y="16" width="12" height="16" rx="2" style="fill:var(--c-blue-stroke);"/>
+            <rect x="58" y="22" width="12" height="10" rx="2" style="fill:var(--c-blue-stroke);"/>
+            <line x1="6" y1="18" x2="78" y2="18" style="stroke:var(--c-red);stroke-width:1.8;"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="af-arrow">
+        <svg width="14" height="18" viewBox="0 0 14 18" role="img">
+          <title>向下箭头</title><desc>用状态价值函数作为基准</desc>
+          <line x1="7" y1="1" x2="7" y2="12" style="stroke:var(--c-red);stroke-width:1.4;"/>
+          <polygon points="7,17 4,11 10,11" style="fill:var(--c-red);"/>
+        </svg>
+        <span class="af-arrow-lbl">作为状态基准 Baseline</span>
+      </div>
+
+      <div class="af-card af-red">
+        <div class="af-row">
+          <div>
+            <div class="af-title"><span class="tex c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i>)</span> · State-Value</div>
+            <div class="af-sub">在状态 <i>s</i> 下所有动作的平均<b>期望回报</b>（状态价值函数）</div>
+          </div>
+          <svg width="78" height="44" viewBox="0 0 78 44" role="img" style="flex-shrink:0;">
+            <title>状态价值平均期望</title><desc>状态 s 分出多个动作分支并汇总为平均基准 V_θ(s)</desc>
+            <circle cx="12" cy="22" r="5" style="fill:var(--c-red);"/>
+            <path d="M 17 22 L 42 9 M 17 22 L 42 22 M 17 22 L 42 35" fill="none" style="stroke:var(--c-red);stroke-width:1.2;"/>
+            <line x1="48" y1="22" x2="70" y2="22" style="stroke:var(--c-red);stroke-width:2;"/>
+            <circle cx="60" cy="22" r="4" style="fill:var(--surface-1);stroke:var(--c-red);stroke-width:1.5;"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="af-arrow">
+    <svg width="260" height="22" viewBox="0 0 260 22" role="img">
+      <title>合并计算优势</title><desc>动作价值减去状态价值得到优势函数</desc>
+      <path d="M 44 1 L 44 9 L 130 9 L 130 16" fill="none" style="stroke:var(--c-teal);stroke-width:1.4;"/>
+      <path d="M 216 1 L 216 9 L 130 9" fill="none" style="stroke:var(--c-teal);stroke-width:1.4;"/>
+      <polygon points="130,21 127,15 133,15" style="fill:var(--c-teal);"/>
+    </svg>
+  </div>
+
+  <div class="af-card af-teal">
+    <div class="af-row" style="flex-wrap:wrap;">
+      <div>
+        <div class="af-title">核心概念：Advantage Function（优势函数）</div>
+        <div class="tex" style="font-size:15.5px;">
+          <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub>(<i>s</i>, <i>a</i>)</span> =
+          <span class="c-q"><i>Q</i><sub><i>θ</i></sub>(<i>s</i>, <i>a</i>)</span> −
+          <span class="c-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i>)</span>
+        </div>
+        <div class="af-sub">在状态 <i>s</i> 下做出动作 <i>a</i>，比其他动作平均水准多带来多少优势（正=超常，负=拉胯）</div>
+      </div>
+      <svg width="118" height="54" viewBox="0 0 118 54" role="img" style="flex-shrink:0;">
+        <title>优势差值示意图</title><desc>用标尺展示 Q_θ 高出 V_θ 基准线的净优势差值 A_θ</desc>
+        <rect x="0" y="0" width="118" height="54" rx="6" style="fill:var(--surface-1);stroke:var(--c-teal-stroke);"/>
+        <rect x="14" y="10" width="22" height="36" rx="2" style="fill:var(--c-blue-fill);stroke:var(--c-blue);stroke-width:1.2;"/>
+        <text class="ts" x="25" y="42" text-anchor="middle" style="fill:var(--c-blue-text);font-size:10px;">Q</text>
+        <rect x="48" y="25" width="22" height="21" rx="2" style="fill:var(--c-red-fill);stroke:var(--c-red);stroke-width:1.2;"/>
+        <text class="ts" x="59" y="42" text-anchor="middle" style="fill:var(--c-red-text);font-size:10px;">V</text>
+        <line x1="8" y1="25" x2="108" y2="25" style="stroke:var(--c-red);stroke-width:1.2;stroke-dasharray:3 2;"/>
+        <line x1="86" y1="10" x2="86" y2="25" style="stroke:var(--c-teal);stroke-width:2;"/>
+        <polygon points="86,8 83.5,13 88.5,13" style="fill:var(--c-teal);"/>
+        <text class="ts" x="98" y="19" text-anchor="middle" style="fill:var(--c-teal-text);font-size:11px;font-weight:500;">A</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="af-arrow">
+    <svg width="14" height="18" viewBox="0 0 14 18" role="img">
+      <title>代入策略梯度</title><desc>得到基于优势函数的策略梯度公式</desc>
+      <line x1="7" y1="1" x2="7" y2="12" style="stroke:var(--c-teal);stroke-width:1.4;"/>
+      <polygon points="7,17 4,11 10,11" style="fill:var(--c-teal);"/>
+    </svg>
+    <span class="af-arrow-lbl">代回策略梯度（低方差、高效率更新）</span>
+  </div>
+
+  <div class="af-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+    <span class="af-title" style="margin:0;">最终优势策略梯度：</span>
+    <div class="tex">
+      <span class="tex-frac"><span class="num">1</span><span class="den"><i>N</i></span></span>
+      <span class="tex-op"><span class="lim"><i>N</i></span><span class="sym">∑</span><span class="lim"><i>n</i>=1</span></span>
+      <span class="tex-op"><span class="lim"><i>T</i><sub><i>n</i></sub></span><span class="sym">∑</span><span class="lim"><i>t</i>=1</span></span>
+      <span class="c-a" style="font-weight:500;"><i>A</i><sub><i>θ</i></sub>(<i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>, <i>a</i><sub><i>n</i></sub><sup><i>t</i></sup>)</span>
+      ∇ log <i>P</i><sub><i>θ</i></sub>(<i>a</i><sub><i>n</i></sub><sup><i>t</i></sup> | <i>s</i><sub><i>n</i></sub><sup><i>t</i></sup>)
+    </div>
+  </div>
+</div>
+</body>
+</html>

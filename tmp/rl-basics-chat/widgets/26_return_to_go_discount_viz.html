@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>return_to_go_discount_viz</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Return-to-go 与折扣因子 γ 交互演示</h2>
+<style>
+  .rtg-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .rtg-bar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .rtg-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .rtg-slider { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-primary); }
+  .rtg-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.75; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; line-height: 1.7; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 10px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+</style>
+
+<div class="rtg-wrap">
+  <div class="rtg-bar">
+    <div class="rtg-btns">
+      <span class="muted" style="font-size:12px;">评估动作时刻：</span>
+      <button class="t-btn" data-t="0"><span class="tex"><i>t</i>=0</span></button>
+      <button class="t-btn" data-t="1"><span class="tex"><i>t</i>=1</span></button>
+      <button class="t-btn primary" data-t="2"><span class="tex"><i>t</i>=2</span></button>
+      <button class="t-btn" data-t="3"><span class="tex"><i>t</i>=3</span></button>
+      <button class="t-btn" data-t="4"><span class="tex"><i>t</i>=4</span></button>
+    </div>
+    <div class="rtg-slider">
+      <span>折扣因子 <span class="tex"><i>γ</i></span> = <strong id="lbl-gamma" style="font-weight:500;">0.80</strong></span>
+      <input id="rng-gamma" type="range" min="0.50" max="1.00" step="0.05" value="0.80" style="width:110px;">
+    </div>
+  </div>
+
+  <canvas id="rtg-cv" width="640" height="232" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="rtg-card">
+    <div id="rtg-old"></div>
+    <div id="rtg-new"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("rtg-cv");
+  var ctx = cv.getContext("2d");
+  var W = 640, H = 232, curDpr = 0;
+
+  function syncDpr() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+    if (cv.width !== tw || cv.height !== th || curDpr !== dpr) {
+      cv.width = tw; cv.height = th; curDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = '"Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif';
+
+  var STEPS = [
+    { t: 0, label: "吃金币", r: 10 },
+    { t: 1, label: "前进", r: 0 },
+    { t: 2, label: "吃蘑菇", r: 20 },
+    { t: 3, label: "跳越怪", r: 0 },
+    { t: 4, label: "通关", r: 100 }
+  ];
+
+  var selT = 2;
+  var gamma = 0.80;
+
+  function drawRich(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.24);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.sup) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sup, cx, y - size * 0.34);
+        cx += ctx.measureText(pt.sup).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function updateFormula() {
+    var wholeSum = STEPS.reduce(function (a, b) { return a + b.r; }, 0);
+    document.getElementById("rtg-old").innerHTML =
+      '<span class="muted">原整条轨迹回报（与当前动作无关的过去奖励也被算进来了）：</span>' +
+      '<span class="tex"><i>R</i>(<i>τ</i>) = 10 + 0 + 20 + 0 + 100 = <b>+' + wholeSum + '</b></span>';
+
+    var terms = [];
+    var sum = 0;
+    for (var k = selT; k < STEPS.length; k++) {
+      var pwr = k - selT;
+      var w = Math.pow(gamma, pwr);
+      var val = w * STEPS[k].r;
+      sum += val;
+      var gFactor = pwr === 0 ? "" : (pwr === 1 ? gamma.toFixed(2) + "×" : gamma.toFixed(2) + "<sup>" + pwr + "</sup>×");
+      terms.push(gFactor + STEPS[k].r);
+    }
+
+    var symTerms = [];
+    for (var k = selT; k < STEPS.length; k++) {
+      var pwr = k - selT;
+      var gSym = pwr === 0 ? "" : (pwr === 1 ? "<i>γ</i>·" : "<i>γ</i><sup>" + pwr + "</sup>·");
+      symTerms.push(gSym + "<i>r</i><sub>" + k + "</sub>");
+    }
+
+    document.getElementById("rtg-new").innerHTML =
+      '<b>改用 Return-to-go + 折扣 <span class="tex"><i>γ</i> = ' + gamma.toFixed(2) + '</span>：</b>' +
+      '<span class="tex"><i>R</i><sub>' + selT + '</sub> = ' + symTerms.join(" + ") +
+      ' = ' + terms.join(" + ") + ' = <b style="color:var(--c-teal-text);">+' + sum.toFixed(1) + '</b></span>';
+  }
+
+  function draw() {
+    syncDpr();
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var textM = cssVar("--text-muted");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var tealT = cssVar("--c-teal-text");
+    var purple = cssVar("--c-purple");
+    var purpleF = cssVar("--c-purple-fill");
+    var purpleT = cssVar("--c-purple-text");
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Top zone banner
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 632, 224, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Past vs Future bracket headers
+    var cardW = 108, gap = 14, startX = 22;
+    if (selT > 0) {
+      var pastW = selT * cardW + (selT - 1) * gap;
+      ctx.fillStyle = surf2;
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      ctx.roundRect(startX, 14, pastW, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+      drawRich([
+        { t: "过去奖励（与 " }, { m: "a" }, { sub: String(selT), it: false }, { t: " 无关，舍去）" }
+      ], startX + 8, 30, 10.5, 400, textM);
+    }
+
+    var futCount = STEPS.length - selT;
+    var futX = startX + selT * (cardW + gap);
+    var futW = futCount * cardW + (futCount - 1) * gap;
+    ctx.fillStyle = tealF;
+    ctx.strokeStyle = teal;
+    ctx.beginPath();
+    ctx.roundRect(futX, 14, futW, 24, 5);
+    ctx.fill();
+    ctx.stroke();
+    drawRich([
+      { t: "受 " }, { m: "a" }, { sub: String(selT), it: false }, { t: " 影响的未来（按 " }, { m: "γ" }, { t: " 衰减）" }
+    ], futX + 8, 30, 10.5, 500, tealT);
+
+    // Draw 5 step cards
+    STEPS.forEach(function (st, idx) {
+      var x = startX + idx * (cardW + gap);
+      var y = 48;
+      var isPast = idx < selT;
+      var isCurrent = idx === selT;
+      var pwr = idx - selT;
+      var weight = isPast ? 0 : Math.pow(gamma, pwr);
+      var contrib = weight * st.r;
+
+      ctx.fillStyle = isPast ? surf2 : (isCurrent ? purpleF : tealF);
+      ctx.strokeStyle = isPast ? border : (isCurrent ? purple : teal);
+      ctx.lineWidth = isCurrent ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.roundRect(x, y, cardW, 118, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Step title
+      drawRich([
+        { m: "s" }, { sub: String(idx), it: false }, { t: ", " }, { m: "a" }, { sub: String(idx), it: false }, { t: " (" + st.label + ")" }
+      ], x + 8, y + 20, 10.5, 500, isPast ? textM : textP);
+
+      // Raw reward
+      drawRich([
+        { m: "r" }, { sub: String(idx), it: false }, { t: " = " + (st.r > 0 ? "+" : "") + st.r }
+      ], x + 8, y + 40, 11, 500, isPast ? textM : (isCurrent ? purpleT : tealT));
+
+      if (isPast) {
+        // Strikethrough on past reward
+        ctx.strokeStyle = textM;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 36);
+        ctx.lineTo(x + 68, y + 36);
+        ctx.stroke();
+
+        ctx.fillStyle = textM;
+        ctx.font = "400 10.5px " + FONT_SANS;
+        ctx.fillText("权重 = 0", x + 8, y + 70);
+        ctx.fillText("不计入 R_" + selT, x + 8, y + 90);
+      } else {
+        // Weight bar showing γ^k decay
+        var wLabel = pwr === 0 ? [{ t: "权重 = 1.00" }]
+          : (pwr === 1 ? [{ t: "权重 " }, { m: "γ" }, { t: " = " + weight.toFixed(2) }]
+          : [{ t: "权重 " }, { m: "γ" }, { sup: String(pwr), it: false }, { t: " = " + weight.toFixed(2) }]);
+        drawRich(wLabel, x + 8, y + 64, 10.5, 400, textS);
+
+        // Bar track & filled decay bar
+        var barW = cardW - 16;
+        ctx.fillStyle = surf1;
+        ctx.fillRect(x + 8, y + 73, barW, 12);
+        ctx.fillStyle = isCurrent ? purple : teal;
+        ctx.fillRect(x + 8, y + 73, Math.max(2, barW * weight), 12);
+
+        // Weighted contribution
+        drawRich([
+          { t: "贡献 = +" + contrib.toFixed(1) }
+        ], x + 8, y + 104, 10.5, 500, isCurrent ? purpleT : tealT);
+      }
+
+      // Connector arrow between steps
+      if (idx < STEPS.length - 1) {
+        ctx.strokeStyle = isPast ? border : borderS;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x + cardW + 2, y + 58);
+        ctx.lineTo(x + cardW + gap - 4, y + 58);
+        ctx.stroke();
+        ctx.fillStyle = isPast ? border : borderS;
+        ctx.beginPath();
+        ctx.moveTo(x + cardW + gap - 1, y + 58);
+        ctx.lineTo(x + cardW + gap - 6, y + 55);
+        ctx.lineTo(x + cardW + gap - 6, y + 61);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    // Bottom legend note inside canvas
+    drawRich([
+      { t: "结论：越往后的奖励受当前动作 " }, { m: "a" }, { sub: String(selT), it: false },
+      { t: " 影响越小（权重按 " }, { m: "γ" }, { sup: "k" }, { t: " 指数衰减），从而大幅降低梯度估计方差" }
+    ], 22, 200, 11.5, 500, textS);
+  }
+
+  document.querySelectorAll(".t-btn").forEach(function (btn) {
+    btn.onclick = function () {
+      selT = Number(this.getAttribute("data-t"));
+      document.querySelectorAll(".t-btn").forEach(function (b) { b.classList.remove("primary"); });
+      this.classList.add("primary");
+      updateFormula();
+      draw();
+    };
+  });
+
+  document.getElementById("rng-gamma").oninput = function () {
+    gamma = Number(this.value);
+    document.getElementById("lbl-gamma").textContent = gamma.toFixed(2);
+    updateFormula();
+    draw();
+  };
+
+  window.addEventListener("resize", draw);
+  window.addEventListener("themechange", draw);
+  updateFormula();
+  draw();
+})();
+</script>
+</body>
+</html>

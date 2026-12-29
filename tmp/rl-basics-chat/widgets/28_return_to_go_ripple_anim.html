@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>return_to_go_ripple_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">超级玛丽 Return-to-go 与折扣因子 γ 动态涟漪演示</h2>
+<style>
+  .rga-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .rga-bar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .rga-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rga-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 12.5px; line-height: 1.75; display: flex; flex-direction: column; gap: 5px; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 10px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+</style>
+
+<div class="rga-wrap">
+  <div class="rga-bar">
+    <div class="rga-ctrls">
+      <button id="rg-prev">上一步</button>
+      <button id="rg-play" class="primary">暂停</button>
+      <button id="rg-next">下一步</button>
+      <span id="rg-pill" class="chip c-purple">评估时刻 t = 2</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;">
+      <span>衰减因子 <span class="tex"><i>γ</i></span> = <strong id="rg-gval" style="font-weight:500;">0.80</strong></span>
+      <input id="rg-slider" type="range" min="0.50" max="1.00" step="0.05" value="0.80" style="width:104px;">
+    </div>
+  </div>
+
+  <canvas id="rg-cv" width="640" height="248" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div class="rga-card">
+    <div id="rg-explain"></div>
+    <div id="rg-eq"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("rg-cv");
+  var ctx = cv.getContext("2d");
+  var W = 640, H = 248, curDpr = 0;
+
+  function syncDpr() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+    if (cv.width !== tw || cv.height !== th || curDpr !== dpr) {
+      cv.width = tw; cv.height = th; curDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = '"Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif';
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var autoPlay = !reduced;
+  var selT = 2;
+  var gamma = 0.80;
+  var stepStart = 0;
+  var STEP_MS = 2800;
+
+  var ITEMS = [
+    { t: 0, act: "跳吃金币", r: 10, kind: "coin" },
+    { t: 1, act: "向右奔跑", r: 0, kind: "run" },
+    { t: 2, act: "顶出蘑菇", r: 20, kind: "mush" },
+    { t: 3, act: "起跳越怪", r: 0, kind: "jump" },
+    { t: 4, act: "冲线通关", r: 100, kind: "flag" }
+  ];
+
+  function drawRich(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.24);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.sup) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sup, cx, y - size * 0.34);
+        cx += ctx.measureText(pt.sup).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function updateUI() {
+    document.getElementById("rg-prev").disabled = selT <= 0;
+    document.getElementById("rg-play").textContent = autoPlay ? "暂停" : "自动播放";
+    document.getElementById("rg-pill").innerHTML = '评估时刻 <span class="tex"><i>t</i> = ' + selT + '</span>';
+
+    var pastNote = selT === 0
+      ? "当前处于开局第 0 步，前面还没有任何历史奖励。"
+      : "时刻 0~" + (selT - 1) + " 已经发生过（如先前吃到的金币），无论现在做什么动作 <i>a</i><sub>" + selT + "</sub> 都无法改变过去，因此<b>全部屏蔽归零</b>！";
+    document.getElementById("rg-explain").innerHTML =
+      '<b>正在评估动作 <span class="tex"><i>a</i><sub>' + selT + '</sub></span>（' + ITEMS[selT].act + '）：</b>' + pastNote +
+      ' 它只能影响从 ' + selT + ' 开始的未来，且影响力随时间按 <span class="tex"><i>γ</i><sup><i>k</i></sup></span> 逐渐衰减。';
+
+    var symTerms = [], numTerms = [], sum = 0;
+    for (var k = selT; k < ITEMS.length; k++) {
+      var pwr = k - selT;
+      var w = Math.pow(gamma, pwr);
+      sum += w * ITEMS[k].r;
+      var gSym = pwr === 0 ? "" : (pwr === 1 ? "<i>γ</i>·" : "<i>γ</i><sup>" + pwr + "</sup>·");
+      var gNum = pwr === 0 ? "" : (pwr === 1 ? gamma.toFixed(2) + "×" : gamma.toFixed(2) + "<sup>" + pwr + "</sup>×");
+      symTerms.push(gSym + "<i>r</i><sub>" + k + "</sub>");
+      numTerms.push(gNum + ITEMS[k].r);
+    }
+
+    document.getElementById("rg-eq").innerHTML =
+      '<span class="tex"><i>R</i><sub>' + selT + '</sub> = ' + symTerms.join(" + ") +
+      ' = ' + numTerms.join(" + ") + ' = <b style="color:var(--c-teal-text);">+' + sum.toFixed(1) + '</b></span>' +
+      '　<span class="muted" style="font-size:11.5px;">（对比整条轨迹总和 <i>R</i>(<i>τ</i>) = +130）</span>';
+  }
+
+  function drawScene(now) {
+    syncDpr();
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var textM = cssVar("--text-muted");
+    var sky = cssVar("--c-blue-fill");
+    var coral = cssVar("--c-coral");
+    var coralF = cssVar("--c-coral-fill");
+    var amber = cssVar("--c-amber");
+    var amberT = cssVar("--c-amber-text");
+    var green = cssVar("--c-green");
+    var greenT = cssVar("--c-green-text");
+    var purple = cssVar("--c-purple");
+    var purpleF = cssVar("--c-purple-fill");
+    var purpleT = cssVar("--c-purple-text");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var tealT = cssVar("--c-teal-text");
+    var red = cssVar("--c-red");
+
+    ctx.clearRect(0, 0, W, H);
+
+    var elapsed = now - stepStart;
+    var wavePhase = ((now % 1800) / 1800);
+
+    // Background Mario stage
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 632, 240, 8);
+    ctx.clip();
+
+    var groundY = 148;
+    ctx.fillStyle = sky;
+    ctx.fillRect(4, 4, 632, groundY - 4);
+    ctx.fillStyle = coralF;
+    ctx.fillRect(4, groundY, 632, 244 - groundY);
+    ctx.strokeStyle = coral;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(4, groundY);
+    ctx.lineTo(636, groundY);
+    ctx.stroke();
+
+    // Past vs Future Shaded Curtain on the Sky
+    var colW = 114, gap = 10, startX = 18;
+    if (selT > 0) {
+      var pastRight = startX + selT * (colW + gap) - gap / 2;
+      ctx.fillStyle = surf2;
+      ctx.globalAlpha = 0.72;
+      ctx.fillRect(4, 4, pastRight - 4, 240);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = borderS;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pastRight, 8);
+      ctx.lineTo(pastRight, 240);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = textM;
+      ctx.font = "500 11px " + FONT_SANS;
+      ctx.fillText("已发生的过去（算作 0）", 16, 22);
+    }
+
+    var curLeft = startX + selT * (colW + gap) - 4;
+    drawRich([
+      { t: "动作 " }, { m: "a" }, { sub: String(selT), it: false },
+      { t: " 的影响力向前传播（按 " }, { m: "γ" }, { sup: "k" }, { t: " 逐渐变细衰减）" }
+    ], Math.max(16, curLeft), 22, 11, 500, tealT);
+
+    // Draw influence wave from current Mario position (selT) to future steps!
+    var originX = startX + selT * (colW + gap) + colW / 2;
+    for (var k = selT; k < ITEMS.length - 1; k++) {
+      var x1 = startX + k * (colW + gap) + colW / 2;
+      var x2 = startX + (k + 1) * (colW + gap) + colW / 2;
+      var pwr = k - selT;
+      var w = Math.pow(gamma, pwr);
+      var thick = Math.max(1.5, 9 * w);
+      ctx.strokeStyle = teal;
+      ctx.globalAlpha = Math.max(0.25, w * 0.85);
+      ctx.lineWidth = thick;
+      ctx.beginPath();
+      ctx.moveTo(x1, 134);
+      ctx.quadraticCurveTo((x1 + x2) / 2, 114, x2, 134);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Traveling glowing pulse dot along the future wave
+    if (selT < ITEMS.length - 1) {
+      var spanCount = (ITEMS.length - 1) - selT;
+      var fPos = wavePhase * spanCount;
+      var segK = Math.min(spanCount - 1, Math.floor(fPos));
+      var localP = fPos - segK;
+      var sx1 = startX + (selT + segK) * (colW + gap) + colW / 2;
+      var sx2 = startX + (selT + segK + 1) * (colW + gap) + colW / 2;
+      var px = sx1 + (sx2 - sx1) * localP;
+      var py = 134 - Math.sin(localP * Math.PI) * 10;
+      var pWeight = Math.pow(gamma, segK + localP);
+      ctx.fillStyle = teal;
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(2.5, 5.5 * pWeight), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw each of the 5 stations
+    ITEMS.forEach(function (it, idx) {
+      var cx = startX + idx * (colW + gap) + colW / 2;
+      var isPast = idx < selT;
+      var isCur = idx === selT;
+      var pwr = idx - selT;
+      var w = isPast ? 0 : Math.pow(gamma, pwr);
+
+      ctx.save();
+      if (isPast) ctx.globalAlpha = 0.45;
+
+      // Game prop on stage
+      if (it.kind === "coin") {
+        ctx.fillStyle = amber;
+        ctx.beginPath();
+        ctx.arc(cx, 76 + (isPast ? 0 : Math.sin(now * 0.006) * 2.5), 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = amberT;
+        ctx.font = "500 10.5px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("+10", cx, 60);
+      } else if (it.kind === "run") {
+        ctx.fillStyle = surf1;
+        ctx.strokeStyle = borderS;
+        ctx.fillRect(cx - 12, 84, 24, 16);
+        ctx.strokeRect(cx - 12, 84, 24, 16);
+        ctx.fillStyle = textS;
+        ctx.font = "400 10px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("r=0", cx, 96);
+      } else if (it.kind === "mush") {
+        ctx.fillStyle = red;
+        ctx.beginPath();
+        ctx.arc(cx, 80, 10, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = surf1;
+        ctx.fillRect(cx - 5, 80, 10, 7);
+        ctx.fillStyle = red;
+        ctx.font = "500 10.5px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("+20", cx, 63);
+      } else if (it.kind === "jump") {
+        ctx.fillStyle = purple;
+        ctx.beginPath();
+        ctx.arc(cx, groundY - 10, 10, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(cx - 8, groundY - 10, 16, 10);
+        ctx.fillStyle = surf1;
+        ctx.fillRect(cx - 4, groundY - 9, 2.5, 2.5);
+        ctx.fillRect(cx + 1.5, groundY - 9, 2.5, 2.5);
+      } else if (it.kind === "flag") {
+        ctx.strokeStyle = textS;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, groundY);
+        ctx.lineTo(cx, 62);
+        ctx.stroke();
+        ctx.fillStyle = green;
+        ctx.beginPath();
+        ctx.moveTo(cx, 63);
+        ctx.lineTo(cx + 22, 73);
+        ctx.lineTo(cx, 83);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = greenT;
+        ctx.font = "500 10.5px " + FONT_SANS;
+        ctx.textAlign = "center";
+        ctx.fillText("+100", cx, 55);
+      }
+      ctx.textAlign = "left";
+
+      // Draw Mario standing/jumping at the selected moment selT!
+      if (isCur) {
+        var bob = Math.abs(Math.sin(now * 0.005)) * 8;
+        var my = groundY - bob;
+        ctx.fillStyle = red;
+        ctx.fillRect(cx - 9, my - 25, 18, 6);
+        ctx.fillStyle = coral;
+        ctx.fillRect(cx - 7, my - 19, 14, 9);
+        ctx.fillStyle = teal;
+        ctx.fillRect(cx - 8, my - 10, 16, 10);
+      }
+
+      // Bottom card below ground (y: 158..234)
+      var bx = startX + idx * (colW + gap), by = 158;
+      ctx.fillStyle = isPast ? surf2 : (isCur ? purpleF : tealF);
+      ctx.strokeStyle = isPast ? border : (isCur ? purple : teal);
+      ctx.lineWidth = isCur ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, colW, 74, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      drawRich([
+        { m: "t" }, { t: "=" + idx + " · " + it.act }
+      ], bx + 8, by + 18, 10.5, 500, isPast ? textM : textP);
+
+      if (isPast) {
+        drawRich([
+          { m: "r" }, { sub: String(idx), it: false }, { t: "=" + it.r + " (权重 0)" }
+        ], bx + 8, by + 39, 10.5, 400, textM);
+        ctx.fillStyle = textM;
+        ctx.font = "400 10px " + FONT_SANS;
+        ctx.fillText("在动作前发生，不算", bx + 8, by + 60);
+      } else {
+        var wParts = pwr === 0
+          ? [{ t: "权重 1.00 × " }, { m: "r" }, { sub: String(idx), it: false }]
+          : (pwr === 1
+            ? [{ t: "权重 " }, { m: "γ" }, { t: "(" + w.toFixed(2) + ")×" }, { m: "r" }, { sub: String(idx), it: false }]
+            : [{ t: "权重 " }, { m: "γ" }, { sup: String(pwr), it: false }, { t: "(" + w.toFixed(2) + ")×" }, { m: "r" }, { sub: String(idx), it: false }]);
+        drawRich(wParts, bx + 8, by + 39, 10, 400, textS);
+
+        // Bar visual for decay weight
+        ctx.fillStyle = surf1;
+        ctx.fillRect(bx + 8, by + 48, colW - 16, 7);
+        ctx.fillStyle = isCur ? purple : teal;
+        ctx.fillRect(bx + 8, by + 48, Math.max(2, (colW - 16) * w), 7);
+
+        ctx.fillStyle = isCur ? purpleT : tealT;
+        ctx.font = "500 10.5px " + FONT_SANS;
+        ctx.fillText("计入 +" + (w * it.r).toFixed(1), bx + 8, by + 68);
+      }
+
+      ctx.restore();
+    });
+
+    ctx.restore();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4.5, 4.5, 631, 239);
+  }
+
+  function loop(now) {
+    if (!stepStart) stepStart = now;
+    if (autoPlay && now - stepStart >= STEP_MS) {
+      selT = (selT + 1) % ITEMS.length;
+      stepStart = now;
+      updateUI();
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("rg-prev").onclick = function () {
+    if (selT <= 0) return;
+    selT -= 1;
+    autoPlay = false;
+    updateUI();
+  };
+  document.getElementById("rg-next").onclick = function () {
+    selT = (selT + 1) % ITEMS.length;
+    autoPlay = false;
+    updateUI();
+  };
+  document.getElementById("rg-play").onclick = function () {
+    autoPlay = !autoPlay;
+    stepStart = performance.now();
+    updateUI();
+  };
+  document.getElementById("rg-slider").oninput = function () {
+    gamma = Number(this.value);
+    document.getElementById("rg-gval").textContent = gamma.toFixed(2);
+    updateUI();
+  };
+
+  window.addEventListener("resize", function () { drawScene(performance.now()); });
+  window.addEventListener("themechange", function () { drawScene(performance.now()); });
+
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

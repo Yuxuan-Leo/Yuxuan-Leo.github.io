@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multi_step_advantage_derivation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">多步优势函数从 1 步到 T 步的逐层代入展开过程</h2>
+<style>
+.ms-box { display: flex; flex-direction: column; gap: 8px; }
+.ms-row { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: start; }
+.ms-math { font-family: var(--font-mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; overflow-x: auto; white-space: nowrap; line-height: 1.6; }
+.ms-hl { padding: 1px 4px; border-radius: 4px; border: 1px solid transparent; }
+.ms-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+.ms-btn { font-size: 12px; padding: 3px 10px; }
+@media (max-width: 520px) { .ms-row { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+
+<div class="ms-box">
+  <div class="card">
+    <div style="font-weight:500;margin-bottom:6px">起点：优势函数与贝尔曼展开</div>
+    <div class="ms-math">
+      A<sub>&theta;</sub>(s<sub>t</sub>, a) = Q<sub>&theta;</sub>(s<sub>t</sub>, a) &minus; V<sub>&theta;</sub>(s<sub>t</sub>) ，其中 Q<sub>&theta;</sub>(s<sub>t</sub>, a) = r<sub>t</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>)
+    </div>
+    <div class="ms-sub">采样递推规则：<span class="ms-hl c-purple">V<sub>&theta;</sub>(s<sub>i</sub>) &approx; r<sub>i</sub> + &gamma;V<sub>&theta;</sub>(s<sub>i+1</sub>)</span>（终止时 V<sub>&theta;</sub>(s<sub>T+1</sub>) = 0）</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:500;margin-bottom:8px">逐层代入展开（颜色标出被替换的 V 项）</div>
+    <div class="ms-box">
+      <div class="ms-row">
+        <span class="chip c-gray">1 步 (A<sub>&theta;</sub><sup>1</sup>)</span>
+        <div>
+          <div class="ms-math">A<sub>&theta;</sub><sup>1</sup> = r<sub>t</sub> + &gamma;<span class="ms-hl c-purple">V<sub>&theta;</sub>(s<sub>t+1</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+          <div class="ms-sub">直接代入 Q<sub>&theta;</sub>，仅真实采样 1 步奖励 r<sub>t</sub></div>
+        </div>
+      </div>
+
+      <div class="ms-row">
+        <span class="chip c-purple">2 步 (A<sub>&theta;</sub><sup>2</sup>)</span>
+        <div>
+          <div class="ms-math">
+            A<sub>&theta;</sub><sup>2</sup> = r<sub>t</sub> + &gamma;<span class="ms-hl c-purple">[r<sub>t+1</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+2</sub>)]</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)<br>
+            &nbsp;&nbsp;&nbsp;= r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup><span class="ms-hl c-teal">V<sub>&theta;</sub>(s<sub>t+2</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)
+          </div>
+          <div class="ms-sub">用 r<sub>t+1</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+2</sub>) 替换 V<sub>&theta;</sub>(s<sub>t+1</sub>)，乘开 &gamma;</div>
+        </div>
+      </div>
+
+      <div class="ms-row">
+        <span class="chip c-teal">3 步 (A<sub>&theta;</sub><sup>3</sup>)</span>
+        <div>
+          <div class="ms-math">
+            A<sub>&theta;</sub><sup>3</sup> = r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup><span class="ms-hl c-teal">[r<sub>t+2</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+3</sub>)]</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)<br>
+            &nbsp;&nbsp;&nbsp;= r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup>r<sub>t+2</sub> + &gamma;<sup>3</sup>V<sub>&theta;</sub>(s<sub>t+3</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)
+          </div>
+          <div class="ms-sub">继续用 r<sub>t+2</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+3</sub>) 替换 V<sub>&theta;</sub>(s<sub>t+2</sub>)，乘开 &gamma;<sup>2</sup></div>
+        </div>
+      </div>
+
+      <div class="ms-row">
+        <span class="chip c-gray">T 步 (A<sub>&theta;</sub><sup>T</sup>)</span>
+        <div>
+          <div class="ms-math">
+            A<sub>&theta;</sub><sup>T</sup> = (r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &hellip; + &gamma;<sup>T&minus;t</sup>r<sub>T</sub>) + &gamma;<sup>T&minus;t+1</sup><span class="ms-hl c-gray">0</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)
+          </div>
+          <div class="ms-sub">一直展开到终点 T，后续无状态故 V<sub>&theta;</sub>(s<sub>T+1</sub>) = 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+      <span style="font-weight:500">交互展开通式：k = <span id="k-num">2</span> 步</span>
+      <div style="display:flex;gap:4px">
+        <button class="ms-btn" data-k="1">k=1</button>
+        <button class="ms-btn primary" data-k="2">k=2</button>
+        <button class="ms-btn" data-k="3">k=3</button>
+        <button class="ms-btn" data-k="4">k=4</button>
+      </div>
+    </div>
+    <div id="k-out" class="ms-math">A<sub>&theta;</sub><sup>2</sup> = <span class="ms-hl c-teal">(r<sub>t</sub> + &gamma;r<sub>t+1</sub>)</span> + <span class="ms-hl c-purple">&gamma;<sup>2</sup>V<sub>&theta;</sub>(s<sub>t+2</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+    <div id="k-note" class="ms-sub">真实奖励 2 项（绿色），价值网络估算从 t+2 开始（紫色），减去基线 V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll(".ms-btn");
+  var kNum = document.getElementById("k-num");
+  var kOut = document.getElementById("k-out");
+  var kNote = document.getElementById("k-note");
+
+  function renderK(k) {
+    kNum.textContent = k;
+    var terms = [];
+    for (var i = 0; i < k; i++) {
+      if (i === 0) terms.push("r<sub>t</sub>");
+      else if (i === 1) terms.push("&gamma;r<sub>t+1</sub>");
+      else terms.push("&gamma;<sup>" + i + "</sup>r<sub>t+" + i + "</sub>");
+    }
+    var gPow = k === 1 ? "&gamma;" : "&gamma;<sup>" + k + "</sup>";
+    kOut.innerHTML =
+      "A<sub>&theta;</sub><sup>" + k + "</sup> = " +
+      "<span class='ms-hl c-teal'>(" + terms.join(" + ") + ")</span> + " +
+      "<span class='ms-hl c-purple'>" + gPow + "V<sub>&theta;</sub>(s<sub>t+" + k + "</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)";
+    kNote.textContent = "真实奖励 " + k + " 项（绿色），价值网络估算从 t+" + k + " 开始（紫色），减去基线 V<sub>&theta;</sub>(s_t)";
+    btns.forEach(function (b) {
+      b.classList.toggle("primary", parseInt(b.getAttribute("data-k"), 10) === k);
+    });
+  }
+
+  btns.forEach(function (b) {
+    b.onclick = function () { renderK(parseInt(b.getAttribute("data-k"), 10)); };
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>td_error_telescoping_derivation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">利用 TD 误差裂项相消推导多步优势函数 A¹、A²、A³ 与偏差方差权衡</h2>
+<style>
+  .td-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .td-bar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .td-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .td-btns button .tex, .td-btns button i, .td-btns button sup, .td-btns button sub { color: inherit; }
+  button.primary, button.primary .tex, button.primary i, button.primary sup { color: var(--surface-0) !important; }
+  .td-main { display: grid; grid-template-columns: 1fr 164px; gap: 8px; align-items: stretch; }
+  @media (max-width: 600px) { .td-main { grid-template-columns: 1fr; } }
+  .td-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+  .td-row { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+  .td-sum { background: var(--c-teal-fill); border: 1px solid var(--c-teal-stroke); border-radius: 6px; padding: 8px 10px; display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 6px; }
+  .td-terms { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .cancel-a { background: var(--c-amber-fill); border: 1px dashed var(--c-amber-stroke); color: var(--c-amber-text); border-radius: 4px; padding: 0 5px; text-decoration: line-through; }
+  .cancel-b { background: var(--c-purple-fill); border: 1px dashed var(--c-purple-stroke); color: var(--c-purple-text); border-radius: 4px; padding: 0 5px; text-decoration: line-through; }
+  .keep-r { color: var(--c-blue-text); font-weight: 500; }
+  .keep-v { color: var(--c-red-text); font-weight: 500; }
+  .td-bv { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .bv-box { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+  .bv-track { height: 8px; border-radius: 4px; background: var(--surface-1); border: 1px solid var(--border); overflow: hidden; }
+  .bv-fill { height: 100%; transition: width 0.2s ease; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.6; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 9.5px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+  .tex sup { font-size: 9.5px; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+</style>
+
+<div class="td-wrap">
+  <div class="td-bar">
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--text-primary);">核心技巧：TD 误差 <span class="tex"><i>δ</i><sub><i>t</i></sub><sup><i>V</i></sup> = <i>r</i><sub><i>t</i></sub> + <i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>) − <i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span> 的裂项相消</div>
+      <div class="muted" style="font-size:11.5px;">点击步数，观察相邻两项中的中间状态价值 <span class="tex"><i>V</i><sub><i>θ</i></sub></span> 如何一正一负抵消</div>
+    </div>
+    <div class="td-btns">
+      <button class="td-k" data-k="1"><span class="tex"><i>A</i><sub><i>θ</i></sub><sup>1</sup></span> (1步)</button>
+      <button class="td-k primary" data-k="2"><span class="tex"><i>A</i><sub><i>θ</i></sub><sup>2</sup></span> (2步)</button>
+      <button class="td-k" data-k="3"><span class="tex"><i>A</i><sub><i>θ</i></sub><sup>3</sup></span> (3步)</button>
+    </div>
+  </div>
+
+  <div class="td-main">
+    <div id="td-board" class="td-card"></div>
+
+    <div class="td-card td-bv">
+      <div style="font-size:12px;font-weight:500;color:var(--text-primary);">偏差 vs 方差权衡</div>
+      <div class="bv-box">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;">
+          <span style="color:var(--c-blue-text);font-weight:500;">偏差 Bias ↓</span>
+          <span id="bv-bias-txt" class="muted">中</span>
+        </div>
+        <div class="bv-track"><div id="bv-bias-bar" class="bv-fill" style="width:55%;background:var(--c-blue);"></div></div>
+        <div class="muted" style="font-size:10.5px;">步数越多，越不依赖估值 <i>V</i><sub><i>θ</i></sub>，偏差越低</div>
+      </div>
+      <div class="bv-box">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;">
+          <span style="color:var(--c-amber-text);font-weight:500;">方差 Variance ↑</span>
+          <span id="bv-var-txt" class="muted">中</span>
+        </div>
+        <div class="bv-track"><div id="bv-var-bar" class="bv-fill" style="width:55%;background:var(--c-amber);"></div></div>
+        <div class="muted" style="font-size:10.5px;">步数越多，累加的随机奖励 <i>r</i> 越多，方差越高</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var activeK = 2;
+
+  function render() {
+    var board = document.getElementById("td-board");
+    var html = "";
+
+    // Row 1: delta_t^V
+    var cancelV1 = activeK >= 2 ? 'cancel-a' : 'keep-v';
+    html +=
+      '<div class="td-row tex">' +
+        '<div><i>δ</i><sub><i>t</i></sub><sup><i>V</i></sup> =</div>' +
+        '<div class="td-terms">' +
+          '<span class="keep-r"><i>r</i><sub><i>t</i></sub></span>' +
+          '<span>+</span>' +
+          '<span class="' + cancelV1 + '"><i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span>' +
+          '<span>−</span>' +
+          '<span class="keep-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>' +
+        '</div>' +
+      '</div>';
+
+    // Row 2: gamma * delta_{t+1}^V
+    if (activeK >= 2) {
+      var cancelV2 = activeK >= 3 ? 'cancel-b' : 'keep-v';
+      html +=
+        '<div class="td-row tex">' +
+          '<div><i>γδ</i><sub><i>t</i>+1</sub><sup><i>V</i></sup> =</div>' +
+          '<div class="td-terms">' +
+            '<span class="keep-r"><i>γr</i><sub><i>t</i>+1</sub></span>' +
+            '<span>+</span>' +
+            '<span class="' + cancelV2 + '"><i>γ</i><sup>2</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span>' +
+            '<span>−</span>' +
+            '<span class="cancel-a"><i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Row 3: gamma^2 * delta_{t+2}^V
+    if (activeK >= 3) {
+      html +=
+        '<div class="td-row tex">' +
+          '<div><i>γ</i><sup>2</sup><i>δ</i><sub><i>t</i>+2</sub><sup><i>V</i></sup> =</div>' +
+          '<div class="td-terms">' +
+            '<span class="keep-r"><i>γ</i><sup>2</sup><i>r</i><sub><i>t</i>+2</sub></span>' +
+            '<span>+</span>' +
+            '<span class="keep-v"><i>γ</i><sup>3</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+3</sub>)</span>' +
+            '<span>−</span>' +
+            '<span class="cancel-b"><i>γ</i><sup>2</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Sum row
+    var lhs = activeK === 1 ? '<i>A</i><sub><i>θ</i></sub><sup>1</sup> = <i>δ</i><sub><i>t</i></sub><sup><i>V</i></sup>'
+      : (activeK === 2 ? '<i>A</i><sub><i>θ</i></sub><sup>2</sup> = <i>δ</i><sub><i>t</i></sub><sup><i>V</i></sup> + <i>γδ</i><sub><i>t</i>+1</sub><sup><i>V</i></sup>'
+      : '<i>A</i><sub><i>θ</i></sub><sup>3</sup> = <i>δ</i><sub><i>t</i></sub><sup><i>V</i></sup> + <i>γδ</i><sub><i>t</i>+1</sub><sup><i>V</i></sup> + <i>γ</i><sup>2</sup><i>δ</i><sub><i>t</i>+2</sub><sup><i>V</i></sup>');
+
+    var rhs = activeK === 1
+      ? '<span class="keep-r"><i>r</i><sub><i>t</i></sub></span> + <span class="keep-v"><i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>)</span> − <span class="keep-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>'
+      : (activeK === 2
+        ? '<span class="keep-r"><i>r</i><sub><i>t</i></sub> + <i>γr</i><sub><i>t</i>+1</sub></span> + <span class="keep-v"><i>γ</i><sup>2</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>)</span> − <span class="keep-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>'
+        : '<span class="keep-r"><i>r</i><sub><i>t</i></sub> + <i>γr</i><sub><i>t</i>+1</sub> + <i>γ</i><sup>2</sup><i>r</i><sub><i>t</i>+2</sub></span> + <span class="keep-v"><i>γ</i><sup>3</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+3</sub>)</span> − <span class="keep-v"><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i></sub>)</span>');
+
+    var note = activeK === 1 ? '无中间项，直接就是 1 步优势'
+      : (activeK === 2 ? '虚线框里的 ±<i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>) 恰好抵消！'
+      : '±<i>γV</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+1</sub>) 与 ±<i>γ</i><sup>2</sup><i>V</i><sub><i>θ</i></sub>(<i>s</i><sub><i>t</i>+2</sub>) 成对抵消！');
+
+    html +=
+      '<div class="td-sum tex">' +
+        '<div style="color:var(--c-teal-text);font-weight:500;">相加得：</div>' +
+        '<div>' +
+          '<div>' + lhs + ' = ' + rhs + '</div>' +
+          '<div style="font-family:var(--font-sans);font-size:11.5px;color:var(--c-teal-text);margin-top:2px;">' + note + '</div>' +
+        '</div>' +
+      '</div>';
+
+    board.innerHTML = html;
+
+    // Update Bias vs Variance meters
+    var biasW = activeK === 1 ? "85%" : (activeK === 2 ? "55%" : "30%");
+    var varW  = activeK === 1 ? "25%" : (activeK === 2 ? "55%" : "80%");
+    var biasT = activeK === 1 ? "高" : (activeK === 2 ? "中" : "低");
+    var varT  = activeK === 1 ? "低" : (activeK === 2 ? "中" : "高");
+
+    document.getElementById("bv-bias-bar").style.width = biasW;
+    document.getElementById("bv-var-bar").style.width = varW;
+    document.getElementById("bv-bias-txt").textContent = biasT;
+    document.getElementById("bv-var-txt").textContent = varT;
+  }
+
+  document.querySelectorAll(".td-k").forEach(function (btn) {
+    btn.onclick = function () {
+      activeK = Number(this.getAttribute("data-k"));
+      document.querySelectorAll(".td-k").forEach(function (b) {
+        b.classList.toggle("primary", Number(b.getAttribute("data-k")) === activeK);
+      });
+      render();
+    };
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

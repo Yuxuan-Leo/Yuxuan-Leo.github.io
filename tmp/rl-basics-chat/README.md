@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`3d70ab25-a4f0-427c-9014-b214d3443e25`
-- 导出时间：2026-12-28 23:03（北京时间）
-- 规模：26 轮提问、28 次回答、23 个交互图、18 个附件
+- 导出时间：2026-12-29 11:17（北京时间）
+- 规模：37 轮提问、40 次回答、36 个交互图、24 个附件
 - 使用过的模型：gemini-4-hydrogen、kimi-k3.1-pro、glm-5.3-flash
 
 ## 文件
@@ -43,6 +43,19 @@
 | `21_on_policy_explicit_pas_and_z.html` | on_policy_explicit_pas_and_z | gemini-4-hydrogen |
 | `22_on_policy_vector_z_softmax.html` | on_policy_vector_z_softmax | gemini-4-hydrogen |
 | `23_on_policy_grad_formula_eta.html` | on_policy_grad_formula_eta | glm-5.3-flash |
+| `24_on_policy_bottleneck_vs_ppo.html` | on_policy_bottleneck_vs_ppo | gemini-4-hydrogen |
+| `25_on_policy_bottleneck_vs_ppo_fixed.html` | on_policy_bottleneck_vs_ppo_fixed | gemini-4-hydrogen |
+| `26_return_to_go_discount_viz.html` | return_to_go_discount_viz | gemini-4-hydrogen |
+| `27_baseline_actor_critic_viz.html` | baseline_actor_critic_viz | gemini-4-hydrogen |
+| `28_return_to_go_ripple_anim.html` | return_to_go_ripple_anim | gemini-4-hydrogen |
+| `29_actor_critic_gymnast_anim.html` | actor_critic_gymnast_anim | gemini-4-hydrogen |
+| `30_advantage_function_flowchart.html` | advantage_function_flowchart | gemini-4-hydrogen |
+| `31_advantage_unroll_flowchart.html` | advantage_unroll_flowchart | gemini-4-hydrogen |
+| `32_advantage_unified_flowchart.html` | advantage_unified_flowchart | gemini-4-hydrogen |
+| `33_advantage_unroll_clear_viz.html` | advantage_unroll_clear_viz | gemini-4-hydrogen |
+| `34_advantage_complete_flowchart.html` | advantage_complete_flowchart | gemini-4-hydrogen |
+| `35_td_error_telescoping_derivation.html` | td_error_telescoping_derivation | gemini-4-hydrogen |
+| `36_td_telescoping_clean.html` | td_telescoping_clean | gemini-4-hydrogen |
 
 ## 查看方式
 

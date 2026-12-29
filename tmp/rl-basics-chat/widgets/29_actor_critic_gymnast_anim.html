@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>actor_critic_gymnast_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Actor 体操运动员与 Critic 裁判校准好坏局势的生动动画</h2>
+<style>
+  .acg-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .acg-bar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .acg-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .acg-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; font-size: 12.5px; line-height: 1.75; display: flex; flex-direction: column; gap: 5px; }
+  .tex { font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif; font-size: 14.5px; color: var(--text-primary); }
+  .tex i { font-style: italic; }
+  .tex sub { font-size: 10px; vertical-align: baseline; position: relative; top: 0.32em; line-height: 0; }
+</style>
+
+<div class="acg-wrap">
+  <div class="acg-bar">
+    <div class="acg-btns">
+      <button id="ac-prev">上一步</button>
+      <button id="ac-play" class="primary">暂停</button>
+      <button id="ac-next">下一步</button>
+      <span id="ac-step-pill" class="chip c-blue">演示 1 / 4</span>
+    </div>
+    <div class="acg-btns">
+      <button id="ac-good" class="primary">好局势 (顺风)</button>
+      <button id="ac-bad">坏局势 (逆风)</button>
+      <button id="ac-base" class="primary">Critic 裁判线: 开</button>
+    </div>
+  </div>
+
+  <canvas id="acg-cv" width="640" height="288" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);"></canvas>
+
+  <div id="acg-nar" class="acg-card"></div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById("acg-cv");
+  var ctx = cv.getContext("2d");
+  var W = 640, H = 288, curDpr = 0;
+
+  function syncDpr() {
+    var dpr = Math.max(2, window.devicePixelRatio || 1);
+    var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+    if (cv.width !== tw || cv.height !== th || curDpr !== dpr) {
+      cv.width = tw; cv.height = th; curDpr = dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var FONT_SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  var FONT_MATH = '"Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif';
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var autoPlay = !reduced;
+
+  // 4 guided demo states so user sees the contrast automatically or steps manually
+  // 0: Good env, NO baseline (all go up!)
+  // 1: Good env, WITH Critic baseline (best up, mediocre/bad down!)
+  // 2: Bad env, NO baseline (all go down, even best escape!)
+  // 3: Bad env, WITH Critic baseline (best escape goes UP!)
+  var demoIdx = 0;
+  var phaseStart = 0;
+  var DEMO_MS = 4000;
+
+  var DATA = {
+    good: {
+      envName: "好局势（满星顺风，怎么走都赚钱）",
+      base: 60,
+      acts: [
+        { key: "up", label: "漂亮大跳", r: 90, style: "high" },
+        { key: "right", label: "普通平走", r: 55, style: "mid" },
+        { key: "left", label: "失误后退", r: 35, style: "low" }
+      ]
+    },
+    bad: {
+      envName: "坏局势（怪物包围深坑，怎么走都扣分）",
+      base: -50,
+      acts: [
+        { key: "up", label: "拼命跳逃生", r: -20, style: "high" },
+        { key: "left", label: "擦伤退回", r: -55, style: "mid" },
+        { key: "right", label: "正撞怪物", r: -85, style: "low" }
+      ]
+    }
+  };
+
+  function getState() {
+    return {
+      isGood: demoIdx < 2,
+      useBase: demoIdx === 1 || demoIdx === 3
+    };
+  }
+
+  function setState(isGood, useBase) {
+    if (isGood && !useBase) demoIdx = 0;
+    else if (isGood && useBase) demoIdx = 1;
+    else if (!isGood && !useBase) demoIdx = 2;
+    else demoIdx = 3;
+    phaseStart = performance.now();
+    updateUI();
+  }
+
+  function drawRich(parts, x, y, size, weight, color) {
+    var cx = x;
+    ctx.fillStyle = color;
+    parts.forEach(function (pt) {
+      if (pt.sub) {
+        ctx.font = (pt.it === false ? "" : "italic ") + weight + " " + Math.round(size * 0.74) + "px " + FONT_MATH;
+        ctx.fillText(pt.sub, cx, y + size * 0.24);
+        cx += ctx.measureText(pt.sub).width + 0.5;
+      } else if (pt.m) {
+        ctx.font = "italic " + weight + " " + size + "px " + FONT_MATH;
+        ctx.fillText(pt.m, cx, y);
+        cx += ctx.measureText(pt.m).width;
+      } else {
+        ctx.font = weight + " " + size + "px " + FONT_SANS;
+        ctx.fillText(pt.t, cx, y);
+        cx += ctx.measureText(pt.t).width;
+      }
+    });
+  }
+
+  function updateUI() {
+    var st = getState();
+    document.getElementById("ac-prev").disabled = demoIdx <= 0;
+    document.getElementById("ac-play").textContent = autoPlay ? "暂停" : "自动播放";
+    document.getElementById("ac-step-pill").textContent = "演示 " + (demoIdx + 1) + " / 4";
+
+    document.getElementById("ac-good").classList.toggle("primary", st.isGood);
+    document.getElementById("ac-bad").classList.toggle("primary", !st.isGood);
+    document.getElementById("ac-base").classList.toggle("primary", st.useBase);
+    document.getElementById("ac-base").textContent = "Critic 裁判线: " + (st.useBase ? "开" : "关");
+
+    var el = document.getElementById("acg-nar");
+    if (demoIdx === 0) {
+      el.innerHTML =
+        '<div><b>情况 1（好局势 + 没开 Baseline）：</b>三个动作的回报全是正的（+90, +55, +35）。没有裁判给“及格线”，算法把<b>连失误后退</b>的概率也一起推高了！</div>' +
+        '<div class="muted">就像体操队整体顺风拿高分时，不管跳得好不好都发奖金，训练会非常慢。</div>';
+    } else if (demoIdx === 1) {
+      el.innerHTML =
+        '<div><b>情况 2（好局势 + Critic 裁判给出基准线 <span class="tex">Baseline = +60</span>）：</b>算相对优势 <span class="tex"><i>A</i> = <i>R</i><sub><i>t</i></sub> − 60</span> → 漂亮大跳 <b style="color:var(--c-green-text);">+30 ↑</b>，平走 <b style="color:var(--c-red-text);">−5 ↓</b>，失误 <b style="color:var(--c-red-text);">−25 ↓</b>！</div>' +
+        '<div class="muted">奖优罚劣瞬间分明，只有真正超出裁判期望的动作才会涨概率。</div>';
+    } else if (demoIdx === 2) {
+      el.innerHTML =
+        '<div><b>情况 3（坏局势 + 没开 Baseline）：</b>掉进怪物包围圈，怎么走都是负分（−20, −55, −85）。没有裁判线时，算法竟然把<b>最佳逃生动作</b>（−20）的概率也往下压！</div>' +
+        '<div class="muted">裁判如果不看场地难度直接扣分，运动员明明跳出了最佳救场动作却还要挨罚。</div>';
+    } else {
+      el.innerHTML =
+        '<div><b>情况 4（坏局势 + Critic 裁判给出基准线 <span class="tex">Baseline = −50</span>）：</b>算相对优势 <span class="tex"><i>A</i> = <i>R</i><sub><i>t</i></sub> − (−50)</span> → 拼命逃生瞬间变成 <b style="color:var(--c-green-text);">+30 ↑</b>，撞怪仍是 <b style="color:var(--c-red-text);">−35 ↓</b>！</div>' +
+        '<div class="muted">哪怕身处逆境，<b>Actor（做动作）</b>只要发挥比 <b>Critic（裁判）</b>预期的局势平均分更好，就能获得正向鼓励！</div>';
+    }
+  }
+
+  function drawGymnast(x, y, rot, colCap, colBody) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    // Cap
+    ctx.fillStyle = colCap;
+    ctx.fillRect(-8, -22, 16, 6);
+    // Head/torso
+    ctx.fillStyle = colBody;
+    ctx.fillRect(-6, -16, 12, 9);
+    // Legs
+    ctx.fillStyle = cssVar("--c-teal");
+    ctx.fillRect(-7, -7, 14, 7);
+    ctx.restore();
+  }
+
+  function drawScene(now) {
+    syncDpr();
+    var st = getState();
+    var info = st.isGood ? DATA.good : DATA.bad;
+
+    var surf0 = cssVar("--surface-0");
+    var surf1 = cssVar("--surface-1");
+    var surf2 = cssVar("--surface-2");
+    var border = cssVar("--border");
+    var borderS = cssVar("--border-strong");
+    var textP = cssVar("--text-primary");
+    var textS = cssVar("--text-secondary");
+    var purple = cssVar("--c-purple");
+    var purpleF = cssVar("--c-purple-fill");
+    var purpleT = cssVar("--c-purple-text");
+    var amber = cssVar("--c-amber");
+    var amberF = cssVar("--c-amber-fill");
+    var amberT = cssVar("--c-amber-text");
+    var green = cssVar("--c-green");
+    var greenF = cssVar("--c-green-fill");
+    var greenT = cssVar("--c-green-text");
+    var red = cssVar("--c-red");
+    var redF = cssVar("--c-red-fill");
+    var redT = cssVar("--c-red-text");
+    var teal = cssVar("--c-teal");
+    var tealF = cssVar("--c-teal-fill");
+    var tealT = cssVar("--c-teal-text");
+    var blue = cssVar("--c-blue");
+    var blueF = cssVar("--c-blue-fill");
+    var blueT = cssVar("--c-blue-text");
+    var coral = cssVar("--c-coral");
+
+    ctx.clearRect(0, 0, W, H);
+
+    var elapsed = now - phaseStart;
+    var p = Math.min(1, elapsed / 900);
+    var jumpPhase = ((now % 1600) / 1600);
+
+    // ============ LEFT ARENA: Gymnast (Actor) vs Judge (Critic) (x: 4..394, y: 4..284) ============
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 390, 280, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Arena Header
+    ctx.fillStyle = st.isGood ? greenF : redF;
+    ctx.strokeStyle = st.isGood ? green : red;
+    ctx.beginPath();
+    ctx.roundRect(14, 12, 370, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = st.isGood ? greenT : redT;
+    ctx.font = "500 11px " + FONT_SANS;
+    ctx.fillText(info.envName, 22, 28);
+
+    // Score Chart Axis inside Arena: score from -100 to +100 mapped to y in [226 .. 58]
+    function scoreToY(val) {
+      return 142 - (val / 100) * 78;
+    }
+    var zeroY = scoreToY(0); // y = 142
+    var baseY = scoreToY(info.base);
+
+    // Zero line (always faint dashed)
+    ctx.strokeStyle = borderS;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(46, zeroY);
+    ctx.lineTo(380, zeroY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("0分", 18, zeroY + 4);
+    ctx.fillText("+100", 16, scoreToY(100) + 4);
+    ctx.fillText("−100", 14, scoreToY(-100) + 4);
+
+    // Reference axis line: either 0 (no baseline) or Critic Baseline!
+    var activeRefY = st.useBase ? (zeroY + (baseY - zeroY) * p) : zeroY;
+
+    // 3 Action Columns with Jumping Gymnast Actors!
+    var colCenters = [108, 212, 316];
+    info.acts.forEach(function (act, idx) {
+      var cx = colCenters[idx];
+      var scoreY = scoreToY(act.r);
+      var diff = st.useBase ? (act.r - info.base) : act.r;
+      var isPos = diff >= 0;
+
+      // Bar from activeRefY to scoreY
+      var barTop = Math.min(activeRefY, scoreY);
+      var barH = Math.max(4, Math.abs(scoreY - activeRefY));
+      ctx.fillStyle = isPos ? greenF : redF;
+      ctx.strokeStyle = isPos ? green : red;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(cx - 24, barTop, 48, barH);
+      ctx.strokeRect(cx - 24, barTop, 48, barH);
+
+      // Animated Gymnast (Actor) performing the move at scoreY!
+      var hop = act.style === "high"
+        ? Math.abs(Math.sin(jumpPhase * Math.PI * 2)) * 12
+        : (act.style === "mid" ? Math.abs(Math.sin(jumpPhase * Math.PI * 2)) * 4 : 0);
+      var rot = act.style === "high" ? Math.sin(jumpPhase * Math.PI * 2) * 0.35 : (act.style === "low" ? -0.25 : 0);
+      drawGymnast(cx, scoreY - hop, rot, red, coral);
+
+      // Raw Return R_t badge
+      drawRich([
+        { m: "R" }, { sub: "t" }, { t: "=" + (act.r >= 0 ? "+" : "−") + Math.abs(act.r) }
+      ], cx - 22, scoreY + (act.r >= 0 ? 16 : -24), 10, 500, textP);
+
+      // Bottom card label & Probability change badge
+      ctx.fillStyle = surf2;
+      ctx.strokeStyle = isPos ? green : red;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - 44, 232, 88, 42, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textP;
+      ctx.font = "500 10.5px " + FONT_SANS;
+      ctx.textAlign = "center";
+      ctx.fillText(act.label, cx, 248);
+
+      ctx.fillStyle = isPos ? greenT : redT;
+      ctx.font = "500 10.5px " + FONT_SANS;
+      var dTxt = (diff >= 0 ? "+" : "−") + Math.abs(diff);
+      ctx.fillText((st.useBase ? "A=" : "R=") + dTxt + (isPos ? " 概率↑" : " 概率↓"), cx, 265);
+      ctx.textAlign = "left";
+    });
+
+    // Draw Critic's Golden Baseline Bar on top so it clearly slices across the 3 columns!
+    if (st.useBase) {
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(46, activeRefY);
+      ctx.lineTo(380, activeRefY);
+      ctx.stroke();
+
+      ctx.fillStyle = amberF;
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(48, activeRefY - 19, 134, 17, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = amberT;
+      ctx.font = "500 10px " + FONT_SANS;
+      ctx.fillText("Critic 裁判线 = " + (info.base >= 0 ? "+" : "−") + Math.abs(info.base), 54, activeRefY - 7);
+    }
+
+    // ============ RIGHT PANEL: Actor-Critic Role Metaphor (x: 404..636, y: 4..284) ============
+    ctx.fillStyle = surf1;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(404, 4, 232, 280, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textP;
+    ctx.font = "500 12px " + FONT_SANS;
+    ctx.fillText("Actor-Critic 角色分工图解", 416, 24);
+
+    // State s_t
+    ctx.fillStyle = blueF;
+    ctx.strokeStyle = blue;
+    ctx.beginPath();
+    ctx.roundRect(458, 36, 124, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+    drawRich([
+      { t: "当前局势 " }, { m: "s" }, { sub: "t" }
+    ], 486, 54, 11, 500, blueT);
+
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(490, 64); ctx.lineTo(464, 86);
+    ctx.moveTo(550, 64); ctx.lineTo(576, 86);
+    ctx.stroke();
+
+    // Actor (Gymnast)
+    ctx.fillStyle = purpleF;
+    ctx.strokeStyle = purple;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(414, 88, 102, 86, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = purpleT;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.textAlign = "center";
+    ctx.fillText("Actor（运动员）", 465, 107);
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("看局势上场做动作", 465, 124);
+    ctx.fillText("负责探索与执行", 465, 140);
+    ctx.textAlign = "left";
+    drawRich([{ m: "π" }, { sub: "θ" }, { t: "(" }, { m: "a" }, { sub: "t" }, { t: "|" }, { m: "s" }, { sub: "t" }, { t: ")" }], 436, 162, 10.5, 500, purpleT);
+
+    // Critic (Judge)
+    ctx.fillStyle = st.useBase ? amberF : surf2;
+    ctx.strokeStyle = st.useBase ? amber : border;
+    ctx.lineWidth = st.useBase ? 1.6 : 1;
+    ctx.beginPath();
+    ctx.roundRect(524, 88, 102, 86, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = st.useBase ? amberT : textS;
+    ctx.font = "500 11.5px " + FONT_SANS;
+    ctx.textAlign = "center";
+    ctx.fillText("Critic（裁判）", 575, 107);
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("看局势给出基准线", 575, 124);
+    ctx.fillText("好局势高/坏局势低", 575, 140);
+    ctx.fillText(st.useBase ? ("打分: " + (info.base >= 0 ? "+" : "−") + Math.abs(info.base)) : "（当前未启用）", 575, 162);
+    ctx.textAlign = "left";
+
+    // Merge into Advantage A ≈ R_t - Baseline
+    ctx.strokeStyle = textS;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(465, 174); ctx.lineTo(465, 192); ctx.lineTo(520, 192); ctx.lineTo(520, 202);
+    ctx.moveTo(575, 174); ctx.lineTo(575, 192); ctx.lineTo(520, 192);
+    ctx.stroke();
+    ctx.fillStyle = textS;
+    ctx.beginPath();
+    ctx.moveTo(520, 206); ctx.lineTo(516.5, 200); ctx.lineTo(523.5, 200); ctx.closePath(); ctx.fill();
+
+    // Advantage Card
+    ctx.fillStyle = tealF;
+    ctx.strokeStyle = teal;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(418, 206, 204, 48, 8);
+    ctx.fill();
+    ctx.stroke();
+    drawRich([
+      { m: "A" }, { t: " ≈ " }, { m: "R" }, { sub: "t" }, { t: " − Baseline" }
+    ], 464, 226, 11.5, 500, tealT);
+    ctx.fillStyle = textS;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.textAlign = "center";
+    ctx.fillText("剔除局势红利/拖累，只留净表现", 520, 244);
+    ctx.textAlign = "left";
+
+    // Feedback arrow to Actor
+    ctx.strokeStyle = purple;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(418, 230);
+    ctx.lineTo(409, 230);
+    ctx.lineTo(409, 131);
+    ctx.lineTo(413, 131);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = purple;
+    ctx.beginPath();
+    ctx.moveTo(414, 131); ctx.lineTo(408, 128); ctx.lineTo(408, 134); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = purpleT;
+    ctx.font = "400 10px " + FONT_SANS;
+    ctx.fillText("正优势↑ / 负优势↓ 指导 Actor 进化", 436, 272);
+  }
+
+  function loop(now) {
+    if (!phaseStart) phaseStart = now;
+    if (autoPlay && now - phaseStart >= DEMO_MS) {
+      demoIdx = (demoIdx + 1) % 4;
+      phaseStart = now;
+      updateUI();
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById("ac-prev").onclick = function () {
+    if (demoIdx <= 0) return;
+    demoIdx -= 1;
+    autoPlay = false;
+    phaseStart = performance.now();
+    updateUI();
+  };
+  document.getElementById("ac-next").onclick = function () {
+    demoIdx = (demoIdx + 1) % 4;
+    autoPlay = false;
+    phaseStart = performance.now();
+    updateUI();
+  };
+  document.getElementById("ac-play").onclick = function () {
+    autoPlay = !autoPlay;
+    phaseStart = performance.now();
+    updateUI();
+  };
+  document.getElementById("ac-good").onclick = function () {
+    autoPlay = false;
+    setState(true, getState().useBase);
+  };
+  document.getElementById("ac-bad").onclick = function () {
+    autoPlay = false;
+    setState(false, getState().useBase);
+  };
+  document.getElementById("ac-base").onclick = function () {
+    autoPlay = false;
+    setState(getState().isGood, !getState().useBase);
+  };
+
+  window.addEventListener("resize", function () { drawScene(performance.now()); });
+  window.addEventListener("themechange", function () { drawScene(performance.now()); });
+
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

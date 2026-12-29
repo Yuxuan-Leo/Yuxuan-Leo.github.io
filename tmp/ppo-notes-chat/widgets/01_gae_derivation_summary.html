@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gae_derivation_summary</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">GAE 广义优势估计公式的紧凑推导汇总与参数演示</h2>
+<style>
+.gae-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.gae-full { grid-column: 1 / -1; }
+.gae-math { font-family: var(--font-mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 5px 0; overflow-x: auto; white-space: nowrap; }
+.gae-cancel { text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+.gae-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 11px; margin: 0 2px; line-height: 1.15; }
+.gae-frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+.gae-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.gae-table th, .gae-table td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+.gae-table th { background: var(--surface-2); font-weight: 500; }
+.gae-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; margin-top: 6px; }
+</style>
+
+<div class="gae-grid">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <span class="chip c-blue">0</span>
+      <span style="font-weight:500">多步优势 A<sub>&theta;</sub><sup>k</sup>（上标=采样步数）</span>
+    </div>
+    <div class="muted" style="font-size:12px">展开 V<sub>&theta;</sub>(s<sub>t+1</sub>) &approx; r<sub>t+1</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+2</sub>)</div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>1</sup> = r<sub>t</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>2</sup> = r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup>V<sub>&theta;</sub>(s<sub>t+2</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>T</sup> = r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &hellip; + &gamma;<sup>T&minus;t</sup>r<sub>T</sub> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+    <div class="muted" style="font-size:11px;margin-top:4px">k 小：方差小/偏差大；k 大：偏差小/方差大</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <span class="chip c-blue">1</span>
+      <span style="font-weight:500">TD 误差 &delta; 展开（望远镜相消）</span>
+    </div>
+    <div class="gae-math">&delta;<sub>t</sub> = r<sub>t</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>) = A<sub>&theta;</sub><sup>1</sup></div>
+    <div class="gae-math">&delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub> = [r<sub>t</sub> + <span class="gae-cancel c-red">&gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)] + [&gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup>V<sub>&theta;</sub>(s<sub>t+2</sub>) <span class="gae-cancel c-red">&minus; &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>)</span>]</div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>2</sup> = &delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub></div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>k</sup> = &delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub> + &hellip; + &gamma;<sup>k&minus;1</sup>&delta;<sub>t+k&minus;1</sub></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <span class="chip c-blue">2</span>
+      <span style="font-weight:500">指数加权平均与归一化</span>
+    </div>
+    <div class="muted" style="font-size:12px">等比权重 1, &lambda;, &lambda;<sup>2</sup>, &hellip; 求和：</div>
+    <div class="gae-math">1 + &lambda; + &lambda;<sup>2</sup> + &lambda;<sup>3</sup> + &hellip; = <span class="gae-frac"><span>1</span><span>1 &minus; &lambda;</span></span></div>
+    <div class="muted" style="font-size:12px">乘以 (1 &minus; &lambda;) 使总权重 = 1：</div>
+    <div class="gae-math">A<sub>&theta;</sub><sup>GAE</sup> = (1 &minus; &lambda;)(A<sub>&theta;</sub><sup>1</sup> + &lambda;A<sub>&theta;</sub><sup>2</sup> + &lambda;<sup>2</sup>A<sub>&theta;</sub><sup>3</sup> + &hellip;)</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <span class="chip c-teal">3</span>
+      <span style="font-weight:500">代入 &delta; 并合并同类项</span>
+    </div>
+    <div class="gae-math" style="font-size:11px">(1&minus;&lambda;)[&delta;<sub>t</sub> + &lambda;(&delta;<sub>t</sub>+&gamma;&delta;<sub>t+1</sub>) + &lambda;<sup>2</sup>(&delta;<sub>t</sub>+&gamma;&delta;<sub>t+1</sub>+&gamma;<sup>2</sup>&delta;<sub>t+2</sub>) + &hellip;]</div>
+    <div style="font-size:12px;line-height:1.6;margin:4px 0">
+      <div>&bull; &delta;<sub>t</sub> 系数：(1&minus;&lambda;)(1+&lambda;+&lambda;<sup>2</sup>+&hellip;) = 1</div>
+      <div>&bull; &delta;<sub>t+1</sub> 系数：(1&minus;&lambda;)&lambda;(1+&lambda;+&hellip;)&gamma; = &gamma;&lambda;</div>
+      <div>&bull; &delta;<sub>t+l</sub> 系数：(&gamma;&lambda;)<sup>l</sup></div>
+    </div>
+    <div class="gae-math c-teal">A<sub>t</sub><sup>GAE</sup> = &Sigma;<sub>l=0</sub><sup>&infin;</sup> (&gamma;&lambda;)<sup>l</sup> &delta;<sub>t+l</sub></div>
+  </div>
+
+  <div class="card gae-full">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="chip c-teal">4</span>
+        <span style="font-weight:500">参数权衡与实时系数</span>
+      </div>
+      <div class="gae-ctrl" style="margin:0">
+        <label>&gamma; = <span id="g-val">0.99</span> <input id="g-rng" type="range" min="0.80" max="1.00" step="0.01" value="0.99" style="width:90px;vertical-align:middle"></label>
+        <label>&lambda; = <span id="l-val">0.90</span> <input id="l-rng" type="range" min="0.00" max="1.00" step="0.05" value="0.90" style="width:90px;vertical-align:middle"></label>
+      </div>
+    </div>
+    <div id="w-preview" class="gae-math" style="margin-top:8px">A<sup>GAE</sup> = 0.100 A<sup>1</sup> + 0.090 A<sup>2</sup> + 0.081 A<sup>3</sup> + &hellip; = &delta;<sub>t</sub> + 0.891 &delta;<sub>t+1</sub> + 0.794 &delta;<sub>t+2</sub> + &hellip;</div>
+    <table class="gae-table">
+      <thead>
+        <tr>
+          <th style="width:20%">情况</th>
+          <th style="width:36%">等价形式</th>
+          <th>特性</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>&lambda; = 0</td>
+          <td>A<sub>t</sub><sup>GAE</sup> = &delta;<sub>t</sub> = A<sub>&theta;</sub><sup>1</sup></td>
+          <td>1 步 TD，方差最小、偏差最大</td>
+        </tr>
+        <tr>
+          <td>&lambda; = 1</td>
+          <td>A<sub>t</sub><sup>GAE</sup> = &Sigma;<sub>l=0</sub><sup>&infin;</sup> &gamma;<sup>l</sup>&delta;<sub>t+l</sub> = A<sub>&theta;</sub><sup>T</sup></td>
+          <td>全轨迹 MC，偏差最小、方差最大</td>
+        </tr>
+        <tr>
+          <td>反向递推</td>
+          <td>A<sub>t</sub><sup>GAE</sup> = &delta;<sub>t</sub> + &gamma;&lambda; A<sub>t+1</sub><sup>GAE</sup></td>
+          <td>从 t = T 倒序遍历，O(T) 计算</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function () {
+  var gRng = document.getElementById("g-rng");
+  var lRng = document.getElementById("l-rng");
+  var gVal = document.getElementById("g-val");
+  var lVal = document.getElementById("l-val");
+  var out = document.getElementById("w-preview");
+  function update() {
+    var g = parseFloat(gRng.value);
+    var l = parseFloat(lRng.value);
+    gVal.textContent = g.toFixed(2);
+    lVal.textContent = l.toFixed(2);
+    var w1 = (1 - l).toFixed(3);
+    var w2 = ((1 - l) * l).toFixed(3);
+    var w3 = ((1 - l) * l * l).toFixed(3);
+    var gl1 = (g * l).toFixed(3);
+    var gl2 = (g * l * g * l).toFixed(3);
+    out.innerHTML = "A<sup>GAE</sup> = " + w1 + " A<sup>1</sup> + " + w2 + " A<sup>2</sup> + " + w3 + " A<sup>3</sup> + &hellip; = &delta;<sub>t</sub> + " + gl1 + " &delta;<sub>t+1</sub> + " + gl2 + " &delta;<sub>t+2</sub> + &hellip;";
+  }
+  gRng.oninput = update;
+  lRng.oninput = update;
+})();
+</script>
+</body>
+</html>
