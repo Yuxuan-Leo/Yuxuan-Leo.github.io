@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_vs_grpo_animated_v2</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 与 GRPO 五阶段训练动画对比：采样、优势、Clip、句长与 KL、梯度更新</h2>
+<style>
+.wrap{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans);color:var(--text-primary)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tab{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;cursor:pointer;transition:all .2s}
+.tab.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.prog{height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width 3.2s linear}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+.cols{display:flex;flex-wrap:wrap;gap:10px}
+.col{flex:1 1 300px;border-radius:var(--radius);border:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px}
+.col.ppo{border-color:var(--c-purple-stroke)}
+.col.grpo{border-color:var(--c-teal-stroke)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hd b{font-size:14px;font-weight:500}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-secondary)}
+.blk{background:var(--surface-0);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.lbl{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+.toks{display:flex;gap:4px;margin:6px 0}
+.tok{flex:1;text-align:center;padding:4px 2px;border-radius:6px;border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;line-height:1.3;transition:opacity .35s,transform .35s;transition-delay:var(--d,0s)}
+.tok .adv{display:block;font-size:11px;transition:opacity .35s;transition-delay:var(--d,0s)}
+.tok.pos .adv{color:var(--c-teal);font-weight:500}
+.tok.neg .adv{color:var(--c-coral);font-weight:500}
+.tok.hot{transform:scale(1.07);border-color:var(--accent)}
+.rrow{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px}
+.rl{min-width:86px;color:var(--text-secondary)}
+.rv{min-width:52px;text-align:right;font-weight:500}
+.track{position:relative;flex:1;height:12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border)}
+.fill{position:absolute;top:1px;bottom:1px;left:1px;border-radius:5px;width:6%;opacity:.25;transition:width .8s ease,opacity .5s}
+.fill.good{background:var(--c-teal)}
+.fill.bad{background:var(--c-coral)}
+.zone{position:absolute;top:-3px;bottom:-3px;left:40%;width:20%;border-left:1px dashed var(--text-muted);border-right:1px dashed var(--text-muted);opacity:0;transition:opacity .4s}
+.foot{font-size:11px;line-height:1.5;color:var(--text-secondary);background:var(--surface-0);border:1px dashed var(--border);border-radius:8px;padding:7px 9px}
+.extra{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
+.tagx{font-family:var(--font-mono);font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--border);opacity:0;transform:translateY(4px);transition:all .4s}
+.show .tagx{opacity:1;transform:none}
+.stage-0 .tok{opacity:.15;transform:scale(.9)}
+.stage-0 .tok.vis{opacity:1;transform:none}
+.stage-0 .adv,.stage-1 .adv{opacity:.9}
+.stage-0 .adv{opacity:0}
+.stage-2 .zone,.stage-3 .zone,.stage-4 .zone{opacity:1}
+</style>
+
+<div class="wrap stage-0" id="w">
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button class="tab on">0 · 真实 Token 采样</button>
+      <button class="tab">1 · 算优势 A</button>
+      <button class="tab">2 · Clip 裁剪</button>
+      <button class="tab">3 · 句长与 KL</button>
+      <button class="tab">4 · 优化方向</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="pp" class="primary" style="font-size:12px;padding:4px 10px">暂停</button>
+    </div>
+  </div>
+  <div class="prog"><i id="pi"></i></div>
+
+  <div class="card">
+    <div class="hd" style="margin-bottom:5px">
+      <b id="stt">0 · 真实 Token 采样</b>
+      <span class="chip" id="stc">Step 0 · Rollout</span>
+    </div>
+    <div id="std" style="font-size:12px;color:var(--text-secondary);line-height:1.55">
+      给定算式 2 + 3 × 4 =（正解 14），老模型逐 token 生成 4 条回答；新模型对 “2” 升至 0.52（老 0.40），对 “5” 跌至 0.28（老 0.40）。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl" style="margin-bottom:6px">q = “2 + 3 × 4 =” · 老模型 π<sub>θ'</sub> 续写 4 条序列</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">
+      <div class="c-teal" style="padding:6px 8px;border-radius:8px;border:1px solid var(--c-teal-stroke);font-family:var(--font-mono);font-size:11px">
+        <div class="sq">[2][+][12][=][14]</div><div style="opacity:.8">o1 · 对 · R=1.0</div>
+      </div>
+      <div class="c-teal" style="padding:6px 8px;border-radius:8px;border:1px solid var(--c-teal-stroke);font-family:var(--font-mono);font-size:11px">
+        <div class="sq">[2][+][12][=][14][。]</div><div style="opacity:.8">o2 · 对 · R=1.0</div>
+      </div>
+      <div class="c-coral" style="padding:6px 8px;border-radius:8px;border:1px solid var(--c-coral-stroke);font-family:var(--font-mono);font-size:11px">
+        <div class="sq">[5][×][4][=][20]</div><div style="opacity:.8">o3 · 错 · R=0.0</div>
+      </div>
+      <div class="c-coral" style="padding:6px 8px;border-radius:8px;border:1px solid var(--c-coral-stroke);font-family:var(--font-mono);font-size:11px">
+        <div class="sq">[5][×][4][=][20][。]</div><div style="opacity:.8">o4 · 错 · R=0.0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col ppo">
+      <div class="hd"><b>PPO（Critic + GAE）</b><span class="chip" id="pb">等待 Critic 估值</span></div>
+      <div class="blk">
+        <div class="lbl">o1: [2] [+] [12] [=] [14] · Critic V: 0.50→0.75→0.75→0.95→0.95→0</div>
+        <div class="toks">
+          <div class="tok pos" style="--d:.00s"><span>“2”</span><span class="adv">+0.50</span></div>
+          <div class="tok pos" style="--d:.12s"><span>“+”</span><span class="adv">+0.25</span></div>
+          <div class="tok pos" style="--d:.24s"><span>“12”</span><span class="adv">+0.25</span></div>
+          <div class="tok pos" style="--d:.36s"><span>“=”</span><span class="adv">+0.05</span></div>
+          <div class="tok pos" style="--d:.48s"><span>“14”</span><span class="adv">+0.05</span></div>
+        </div>
+        <div class="rrow"><span class="rl">“2” 0.52/0.40</span><div class="track"><div class="fill good" data-w="65"></div><div class="zone"></div></div><span class="rv" data-v1>1.00</span></div>
+      </div>
+      <div class="blk">
+        <div class="lbl">o3: [5] [×] [4] [=] [20] · Critic V: 0.50→0.10→0.10→0.05→0.05→0</div>
+        <div class="toks">
+          <div class="tok neg" style="--d:.00s"><span>“5”</span><span class="adv">−0.50</span></div>
+          <div class="tok neg" style="--d:.12s"><span>“×”</span><span class="adv">−0.10</span></div>
+          <div class="tok neg" style="--d:.24s"><span>“4”</span><span class="adv">−0.10</span></div>
+          <div class="tok neg" style="--d:.36s"><span>“=”</span><span class="adv">−0.05</span></div>
+          <div class="tok neg" style="--d:.48s"><span>“20”</span><span class="adv">−0.05</span></div>
+        </div>
+        <div class="rrow"><span class="rl">“5” 0.28/0.40</span><div class="track"><div class="fill bad" data-w="35"></div><div class="zone"></div></div><span class="rv" data-v3>1.00</span></div>
+      </div>
+      <div class="extra" id="pe"><span class="tagx">句内 Σ_t 求和 ÷ N=4</span><span class="tagx">KL 混入奖励 r_t − β·KL</span><span class="tagx">∇ 最小化 Loss_PPO ↓</span></div>
+      <div class="foot" id="pf">等待 Critic 为每个前缀输出 V(s_t)，用于逐 token 优势估计。</div>
+    </div>
+
+    <div class="col grpo">
+      <div class="hd"><b>GRPO（无 Critic）</b><span class="chip" id="gb">等待规则打分</span></div>
+      <div class="blk">
+        <div class="lbl">o1: [2] [+] [12] [=] [14] · A=(1.0−0.50)/0.50=+1.00 全句共用</div>
+        <div class="toks">
+          <div class="tok pos" style="--d:.00s"><span>“2”</span><span class="adv">+1.00</span></div>
+          <div class="tok pos" style="--d:.10s"><span>“+”</span><span class="adv">+1.00</span></div>
+          <div class="tok pos" style="--d:.20s"><span>“12”</span><span class="adv">+1.00</span></div>
+          <div class="tok pos" style="--d:.30s"><span>“=”</span><span class="adv">+1.00</span></div>
+          <div class="tok pos" style="--d:.40s"><span>“14”</span><span class="adv">+1.00</span></div>
+        </div>
+        <div class="rrow"><span class="rl">“2” 0.52/0.40</span><div class="track"><div class="fill good" data-w="65"></div><div class="zone"></div></div><span class="rv" data-v1>1.00</span></div>
+      </div>
+      <div class="blk">
+        <div class="lbl">o3: [5] [×] [4] [=] [20] · A=(0.0−0.50)/0.50=−1.00 全句共用</div>
+        <div class="toks">
+          <div class="tok neg" style="--d:.00s"><span>“5”</span><span class="adv">−1.00</span></div>
+          <div class="tok neg" style="--d:.10s"><span>“×”</span><span class="adv">−1.00</span></div>
+          <div class="tok neg" style="--d:.20s"><span>“4”</span><span class="adv">−1.00</span></div>
+          <div class="tok neg" style="--d:.30s"><span>“=”</span><span class="adv">−1.00</span></div>
+          <div class="tok neg" style="--d:.40s"><span>“20”</span><span class="adv">−1.00</span></div>
+        </div>
+        <div class="rrow"><span class="rl">“5” 0.28/0.40</span><div class="track"><div class="fill bad" data-w="35"></div><div class="zone"></div></div><span class="rv" data-v3>1.00</span></div>
+      </div>
+      <div class="extra" id="ge"><span class="tagx">先 ÷ |o_i| 再 ÷ G=4</span><span class="tagx">显式减 β·KL[π_θ‖π_ref]</span><span class="tagx">∇ 最大化 J_GRPO ↑</span></div>
+      <div class="foot" id="gf">组内 2 对 2 错，规则直接给出整句奖励 r={1.0,1.0,0.0,0.0}，无需 Critic。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var stages=[
+ {t:"0 · 真实 Token 采样",c:"Step 0 · Rollout",
+  d:"给定算式 2 + 3 × 4 =（正解 14），老模型 π_θ' 逐 token 生成 4 条回答；新模型 π_θ 对 “2” 升至 0.52（老 0.40），对 “5” 跌至 0.28（老 0.40）。",
+  pb:"逐词采样 + 锁存 P_θ'",gb:"组采样 G=4 + 规则判分",
+  pf:"等待 Critic 为每个前缀输出 V(s_t)，用于逐 token 优势估计。",
+  gf:"组内 2 对 2 错，规则直接给出整句奖励 r={1.0, 1.0, 0.0, 0.0}，无需 Critic。",bars:false,clip:false,extras:false},
+ {t:"1 · 算优势 A（Advantage）",c:"Step 1 · 优势估计",
+  d:"PPO 由 Critic 逐前缀差分（GAE）得到每个 token 各自的优势；GRPO 对组内奖励标准化 A_i=(r_i−μ)/σ（μ=0.50, σ=0.50），全句共用。",
+  pb:"Critic V(s) + GAE",gb:"组内标准化 A=(r−μ)/σ",
+  pf:"词元级精细归因：关键决策词 “2”“5” 获得最大绝对值优势（±0.50），助词仅 ±0.05。",
+  gf:"结果级统一归因：同句所有 token 共享 +1.00 或 −1.00，实现简单且省显存。",bars:false,clip:false,extras:false},
+ {t:"2 · Clip 裁剪（稳步更新）",c:"Step 2 · 策略比值裁剪",
+  d:"计算新老概率比 r_t=π_θ/π_θ'，并限制在 [1−ε, 1+ε]=[0.80, 1.20] 内。“2” 的比值 1.30 被截到 1.20，“5” 的 0.70 被截到 0.80。",
+  pb:"比值裁剪 [0.80, 1.20]",gb:"min(r·A, clip(r,1±ε)·A)",
+  pf:"超出 [0.80, 1.20] 虚线区的梯度被截断，防止单步策略偏移过大。",
+  gf:"与 PPO 共用同一 Clip 护栏，区别在后续的句长聚合与 KL 项位置。",bars:true,clip:true,extras:false},
+ {t:"3 · 句长与 KL 散度",c:"Step 3 · 归一化与正则",
+  d:"PPO 句内直接对 token 求和再 ÷ N（长句权重更大），KL 惩罚混入奖励；GRPO 每句先 ÷ |o_i|（5 词与 6 词同权）再 ÷ G，并在目标中显式减 KL。",
+  pb:"Σ_t 求和 ÷ N | 奖励含 KL",gb:"先 ÷ |o_i| 再 ÷ G | 显式 KL",
+  pf:"o2（6 词）与 o1（5 词）在直接求和下总权重不同；KL 经由奖励进入价值拟合。",
+  gf:"÷|o_i| 消除长短句偏差；无偏 KL 估计直接约束参数，不依赖 Critic。",bars:true,clip:false,extras:true},
+ {t:"4 · 优化方向（梯度更新）",c:"Step 4 · 参数更新",
+  d:"最终参数更新：强化 “2” 的概率（0.40 → 0.52），压低 “5” 的概率（0.40 → 0.28）。",
+  pb:"梯度下降 Loss_PPO ↓",gb:"梯度上升 J_GRPO ↑",
+  pf:"最小化 Loss_PPO，同时更新策略 π_θ 与 Critic V_φ 两套网络。",
+  gf:"最大化 J_GRPO，仅更新策略 π_θ 一套网络，Critic 显存开销近乎减半。",bars:true,clip:false,extras:true}
+];
+var STEP=3400,timer=null,playing=true,cur=0,reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced)playing=false;
+var w=document.getElementById("w"),tabs=document.querySelectorAll("#tabs .tab"),pi=document.getElementById("pi");
+function setStage(i){
+ cur=i;var s=stages[i];
+ w.className="wrap stage-"+i;
+ document.getElementById("stt").textContent=s.t;
+ document.getElementById("stc").textContent=s.c;
+ document.getElementById("std").textContent=s.d;
+ document.getElementById("pb").textContent=s.pb;
+ document.getElementById("gb").textContent=s.gb;
+ document.getElementById("pf").textContent=s.pf;
+ document.getElementById("gf").textContent=s.gf;
+ document.getElementById("pe").className="extra"+(s.extras?" show":"");
+ document.getElementById("ge").className="extra"+(s.extras?" show":"");
+ for(var k=0;k<tabs.length;k++)tabs[k].className=k===i?"tab on":"tab";
+ document.querySelectorAll(".fill").forEach(function(f){
+   f.style.width=s.bars?(f.dataset.w+"%"):"6%";
+   f.style.opacity=s.bars?"1":".25";
+ });
+ document.querySelectorAll("[data-v1]").forEach(function(e){e.textContent=s.clip?"1.20 →":"1.30";});
+ document.querySelectorAll("[data-v3]").forEach(function(e){e.textContent=s.clip?"0.80 →":"0.70";});
+ document.querySelectorAll(".tok").forEach(function(t){t.classList.remove("vis");t.classList.remove("hot");});
+ if(i===0){
+   var toks=w.querySelectorAll(".tok"),d=120;
+   toks.forEach(function(t,ix){setTimeout(function(){t.classList.add("vis");},200+ix*d);});
+ }else{
+   w.querySelectorAll(".tok").forEach(function(t){t.classList.add("vis");});
+   if(i===1){w.querySelectorAll('.stage-1 .toks .tok:first-child, .col .toks .tok:first-child').forEach(function(t){t.classList.add("hot");});}
+ }
+ pi.style.transition="none";pi.style.width="0";
+ void pi.offsetWidth;
+ if(playing){pi.style.transition="width "+STEP+"ms linear";pi.style.width="100%";}
+}
+function armTimer(){if(timer)clearTimeout(timer);timer=null;
+ if(playing&&!reduced){timer=setTimeout(function(){setStage((cur+1)%stages.length);armTimer();},STEP);}}
+for(var k=0;k<tabs.length;k++)(function(idx){tabs[idx].onclick=function(){setStage(idx);armTimer();};})(k);
+document.getElementById("pp").onclick=function(){
+ playing=!playing;this.textContent=playing?"暂停":"播放";
+ if(playing){armTimer();}else if(timer){clearTimeout(timer);timer=null;}
+};
+setStage(0);armTimer();
+</script>
+</body>
+</html>

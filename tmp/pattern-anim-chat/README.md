@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`a6f87548-ba27-4fdc-8138-7c8c7d7f9e28`
-- 导出时间：2026-12-31 10:33（北京时间）
-- 规模：1 轮提问、1 次回答、1 个交互图、1 个附件
-- 使用过的模型：gemini-4-hydrogen
+- 导出时间：2026-12-31 15:41（北京时间）
+- 规模：14 轮提问、14 次回答、6 个交互图、12 个附件
+- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
 
@@ -21,6 +21,11 @@
 | 文件 | 标题 | 模型 |
 |---|---|---|
 | `01_ppo_vs_grpo_animated_flow.html` | ppo_vs_grpo_animated_flow | gemini-4-hydrogen |
+| `02_ppo_vs_grpo_animated_v2.html` | ppo_vs_grpo_animated_v2 | glm-5.3-flash |
+| `03_ppo_vs_grpo_latex_animated.html` | ppo_vs_grpo_latex_animated | gemini-4-hydrogen |
+| `04_ppo_vs_grpo_detailed_math_animated.html` | ppo_vs_grpo_detailed_math_animated | gemini-4-hydrogen |
+| `05_ppo_vs_grpo_consistent_animated.html` | ppo_vs_grpo_consistent_animated | gemini-4-hydrogen |
+| `06_rlhf_three_steps_cn_animated.html` | rlhf_three_steps_cn_animated | gemini-4-hydrogen |
 
 ## 查看方式
 

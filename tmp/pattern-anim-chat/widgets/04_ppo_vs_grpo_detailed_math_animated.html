@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_vs_grpo_detailed_math_animated</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 与 GRPO 五步流程与完整数值推导动画图解</h2>
+<style>
+.wrap{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans);color:var(--text-primary);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tab{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
+.tab.on{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+.prog{height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.prog i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ttl{font-size:14px;font-weight:500}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-secondary);background:var(--surface-0)}
+.m{font-family:Georgia,"Times New Roman",Times,serif;font-size:12.5px;line-height:1.4;white-space:nowrap}
+.mi{font-style:italic}
+.mu{font-style:normal}
+.m sub,.m sup{font-size:0.74em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;font-size:0.86em;line-height:1.05}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}
+.frac>span:last-child{padding:1px 3px 0}
+.sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:0.92}
+.sum .lim{font-size:0.66em}
+.sum .sig{font-size:1.15em;line-height:0.92}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px}
+.pbox{background:var(--surface-0);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.seqgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:6px;margin-top:8px}
+.sbox{padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:11px}
+.cols{display:flex;flex-wrap:wrap;gap:10px}
+.col{flex:1 1 300px;background:var(--surface-1);border-radius:var(--radius);border:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:8px}
+.blk{background:var(--surface-0);border:1px solid var(--border);border-radius:8px;padding:8px 9px}
+.toks{display:flex;gap:4px;margin:6px 0}
+.tok{flex:1;text-align:center;padding:4px 2px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);font-size:11px;line-height:1.3;transition:opacity .35s,transform .35s}
+.tok .adv{display:block;margin-top:1px;transition:opacity .35s}
+.tok.pos .adv{color:var(--c-teal);font-weight:500}
+.tok.neg .adv{color:var(--c-coral);font-weight:500}
+.tok.hot{transform:scale(1.07);border-color:var(--accent)}
+.rrow{display:flex;align-items:center;gap:6px;font-size:11px;margin-top:4px}
+.track{position:relative;flex:1;height:12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.fill{position:absolute;top:0;bottom:0;left:0;width:100%;transform-origin:left center;transform:scaleX(.5);transition:transform .7s ease,opacity .4s}
+.fill.good{background:var(--c-teal)}
+.fill.bad{background:var(--c-coral)}
+.zone{position:absolute;top:0;bottom:0;left:40%;width:20%;border-left:1px dashed var(--text-primary);border-right:1px dashed var(--text-primary);opacity:0;transition:opacity .35s}
+.calc{background:var(--surface-0);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.65}
+.calc-h{font-weight:500;margin-bottom:2px;color:var(--text-primary)}
+.s0 .tok{opacity:.2;transform:scale(.92)}
+.s0 .tok.vis{opacity:1;transform:none}
+.s0 .adv{opacity:0}
+.s2 .zone,.s3 .zone,.s4 .zone{opacity:1}
+@media (prefers-reduced-motion:reduce){.tok,.fill,.zone,.tab{transition:none}}
+</style>
+
+<div class="wrap s0" id="w">
+  <div class="bar">
+    <div class="tabs" id="tabs">
+      <button class="tab on">0 · 采样与词表概率</button>
+      <button class="tab">1 · 优势怎么算</button>
+      <button class="tab">2 · Clip 怎么截</button>
+      <button class="tab">3 · 句长与 KL</button>
+      <button class="tab">4 · 参数更新</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="pp" class="primary" style="font-size:12px;padding:4px 10px">暂停</button>
+      <button id="rp" style="font-size:12px;padding:4px 10px">重播</button>
+    </div>
+  </div>
+  <div class="prog"><i id="pi"></i></div>
+
+  <div class="card">
+    <div class="hd" style="margin-bottom:4px">
+      <span class="ttl" id="stt"></span>
+      <span class="chip" id="stc"></span>
+    </div>
+    <div id="std" style="color:var(--text-secondary);line-height:1.6"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd">
+      <span style="font-weight:500">
+        首词条件概率与词表分布（前缀 <span class="m"><span class="mi">s</span><sub>1</sub> = <span class="mu">“2 + 3 × 4 =”</span></span> 时）
+      </span>
+      <span class="chip">词表总概率 <span class="m"><span class="sum"><span class="lim"></span><span class="sig">∑</span><span class="lim"><span class="mi">v</span>∈<span class="mi">V</span></span></span> <span class="mi">π</span>(<span class="mi">v</span>|<span class="mi">s</span><sub>1</sub>) = 1.00</span></span>
+    </div>
+    <div class="grid2">
+      <div class="pbox c-teal">
+        <div class="m">
+          生成“2”：<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mu">“2”</span>|<span class="mi">s</span><sub>1</sub>) = 0.40 → <span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mu">“2”</span>|<span class="mi">s</span><sub>1</sub>) = <b>0.52</b>
+        </div>
+        <div class="m" style="color:var(--text-secondary)">
+          比值 <span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.52</span><span>0.40</span></span> = <b>1.30</b> <span id="r2c"></span>
+        </div>
+      </div>
+      <div class="pbox c-coral">
+        <div class="m">
+          生成“5”：<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mu">“5”</span>|<span class="mi">s</span><sub>1</sub>) = 0.40 → <span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mu">“5”</span>|<span class="mi">s</span><sub>1</sub>) = <b>0.28</b>
+        </div>
+        <div class="m" style="color:var(--text-secondary)">
+          比值 <span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.28</span><span>0.40</span></span> = <b>0.70</b> <span id="r5c"></span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:6px;padding:5px 8px;border-radius:6px;background:var(--surface-0);border:1px dashed var(--border);color:var(--text-secondary)">
+      词表其余 token（如“14”、“ ”等）合占 <span class="m">0.20</span>：老策略 <span class="m">0.40 + 0.40 + 0.20 = 1.00</span>；新策略 <span class="m">0.52 + 0.28 + 0.20 = 1.00</span>。本次随机采样 4 次恰好抽中 2 次“2”与 2 次“5”。
+    </div>
+
+    <div class="seqgrid">
+      <div class="sbox c-teal">
+        <div class="m"><span class="mi">o</span><sub>1</sub> ~ <span class="mi">π</span><sub><span class="mi">θ′</span></sub> : [2][+][12][=][14]</div>
+        <div class="m" style="opacity:.85">|<span class="mi">o</span><sub>1</sub>| = 5 · 对 · <span class="mi">R</span><sub>1</sub> = 1.0</div>
+      </div>
+      <div class="sbox c-teal">
+        <div class="m"><span class="mi">o</span><sub>2</sub> ~ <span class="mi">π</span><sub><span class="mi">θ′</span></sub> : [2][+][12][=][14][。]</div>
+        <div class="m" style="opacity:.85">|<span class="mi">o</span><sub>2</sub>| = 6 · 对 · <span class="mi">R</span><sub>2</sub> = 1.0</div>
+      </div>
+      <div class="sbox c-coral">
+        <div class="m"><span class="mi">o</span><sub>3</sub> ~ <span class="mi">π</span><sub><span class="mi">θ′</span></sub> : [5][×][4][=][20]</div>
+        <div class="m" style="opacity:.85">|<span class="mi">o</span><sub>3</sub>| = 5 · 错 · <span class="mi">R</span><sub>3</sub> = 0.0</div>
+      </div>
+      <div class="sbox c-coral">
+        <div class="m"><span class="mi">o</span><sub>4</sub> ~ <span class="mi">π</span><sub><span class="mi">θ′</span></sub> : [5][×][4][=][20][。]</div>
+        <div class="m" style="opacity:.85">|<span class="mi">o</span><sub>4</sub>| = 6 · 错 · <span class="mi">R</span><sub>4</sub> = 0.0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col c-purple" style="border-color:var(--c-purple-stroke)">
+      <div class="hd">
+        <span class="ttl">PPO（Critic <span class="m"><span class="mi">V</span><sub><span class="mi">φ</span></sub> + GAE</span>）</span>
+        <span class="chip" id="pb"></span>
+      </div>
+
+      <div class="blk">
+        <div class="m" style="color:var(--text-secondary)">
+          <span class="mi">o</span><sub>1</sub>（<span class="mi">R</span><sub>1</sub>=1.0）：<span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub>1…5</sub>) = 0.50, 0.75, 0.75, 0.95, 0.95
+        </div>
+        <div class="toks">
+          <div class="tok pos"><span>“2”</span><span class="adv m">+0.50</span></div>
+          <div class="tok pos"><span>“+”</span><span class="adv m">+0.25</span></div>
+          <div class="tok pos"><span>“12”</span><span class="adv m">+0.25</span></div>
+          <div class="tok pos"><span>“=”</span><span class="adv m">+0.05</span></div>
+          <div class="tok pos"><span>“14”</span><span class="adv m">+0.05</span></div>
+        </div>
+        <div class="rrow">
+          <span class="m" style="min-width:92px"><span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.52</span><span>0.40</span></span></span>
+          <div class="track"><div class="fill good" id="pb1"></div><div class="zone"></div></div>
+          <span class="m" id="pv1" style="min-width:64px;text-align:right">1.00</span>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="m" style="color:var(--text-secondary)">
+          <span class="mi">o</span><sub>3</sub>（<span class="mi">R</span><sub>3</sub>=0.0）：<span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub>1…5</sub>) = 0.50, 0.10, 0.10, 0.05, 0.05
+        </div>
+        <div class="toks">
+          <div class="tok neg"><span>“5”</span><span class="adv m">−0.50</span></div>
+          <div class="tok neg"><span>“×”</span><span class="adv m">−0.10</span></div>
+          <div class="tok neg"><span>“4”</span><span class="adv m">−0.10</span></div>
+          <div class="tok neg"><span>“=”</span><span class="adv m">−0.05</span></div>
+          <div class="tok neg"><span>“20”</span><span class="adv m">−0.05</span></div>
+        </div>
+        <div class="rrow">
+          <span class="m" style="min-width:92px"><span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.28</span><span>0.40</span></span></span>
+          <div class="track"><div class="fill bad" id="pb3"></div><div class="zone"></div></div>
+          <span class="m" id="pv3" style="min-width:64px;text-align:right">1.00</span>
+        </div>
+      </div>
+
+      <div class="calc" id="pcalc"></div>
+    </div>
+
+    <div class="col c-teal" style="border-color:var(--c-teal-stroke)">
+      <div class="hd">
+        <span class="ttl">GRPO（无 Critic，<span class="m"><span class="mi">G</span> = 4</span>）</span>
+        <span class="chip" id="gb"></span>
+      </div>
+
+      <div class="blk">
+        <div class="m" style="color:var(--text-secondary)">
+          <span class="mi">o</span><sub>1</sub>：<span class="mi">A</span><sub>1</sub> = <span class="frac"><span>1.0 − 0.50</span><span>0.50</span></span> = +1.00（全句共用）
+        </div>
+        <div class="toks">
+          <div class="tok pos"><span>“2”</span><span class="adv m">+1.00</span></div>
+          <div class="tok pos"><span>“+”</span><span class="adv m">+1.00</span></div>
+          <div class="tok pos"><span>“12”</span><span class="adv m">+1.00</span></div>
+          <div class="tok pos"><span>“=”</span><span class="adv m">+1.00</span></div>
+          <div class="tok pos"><span>“14”</span><span class="adv m">+1.00</span></div>
+        </div>
+        <div class="rrow">
+          <span class="m" style="min-width:92px"><span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.52</span><span>0.40</span></span></span>
+          <div class="track"><div class="fill good" id="gb1"></div><div class="zone"></div></div>
+          <span class="m" id="gv1" style="min-width:64px;text-align:right">1.00</span>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="m" style="color:var(--text-secondary)">
+          <span class="mi">o</span><sub>3</sub>：<span class="mi">A</span><sub>3</sub> = <span class="frac"><span>0.0 − 0.50</span><span>0.50</span></span> = −1.00（全句共用）
+        </div>
+        <div class="toks">
+          <div class="tok neg"><span>“5”</span><span class="adv m">−1.00</span></div>
+          <div class="tok neg"><span>“×”</span><span class="adv m">−1.00</span></div>
+          <div class="tok neg"><span>“4”</span><span class="adv m">−1.00</span></div>
+          <div class="tok neg"><span>“=”</span><span class="adv m">−1.00</span></div>
+          <div class="tok neg"><span>“20”</span><span class="adv m">−1.00</span></div>
+        </div>
+        <div class="rrow">
+          <span class="m" style="min-width:92px"><span class="mi">r</span><sub>1</sub> = <span class="frac"><span>0.28</span><span>0.40</span></span></span>
+          <div class="track"><div class="fill bad" id="gb3"></div><div class="zone"></div></div>
+          <span class="m" id="gv3" style="min-width:64px;text-align:right">1.00</span>
+        </div>
+      </div>
+
+      <div class="calc" id="gcalc"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var M=function(s){return '<span class="m">'+s+'</span>';};
+var F=function(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';};
+var SUM=function(top,bot){return '<span class="sum"><span class="lim">'+top+'</span><span class="sig">∑</span><span class="lim">'+bot+'</span></span>';};
+
+var piOld=M('<span class="mi">π</span><sub><span class="mi">θ′</span></sub>');
+var piNew=M('<span class="mi">π</span><sub><span class="mi">θ</span></sub>');
+var piRef=M('<span class="mi">π</span><sub>ref</sub>');
+var Vphi=M('<span class="mi">V</span><sub><span class="mi">φ</span></sub>');
+var Dkl=M('<span class="mu">𝔻</span><sub>KL</sub>['+piNew+' ‖ '+piRef+']');
+
+var stages=[
+ {
+  t:"0 · 真实 Token 采样与词表概率分布",
+  c:"Step 0 · Rollout",
+  d:'给定前缀 '+M('<span class="mi">s</span><sub>1</sub> = <span class="mu">“2 + 3 × 4 =”</span>')+'，老策略 '+piOld+' 在词表 '+M('<span class="mi">V</span>')+' 上给出首词概率：'+M('<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mu">“2”</span>|<span class="mi">s</span><sub>1</sub>)=0.40')+'、'+M('<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mu">“5”</span>|<span class="mi">s</span><sub>1</sub>)=0.40')+'、其余词共占 '+M('0.20')+'（总和为 '+M('1.00')+'）。采样出 4 条序列并锁存旧概率。',
+  pb:'锁存 '+piOld+' + '+Vphi,
+  gb:'组采样 '+M('<span class="mi">G</span>=4')+' · 规则判分',
+  pcalc:'<div class="calc-h">本步数值过程（PPO Rollout）：</div>'
+       +'1) 锁存每步旧概率 '+M('<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mi">a</span><sub><span class="mi">t</span></sub>|<span class="mi">s</span><sub><span class="mi">t</span></sub>)')+'（如首词“2”和“5”均记下 '+M('0.40')+'）；<br>'
+       +'2) 调用 Critic 网络对每个前缀状态估值 '+M('<span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub>1…5</sub>)')+'（如 '+M('<span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub>1</sub>)=0.50')+'）。',
+  gcalc:'<div class="calc-h">本步数值过程（GRPO Rollout）：</div>'
+       +'1) 同样锁存旧概率 '+M('<span class="mi">π</span><sub><span class="mi">θ′</span></sub>(<span class="mi">a</span><sub><span class="mi">t</span></sub>|<span class="mi">s</span><sub><span class="mi">t</span></sub>)')+'，但<b>不加载 Critic</b>；<br>'
+       +'2) 规则判题直接得整句奖励：'+M('<span class="mi">r</span> = {1.0, 1.0, 0.0, 0.0}')+'。',
+  bar1:0.50,bar3:0.50,v1:"1.00",v3:"1.00",clip:false
+ },
+ {
+  t:"1 · 优势值 A 到底怎么算？",
+  c:"Step 1 · Advantage",
+  d:'PPO 令 '+M('<span class="mi">γ</span>=1, <span class="mi">λ</span>=1')+'（中间奖励为 0、句末为 '+M('<span class="mi">R</span>')+'），逐词优势等于实际回报减预测估值；GRPO 对组内 4 条奖励做标准化，同句所有词元共用同一个优势。',
+  pb:'逐词 '+M('<span class="mi">A</span><sub><span class="mi">t</span></sub> = <span class="mi">R</span> − <span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub><span class="mi">t</span></sub>)'),
+  gb:'组内 '+M('<span class="mi">A</span><sub><span class="mi">i</span></sub> = '+F('<span class="mi">r</span><sub><span class="mi">i</span></sub>−<span class="mi">μ</span>','<span class="mi">σ</span>')),
+  pcalc:'<div class="calc-h">PPO 具体算式（'+M('<span class="mi">γ</span>=1, <span class="mi">λ</span>=1')+' 时 '+M('<span class="mi">A</span><sub><span class="mi">t</span></sub><sup>GAE</sup> = <span class="mi">R</span> − <span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub><span class="mi">t</span></sub>)')+'）：</div>'
+       +'· '+M('<span class="mi">o</span><sub>1</sub>')+'：'+M('<span class="mi">A</span><sub>1</sub> = 1.0 − 0.50 = <b>+0.50</b>')+'，'+M('<span class="mi">A</span><sub>2</sub> = 1.0 − 0.75 = +0.25')+'，'+M('<span class="mi">A</span><sub>5</sub> = 1.0 − 0.95 = +0.05')+'；<br>'
+       +'· '+M('<span class="mi">o</span><sub>3</sub>')+'：'+M('<span class="mi">A</span><sub>1</sub> = 0.0 − 0.50 = <b>−0.50</b>')+'，'+M('<span class="mi">A</span><sub>2</sub> = 0.0 − 0.10 = −0.10')+'，'+M('<span class="mi">A</span><sub>5</sub> = 0.0 − 0.05 = −0.05')+'。',
+  gcalc:'<div class="calc-h">GRPO 具体算式（组内 '+M('<span class="mi">r</span> = {1.0, 1.0, 0.0, 0.0}')+'）：</div>'
+       +'· 均值 '+M('<span class="mi">μ</span> = '+F('1.0+1.0+0.0+0.0','4')+' = 0.50')+'；标准差 '+M('<span class="mi">σ</span> = <span class="mu">√</span>('+F('4×0.50<sup>2</sup>','4')+') = 0.50')+'；<br>'
+       +'· '+M('<span class="mi">o</span><sub>1</sub>, <span class="mi">o</span><sub>2</sub>')+'：'+M('<span class="mi">A</span> = '+F('1.0−0.50','0.50')+' = <b>+1.00</b>')+'；'+M('<span class="mi">o</span><sub>3</sub>, <span class="mi">o</span><sub>4</sub>')+'：'+M('<span class="mi">A</span> = '+F('0.0−0.50','0.50')+' = <b>−1.00</b>')+'。',
+  bar1:0.50,bar3:0.50,v1:"1.00",v3:"1.00",clip:false
+ },
+ {
+  t:"2 · Clip 裁剪到底怎么算？",
+  c:"Step 2 · Clipping (ε=0.20)",
+  d:'新策略更新后 '+M('<span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mu">“2”</span>|<span class="mi">s</span><sub>1</sub>)=0.52')+'、'+M('<span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mu">“5”</span>|<span class="mi">s</span><sub>1</sub>)=0.28')+'（其余词仍占 '+M('0.20')+'）。比值 '+M('<span class="mi">r</span><sub>1</sub>')+' 越过 '+M('[0.80, 1.20]')+' 护栏后，取 '+M('<span class="mu">min</span>')+' 会选到常数端，令梯度归零。',
+  pb:M('<span class="mu">clip</span>(<span class="mi">r</span><sub><span class="mi">t</span></sub>, 0.80, 1.20)'),
+  gb:M('<span class="mu">clip</span>(<span class="mi">r</span><sub><span class="mi">i,t</span></sub>, 0.80, 1.20)'),
+  pcalc:'<div class="calc-h">PPO 裁剪算式（'+M('<span class="mu">min</span>(<span class="mi">r</span><span class="mi">A</span>, <span class="mu">clip</span>(<span class="mi">r</span>, 0.80, 1.20)<span class="mi">A</span>)')+'）：</div>'
+       +'· “2”（'+M('<span class="mi">r</span><sub>1</sub>=1.30, <span class="mi">A</span><sub>1</sub>=+0.50')+'）：'+M('<span class="mu">min</span>(1.30×0.50, 1.20×0.50) = <span class="mu">min</span>(0.65, 0.60) = <b>0.60</b>')+'（截停拔高）；<br>'
+       +'· “5”（'+M('<span class="mi">r</span><sub>1</sub>=0.70, <span class="mi">A</span><sub>1</sub>=−0.50')+'）：'+M('<span class="mu">min</span>(0.70×(−0.50), 0.80×(−0.50)) = <span class="mu">min</span>(−0.35, −0.40) = <b>−0.40</b>')+'（截停压低）。',
+  gcalc:'<div class="calc-h">GRPO 裁剪算式（同公式，代入 '+M('<span class="mi">A</span><sub>1</sub>=+1.00, <span class="mi">A</span><sub>3</sub>=−1.00')+'）：</div>'
+       +'· “2”（'+M('<span class="mi">r</span><sub>1</sub>=1.30, <span class="mi">A</span><sub>1</sub>=+1.00')+'）：'+M('<span class="mu">min</span>(1.30×1.00, 1.20×1.00) = <span class="mu">min</span>(1.30, 1.20) = <b>1.20</b>')+'（被截断）；<br>'
+       +'· “5”（'+M('<span class="mi">r</span><sub>1</sub>=0.70, <span class="mi">A</span><sub>3</sub>=−1.00')+'）：'+M('<span class="mu">min</span>(0.70×(−1.00), 0.80×(−1.00)) = <span class="mu">min</span>(−0.70, −0.80) = <b>−0.80</b>')+'（被截断）。',
+  bar1:0.65,bar3:0.35,v1:"1.30→1.20",v3:"0.70→0.80",clip:true
+ },
+ {
+  t:"3 · 句长归一化与 KL 散度位置",
+  c:"Step 3 · 聚合与正则",
+  d:'假设其余词 '+M('<span class="mi">r</span><sub><span class="mi">t</span></sub>=1.00')+'，'+M('<span class="mi">o</span><sub>1</sub>')+'（5 词）与 '+M('<span class="mi">o</span><sub>2</sub>')+'（6 词，多了句号“。”）的汇总方式不同：PPO 直接句内求和（长句权重大）；GRPO 先除以 '+M('|<span class="mi">o</span><sub><span class="mi">i</span></sub>|')+' 消除长度偏差。',
+  pb:M(SUM('<span class="mi">N</span>','<span class="mi">i</span>=1')+SUM('|<span class="mi">o</span><sub><span class="mi">i</span></sub>|','<span class="mi">t</span>=1'))+' · 奖励含 KL',
+  gb:M(F('1','<span class="mi">G</span>')+SUM('<span class="mi">G</span>','<span class="mi">i</span>=1')+F('1','|<span class="mi">o</span><sub><span class="mi">i</span></sub>|'))+' · 显式减 KL',
+  pcalc:'<div class="calc-h">PPO 句内直接求和（长短句权重不同）：</div>'
+       +'· '+M('<span class="mi">o</span><sub>1</sub>')+'（5 词）：'+M('0.60+0.25+0.25+0.05+0.05 = <b>1.20</b>')+'；'+M('<span class="mi">o</span><sub>2</sub>')+'（6 词）多出句号再加一截（假设 '+M('+0.05')+' 得 <b>1.25</b>）；<br>'
+       +'· 总目标：'+M(F('1','4')+'(1.20 + 1.25 + …)')+'；KL 惩罚 '+M('−<span class="mi">β</span>·'+Dkl)+' 混在每词奖励 '+M('<span class="mi">r</span><sub><span class="mi">t</span></sub>')+' 内。',
+  gcalc:'<div class="calc-h">GRPO 先除句长（设首词后 4~5 词 '+M('<span class="mi">r</span><sub><span class="mi">t</span></sub>=1')+'）：</div>'
+       +'· '+M('<span class="mi">o</span><sub>1</sub>')+'（5 词）：'+M(F('1.20 + 4×1.00','5')+' = '+F('5.20','5')+' = <b>1.040</b>')+'；'+M('<span class="mi">o</span><sub>2</sub>')+'（6 词）：'+M(F('1.20 + 5×1.00','6')+' = '+F('6.20','6')+' = <b>1.033</b>')+'；<br>'
+       +'· 再除以 '+M('<span class="mi">G</span>=4')+' 求组均值，并在目标末尾显式减去 '+M('<span class="mi">β</span>·'+Dkl)+'。',
+  bar1:0.60,bar3:0.40,v1:"1.20",v3:"0.80",clip:true
+ },
+ {
+  t:"4 · 最终优化方向与参数更新",
+  c:"Step 4 · Update",
+  d:'PPO 构造负号损失 '+M('𝓛<sub>PPO</sub>')+' 做梯度下降，同时训练策略与 Critic；GRPO 直接对目标 '+M('<span class="mi">J</span><sub>GRPO</sub>')+' 做梯度上升，仅更新策略网络 '+piNew+'。',
+  pb:M('<span class="mi">θ</span> ← <span class="mi">θ</span> − <span class="mi">η</span>∇<sub><span class="mi">θ</span></sub>𝓛<sub>PPO</sub> ↓'),
+  gb:M('<span class="mi">θ</span> ← <span class="mi">θ</span> + <span class="mi">η</span>∇<sub><span class="mi">θ</span></sub><span class="mi">J</span><sub>GRPO</sub> ↑'),
+  pcalc:'<div class="calc-h">PPO 更新算式（梯度下降 ↓）：</div>'
+       +'· '+M('𝓛<sub>PPO</sub>(<span class="mi">θ</span>,<span class="mi">φ</span>) = −<span class="mi">L</span><sup>CLIP</sup>(<span class="mi">θ</span>) + <span class="mi">c</span><sub>1</sub>(<span class="mi">V</span><sub><span class="mi">φ</span></sub>(<span class="mi">s</span><sub><span class="mi">t</span></sub>)−<span class="mi">R</span>)<sup>2</sup>')+'；<br>'
+       +'· 同时更新 '+piNew+' 与 '+Vphi+'，最终将“2”的概率推至 '+M('0.52')+'、“5”压至 '+M('0.28')+'。',
+  gcalc:'<div class="calc-h">GRPO 更新算式（梯度上升 ↑）：</div>'
+       +'· '+M('<span class="mi">J</span><sub>GRPO</sub>(<span class="mi">θ</span>) = '+F('1','<span class="mi">G</span>')+SUM('<span class="mi">G</span>','<span class="mi">i</span>=1')+F('1','|<span class="mi">o</span><sub><span class="mi">i</span></sub>|')+SUM('|<span class="mi">o</span><sub><span class="mi">i</span></sub>|','<span class="mi">t</span>=1')+'<span class="mu">min</span>(⋯) − <span class="mi">β</span>'+Dkl)+'；<br>'
+       +'· 只更新 '+piNew+' 一套网络（省去 Critic 显存），同样推高“2”至 '+M('0.52')+'、压低“5”至 '+M('0.28')+'。',
+  bar1:0.60,bar3:0.40,v1:"1.20",v3:"0.80",clip:true
+ }
+];
+
+var STEP=4500,cur=0,playing=true,timer=null,tokTimers=[];
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced)playing=false;
+var w=document.getElementById("w"),tabs=document.querySelectorAll("#tabs .tab"),pi=document.getElementById("pi");
+
+function clearTokTimers(){while(tokTimers.length)clearTimeout(tokTimers.pop());}
+
+function setStage(i){
+ cur=i;var s=stages[i];
+ w.className="wrap s"+i;
+ document.getElementById("stt").textContent=s.t;
+ document.getElementById("stc").textContent=s.c;
+ document.getElementById("std").innerHTML=s.d;
+ document.getElementById("pb").innerHTML=s.pb;
+ document.getElementById("gb").innerHTML=s.gb;
+ document.getElementById("pcalc").innerHTML=s.pcalc;
+ document.getElementById("gcalc").innerHTML=s.gcalc;
+ for(var k=0;k<tabs.length;k++)tabs[k].className=k===i?"tab on":"tab";
+
+ document.getElementById("pb1").style.transform="scaleX("+s.bar1+")";
+ document.getElementById("gb1").style.transform="scaleX("+s.bar1+")";
+ document.getElementById("pb3").style.transform="scaleX("+s.bar3+")";
+ document.getElementById("gb3").style.transform="scaleX("+s.bar3+")";
+ document.getElementById("pv1").textContent=s.v1;
+ document.getElementById("gv1").textContent=s.v1;
+ document.getElementById("pv3").textContent=s.v3;
+ document.getElementById("gv3").textContent=s.v3;
+ document.getElementById("r2c").textContent=s.clip?"→ 裁剪为 1.20":"";
+ document.getElementById("r5c").textContent=s.clip?"→ 裁剪为 0.80":"";
+
+ clearTokTimers();
+ var allToks=w.querySelectorAll(".tok");
+ allToks.forEach(function(t){t.classList.remove("vis","hot");});
+ if(i===0&&!reduced){
+  allToks.forEach(function(t,ix){
+   tokTimers.push(setTimeout(function(){t.classList.add("vis");},110+ix*95));
+  });
+ }else{
+  allToks.forEach(function(t){t.classList.add("vis");});
+  if(i===1)w.querySelectorAll(".toks .tok:first-child").forEach(function(t){t.classList.add("hot");});
+ }
+
+ pi.style.transition="none";
+ pi.style.transform="scaleX(0)";
+ void pi.offsetWidth;
+ if(playing&&!reduced){
+  pi.style.transition="transform "+STEP+"ms linear";
+  pi.style.transform="scaleX(1)";
+ }
+}
+
+function arm(){
+ if(timer)clearTimeout(timer);timer=null;
+ if(playing&&!reduced)timer=setTimeout(function(){setStage((cur+1)%stages.length);arm();},STEP);
+}
+
+for(var k=0;k<tabs.length;k++)(function(idx){tabs[idx].onclick=function(){setStage(idx);arm();};})(k);
+document.getElementById("pp").onclick=function(){
+ playing=!playing;this.textContent=playing?"暂停":"播放";
+ if(playing){setStage(cur);arm();}else{if(timer)clearTimeout(timer);timer=null;}
+};
+document.getElementById("rp").onclick=function(){
+ playing=true;document.getElementById("pp").textContent="暂停";
+ setStage(0);arm();
+};
+setStage(0);arm();
+</script>
+</body>
+</html>
