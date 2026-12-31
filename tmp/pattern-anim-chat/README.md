@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`a6f87548-ba27-4fdc-8138-7c8c7d7f9e28`
-- 导出时间：2026-12-31 15:41（北京时间）
-- 规模：14 轮提问、14 次回答、6 个交互图、12 个附件
-- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash
+- 导出时间：2026-12-31 22:50（北京时间）
+- 规模：20 轮提问、20 次回答、11 个交互图、15 个附件
+- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash、deepseek-flash
 
 ## 文件
 
@@ -26,6 +26,11 @@
 | `04_ppo_vs_grpo_detailed_math_animated.html` | ppo_vs_grpo_detailed_math_animated | gemini-4-hydrogen |
 | `05_ppo_vs_grpo_consistent_animated.html` | ppo_vs_grpo_consistent_animated | gemini-4-hydrogen |
 | `06_rlhf_three_steps_cn_animated.html` | rlhf_three_steps_cn_animated | gemini-4-hydrogen |
+| `07_rlhf_three_steps_cn_clean.html` | rlhf_three_steps_cn_clean | deepseek-flash |
+| `08_rlhf_three_steps_cn_static.html` | rlhf_three_steps_cn_static | deepseek-flash |
+| `09_rlhf_three_steps_cn_clickable.html` | rlhf_three_steps_cn_clickable | deepseek-flash |
+| `10_rlhf_three_steps_cn_fixed.html` | rlhf_three_steps_cn_fixed | gemini-4-hydrogen |
+| `11_rlhf_three_steps_cn_with_formulas.html` | rlhf_three_steps_cn_with_formulas | gemini-4-hydrogen |
 
 ## 查看方式
 
