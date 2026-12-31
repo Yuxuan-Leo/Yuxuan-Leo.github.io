@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_gae_3step_simple_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 算法计算每个 Token 的 Advantage 三步流程与大模型瓶颈动图</h2>
+<style>
+.p-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.p-pipe{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;gap:4px;align-items:center;margin-bottom:12px}
+.p-box{padding:10px 8px;border-radius:var(--radius);border:1px solid var(--border);text-align:center;cursor:pointer;transition:transform .2s,opacity .2s}
+.p-box.on{border-width:2px;transform:translateY(-2px)}
+.p-arr{text-align:center;font-size:16px;color:var(--text-muted);position:relative;height:20px;line-height:20px}
+.p-grid{display:grid;grid-template-columns:108px repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+.p-lbl{display:flex;flex-direction:column;justify-content:center;padding:6px 8px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px;font-weight:500}
+.p-cell{padding:8px 4px;border-radius:var(--radius);border:1px solid var(--border);text-align:center;font-size:12px;transition:transform .2s,opacity .25s}
+.p-cell.hi{transform:scale(1.04);border-width:2px}
+.p-sub{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.p-msg{margin-top:10px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);font-size:13px;line-height:1.5}
+@keyframes pulseDot{0%,100%{opacity:.25;transform:translateX(-4px)}50%{opacity:1;transform:translateX(4px)}}
+@media (prefers-reduced-motion:no-preference){.p-arr.run{color:var(--accent);animation:pulseDot 1.1s ease-in-out infinite}}
+@media (max-width:560px){.p-pipe{grid-template-columns:1fr}.p-arr{display:none}.p-grid{grid-template-columns:80px repeat(5,minmax(0,1fr))}}
+</style>
+
+<div class="p-bar">
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button id="b-prev">上一步</button>
+    <button id="b-next" class="primary">下一步</button>
+    <button id="b-auto">自动播放：开</button>
+  </div>
+  <span id="step-badge" class="chip c-purple">第 1 / 3 步：源头信号</span>
+</div>
+
+<div class="p-pipe">
+  <div id="box-0" class="p-box c-purple on">
+    <div style="font-weight:500;font-size:13px">1. 生成 Reward</div>
+    <div class="p-sub">给每个词打临时分</div>
+  </div>
+  <div id="arr-0" class="p-arr">→</div>
+  <div id="box-1" class="p-box c-gray" style="opacity:.6">
+    <div style="font-weight:500;font-size:13px">2. 训练 StateValue</div>
+    <div class="p-sub">学着预测当前局势分</div>
+  </div>
+  <div id="arr-1" class="p-arr">→</div>
+  <div id="box-2" class="p-box c-gray" style="opacity:.6">
+    <div style="font-weight:500;font-size:13px">3. 计算 GAE Advantage</div>
+    <div class="p-sub">结合第1、2步决定奖惩</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="p-grid">
+    <div class="p-lbl c-gray">生成的词<span class="p-sub">整句得 +3.8 分</span></div>
+    <div class="p-cell c-teal" style="font-weight:500">数据库</div>
+    <div class="p-cell c-teal" style="font-weight:500">用于</div>
+    <div class="p-cell c-teal" style="font-weight:500">存储</div>
+    <div class="p-cell c-teal" style="font-weight:500">数据</div>
+    <div class="p-cell c-teal" style="font-weight:500">。</div>
+
+    <div id="lbl-r" class="p-lbl c-coral">① Reward<span class="p-sub">源头就不准</span></div>
+    <div id="r-0" class="p-cell c-coral"><div>-0.96</div><div class="p-sub">只有 KL 惩罚</div></div>
+    <div id="r-1" class="p-cell c-coral"><div>-0.30</div><div class="p-sub">只有 KL 惩罚</div></div>
+    <div id="r-2" class="p-cell c-coral"><div>-0.90</div><div class="p-sub">只有 KL 惩罚</div></div>
+    <div id="r-3" class="p-cell c-coral"><div>-0.20</div><div class="p-sub">只有 KL 惩罚</div></div>
+    <div id="r-4" class="p-cell c-teal"><div>+3.38</div><div class="p-sub">整句分+KL</div></div>
+
+    <div id="lbl-v" class="p-lbl c-gray" style="opacity:.45">② StateValue<span class="p-sub">被①带偏</span></div>
+    <div id="v-0" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待学习</div></div>
+    <div id="v-1" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待学习</div></div>
+    <div id="v-2" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待学习</div></div>
+    <div id="v-3" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待学习</div></div>
+    <div id="v-4" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待学习</div></div>
+
+    <div id="lbl-a" class="p-lbl c-gray" style="opacity:.45">③ GAE 优势<span class="p-sub">最终怎么改词</span></div>
+    <div id="a-0" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待计算</div></div>
+    <div id="a-1" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待计算</div></div>
+    <div id="a-2" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待计算</div></div>
+    <div id="a-3" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待计算</div></div>
+    <div id="a-4" class="p-cell c-gray" style="opacity:.35"><div>?</div><div class="p-sub">待计算</div></div>
+  </div>
+
+  <div id="msg-box" class="p-msg c-coral">
+    <strong>第 1 步（源头）：</strong>裁判模型只看整句话，所以只给最后一个句号打了 <b>+3.8</b> 分；前面 4 个词根本没有真实得分，只能用 KL 散度充当负分。
+  </div>
+</div>
+
+<script>
+var step = 0, auto = true, timer = null;
+var vVals = ["0.25", "1.05", "1.80", "2.65", "3.10"];
+var aVals = [["-0.15", "被误判惩罚", "c-coral", true], ["+0.13", "鼓励生成", "c-teal", false], ["-0.16", "被误判惩罚", "c-coral", true], ["+0.18", "鼓励生成", "c-teal", false], ["+0.28", "鼓励生成", "c-teal", false]];
+
+var infos = [
+  ["第 1 / 3 步：生成 Reward（源头不准）", "c-coral", "<strong>第 1 步（源头）：</strong>裁判模型只看整句话，所以只给最后一个句号打了 <b>+3.8</b> 分；前面 4 个词没有真实得分，只能用 KL 散度充当负分。"],
+  ["第 2 / 3 步：训练 StateValue（教材不对）", "c-purple", "<strong>第 2 步（传给价值网络）：</strong>用第 1 步凑出来的 Reward 倒推训练 StateValue 网络——教材本身不反映每个词的好坏，网络自然也学不准。"],
+  ["第 3 / 3 步：算出 GAE 优势（好词被误伤）", "c-coral", "<strong>第 3 步（算出最终奖惩）：</strong>结合不准的 Reward 和学偏的 StateValue 算出 GAE——整句明明是好回答，“数据库”“存储”这两个核心词反而拿到负优势（被降低概率）。"]
+];
+
+function render() {
+  document.getElementById("step-badge").textContent = infos[step][0];
+  var msg = document.getElementById("msg-box");
+  msg.className = "p-msg " + infos[step][1];
+  msg.innerHTML = infos[step][2];
+
+  for (var b = 0; b < 3; b++) {
+    var bx = document.getElementById("box-" + b);
+    bx.className = "p-box " + (b === step ? (b === 1 ? "c-purple on" : "c-coral on") : (b < step ? "c-teal" : "c-gray"));
+    bx.style.opacity = b <= step ? "1" : "0.55";
+  }
+  document.getElementById("arr-0").className = "p-arr" + (step === 1 ? " run" : "");
+  document.getElementById("arr-1").className = "p-arr" + (step === 2 ? " run" : "");
+
+  var lv = document.getElementById("lbl-v");
+  lv.className = "p-lbl " + (step >= 1 ? "c-purple" : "c-gray");
+  lv.style.opacity = step >= 1 ? "1" : "0.45";
+
+  var la = document.getElementById("lbl-a");
+  la.className = "p-lbl " + (step >= 2 ? "c-coral" : "c-gray");
+  la.style.opacity = step >= 2 ? "1" : "0.45";
+
+  for (var i = 0; i < 5; i++) {
+    var rc = document.getElementById("r-" + i);
+    rc.className = "p-cell " + (i === 4 ? "c-teal" : "c-coral") + (step === 0 && i < 4 ? " hi" : "");
+
+    var vc = document.getElementById("v-" + i);
+    if (step >= 1) {
+      vc.className = "p-cell c-purple" + (step === 1 ? " hi" : "");
+      vc.style.opacity = "1";
+      vc.innerHTML = "<div>" + vVals[i] + "</div><div class='p-sub'>受①噪声影响</div>";
+    } else {
+      vc.className = "p-cell c-gray";
+      vc.style.opacity = "0.35";
+      vc.innerHTML = "<div>?</div><div class='p-sub'>待学习</div>";
+    }
+
+    var ac = document.getElementById("a-" + i);
+    if (step >= 2) {
+      ac.className = "p-cell " + aVals[i][2] + (aVals[i][3] ? " hi" : "");
+      ac.style.opacity = "1";
+      ac.innerHTML = "<div>" + aVals[i][0] + "</div><div class='p-sub'>" + aVals[i][1] + "</div>";
+    } else {
+      ac.className = "p-cell c-gray";
+      ac.style.opacity = "0.35";
+      ac.innerHTML = "<div>?</div><div class='p-sub'>待计算</div>";
+    }
+  }
+}
+
+function restartTimer() {
+  if (timer) clearInterval(timer);
+  if (auto) timer = setInterval(function () { step = (step + 1) % 3; render(); }, 3200);
+}
+
+document.getElementById("b-next").onclick = function () { step = (step + 1) % 3; render(); restartTimer(); };
+document.getElementById("b-prev").onclick = function () { step = (step + 2) % 3; render(); restartTimer(); };
+document.getElementById("b-auto").onclick = function () {
+  auto = !auto;
+  this.textContent = "自动播放：" + (auto ? "开" : "关");
+  restartTimer();
+};
+for (var k = 0; k < 3; k++) {
+  (function (idx) {
+    document.getElementById("box-" + idx).onclick = function () { step = idx; render(); restartTimer(); };
+  })(k);
+}
+
+render();
+restartTimer();
+</script>
+</body>
+</html>

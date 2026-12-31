@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_vf_loss_grpo_formula_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 价值裁剪损失原代码与公式逐步演算及 GRPO 同题对比交互动画</h2>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;margin-bottom:8px}
+.code-box{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);font-family:var(--font-mono);font-size:11px;line-height:1.55}
+.c-ln{padding:2px 6px;border-radius:4px;border-left:3px solid transparent;transition:background .2s,opacity .2s}
+.c-ln.on{background:var(--c-purple-fill);border-left-color:var(--c-purple);font-weight:500}
+.f-box{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-1);font-size:12px;line-height:1.65}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.tbl th,.tbl td{padding:5px 6px;border:1px solid var(--border);text-align:center}
+.tbl th{background:var(--surface-2);font-weight:500}
+.tbl tr.hi{background:var(--c-teal-fill)}
+.rul{position:relative;height:28px;margin:18px 8px 20px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border)}
+.r-zone{position:absolute;top:0;bottom:0;opacity:.55;border-radius:4px}
+.r-pin{position:absolute;top:-4px;bottom:-4px;width:3px;transform:translateX(-50%);border-radius:2px}
+.r-lt{position:absolute;top:-16px;transform:translateX(-50%);font-size:10px;font-family:var(--font-mono);white-space:nowrap}
+.r-lb{position:absolute;bottom:-16px;transform:translateX(-50%);font-size:10px;font-family:var(--font-mono);white-space:nowrap}
+.gr-row{display:grid;grid-template-columns:1fr 125px;gap:8px;align-items:center;padding:7px 9px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:5px;font-size:12px}
+.gr-bar{height:14px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);position:relative;overflow:hidden;margin-top:4px}
+.gr-mid{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--border-strong);z-index:2}
+.gr-fill{position:absolute;top:0;bottom:0}
+.m{font-family:Georgia,"Times New Roman",serif}
+.m i{font-style:italic}
+.m sub{font-size:.74em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.1}
+.fr-t{border-bottom:1px solid currentColor;padding:0 3px 1px}
+.fr-b{padding:1px 3px 0}
+.mono{font-family:var(--font-mono);font-weight:500}
+@media(max-width:540px){.gr-row{grid-template-columns:1fr}}
+</style>
+
+<div class="bar">
+  <div class="tabs">
+    <button id="t-ppo" class="primary">PPO 价值裁剪 (原代码+公式)</button>
+    <button id="t-grpo">GRPO 同题组对比 (公式+纠偏)</button>
+  </div>
+  <button id="b-play" class="primary">暂停轮播</button>
+</div>
+
+<div id="v-ppo">
+  <div class="bar" style="margin-bottom:6px">
+    <div class="tabs">
+      <button id="ps-0" class="primary">① GAE 与 returns</button>
+      <button id="ps-1">② 价值裁剪 clip</button>
+      <button id="ps-2">③ max 保守上界</button>
+      <button id="ps-3">④ masked_mean 汇总</button>
+    </div>
+    <span class="muted" style="font-size:11px">γ=1.0, λ=0.8, ε_v=0.2</span>
+  </div>
+
+  <div class="split">
+    <div class="code-box">
+      <div id="cl-0" class="c-ln on">returns = advantages + values</div>
+      <div id="cl-1" class="c-ln">vpredclipped = clip_by_value(vpreds,</div>
+      <div id="cl-2" class="c-ln">&nbsp;&nbsp;values - eps_v, values + eps_v)</div>
+      <div id="cl-3" class="c-ln">vf_losses1 = (vpreds - returns) ** 2</div>
+      <div id="cl-4" class="c-ln">vf_losses2 = (vpredclipped - returns) ** 2</div>
+      <div id="cl-5" class="c-ln">vf_loss = 0.5 * masked_mean(</div>
+      <div id="cl-6" class="c-ln">&nbsp;&nbsp;torch.max(vf_losses1, vf_losses2), mask)</div>
+    </div>
+    <div id="ppo-formula" class="f-box c-purple"></div>
+  </div>
+
+  <div class="card" style="padding:8px 10px">
+    <table class="tbl" id="ppo-tbl"></table>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px">
+      <span class="muted" style="font-size:11px">t=0 裁剪透视（点击表格行可切换 t）：</span>
+      <div class="tabs">
+        <button id="b-over" style="padding:2px 8px;font-size:11px">过冲 V_θ=1.20 (用L1拉回)</button>
+        <button id="b-brake" style="padding:2px 8px;font-size:11px">跨界 V_θ=0.80 (用L2刹车)</button>
+      </div>
+    </div>
+    <div class="rul">
+      <div id="r-zone" class="r-zone c-purple"></div>
+      <div id="r-old" class="r-pin" style="background:var(--text-secondary)"></div>
+      <div id="rl-old" class="r-lb muted"></div>
+      <div id="r-ret" class="r-pin" style="background:var(--c-teal)"></div>
+      <div id="rl-ret" class="r-lt" style="color:var(--c-teal-text)"></div>
+      <div id="r-clip" class="r-pin" style="background:var(--c-purple)"></div>
+      <div id="rl-clip" class="r-lb" style="color:var(--c-purple-text)"></div>
+      <div id="r-pred" class="r-pin" style="background:var(--c-coral);width:4px"></div>
+      <div id="rl-pred" class="r-lt" style="color:var(--c-coral-text)"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <label style="display:flex;align-items:center;gap:6px;flex:1 1 200px;font-size:11px">
+        <span>拖动 <span class="mono">vpreds</span> =</span>
+        <input id="sl-vp" type="range" min="0.15" max="1.35" step="0.01" value="1.20" style="flex:1">
+        <span id="vp-txt" class="mono">1.20</span>
+      </label>
+      <span id="ppo-res" class="chip c-coral mono" style="font-size:11px"></span>
+    </div>
+  </div>
+</div>
+
+<div id="v-grpo" style="display:none">
+  <div class="bar" style="margin-bottom:6px">
+    <div class="tabs">
+      <button id="gs-0" class="primary">① 多维规则分</button>
+      <button id="gs-1">② 组内标准化公式</button>
+      <button id="gs-2">③ 策略目标 L_GRPO</button>
+      <button id="gs-3">④ 全组同分 σ=0</button>
+    </div>
+    <div class="tabs">
+      <button id="b-ddof" style="padding:3px 8px;font-size:11px">总体 σ (ddof=0)</button>
+      <button id="b-same" style="padding:3px 8px;font-size:11px">切全组同分</button>
+    </div>
+  </div>
+
+  <div id="grpo-formula" class="f-box c-teal" style="margin-bottom:8px"></div>
+  <div id="grpo-rows"></div>
+</div>
+
+<script>
+var tab = "ppo", playing = true, pStep = 0, gStep = 0, selT = 0, ddof = 0, same = false, startTs = 0;
+var rows = [
+  { tok: "5-1=4", r: 0.0, vOld: 0.50, d: 0.10, a: 0.388, ret: 0.888, vp: 1.20 },
+  { tok: "4+3=7", r: 0.0, vOld: 0.60, d: 0.20, a: 0.360, ret: 0.960, vp: 0.65 },
+  { tok: "所以是7", r: 1.0, vOld: 0.80, d: 0.20, a: 0.200, ret: 1.000, vp: 0.82 }
+];
+var gData = [
+  { txt: "5-1=4，4+3=7，答案 7", fmt: 0.2, proc: 0.4, ans: 0.4 },
+  { txt: "5-1=4，答案 4（漏买3个）", fmt: 0.2, proc: 0.2, ans: 0.0 },
+  { txt: "5-1=4，4+3=7，答案 8（抄错）", fmt: 0.2, proc: 0.4, ans: 0.1 },
+  { txt: "答案是 6（无过程且错）", fmt: 0.0, proc: 0.0, ans: 0.0 }
+];
+var eps = 0.20;
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function pct(v) { return (clamp(v, 0, 1.4) / 1.4 * 100).toFixed(1) + "%"; }
+
+function renderPPO() {
+  for (var s = 0; s < 4; s++) document.getElementById("ps-" + s).className = (s === pStep) ? "primary" : "";
+  var codeMap = [[0], [1, 2], [3, 4, 6], [5, 6]];
+  for (var c = 0; c < 7; c++) {
+    document.getElementById("cl-" + c).className = "c-ln" + (codeMap[pStep].indexOf(c) >= 0 ? " on" : "");
+  }
+
+  var fb = document.getElementById("ppo-formula");
+  if (pStep === 0) {
+    fb.className = "f-box c-purple";
+    fb.innerHTML = "<div class='m'><b>① 为什么这样算回归目标？</b><br>" +
+      "<i>δ</i><sub><i>t</i></sub> = <i>r</i><sub><i>t</i></sub> + <i>γV</i><sub>old</sub>(<i>s</i><sub><i>t</i>+1</sub>) − <i>V</i><sub>old</sub>(<i>s</i><sub><i>t</i></sub>) &nbsp;（实际一步比旧猜想多赚多少）<br>" +
+      "<i>A</i><sub><i>t</i></sub> = <i>δ</i><sub><i>t</i></sub> + <i>γλA</i><sub><i>t</i>+1</sub> &nbsp;→&nbsp; <i>A</i> = [0.388, 0.360, 0.200]<br>" +
+      "<i>R</i><sub><i>t</i></sub> = <i>A</i><sub><i>t</i></sub> + <i>V</i><sub>old</sub>(<i>s</i><sub><i>t</i></sub>) &nbsp;→&nbsp; <code>returns</code> = [0.888, 0.960, 1.000]</div>";
+  } else if (pStep === 1) {
+    fb.className = "f-box c-teal";
+    fb.innerHTML = "<div class='m'><b>② 把新预测裁进安全区间：</b><br>" +
+      "<i>V</i><sub>clip</sub> = clip(<i>V</i><sub><i>θ</i></sub>, <i>V</i><sub>old</sub> − <i>ε</i><sub><i>v</i></sub>, <i>V</i><sub>old</sub> + <i>ε</i><sub><i>v</i></sub>)<br>" +
+      "<i>t</i>=0：区间 [0.30, 0.70]，<i>V</i><sub><i>θ</i></sub>=" + rows[0].vp.toFixed(2) + " → 裁成 <b>" + clamp(rows[0].vp, 0.3, 0.7).toFixed(2) + "</b><br>" +
+      "<i>t</i>=1,2：均在区间内，保持 0.65 与 0.82 不变</div>";
+  } else if (pStep === 2) {
+    fb.className = "f-box c-coral";
+    fb.innerHTML = "<div class='m'><b>③ 取较大误差（保守上界）：</b><br>" +
+      "<i>L</i><sub>1</sub> = (<i>V</i><sub><i>θ</i></sub> − <i>R</i><sub><i>t</i></sub>)<sup>2</sup>， &nbsp;<i>L</i><sub>2</sub> = (<i>V</i><sub>clip</sub> − <i>R</i><sub><i>t</i></sub>)<sup>2</sup><br>" +
+      "选 max(<i>L</i><sub>1</sub>, <i>L</i><sub>2</sub>)：过冲目标(1.20)时选 <i>L</i><sub>1</sub> 拉回；朝目标迈步跨界(0.80)时选常数 <i>L</i><sub>2</sub>，对 <i>V</i><sub><i>θ</i></sub> 导数=0 刹车！</div>";
+  } else {
+    var sumM = 0;
+    for (var i = 0; i < 3; i++) {
+      var rw = rows[i];
+      var vc = clamp(rw.vp, rw.vOld - eps, rw.vOld + eps);
+      sumM += Math.max(Math.pow(rw.vp - rw.ret, 2), Math.pow(vc - rw.ret, 2));
+    }
+    var meanM = sumM / 3;
+    fb.className = "f-box c-teal";
+    fb.innerHTML = "<div class='m'><b>④ 有效 token 平均并乘 0.5：</b><br>" +
+      "<code>vf_loss</code> = 0.5 × <span class='fr'><span class='fr-t'>∑ <i>m</i><sub><i>t</i></sub>·max(<i>L</i><sub>1</sub>,<i>L</i><sub>2</sub>)</span><span class='fr-b'>∑ <i>m</i><sub><i>t</i></sub></span></span><br>" +
+      "= 0.5 × (" + meanM.toFixed(4) + ") = <b>" + (0.5 * meanM).toFixed(4) + "</b>（原例 <i>V</i><sub><i>θ</i></sub>=1.20 时为 0.0376）</div>";
+  }
+
+  var th = "<tr><th>步 t (词)</th><th>values<br>V_old</th><th>adv<br>A_t</th><th>returns<br>R_t</th><th>vpreds<br>V_θ</th><th>clip后<br>V_clip</th><th>L1=(V_θ−R)²</th><th>L2=(V_clip−R)²</th><th>max(L1,L2)</th></tr>";
+  var tb = "";
+  for (var i = 0; i < 3; i++) {
+    var r = rows[i];
+    var vc = clamp(r.vp, r.vOld - eps, r.vOld + eps);
+    var l1 = Math.pow(r.vp - r.ret, 2), l2 = Math.pow(vc - r.ret, 2), mx = Math.max(l1, l2);
+    tb += "<tr class='" + (i === selT ? "hi" : "") + "' data-r='" + i + "' style='cursor:pointer'>" +
+      "<td><b>" + i + "</b> (" + r.tok + ")</td><td>" + r.vOld.toFixed(2) + "</td><td>" + r.a.toFixed(3) + "</td><td><b>" + r.ret.toFixed(3) + "</b></td>" +
+      "<td>" + r.vp.toFixed(2) + "</td><td>" + vc.toFixed(2) + "</td><td>" + l1.toFixed(4) + "</td><td>" + l2.toFixed(4) + "</td><td><b>" + mx.toFixed(4) + "</b></td></tr>";
+  }
+  var tbl = document.getElementById("ppo-tbl");
+  tbl.innerHTML = th + tb;
+  var trs = tbl.querySelectorAll("[data-r]");
+  for (var k = 0; k < trs.length; k++) {
+    trs[k].onclick = function () {
+      selT = parseInt(this.getAttribute("data-r"), 10);
+      playing = false; document.getElementById("b-play").textContent = "继续轮播";
+      renderPPO();
+    };
+  }
+
+  var cur = rows[selT], lo = cur.vOld - eps, hi = cur.vOld + eps;
+  var vClip = clamp(cur.vp, lo, hi);
+  var cl1 = Math.pow(cur.vp - cur.ret, 2), cl2 = Math.pow(vClip - cur.ret, 2);
+  var isClip = Math.abs(cur.vp - vClip) > 1e-6;
+  var z = document.getElementById("r-zone");
+  z.style.left = pct(lo); z.style.width = ((hi - lo) / 1.4 * 100).toFixed(1) + "%";
+  document.getElementById("r-old").style.left = pct(cur.vOld);
+  document.getElementById("rl-old").style.left = pct(cur.vOld);
+  document.getElementById("rl-old").textContent = "V_old " + cur.vOld.toFixed(2);
+  document.getElementById("r-ret").style.left = pct(cur.ret);
+  document.getElementById("rl-ret").style.left = pct(cur.ret);
+  document.getElementById("rl-ret").textContent = "R=" + cur.ret.toFixed(3);
+  document.getElementById("r-clip").style.left = pct(vClip);
+  document.getElementById("rl-clip").style.left = pct(vClip);
+  document.getElementById("rl-clip").textContent = isClip ? ("clip " + vClip.toFixed(2)) : "";
+  document.getElementById("r-pred").style.left = pct(cur.vp);
+  document.getElementById("rl-pred").style.left = pct(cur.vp);
+  document.getElementById("rl-pred").textContent = "V_θ=" + cur.vp.toFixed(2);
+  document.getElementById("sl-vp").value = cur.vp.toFixed(2);
+  document.getElementById("vp-txt").textContent = cur.vp.toFixed(2);
+
+  var pr = document.getElementById("ppo-res");
+  if (!isClip) { pr.className = "chip c-teal mono"; pr.textContent = "在安全区内：L1=L2=" + cl1.toFixed(4); }
+  else if (cl1 >= cl2) { pr.className = "chip c-coral mono"; pr.textContent = "过冲：L1(" + cl1.toFixed(4) + ")>L2(" + cl2.toFixed(4) + ") → 保留梯度拉回"; }
+  else { pr.className = "chip c-purple mono"; pr.textContent = "跨界刹车：L2(" + cl2.toFixed(4) + ")>L1(" + cl1.toFixed(4) + ") → 梯度归0"; }
+}
+
+function renderGRPO() {
+  for (var s = 0; s < 4; s++) document.getElementById("gs-" + s).className = (s === gStep) ? "primary" : "";
+  document.getElementById("b-ddof").textContent = ddof === 0 ? "总体 σ (ddof=0)" : "样本 σ (ddof=1)";
+  document.getElementById("b-same").className = same ? "primary" : "";
+
+  var totals = gData.map(function (d) { return same ? 1.0 : (d.fmt + d.proc + d.ans); });
+  var mean = (totals[0] + totals[1] + totals[2] + totals[3]) / 4;
+  var sq = 0; for (var i = 0; i < 4; i++) sq += Math.pow(totals[i] - mean, 2);
+  var std = Math.sqrt(sq / (4 - ddof));
+
+  var gf = document.getElementById("grpo-formula");
+  if (same || gStep === 3) {
+    gf.className = "f-box c-purple";
+    gf.innerHTML = "<div class='m'><b>④ 全组同分退化：</b>若 4 条都得 1.0（或都得 0.0），<i>μ</i> = 1.0，<i>σ</i> = 0 &nbsp;⇒&nbsp; <i>A</i><sub><i>i</i></sub> = <span class='fr'><span class='fr-t'><i>r</i><sub><i>i</i></sub> − <i>μ</i></span><span class='fr-b'><i>σ</i> + <i>ε</i></span></span> = <b>0</b>（无相对差异，本组无策略梯度；不像 PPO 的 Critic 仍能学）。</div>";
+  } else if (gStep === 0) {
+    gf.className = "f-box c-teal";
+    gf.innerHTML = "<div class='m'><b>① 复合规则奖励（非简单 0/1）：</b><i>r</i><sub><i>i</i></sub> = 格式分 + 过程分 + 答案分 → [1.0, 0.4, 0.7, 0.0]。过程对但抄错答案的 #3 拿 0.7 分，并不直接打 0 分。</div>";
+  } else if (gStep === 1) {
+    gf.className = "f-box c-purple";
+    gf.innerHTML = "<div class='m'><b>② 组内标准化公式（替代 Critic + GAE）：</b>" +
+      "<i>μ</i> = " + mean.toFixed(3) + "， <i>σ</i> = " + std.toFixed(3) + " &nbsp;|&nbsp; " +
+      "<i>A</i><sub><i>i</i></sub> = <span class='fr'><span class='fr-t'><i>r</i><sub><i>i</i></sub> − <i>μ</i></span><span class='fr-b'><i>σ</i></span></span> &nbsp;（#3：0.7−0.525 &gt; 0 得正优势；#4：0−0.525 &lt; 0 得强负优势）</div>";
+  } else {
+    gf.className = "f-box c-teal";
+    gf.innerHTML = "<div class='m'><b>③ 广播到每个 token 的策略目标：</b><i>ρ</i><sub><i>i</i>,<i>t</i></sub> = <i>π</i><sub><i>θ</i></sub>(<i>o</i><sub><i>i</i>,<i>t</i></sub>|<i>q</i>,<i>o</i><sub><i>i</i>,&lt;<i>t</i></sub>) / <i>π</i><sub>old</sub><br>" +
+      "<i>L</i><sub>GRPO</sub> = − <span class='fr'><span class='fr-t'>1</span><span class='fr-b'>∑|<i>o</i><sub><i>i</i></sub>|</span></span> ∑<sub><i>i</i>,<i>t</i></sub> [ min(<i>ρ</i><sub><i>i</i>,<i>t</i></sub><i>A</i><sub><i>i</i></sub>, clip(<i>ρ</i><sub><i>i</i>,<i>t</i></sub>, 1−<i>ε</i>, 1+<i>ε</i>)<i>A</i><sub><i>i</i></sub>) − <i>βD</i><sub>KL</sub>(<i>π</i><sub><i>θ</i></sub>||<i>π</i><sub>ref</sub>) ]</div>";
+  }
+
+  var html = "";
+  for (var i = 0; i < 4; i++) {
+    var r = totals[i], adv = std < 1e-8 ? 0 : (r - mean) / std;
+    var pos = adv > 1e-6, ramp = same ? "c-gray" : (pos ? "c-teal" : "c-coral");
+    var w = Math.min(46, Math.abs(adv) / 1.5 * 46), left = pos ? 50 : (50 - w);
+    html += "<div class='gr-row " + ramp + "'><div><div><b>#" + (i + 1) + "</b> " + gData[i].txt +
+      (same ? "" : " <span class='muted' style='font-size:11px'>(格" + gData[i].fmt + "+程" + gData[i].proc + "+答" + gData[i].ans + ")</span>") +
+      "</div><div class='gr-bar'><div class='gr-mid'></div><div class='gr-fill " + ramp + "' style='left:" + left.toFixed(1) + "%;width:" + w.toFixed(1) + "%'></div></div></div>" +
+      "<div style='text-align:right;font-size:11px'>总分 <b>" + r.toFixed(1) + "</b><br><span class='mono'>A<sub>" + (i + 1) + "</sub> = " + (adv > 0 ? "+" : "") + adv.toFixed(3) + "</span></div></div>";
+  }
+  document.getElementById("grpo-rows").innerHTML = html;
+}
+
+function update() {
+  document.getElementById("t-ppo").className = tab === "ppo" ? "primary" : "";
+  document.getElementById("t-grpo").className = tab === "grpo" ? "primary" : "";
+  document.getElementById("v-ppo").style.display = tab === "ppo" ? "block" : "none";
+  document.getElementById("v-grpo").style.display = tab === "grpo" ? "block" : "none";
+  if (tab === "ppo") renderPPO(); else renderGRPO();
+}
+
+function tick(ts) {
+  if (!startTs) startTs = ts;
+  if (playing) {
+    var elap = Math.max(0, ts - startTs);
+    if (elap >= 3800) {
+      startTs = ts;
+      if (tab === "ppo") pStep = (pStep + 1) % 4;
+      else { gStep = (gStep + 1) % 4; same = (gStep === 3); }
+      update();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("t-ppo").onclick = function () { tab = "ppo"; startTs = performance.now(); update(); };
+document.getElementById("t-grpo").onclick = function () { tab = "grpo"; same = (gStep === 3); startTs = performance.now(); update(); };
+document.getElementById("b-play").onclick = function () { playing = !playing; this.textContent = playing ? "暂停轮播" : "继续轮播"; if (playing) startTs = performance.now(); };
+for (var k = 0; k < 4; k++) {
+  (function (idx) {
+    document.getElementById("ps-" + idx).onclick = function () { pStep = idx; playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderPPO(); };
+    document.getElementById("gs-" + idx).onclick = function () { gStep = idx; same = (idx === 3); playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderGRPO(); };
+  })(k);
+}
+document.getElementById("sl-vp").oninput = function () { rows[selT].vp = parseFloat(this.value); pStep = 2; playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderPPO(); };
+document.getElementById("b-over").onclick = function () { selT = 0; rows[0].vp = 1.20; pStep = 2; playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderPPO(); };
+document.getElementById("b-brake").onclick = function () { selT = 0; rows[0].vp = 0.80; pStep = 2; playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderPPO(); };
+document.getElementById("b-ddof").onclick = function () { ddof = ddof === 0 ? 1 : 0; renderGRPO(); };
+document.getElementById("b-same").onclick = function () { same = !same; gStep = same ? 3 : 1; playing = false; document.getElementById("b-play").textContent = "继续轮播"; renderGRPO(); };
+
+update();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

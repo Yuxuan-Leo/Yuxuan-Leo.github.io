@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_grpo_beginner_visual</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">零基础理解 PPO 估分老师训练机制与 GRPO 同学互比机制的交互图解</h2>
+<style>
+.bg-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bg-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.bg-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.bg-card{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px;line-height:1.45}
+.bg-svg{width:100%;height:auto;display:block;user-select:none}
+.bg-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px}
+.gr-item{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px;display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;font-size:12px}
+.gr-track{height:16px;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);position:relative;overflow:hidden;margin-top:5px}
+.gr-mid{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--border-strong);z-index:2}
+.gr-fill{position:absolute;top:0;bottom:0;transition:left .25s,width .25s}
+.mono{font-family:var(--font-mono);font-weight:500}
+.fw5{font-weight:500}
+@media(max-width:560px){.bg-cards{grid-template-columns:1fr}.gr-item{grid-template-columns:1fr}}
+</style>
+
+<div class="bg-nav">
+  <div class="bg-tabs">
+    <button id="t-ppo" class="primary">PPO：教“估分老师”猜准分</button>
+    <button id="t-grpo">GRPO：辞退老师，同学横向互比</button>
+  </div>
+  <button id="b-auto" class="primary">暂停演示</button>
+</div>
+
+<div id="p-ppo">
+  <div class="bg-cards">
+    <div class="bg-card c-teal">
+      <div class="fw5">① 学生写完 3 步</div>
+      <div class="muted" style="margin-top:2px">5-1=4 → 4+3=7 → 所以是7</div>
+      <div style="margin-top:4px">老师最终批改：<b>得 1.0 分</b></div>
+    </div>
+    <div class="bg-card c-gray">
+      <div class="fw5">② 老师写第1步时猜错</div>
+      <div class="muted" style="margin-top:2px">原本只猜能拿 <b>0.50 分</b></div>
+      <div style="margin-top:4px">低估了学生（少猜了 0.39）</div>
+    </div>
+    <div class="bg-card c-purple">
+      <div class="fw5">③ 复盘修正后的目标</div>
+      <div class="muted" style="margin-top:2px">原猜 0.50 + 惊喜 0.39</div>
+      <div style="margin-top:4px">应该改学：<b>目标 0.89 分</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <span class="fw5" style="font-size:12px">动画焦点：防“老师改口太猛”的安全规则（以第1步为例）</span>
+      <div class="bg-tabs">
+        <button id="sc-0" class="primary" style="padding:3px 8px;font-size:11px">情况A：安全区内稳步学</button>
+        <button id="sc-1" style="padding:3px 8px;font-size:11px">情况B：迈步出界踩刹车</button>
+        <button id="sc-2" style="padding:3px 8px;font-size:11px">情况C：猜太高冲过头被拉回</button>
+      </div>
+    </div>
+
+    <svg id="ruler-svg" class="bg-svg" viewBox="0 0 640 160" role="img">
+      <title>PPO 估分老师改口与安全范围数轴图</title>
+      <desc>展示旧猜分 0.50、安全区 0.30 到 0.70、修正目标 0.89 以及新猜分的动态关系。</desc>
+
+      <rect x="50" y="72" width="540" height="18" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <rect x="165.7" y="68" width="154.3" height="26" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-dasharray="4 3"/>
+
+      <line x1="242.9" y1="64" x2="242.9" y2="100" stroke="var(--text-secondary)" stroke-width="2"/>
+      <line x1="392.5" y1="62" x2="392.5" y2="102" stroke="var(--c-teal)" stroke-width="2.5"/>
+
+      <text x="50" y="106" text-anchor="middle" font-size="10" fill="var(--text-muted)">0.0</text>
+      <text x="590" y="106" text-anchor="middle" font-size="10" fill="var(--text-muted)">1.4</text>
+
+      <text x="242.9" y="118" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">安全改口区 [0.30 ~ 0.70]</text>
+      <text x="242.9" y="138" text-anchor="middle" font-size="11" fill="var(--text-secondary)">上次猜 0.50 (values)</text>
+      <text x="392.5" y="118" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">修正目标 0.89 (returns)</text>
+
+      <g id="arrow-grp">
+        <line id="force-line" x1="512" y1="48" x2="398" y2="48" stroke="var(--c-coral)" stroke-width="2.5"/>
+        <polygon id="force-tip" points="392,48 402,43 402,53" fill="var(--c-coral)"/>
+        <circle id="force-dot" cx="460" cy="48" r="4" fill="var(--c-coral)"/>
+        <rect id="force-pill" x="415" y="29" width="84" height="16" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+        <text id="force-txt" x="457" y="40" text-anchor="middle" font-size="10" font-weight="500" fill="var(--c-coral-text)">用力拉回目标</text>
+      </g>
+
+      <line id="guess-line" x1="512.9" y1="56" x2="512.9" y2="96" stroke="var(--c-coral)" stroke-width="2.5"/>
+      <circle id="guess-dot" cx="512.9" cy="81" r="7" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="2"/>
+      <rect id="guess-bg" x="458" y="4" width="110" height="20" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text id="guess-txt" x="513" y="18" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">新猜分 1.20</text>
+    </svg>
+
+    <div class="bg-ctrl">
+      <label style="display:flex;align-items:center;gap:8px;flex:1 1 240px">
+        <span>拖动“老师改口新猜分”：</span>
+        <input id="sl-guess" type="range" min="0.20" max="1.35" step="0.01" value="0.62" style="flex:1">
+        <span id="lbl-guess" class="mono" style="min-width:38px">0.62</span>
+      </label>
+      <span id="rule-badge" class="chip c-teal">正常向目标学习</span>
+    </div>
+  </div>
+</div>
+
+<div id="p-grpo" style="display:none">
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <span class="fw5" style="font-size:12px">同一个问题让 4 份答案同场 PK（左边扣分降概率 ← 平均分 0.53 → 右边加分升概率）</span>
+      <div class="bg-tabs">
+        <button id="g-normal" class="primary" style="padding:3px 8px;font-size:11px">正常有高有低</button>
+        <button id="g-same" style="padding:3px 8px;font-size:11px">如果4人全考1.0分</button>
+      </div>
+    </div>
+
+    <div id="grpo-list"></div>
+
+    <div id="grpo-foot" class="bg-card c-teal" style="margin-top:8px">
+      <b>看懂重点：</b>第 3 份答案最后抄错了（答案8），但过程写对了拿到 0.70 分，<b>高于全组平均分 0.53</b>，照样受到表扬（+0.47）；第 4 份拿 0 分，在组里垫底，变成大幅扣分（−1.42）。
+    </div>
+  </div>
+</div>
+
+<script>
+var tab = "ppo", auto = true, scIdx = 0, sameMode = false, startTs = 0;
+var scenarios = [
+  { val: 0.62, title: "正常向目标学习", ramp: "c-teal" },
+  { val: 0.80, title: "迈出安全区！踩刹车停住（不推了）", ramp: "c-purple" },
+  { val: 1.20, title: "冲过目标太多！必须用力拉回 0.89", ramp: "c-coral" }
+];
+var curGuess = 0.62;
+
+var grpoData = [
+  { name: "回答1：5-1=4, 4+3=7, 答案7", detail: "格式0.2 + 过程0.4 + 答案0.4", score: 1.0 },
+  { name: "回答2：5-1=4, 答案4（漏买3个）", detail: "格式0.2 + 过程0.2 + 答案0.0", score: 0.4 },
+  { name: "回答3：5-1=4, 4+3=7, 答案8（抄错）", detail: "格式0.2 + 过程0.4 + 答案0.1", score: 0.7 },
+  { name: "回答4：答案是6（瞎猜无过程）", detail: "格式0.0 + 过程0.0 + 答案0.0", score: 0.0 }
+];
+
+function xOf(v) { return 50 + (v / 1.4) * 540; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function drawPPO(pulse) {
+  for (var i = 0; i < 3; i++) document.getElementById("sc-" + i).className = (i === scIdx) ? "primary" : "";
+  document.getElementById("sl-guess").value = curGuess.toFixed(2);
+  document.getElementById("lbl-guess").textContent = curGuess.toFixed(2);
+
+  var ret = 0.888, lo = 0.30, hi = 0.70;
+  var clipped = clamp(curGuess, lo, hi);
+  var l1 = Math.pow(curGuess - ret, 2);
+  var l2 = Math.pow(clipped - ret, 2);
+  var inZone = curGuess >= lo && curGuess <= hi;
+  var brake = !inZone && (l2 > l1);
+
+  var gx = xOf(curGuess), rx = xOf(ret);
+  document.getElementById("guess-line").setAttribute("x1", gx.toFixed(1));
+  document.getElementById("guess-line").setAttribute("x2", gx.toFixed(1));
+  document.getElementById("guess-dot").setAttribute("cx", gx.toFixed(1));
+
+  var pillX = clamp(gx, 65, 575);
+  document.getElementById("guess-bg").setAttribute("x", (pillX - 55).toFixed(1));
+  document.getElementById("guess-txt").setAttribute("x", pillX.toFixed(1));
+  document.getElementById("guess-txt").textContent = "新猜分 " + curGuess.toFixed(2);
+
+  var colorName = brake ? "purple" : (inZone ? "teal" : "coral");
+  document.getElementById("guess-line").setAttribute("stroke", "var(--c-" + colorName + ")");
+  document.getElementById("guess-dot").setAttribute("fill", "var(--c-" + colorName + ")");
+  document.getElementById("guess-bg").setAttribute("fill", "var(--c-" + colorName + "-fill)");
+  document.getElementById("guess-bg").setAttribute("stroke", "var(--c-" + colorName + "-stroke)");
+  document.getElementById("guess-txt").setAttribute("fill", "var(--c-" + colorName + "-text)");
+
+  var ag = document.getElementById("arrow-grp");
+  var rb = document.getElementById("rule-badge");
+
+  if (Math.abs(curGuess - ret) < 0.03) {
+    ag.setAttribute("opacity", "0");
+    rb.className = "chip c-teal";
+    rb.textContent = "恰好猜准目标分 0.89！误差为 0";
+  } else if (brake) {
+    ag.setAttribute("opacity", "1");
+    document.getElementById("force-line").setAttribute("opacity", "0");
+    document.getElementById("force-tip").setAttribute("opacity", "0");
+    document.getElementById("force-dot").setAttribute("opacity", "0");
+    document.getElementById("force-pill").setAttribute("x", (pillX - 52).toFixed(1));
+    document.getElementById("force-pill").setAttribute("width", "104");
+    document.getElementById("force-pill").setAttribute("fill", "var(--c-purple-fill)");
+    document.getElementById("force-pill").setAttribute("stroke", "var(--c-purple-stroke)");
+    document.getElementById("force-txt").setAttribute("x", pillX.toFixed(1));
+    document.getElementById("force-txt").setAttribute("fill", "var(--c-purple-text)");
+    document.getElementById("force-txt").textContent = "出界刹车：先停住";
+    rb.className = "chip c-purple";
+    rb.textContent = "出界刹车：已跨出 0.70，暂停推动防改太猛";
+  } else {
+    ag.setAttribute("opacity", "1");
+    document.getElementById("force-line").setAttribute("opacity", "1");
+    document.getElementById("force-tip").setAttribute("opacity", "1");
+    document.getElementById("force-dot").setAttribute("opacity", "1");
+
+    var goRight = gx < rx;
+    var x1 = gx + (goRight ? 8 : -8), x2 = rx + (goRight ? -8 : 8);
+    if (Math.abs(x2 - x1) < 18) x2 = x1 + (goRight ? 18 : -18);
+    document.getElementById("force-line").setAttribute("x1", x1.toFixed(1));
+    document.getElementById("force-line").setAttribute("x2", x2.toFixed(1));
+    document.getElementById("force-line").setAttribute("stroke", "var(--c-" + colorName + ")");
+
+    var tipX = rx + (goRight ? -2 : 2);
+    var tipPts = goRight ? (tipX + ",48 " + (tipX - 9) + ",43 " + (tipX - 9) + ",53") : (tipX + ",48 " + (tipX + 9) + ",43 " + (tipX + 9) + ",53");
+    document.getElementById("force-tip").setAttribute("points", tipPts);
+    document.getElementById("force-tip").setAttribute("fill", "var(--c-" + colorName + ")");
+
+    var dotX = x1 + (x2 - x1) * pulse;
+    document.getElementById("force-dot").setAttribute("cx", dotX.toFixed(1));
+    document.getElementById("force-dot").setAttribute("fill", "var(--c-" + colorName + ")");
+
+    var midX = clamp((gx + rx) / 2, 70, 570);
+    document.getElementById("force-pill").setAttribute("x", (midX - 46).toFixed(1));
+    document.getElementById("force-pill").setAttribute("width", "92");
+    document.getElementById("force-pill").setAttribute("fill", "var(--c-" + colorName + "-fill)");
+    document.getElementById("force-pill").setAttribute("stroke", "var(--c-" + colorName + "-stroke)");
+    document.getElementById("force-txt").setAttribute("x", midX.toFixed(1));
+    document.getElementById("force-txt").setAttribute("fill", "var(--c-" + colorName + "-text)");
+    document.getElementById("force-txt").textContent = inZone ? "稳步学向目标" : "用力拉回目标";
+
+    rb.className = "chip c-" + colorName;
+    rb.textContent = inZone ? "安全区内：稳步向 0.89 靠拢" : "偏离目标：保留惩罚力度，把它拉回 0.89";
+  }
+}
+
+function drawGRPO() {
+  document.getElementById("g-normal").className = !sameMode ? "primary" : "";
+  document.getElementById("g-same").className = sameMode ? "primary" : "";
+
+  var scores = grpoData.map(function (d) { return sameMode ? 1.0 : d.score; });
+  var mean = (scores[0] + scores[1] + scores[2] + scores[3]) / 4;
+  var std = Math.sqrt(scores.reduce(function (acc, s) { return acc + Math.pow(s - mean, 2); }, 0) / 4);
+
+  var html = "";
+  for (var i = 0; i < 4; i++) {
+    var s = scores[i];
+    var adv = std < 1e-6 ? 0 : (s - mean) / std;
+    var pos = adv > 1e-6, neg = adv < -1e-6;
+    var ramp = sameMode ? "c-gray" : (pos ? "c-teal" : "c-coral");
+    var w = Math.min(46, Math.abs(adv) / 1.5 * 46);
+    var left = pos ? 50 : (50 - w);
+    var tag = sameMode ? "无差别 (0.00)" : (pos ? "表扬 +" + adv.toFixed(2) : "批评 " + adv.toFixed(2));
+    html += '<div class="gr-item ' + ramp + '">';
+    html += '<div><div class="fw5">' + grpoData[i].name + '</div>';
+    if (!sameMode) html += '<div class="muted" style="font-size:11px">' + grpoData[i].detail + '</div>';
+    html += '<div class="gr-track"><div class="gr-mid"></div><div class="gr-fill ' + ramp + '" style="left:' + left.toFixed(1) + '%;width:' + w.toFixed(1) + '%"></div></div></div>';
+    html += '<div style="text-align:right"><div>得分 <b class="mono">' + s.toFixed(1) + '</b></div><div class="mono" style="margin-top:2px">' + tag + '</div></div></div>';
+  }
+  document.getElementById("grpo-list").innerHTML = html;
+  var gf = document.getElementById("grpo-foot");
+  if (sameMode) {
+    gf.className = "bg-card c-purple";
+    gf.innerHTML = "<b>全组同分时：</b>4 份答案全都拿 1.0 分，没有高下之分（标准差 = 0），这一组直接<b>不奖不罚（梯度为 0）</b>；而在 PPO 里，估分老师依然能用这组结果继续练自己的猜分能力。";
+  } else {
+    gf.className = "bg-card c-teal";
+    gf.innerHTML = "<b>看懂重点：</b>第 3 份答案最后抄错了（答案8），但过程写对了拿到 <b>0.70 分 &gt; 平均分 0.53</b>，照样受到表扬（+0.47）；第 4 份拿 0 分，在组里垫底，变成大幅扣分（−1.42）。";
+  }
+}
+
+function tick(ts) {
+  if (!startTs) startTs = ts;
+  var elap = Math.max(0, ts - startTs);
+  if (auto && tab === "ppo") {
+    var idx = Math.floor(elap / 3200) % 3;
+    if (idx !== scIdx) {
+      scIdx = idx;
+      curGuess = scenarios[scIdx].val;
+    }
+  }
+  if (tab === "ppo") drawPPO((elap % 1200) / 1200);
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("t-ppo").onclick = function () {
+  tab = "ppo";
+  this.className = "primary"; document.getElementById("t-grpo").className = "";
+  document.getElementById("p-ppo").style.display = "block";
+  document.getElementById("p-grpo").style.display = "none";
+};
+document.getElementById("t-grpo").onclick = function () {
+  tab = "grpo";
+  this.className = "primary"; document.getElementById("t-ppo").className = "";
+  document.getElementById("p-ppo").style.display = "none";
+  document.getElementById("p-grpo").style.display = "block";
+  drawGRPO();
+};
+document.getElementById("b-auto").onclick = function () {
+  auto = !auto;
+  this.textContent = auto ? "暂停演示" : "继续演示";
+  if (auto) startTs = performance.now();
+};
+for (var k = 0; k < 3; k++) {
+  (function (idx) {
+    document.getElementById("sc-" + idx).onclick = function () {
+      auto = false; document.getElementById("b-auto").textContent = "继续演示";
+      scIdx = idx; curGuess = scenarios[idx].val;
+      drawPPO(0.5);
+    };
+  })(k);
+}
+document.getElementById("sl-guess").oninput = function () {
+  auto = false; document.getElementById("b-auto").textContent = "继续演示";
+  curGuess = parseFloat(this.value);
+  drawPPO(0.5);
+};
+document.getElementById("g-normal").onclick = function () { sameMode = false; drawGRPO(); };
+document.getElementById("g-same").onclick = function () { sameMode = true; drawGRPO(); };
+
+drawPPO(0.5);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

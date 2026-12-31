@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_rlhf_vivid_cards</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO-RLHF 完整闭环交互动图：含矢量图标卡片、三大痛点拆解、概率 Clip 安全区可视化与 TRL 源码对照</h2>
+<style>
+  .p-root{display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+  .p-root.is-light{--surface-0:#ffffff;--surface-1:#f8fafc;--surface-2:#f1f5f9;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#64748b;--border:#cbd5e1;--border-strong:#94a3b8;--accent:#2563eb;--bg-accent:rgba(37,99,235,0.10);--c-teal:#0d9488;--c-teal-fill:#f0fdfa;--c-teal-stroke:#0d9488;--c-teal-text:#115e59;--c-purple:#7c3aed;--c-purple-fill:#f5f3ff;--c-purple-stroke:#7c3aed;--c-purple-text:#5b21b6;--c-coral:#ea580c;--c-coral-fill:#fff7ed;--c-coral-stroke:#ea580c;--c-coral-text:#9a3412;--c-amber:#d97706;--c-amber-fill:#fffbeb;--c-amber-stroke:#d97706;--c-amber-text:#92400e;--c-green:#16a34a;--c-green-fill:#f0fdf4;--c-green-stroke:#16a34a;--c-green-text:#166534;--c-gray:#64748b;--c-gray-fill:#f8fafc;--c-gray-stroke:#94a3b8;--c-gray-text:#334155}
+  .p-root.is-dark{--surface-0:#0b0f17;--surface-1:#111827;--surface-2:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#94a3b8;--border:#334155;--border-strong:#475569;--accent:#60a5fa;--bg-accent:rgba(96,165,250,0.14);--c-teal:#2dd4bf;--c-teal-fill:rgba(20,184,166,0.13);--c-teal-stroke:#2dd4bf;--c-teal-text:#99f6e4;--c-purple:#a78bfa;--c-purple-fill:rgba(139,92,246,0.14);--c-purple-stroke:#a78bfa;--c-purple-text:#ddd6fe;--c-coral:#fb923c;--c-coral-fill:rgba(249,115,22,0.14);--c-coral-stroke:#fb923c;--c-coral-text:#fed7aa;--c-amber:#fbbf24;--c-amber-fill:rgba(245,158,11,0.14);--c-amber-stroke:#fbbf24;--c-amber-text:#fde68a;--c-green:#4ade80;--c-green-fill:rgba(34,197,94,0.13);--c-green-stroke:#4ade80;--c-green-text:#bbf7d0;--c-gray:#94a3b8;--c-gray-fill:rgba(148,163,184,0.10);--c-gray-stroke:#64748b;--c-gray-text:#e2e8f0}
+  .p-card{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);color:var(--text-primary);padding:10px 12px}
+  .p-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .p-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .p-btn{padding:5px 9px;font-size:12px;border-radius:6px;cursor:pointer;line-height:1.2}
+  .p-sym{min-width:86px;text-align:center}
+  .p-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+  .p-badge{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;background:var(--bg-accent);color:var(--accent);display:inline-block}
+  .p-probs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+  .p-prob{border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;gap:8px;align-items:flex-start}
+  .p-ico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid currentColor;background:var(--surface-0)}
+  .p-ico-sm{width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
+  .p-m4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .p-m2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+  .p-box{border:1px solid var(--border);border-radius:8px;padding:8px 9px;transition:opacity .22s ease,border-color .22s ease;cursor:pointer;min-width:0}
+  .p-box-t{font-weight:500;font-size:12.2px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .p-box-tl{display:flex;align-items:center;gap:5px;min-width:0}
+  .p-box-s{font-size:11.3px;color:var(--text-secondary);line-height:1.55}
+  .p-banner{border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.3px;text-align:center;color:var(--text-secondary)}
+  .p-loop{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);gap:0;align-items:stretch;margin-top:10px}
+  .p-conn{display:flex;align-items:center;justify-content:center}
+  .p-mid{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:center;padding:5px 0}
+  .p-mid-bar{grid-column:2 / 5;text-align:center;font-size:11.3px;padding:5px 8px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-2)}
+  .p-ex{margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:9px 10px;background:var(--surface-2)}
+  .p-ex-h{font-size:12px;font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+  .p-toks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .p-tok{border:1px solid var(--border);border-radius:7px;padding:7px 8px;background:var(--surface-1);text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+  .p-tok.focus{border-color:var(--accent);background:var(--bg-accent)}
+  .p-tok-w{font-weight:500;font-size:12.5px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .p-tok-v{font-size:11.3px;color:var(--text-secondary);line-height:1.55}
+  .p-viz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .p-viz-card{border:1px solid var(--border);border-radius:7px;padding:8px 10px;background:var(--surface-1);font-size:11.5px}
+  .p-bar-bg{position:relative;height:14px;border-radius:5px;background:var(--surface-2);border:1px solid var(--border);margin:6px 0 4px;overflow:hidden}
+  .p-bar-safe{position:absolute;top:0;bottom:0;background:var(--bg-accent);border-left:1px dashed var(--accent);border-right:1px dashed var(--accent)}
+  .p-bar-fill{position:absolute;top:2px;bottom:2px;left:0;border-radius:3px;transition:width .3s ease}
+  .p-bar-mark{position:absolute;top:0;bottom:0;width:2px;background:var(--text-primary)}
+  .p-panel{margin-top:8px;border:1px solid var(--border);border-radius:7px;padding:8px 10px;background:var(--surface-1);font-size:11.5px;line-height:1.6}
+  .p-kl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+  .p-kl-cell{border:1px solid var(--border);border-radius:6px;padding:5px 7px;background:var(--surface-2);text-align:center}
+  .p-p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+  .p-p3-item{border:1px solid var(--border);border-radius:7px;padding:7px 9px;background:var(--surface-1);font-size:11.5px;line-height:1.5}
+  .p-code{font-family:var(--font-mono);font-size:11.3px;line-height:1.55;margin:6px 0 0;padding:8px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);overflow-x:auto}
+  .p-sym-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+  .p-sym-row{border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--surface-2);font-size:11.5px;line-height:1.5}
+  .p-dim{opacity:.26}
+  .p-hi{border-width:1.5px}
+  .p-hide{display:none}
+  .m{font-family:Georgia,"Times New Roman",serif;white-space:nowrap}
+  .m i{font-style:italic}
+  .m sub,.m sup{font-size:75%;line-height:0}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:88%;line-height:1.05;margin:0 2px}
+  .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+  .frac>span:last-child{padding:0 3px}
+  @media (max-width:620px){
+    .p-probs,.p-m4,.p-toks,.p-viz,.p-p3,.p-sym-grid,.p-kl-grid,.p-m2{grid-template-columns:1fr}
+    .p-loop{grid-template-columns:1fr;gap:8px}
+    .p-conn,.p-mid{display:none}
+  }
+</style>
+
+<div class="p-root" id="p-root">
+  <div class="p-card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="p-ctrl">
+      <div class="p-grp">
+        <button class="p-btn active" data-step="-1">全览</button>
+        <button class="p-btn p-sym" id="btn-prev">← 上一步</button>
+        <button class="p-btn p-sym primary" id="btn-next">下一步 →</button>
+        <button class="p-btn" id="btn-auto">▶ 自动</button>
+        <button class="p-btn" id="btn-theme">主题: 系统</button>
+      </div>
+      <div class="p-grp">
+        <button class="p-btn" data-step="0">0·模型</button>
+        <button class="p-btn" data-step="1">1·采样</button>
+        <button class="p-btn" data-step="2">2·奖励</button>
+        <button class="p-btn" data-step="3">3·GAE</button>
+        <button class="p-btn" data-step="4">4·策略</button>
+        <button class="p-btn" data-step="5">5·价值</button>
+        <button class="p-btn" data-step="6">6·闭环</button>
+      </div>
+    </div>
+    <div>
+      <span class="p-badge" id="p-badge"></span>
+    </div>
+  </div>
+
+  <div class="p-card">
+    <div style="text-align:center">
+      <div style="font-weight:500;font-size:14px">PPO-RLHF 完整训练闭环：让大模型对齐人类偏好，同时稳步更新不改崩</div>
+      <div class="muted" style="font-size:11.5px;margin-top:2px">例：<span class="m"><i>x</i></span> =「天空为什么是蓝色的？」 → <span class="m"><i>y</i></span> =「因为 | 光的 | 散射 | 。」</div>
+    </div>
+
+    <div class="p-probs">
+      <div class="p-prob c-teal">
+        <div class="p-ico" id="ic-p1"></div>
+        <div>
+          <div style="font-weight:500;font-size:12px">难题 1：离散采样不可微</div>
+          <div class="muted" style="font-size:11.2px;line-height:1.45">抽词不能直接求导 → 用概率比与优势 <span class="m"><i>A</i><sub>t</sub></span> 引导升降</div>
+        </div>
+      </div>
+      <div class="p-prob c-purple">
+        <div class="p-ico" id="ic-p2"></div>
+        <div>
+          <div style="font-weight:500;font-size:12px">难题 2：句末打分太稀疏</div>
+          <div class="muted" style="font-size:11.2px;line-height:1.45">RM 只给句末总分 → 靠 <b>逆序 GAE</b> 倒推谁立功</div>
+        </div>
+      </div>
+      <div class="p-prob c-coral">
+        <div class="p-ico" id="ic-p3"></div>
+        <div>
+          <div style="font-weight:500;font-size:12px">难题 3：刷高分易改崩</div>
+          <div class="muted" style="font-size:11.2px;line-height:1.45">猛冲会说胡话 → 靠 <b>KL 刹车 + 双 Clip</b> 限幅</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-m4">
+      <div class="p-box c-gray" id="m-ref" data-focus="0">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-ref"></span><span>基准 <span class="m"><i>θ'</i></span></span></span>
+          <span class="chip">锚点学长</span>
+        </div>
+        <div class="p-box-s" id="m-ref-s"></div>
+      </div>
+      <div class="p-box c-gray" id="m-rm" data-focus="0">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-rm"></span><span>裁判 RM</span></span>
+          <span class="chip">铁面裁判</span>
+        </div>
+        <div class="p-box-s">Reward 适配器；只在句末「。」打 <span class="m"><i>S</i><sub>4</sub> = +3.80</span></div>
+      </div>
+      <div class="p-box c-teal" id="m-act" data-focus="0">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-act"></span><span>策略 <span class="m"><i>θ</i></span></span></span>
+          <span class="chip">答题考生</span>
+        </div>
+        <div class="p-box-s" id="m-act-s"></div>
+      </div>
+      <div class="p-box c-green" id="m-cri" data-focus="0">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-cri"></span><span>价值 <span class="m"><i>V</i><sub>ψ</sub></span></span></span>
+          <span class="chip">预期老师</span>
+        </div>
+        <div class="p-box-s" id="m-cri-s"></div>
+      </div>
+    </div>
+
+    <div class="p-m2">
+      <div class="p-banner c-gray" id="g-frozen">左 2 角色冻结：<span class="m"><i>θ'</i></span> 拉住别跑太远，RM 给最终回答打总分</div>
+      <div class="p-banner c-teal" id="g-train">右 2 角色共享 1 份量化底座 + 1 套 LoRA 双头（Actor 提好词，Critic 估回报）</div>
+    </div>
+
+    <div class="p-loop">
+      <div class="p-box c-teal" id="s-1" data-focus="1">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s1"></span><span>① Rollout 采样</span></span>
+          <span class="m"><i>θ''</i></span>
+        </div>
+        <div class="p-box-s" id="s1-body"></div>
+      </div>
+
+      <div class="p-conn" id="c-12">
+        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line class="arr" x1="2" y1="12" x2="17" y2="12" marker-end="url(#arrow)"/>
+          <circle id="dot-12" r="3" fill="var(--c-teal)" cx="10" cy="12"/>
+        </svg>
+      </div>
+
+      <div class="p-box c-purple" id="s-2" data-focus="2">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s2"></span><span>② Reward 塑形</span></span>
+          <span class="m"><i>r</i><sub>t</sub></span>
+        </div>
+        <div class="p-box-s" id="s2-body"></div>
+      </div>
+
+      <div class="p-conn" id="c-23">
+        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line class="arr" x1="2" y1="12" x2="17" y2="12" marker-end="url(#arrow)"/>
+          <circle id="dot-23" r="3" fill="var(--c-purple)" cx="10" cy="12"/>
+        </svg>
+      </div>
+
+      <div class="p-box c-purple" id="s-3" data-focus="3">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s3"></span><span>③ 逆序 GAE</span></span>
+          <span class="m"><i>A</i><sub>t</sub></span>
+        </div>
+        <div class="p-box-s" id="s3-body"></div>
+      </div>
+
+      <div class="p-mid">
+        <div class="p-conn" id="c-61" style="gap:4px">
+          <svg width="20" height="32" viewBox="0 0 20 32" aria-hidden="true">
+            <line class="arr" stroke-dasharray="3 2" x1="10" y1="29" x2="10" y2="4" marker-end="url(#arrow)"/>
+            <circle id="dot-61" r="3" fill="var(--c-amber)" cx="10" cy="17"/>
+          </svg>
+          <span class="muted" style="font-size:11px"><span class="m"><i>θ</i>→<i>θ''</i></span></span>
+        </div>
+
+        <div class="p-mid-bar" id="mid-bar"></div>
+
+        <div class="p-conn" id="c-34" style="gap:4px">
+          <svg width="20" height="32" viewBox="0 0 20 32" aria-hidden="true">
+            <line class="arr" x1="10" y1="3" x2="10" y2="27" marker-end="url(#arrow)"/>
+            <circle id="dot-34" r="3" fill="var(--c-purple)" cx="10" cy="15"/>
+          </svg>
+          <span class="muted" style="font-size:11px"><span class="m"><i>A</i><sub>t</sub>, <i>V</i><sub>label</sub></span></span>
+        </div>
+      </div>
+
+      <div class="p-box c-amber" id="s-6" data-focus="6">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s6"></span><span>⑥ 小批 &amp; 闭环</span></span>
+          <span class="m"><i>K</i>=3</span>
+        </div>
+        <div class="p-box-s">
+          • Shuffle 分 Mini-batch 练 <span class="m"><i>K</i>=3</span> 轮<br>
+          • On-Policy：旧 <span class="m"><i>θ''</i></span> 样本用完即弃<br>
+          • 同步 <span class="m"><i>θ</i> → <i>θ''</i></span>，拉取下一批 <span class="m"><i>x</i></span>
+        </div>
+      </div>
+
+      <div class="p-conn" id="c-56">
+        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line class="arr" x1="20" y1="12" x2="5" y2="12" marker-end="url(#arrow)"/>
+          <circle id="dot-56" r="3" fill="var(--c-amber)" cx="12" cy="12"/>
+        </svg>
+      </div>
+
+      <div class="p-box c-coral" id="s-5" data-focus="5">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s5"></span><span>⑤ Critic Clip</span></span>
+          <span class="m"><i>L</i><sub>total</sub></span>
+        </div>
+        <div class="p-box-s" id="s5-body"></div>
+      </div>
+
+      <div class="p-conn" id="c-45">
+        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+          <line class="arr" x1="20" y1="12" x2="5" y2="12" marker-end="url(#arrow)"/>
+          <circle id="dot-45" r="3" fill="var(--c-coral)" cx="12" cy="12"/>
+        </svg>
+      </div>
+
+      <div class="p-box c-coral" id="s-4" data-focus="4">
+        <div class="p-box-t">
+          <span class="p-box-tl"><span class="p-ico-sm" id="ic-s4"></span><span>④ Actor Clip</span></span>
+          <span class="m"><i>L</i><sub>ppo</sub></span>
+        </div>
+        <div class="p-box-s" id="s4-body"></div>
+      </div>
+    </div>
+
+    <div class="p-ex">
+      <div class="p-ex-h">
+        <span>点击任意词卡切换显微镜：<span class="m"><i>x</i></span> =「天空为什么是蓝色的？」→ <span class="m"><i>y</i></span> =「因为光的散射。」</span>
+        <span id="ex-stage-note" class="muted"></span>
+      </div>
+
+      <div class="p-toks">
+        <div class="p-tok" data-tok="0"><div class="p-tok-w"><span>因为</span><span class="chip">t=1</span></div><div class="p-tok-v" id="tv-0"></div></div>
+        <div class="p-tok" data-tok="1"><div class="p-tok-w"><span>光的</span><span class="chip">t=2</span></div><div class="p-tok-v" id="tv-1"></div></div>
+        <div class="p-tok focus" data-tok="2"><div class="p-tok-w"><span>散射 ★</span><span class="chip">t=3</span></div><div class="p-tok-v" id="tv-2"></div></div>
+        <div class="p-tok" data-tok="3"><div class="p-tok-w"><span>。</span><span class="chip">t=4</span></div><div class="p-tok-v" id="tv-3"></div></div>
+      </div>
+
+      <div class="p-viz" id="viz-bars"></div>
+      <div class="p-panel" id="kl-detail"></div>
+      <div class="p-p3" id="three-p"></div>
+      <div class="p-panel" id="trl-code">
+        <div style="font-weight:500">TRL 源码收尾对照（对应 <span class="m">train_ppo.py</span> 第 68–80 行）</div>
+        <pre class="p-code">1. response_tensors = ppo_trainer.generate(query_tensors, **generation_kwargs)   # ① θ'' 采样 y
+2. input_ids = torch.unsqueeze(torch.concat([query, response], dim=0), dim=0)    # ① 拼接试卷
+3. score = ppo_trainer.model.compute_reward_score(input_ids=input_ids)[0, -1, 0] # ① 仅末位 RM 打分
+4. stats = ppo_trainer.step(query_tensors, response_tensors, scores)             # ②~⑥ KL→GAE→Clip→同步
+5. ppo_trainer.save_pretrained("./rl_model")                                     # ⑥ 保存对齐后模型</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-card">
+    <div style="font-weight:500;font-size:13px;margin-bottom:4px" id="f-title"></div>
+    <div class="muted" style="font-size:12px;line-height:1.55" id="f-desc"></div>
+    <div class="p-sym-grid" id="f-syms"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var icons = {
+    p1: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="5.5" r="1" fill="currentColor"/></svg>',
+    p2: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3m0 0l4-4M3 8l4 4"/><circle cx="13" cy="8" r="1.5" fill="currentColor"/></svg>',
+    p3: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l5 2v4c0 3.2-2.2 5.2-5 6-2.8-.8-5-2.8-5-6V4l5-2z"/><path d="M6 8l1.5 1.5L10.5 6.5"/></svg>',
+    ref: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="4" r="2"/><path d="M8 6v8M4 10c0 2.5 1.8 4 4 4s4-1.5 4-4M5 7h6"/></svg>',
+    rm: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h6v4a3 3 0 01-6 0V2zM5 3H3v2a2 2 0 002 2M11 3h2v2a2 2 0 01-2 2M8 9v4M5 13h6"/></svg>',
+    act: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2-7.5 7.5-3 .8.8-3 7.7-7.3z"/></svg>',
+    cri: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>',
+    s1: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v6a2 2 0 01-2 2H6l-3 2v-2H4a2 2 0 01-2-2V4z"/></svg>',
+    s2: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12M3 5h10M4 5l-2 4h4L4 5zM12 5l-2 4h4l-2-4z"/></svg>',
+    s3: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v4H3m0 0l3-3M3 8l3 3"/></svg>',
+    s4: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v10M13 3v10M3 8h10"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>',
+    s5: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l3.5-4 3 2.5L14 4"/><path d="M11 4h3v3"/></svg>',
+    s6: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6A5.5 5.5 0 003.5 4.5M3 10a5.5 5.5 0 009.5 1.5"/><path d="M13 2v4H9M3 14v-4h4"/></svg>'
+  };
+
+  Object.keys(icons).forEach(function(key){
+    var el = document.getElementById("ic-" + key);
+    if(el) el.innerHTML = icons[key];
+  });
+
+  var m = function(s){ return '<span class="m">' + s + '</span>'; };
+  var fr = function(a,b){ return '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>'; };
+
+  var tokens = [
+    {
+      w: "因为", t: 1,
+      p_ref: 0.65, p_old: 0.72, p_new: 0.75,
+      kl_items: [["因为",0.72,0.65,"+0.0736"],["这是",0.18,0.22,"−0.0361"],["由于",0.10,0.13,"−0.0262"]],
+      kl: 0.0113, r_raw: -0.0057, r: -0.01, S: 0,
+      v_old: 2.20, v_new: 2.40, v_clip: 2.40, v_clipped: false,
+      delta: 0.14, A: 1.36, v_label: 3.56,
+      rho: 1.04, rho_clip: 1.04, rho_clipped: false,
+      l_ppo: -1.41, l_vf: 0.67, l_tot: -1.34,
+      sq1: "1.35", sq2: "1.35"
+    },
+    {
+      w: "光的", t: 2,
+      p_ref: 0.40, p_old: 0.50, p_new: 0.56,
+      kl_items: [["光的",0.50,0.40,"+0.1116"],["太阳",0.35,0.35,"0.0000"],["大气",0.15,0.25,"−0.0766"]],
+      kl: 0.0350, r_raw: -0.0175, r: -0.02, S: 0,
+      v_old: 2.35, v_new: 2.53, v_clip: 2.53, v_clipped: false,
+      delta: 0.13, A: 1.28, v_label: 3.63,
+      rho: 1.12, rho_clip: 1.12, rho_clipped: false,
+      l_ppo: -1.43, l_vf: 0.61, l_tot: -1.37,
+      sq1: "1.21", sq2: "1.21"
+    },
+    {
+      w: "散射", t: 3,
+      p_ref: 0.40, p_old: 0.60, p_new: 0.75,
+      kl_items: [["散射",0.60,0.40,"+0.2433"],["折射",0.25,0.35,"−0.0841"],["反射",0.15,0.25,"−0.0766"]],
+      kl: 0.0826, r_raw: -0.0413, r: -0.04, S: 0,
+      v_old: 2.50, v_new: 2.72, v_clip: 2.70, v_clipped: true,
+      delta: 0.56, A: 1.22, v_label: 3.72,
+      rho: 1.25, rho_clip: 1.20, rho_clipped: true,
+      l_ppo: -1.46, l_vf: 0.52, l_tot: -1.41,
+      sq1: "1.00", sq2: "1.04"
+    },
+    {
+      w: "。", t: 4,
+      p_ref: 0.85, p_old: 0.90, p_new: 0.92,
+      kl_items: [["。",0.90,0.85,"+0.0514"],["现象",0.06,0.09,"−0.0243"],["作用",0.04,0.06,"−0.0162"]],
+      kl: 0.0109, r_raw: 3.7945, r: 3.79, S: 3.80,
+      v_old: 3.10, v_new: 3.35, v_clip: 3.30, v_clipped: true,
+      delta: 0.69, A: 0.69, v_label: 3.79,
+      rho: 1.02, rho_clip: 1.02, rho_clipped: false,
+      l_ppo: -0.70, l_vf: 0.12, l_tot: -0.69,
+      sq1: "0.19", sq2: "0.24"
+    }
+  ];
+
+  var order = ["-1","0","1","2","3","4","5","6"];
+  var allIds = ["m-ref","m-rm","m-act","m-cri","g-frozen","g-train","s-1","s-2","s-3","s-4","s-5","s-6"];
+  var allConns = ["c-12","c-23","c-34","c-45","c-56","c-61"];
+  var allDots = ["dot-12","dot-23","dot-34","dot-45","dot-56","dot-61"];
+
+  var curStep = "-1";
+  var curTok = 2;
+  var playing = false;
+  var lastSwitch = 0;
+  var stayMs = 5200;
+  var themeMode = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var curDots = [];
+  var btnAuto = document.getElementById("btn-auto");
+  var btnTheme = document.getElementById("btn-theme");
+  var navBtns = document.querySelectorAll(".p-btn[data-step]");
+  var tokEls = document.querySelectorAll(".p-tok[data-tok]");
+
+  function fmtSign(v){ return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2); }
+
+  function stopAuto(){
+    if(playing){
+      playing = false;
+      btnAuto.textContent = "▶ 自动";
+    }
+  }
+
+  function render(){
+    var k = curStep;
+    var tk = tokens[curTok];
+
+    document.getElementById("m-ref-s").innerHTML = "原版底座；给「" + tk.w + "」概率 " + m("<i>p</i><sub>θ'</sub>=" + tk.p_ref.toFixed(2));
+    document.getElementById("m-act-s").innerHTML = "LoRA+LM；「" + tk.w + "」由 " + m(tk.p_old.toFixed(2) + " → " + tk.p_new.toFixed(2));
+    document.getElementById("m-cri-s").innerHTML = "LoRA+Value；「" + tk.w + "」估分 " + m(tk.v_old.toFixed(2) + " → " + tk.v_new.toFixed(2));
+
+    document.getElementById("s1-body").innerHTML =
+      "• " + m("<i>x</i>") + "=「天空为何蓝」→ " + m("<i>y</i>") + "=「因为光的散射。」<br>" +
+      "• 存 " + m("log <i>p</i><sub>θ''</sub>") + "(" + tk.p_old.toFixed(2) + ")、" + m("log <i>p</i><sub>θ'</sub>") + "(" + tk.p_ref.toFixed(2) + ")、" + m("<i>V</i><sub>old</sub>") + "(" + tk.v_old.toFixed(2) + ")<br>" +
+      "• 裁判 RM：" + m("<i>S</i><sub>1..3</sub>=0") + "，仅末位 " + m("<i>S</i><sub>4</sub>=+3.80");
+
+    document.getElementById("s2-body").innerHTML =
+      "• 全词表对比 " + m("<i>θ''</i>") + " 与 " + m("<i>θ'</i>") + "：" + m("<i>D</i><sub>KL</sub>=" + tk.kl.toFixed(4)) + "<br>" +
+      "• " + m("<i>r</i><sub>t</sub> = −<i>β</i>·<i>D</i><sub>KL</sub> + <i>S</i><sub>t</sub>") + "（" + m("<i>β</i>=0.5") + "）<br>" +
+      "• 「" + tk.w + "」得 " + m("<i>r</i><sub>" + tk.t + "</sub> = " + fmtSign(tk.r));
+
+    document.getElementById("s3-body").innerHTML =
+      "• " + m("<i>δ</i><sub>t</sub>=<i>r</i><sub>t</sub>+<i>γV</i><sub>t+1</sub>−<i>V</i><sub>t</sub>") + "（" + m("<i>δ</i><sub>" + tk.t + "</sub>=" + fmtSign(tk.delta)) + "）<br>" +
+      "• " + m("<i>A</i><sub>t</sub>=<i>δ</i><sub>t</sub>+<i>γλA</i><sub>t+1</sub>") + "（" + m("<i>A</i><sub>" + tk.t + "</sub>=" + fmtSign(tk.A)) + "）<br>" +
+      "• " + m("<i>V</i><sub>label</sub>=<i>A</i><sub>t</sub>+<i>V</i><sub>old</sub>") + "（" + m(tk.v_label.toFixed(2)) + "）";
+
+    document.getElementById("s4-body").innerHTML =
+      "• " + m("<i>ρ</i><sub>" + tk.t + "</sub>=" + fr("<i>p</i><sub>θ</sub>","<i>p</i><sub>θ''</sub>") + "=" + fr(tk.p_new.toFixed(2),tk.p_old.toFixed(2)) + "=" + tk.rho.toFixed(2)) +
+      (tk.rho_clipped ? " ⇒ 截断 <b>1.20</b>" : " (安全区内)") + "<br>" +
+      "• " + m("<i>L</i><sub>ppo</sub>=" + tk.l_ppo.toFixed(2)) + "（" + m("<i>ε</i>=0.2") + "）<br>" +
+      "• <b>删末尾 +<i>β</i>·KL</b>：KL 已进 " + m("<i>r</i><sub>t</sub>") + " 不重算";
+
+    document.getElementById("s5-body").innerHTML =
+      "• Value Clip(" + m("<i>ε</i><sub>v</sub>=0.2") + ")：" + m(tk.v_new.toFixed(2)) + (tk.v_clipped ? " ⇒ 裁至 " + m(tk.v_clip.toFixed(2)) : " (未越界)") + "<br>" +
+      "• " + m("<i>L</i><sub>vf</sub> = 0.5·max(" + tk.sq1 + ", " + tk.sq2 + ") = <b>" + tk.l_vf.toFixed(2) + "</b>") + "<br>" +
+      "• " + m("<i>L</i><sub>total</sub> = <i>L</i><sub>ppo</sub>+0.1·<i>L</i><sub>vf</sub> = <b>" + tk.l_tot.toFixed(2) + "</b>");
+
+    document.getElementById("mid-bar").innerHTML =
+      "当前聚焦「<b>" + tk.w + "</b>」(" + m("<i>t</i>=" + tk.t) + ")：RM 高分 " + m("+3.80") + " 推高好词概率；" + m("<i>θ'</i>") + " 通过 KL 温和刹车，双 Clip 防改崩";
+
+    var meta = {
+      "-1": {
+        badge: "全览 · 聚焦词「" + tk.w + "」(t=" + tk.t + ") · 点击任意卡片或词卡精读",
+        title: "全览 · 核心符号与课程记号对照（当前词：「" + tk.w + "」）",
+        desc: "对齐课程记号：" + m("<i>θ'</i>") + " = 冻结基准模型（" + m("<i>π</i><sub>ref</sub>") + "），" + m("<i>θ''</i>") + " = 采样快照模型（" + m("<i>θ</i><sub>old</sub>") + "），" + m("<i>θ</i>") + " = 正在更新的新策略。",
+        note: "点击任意词卡切换数值 · 当前：「" + tk.w + "」",
+        toks: tokens.map(function(x){
+          return m("<i>p</i><sub>θ''</sub>=" + x.p_old.toFixed(2)) + " · " + m("<i>r</i><sub>" + x.t + "</sub>=" + fmtSign(x.r)) + "<br>" + m("<i>A</i><sub>" + x.t + "</sub>=" + fmtSign(x.A)) + " · " + m("<i>L</i>=" + x.l_tot.toFixed(2));
+        }),
+        syms: [
+          [m("<i>θ'</i>, <i>θ''</i>, <i>θ</i>"), "基准原版(" + tk.p_ref.toFixed(2) + ") · 采样快照(" + tk.p_old.toFixed(2) + ") · 正在更新(" + tk.p_new.toFixed(2) + ")"],
+          [m("<i>D</i><sub>KL</sub>, <i>β</i>, <i>S</i><sub>t</sub>, <i>r</i><sub>t</sub>"), "词表散度(" + tk.kl.toFixed(4) + ") · 系数(0.5) · 裁判分(" + (tk.S ? "+3.80" : "0") + ") · 即时奖励(" + fmtSign(tk.r) + ")"],
+          [m("<i>δ</i><sub>t</sub>, <i>γ</i>, <i>λ</i>, <i>A</i><sub>t</sub>"), "单步惊喜(" + fmtSign(tk.delta) + ") · 折扣(1) · 平滑(0.95) · 总优势(" + fmtSign(tk.A) + ")"],
+          [m("<i>L</i><sub>ppo</sub>, <i>L</i><sub>vf</sub>, <i>L</i><sub>total</sub>"), "策略损失(" + tk.l_ppo.toFixed(2) + ") · 裁剪价值损失(" + tk.l_vf.toFixed(2) + ") · 合成总损(" + tk.l_tot.toFixed(2) + ")"]
+        ],
+        hi: ["m-ref","m-rm","m-act","m-cri","g-frozen","g-train","s-1","s-2","s-3","s-4","s-5","s-6"],
+        conns: ["c-12","c-23","c-34","c-45","c-56","c-61"],
+        dots: [{id:"dot-12",ax:"x",a:4,b:16},{id:"dot-23",ax:"x",a:4,b:16},{id:"dot-34",ax:"y",a:5,b:26},{id:"dot-45",ax:"x",a:18,b:6},{id:"dot-56",ax:"x",a:18,b:6},{id:"dot-61",ax:"y",a:27,b:5}],
+        showKL: true, showP3: true, showCode: true, showViz: true
+      },
+      "0": {
+        badge: "0 / 6 · 4 个模型角色与课程记号（" + m("<i>θ'</i> / <i>θ''</i> / <i>θ</i>") + "）",
+        title: "0. 课程记号对照与显存共享方案",
+        desc: "图中用 " + m("<i>θ'</i>") + " 表示冻结的基准底座（" + m("<i>π</i><sub>ref</sub>") + "），" + m("<i>θ''</i>") + " 表示采样瞬间定格的快照（" + m("<i>θ</i><sub>old</sub>") + "），" + m("<i>θ</i>") + " 表示正在梯度更新的新策略。",
+        note: "步骤 0：左 2 冻结，右 2 共享底座 + LoRA 双头",
+        toks: [
+          "Actor 选「因为」<br>Critic 估 2.20",
+          "Actor 选「光的」<br>Critic 估 2.35",
+          "Actor 选「散射」<br>Critic 估 2.50",
+          "RM 末位打分<br>" + m("<i>S</i><sub>4</sub> = +3.80")
+        ],
+        syms: [
+          [m("<i>θ'</i> (<i>π</i><sub>ref</sub>)"), "冻结的 SFT 原版底座，作为 KL 刹车锚点，给「" + tk.w + "」概率 " + tk.p_ref.toFixed(2)],
+          [m("RM (<i>R</i><sub>ϕ</sub>)"), "冻结的奖励适配器，只在句末「。」给出 1 个整句总分 " + m("+3.80")],
+          [m("<i>θ</i> (Actor)"), "可训 LoRA + LM 头，负责生成回答并在策略更新中升级"],
+          [m("<i>V</i><sub>ψ</sub> (Critic)"), "共享 LoRA + Value 头，逐词预估期望总分 " + m("<i>V</i><sub>t</sub>")]
+        ],
+        hi: ["m-ref","m-rm","m-act","m-cri","g-frozen","g-train"],
+        conns: [], dots: [],
+        showKL: false, showP3: true, showCode: false, showViz: false
+      },
+      "1": {
+        badge: "1 / 6 · Rollout 采样（聚焦「" + tk.w + "」）",
+        title: "1. 采样作答与拍下快照 " + m("<i>θ''</i>"),
+        desc: "输入 " + m("<i>x</i>") + "，由采样快照 " + m("<i>θ''</i>") + " 生成回复 " + m("<i>y</i>") + "，同时存下 " + m("log <i>p</i><sub>θ''</sub>") + "、" + m("log <i>p</i><sub>θ'</sub>") + " 与旧预期分 " + m("<i>V</i><sub>old</sub>") + "；RM 只在句末给总分。",
+        note: "步骤 ①：记录原始快照",
+        toks: tokens.map(function(x){
+          return m("<i>p</i><sub>θ''</sub>=" + x.p_old.toFixed(2)) + " · " + m("<i>p</i><sub>θ'</sub>=" + x.p_ref.toFixed(2)) + "<br>" + m("<i>V</i><sub>old</sub>=" + x.v_old.toFixed(2)) + " · " + m("<i>S</i><sub>" + x.t + "</sub>=" + (x.S ? "+3.80" : "0"));
+        }),
+        syms: [
+          [m("<i>x</i>, <i>y</i>"), m("<i>x</i>") + "=「天空为什么是蓝色的？」；" + m("<i>y</i>") + "=「因为光的散射。」"],
+          [m("log <i>p</i><sub>θ''</sub>"), "采样快照对「" + tk.w + "」的对数概率：" + m("ln(" + tk.p_old.toFixed(2) + ") = " + Math.log(tk.p_old).toFixed(2))],
+          [m("log <i>p</i><sub>θ'</sub>"), "基准模型对「" + tk.w + "」的对数概率：" + m("ln(" + tk.p_ref.toFixed(2) + ") = " + Math.log(tk.p_ref).toFixed(2))],
+          [m("<i>S</i><sub>t</sub>"), "第 t 步裁判打分：" + m("<i>S</i><sub>1</sub>=<i>S</i><sub>2</sub>=<i>S</i><sub>3</sub>=0") + "，仅句末「。」得 " + m("<i>S</i><sub>4</sub>=+3.80")]
+        ],
+        hi: ["m-act","m-ref","m-rm","m-cri","s-1"],
+        conns: ["c-12"], dots: [{id:"dot-12",ax:"x",a:4,b:16}],
+        showKL: false, showP3: true, showCode: false, showViz: false
+      },
+      "2": {
+        badge: "2 / 6 · Reward 塑形（聚焦「" + tk.w + "」全词表 KL）",
+        title: "2. 奖励塑形：对比 " + m("<i>θ''</i>") + " 与 " + m("<i>θ'</i>") + " 算 4 位小数 KL",
+        desc: "对比的是采样快照 " + m("<i>θ''</i>") + " 和基准 " + m("<i>θ'</i>") + "（不是更新后的 " + m("<i>θ</i>") + "）。按 " + m("kl_penalty=\"full\"") + " 对全词表求和得到精准 KL，再加裁判分 " + m("<i>S</i><sub>t</sub>") + "。",
+        note: "步骤 ②：" + m("<i>r</i><sub>t</sub> = −<i>β</i>·<i>D</i><sub>KL</sub> + <i>S</i><sub>t</sub>") + "（下方展开「" + tk.w + "」的 4 位小数 KL 计算）",
+        toks: tokens.map(function(x){
+          return m("<i>D</i><sub>KL</sub>=" + x.kl.toFixed(4)) + "<br>" + m("<i>r</i><sub>" + x.t + "</sub> = " + fmtSign(x.r));
+        }),
+        syms: [
+          [m("<i>D</i><sub>KL</sub>"), "对比 " + m("<i>θ''</i>") + " 与 " + m("<i>θ'</i>") + " 全词表求和，「" + tk.w + "」处得 " + m("+" + tk.kl.toFixed(4))],
+          [m("<i>β</i>"), "KL 惩罚系数 " + m("0.5") + "，防止模型脱离原版语言分布胡说八道"],
+          [m("<i>S</i><sub>t</sub>"), "第 t 步裁判分（当前词「" + tk.w + "」：" + m("<i>S</i><sub>" + tk.t + "</sub>=" + (tk.S ? "+3.80" : "0")) + "）"],
+          [m("<i>r</i><sub>t</sub>"), "即时奖励：" + m("−0.5×" + tk.kl.toFixed(4) + "+" + tk.S.toFixed(2) + " = " + fmtSign(tk.r_raw) + " ≈ " + fmtSign(tk.r))]
+        ],
+        hi: ["m-ref","m-rm","s-1","s-2"],
+        conns: ["c-12","c-23"], dots: [{id:"dot-12",ax:"x",a:4,b:16},{id:"dot-23",ax:"x",a:4,b:16}],
+        showKL: true, showP3: false, showCode: false, showViz: false
+      },
+      "3": {
+        badge: "3 / 6 · 逆序 GAE（聚焦「" + tk.w + "」）",
+        title: "3. 逆序 GAE：从句末往回推算每个词的功劳 " + m("<i>A</i><sub>t</sub>"),
+        desc: "先算单步惊喜 " + m("<i>δ</i><sub>t</sub>") + "，再从句末 t=4 逆序累加得总优势 " + m("<i>A</i><sub>t</sub>") + "，同时算出 Critic 的真实监督标签 " + m("<i>V</i><sub>label</sub>") + "。",
+        note: "步骤 ③：下方可见稀疏打分如何被 GAE 分配到前词",
+        toks: tokens.map(function(x){
+          return m("<i>δ</i><sub>" + x.t + "</sub>=" + fmtSign(x.delta)) + " · " + m("<i>A</i><sub>" + x.t + "</sub>=" + fmtSign(x.A)) + "<br>" + m("<i>V</i><sub>label</sub>=" + x.v_label.toFixed(2));
+        }),
+        syms: [
+          [m("<i>γ</i>, <i>λ</i>"), "折扣因子 " + m("<i>γ</i>=1.0") + "，GAE 平滑系数 " + m("<i>λ</i>=0.95")],
+          [m("<i>δ</i><sub>t</sub>"), "单步 TD 误差：" + m("<i>r</i><sub>t</sub>+<i>γV</i><sub>t+1</sub>−<i>V</i><sub>t</sub>") + "，「" + tk.w + "」得 " + m(fmtSign(tk.delta))],
+          [m("<i>A</i><sub>t</sub>"), "逆序累计优势：" + m("<i>δ</i><sub>t</sub>+<i>γλA</i><sub>t+1</sub>") + "，「" + tk.w + "」得 " + m("<b>" + fmtSign(tk.A) + "</b>")],
+          [m("<i>V</i><sub>label</sub>"), "价值监督标签：" + m("<i>A</i><sub>" + tk.t + "</sub>+<i>V</i><sub>old," + tk.t + "</sub> = " + tk.v_label.toFixed(2))]
+        ],
+        hi: ["m-cri","s-2","s-3"],
+        conns: ["c-23","c-34"], dots: [{id:"dot-23",ax:"x",a:4,b:16},{id:"dot-34",ax:"y",a:5,b:26}],
+        showKL: false, showP3: false, showCode: false, showViz: true
+      },
+      "4": {
+        badge: "4 / 6 · Actor PPO-Clip（聚焦「" + tk.w + "」）",
+        title: "4. Actor 策略更新：PPO-Clip 与“删去末尾 +β·KL”",
+        desc: "计算新旧概率比 " + m("<i>ρ</i><sub>t</sub> = <i>p</i><sub>θ</sub>/<i>p</i><sub>θ''</sub>") + " 并裁剪到 " + m("[0.80, 1.20]") + "。注意：因为 KL 惩罚已经在第 ② 步融入 " + m("<i>r</i><sub>t</sub>") + " 并进入 " + m("<i>A</i><sub>t</sub>") + "，此处 Loss 末尾不再重复加 " + m("+<i>β</i>·KL") + "。",
+        note: "步骤 ④：下方直观展示概率安全区与截断边界",
+        toks: tokens.map(function(x){
+          return m("<i>p</i><sub>θ</sub>=" + x.p_new.toFixed(2)) + " · " + m("<i>ρ</i><sub>" + x.t + "</sub>=" + x.rho.toFixed(2)) + (x.rho_clipped ? "→1.20" : "") + "<br>" + m("<i>L</i><sub>ppo</sub>=" + x.l_ppo.toFixed(2));
+        }),
+        syms: [
+          [m("<i>p</i><sub>θ</sub> (<i>p</i><sub>new</sub>)"), "更新后模型对「" + tk.w + "」的最新概率 " + m(tk.p_new.toFixed(2))],
+          [m("<i>ρ</i><sub>t</sub>"), "新旧比 " + m(fr(tk.p_new.toFixed(2), tk.p_old.toFixed(2)) + " = " + tk.rho.toFixed(2)) + (tk.rho_clipped ? "（超 1.20 截断！）" : "（在安全区内）")],
+          [m("<i>L</i><sub>ppo</sub>"), m("−min(<i>ρ</i><sub>t</sub><i>A</i><sub>t</sub>, clip(<i>ρ</i><sub>t</sub>,0.8,1.2)<i>A</i><sub>t</sub>) = <b>" + tk.l_ppo.toFixed(2) + "</b>")],
+          ["不重算 KL", "KL 惩罚已写进 " + m("<i>r</i><sub>t</sub>") + "，若末尾再加一次属于重复扣分"]
+        ],
+        hi: ["m-act","s-3","s-4"],
+        conns: ["c-34","c-45"], dots: [{id:"dot-34",ax:"y",a:5,b:26},{id:"dot-45",ax:"x",a:18,b:6}],
+        showKL: false, showP3: true, showCode: false, showViz: true
+      },
+      "5": {
+        badge: "5 / 6 · Critic Value Clip 与合成总 Loss（聚焦「" + tk.w + "」）",
+        title: "5. 补全 Critic Value Clip 与最终总损失 " + m("<i>L</i><sub>total</sub>"),
+        desc: "TRL 默认对 Critic 同样开启 " + m("cliprange_value = 0.2") + "，取未裁剪误差与裁剪误差的较大值，防止价值头一步跳太远；最后用小系数 0.1 与 " + m("<i>L</i><sub>ppo</sub>") + " 合成总损失。",
+        note: "步骤 ⑤：带 Value Clip 的 Critic 损失与总 Loss",
+        toks: tokens.map(function(x){
+          return m("<i>V</i><sub>ψ</sub>=" + x.v_new.toFixed(2)) + (x.v_clipped ? "(裁" + x.v_clip.toFixed(2) + ")" : "") + "<br>" + m("<i>L</i><sub>vf</sub>=" + x.l_vf.toFixed(2)) + " · " + m("<i>L</i><sub>tot</sub>=" + x.l_tot.toFixed(2));
+        }),
+        syms: [
+          [m("<i>V</i><sub>clip</sub>"), m("clip(<i>V</i><sub>ψ</sub>, <i>V</i><sub>old</sub>−0.2, <i>V</i><sub>old</sub>+0.2)") + "：「" + tk.w + "」由 " + m(tk.v_new.toFixed(2)) + (tk.v_clipped ? " 裁剪至 <b>" + tk.v_clip.toFixed(2) + "</b>" : " 未越界")],
+          [m("<i>L</i><sub>vf</sub>"), m("0.5·max((<i>V</i><sub>ψ</sub>−<i>V</i><sub>label</sub>)², (<i>V</i><sub>clip</sub>−<i>V</i><sub>label</sub>)²) = 0.5·max(" + tk.sq1 + ", " + tk.sq2 + ") = <b>" + tk.l_vf.toFixed(2) + "</b>")],
+          ["0.1 小系数", "压低 Critic 梯度，防止价值头反传把共享 LoRA 的语言表达冲偏"],
+          [m("<i>L</i><sub>total</sub>"), m("<i>L</i><sub>ppo</sub> + 0.1·<i>L</i><sub>vf</sub> = " + tk.l_ppo.toFixed(2) + " + 0.1×" + tk.l_vf.toFixed(2) + " = <b>" + tk.l_tot.toFixed(2) + "</b>")]
+        ],
+        hi: ["m-act","m-cri","s-4","s-5"],
+        conns: ["c-45","c-56"], dots: [{id:"dot-45",ax:"x",a:18,b:6},{id:"dot-56",ax:"x",a:18,b:6}],
+        showKL: false, showP3: false, showCode: false, showViz: false
+      },
+      "6": {
+        badge: "6 / 6 · On-Policy 闭环与 TRL 源码收尾对照",
+        title: "6. 多轮小批练完即弃 + TRL 5 行源码对照",
+        desc: "在 " + m("ppo_epochs = 3") + " 轮更新结束后，旧采样快照 " + m("<i>θ''</i>") + " 的数据必须立即丢弃；同步最新权重 " + m("<i>θ</i> → <i>θ''</i>") + " 进入下一批题，并在下方对照你的 " + m("train_ppo.py") + " 源码。",
+        note: "步骤 ⑥：闭环同步与源码落地",
+        toks: tokens.map(function(x){
+          return "新概率 " + m(x.p_new.toFixed(2)) + "<br>作废旧 " + m("<i>θ''</i>");
+        }),
+        syms: [
+          [m("<i>K</i> = 3"), "对应代码 " + m("ppo_epochs=3") + "，同一批打乱分 Mini-batch 练 3 轮"],
+          ["On-Policy 丢弃", "模型已更新，旧的 " + m("<i>p</i><sub>θ''</sub>") + " 与 " + m("<i>V</i><sub>old</sub>") + " 已失真，绝不复用"],
+          [m("<i>θ</i> → <i>θ''</i>"), "把当前最新策略参数同步为下一轮采样起点的快照"],
+          ["TRL 源码对照", "下方展示 " + m("train_ppo.py") + " 核心 5 行代码与流程图 ①~⑥ 的精准映射"]
+        ],
+        hi: ["s-5","s-6","s-1"],
+        conns: ["c-56","c-61"], dots: [{id:"dot-56",ax:"x",a:18,b:6},{id:"dot-61",ax:"y",a:27,b:5}],
+        showKL: false, showP3: true, showCode: true, showViz: false
+      }
+    };
+
+    var st = meta[k];
+    document.getElementById("p-badge").innerHTML = st.badge;
+    document.getElementById("f-title").innerHTML = st.title;
+    document.getElementById("f-desc").innerHTML = st.desc;
+    document.getElementById("ex-stage-note").innerHTML = st.note;
+
+    for(var t=0;t<4;t++){
+      document.getElementById("tv-"+t).innerHTML = st.toks[t];
+      tokEls[t].classList.toggle("focus", t === curTok);
+    }
+
+    // Visual meters (Probability Clip Gauge + GAE Credit Bar)
+    var vizEl = document.getElementById("viz-bars");
+    vizEl.classList.toggle("p-hide", !st.showViz);
+    var safeLeft = Math.max(0, tk.p_old * 0.8 * 100);
+    var safeRight = Math.min(100, tk.p_old * 1.2 * 100);
+    var barCol = tk.rho_clipped ? "var(--c-coral)" : "var(--c-teal)";
+    vizEl.innerHTML =
+      '<div class="p-viz-card">' +
+      '<div style="display:flex;justify-content:space-between;font-weight:500"><span>「' + tk.w + '」概率演变与 Clip 安全区</span><span>' + (tk.rho_clipped ? '触顶截断 1.20x' : '安全放行 ' + tk.rho.toFixed(2) + 'x') + '</span></div>' +
+      '<div class="p-bar-bg">' +
+        '<div class="p-bar-safe" style="left:' + safeLeft.toFixed(1) + '%;width:' + (safeRight - safeLeft).toFixed(1) + '%"></div>' +
+        '<div class="p-bar-fill" style="width:' + (tk.p_new * 100).toFixed(1) + '%;background:' + barCol + ';opacity:.75"></div>' +
+        '<div class="p-bar-mark" style="left:' + (tk.p_ref * 100).toFixed(1) + '%" title="基准 θ\'"></div>' +
+      '</div>' +
+      '<div class="muted" style="display:flex;justify-content:space-between;font-size:11px">' +
+        '<span>竖线 <b>' + m('<i>p</i><sub>θ\'</sub>=' + tk.p_ref.toFixed(2)) + '</b></span>' +
+        '<span>快照 ' + m(tk.p_old.toFixed(2)) + ' → 新 <b>' + m(tk.p_new.toFixed(2)) + '</b> (上限 ' + m((Math.min(1,tk.p_old*1.2)).toFixed(2)) + ')</span>' +
+      '</div></div>' +
+      '<div class="p-viz-card">' +
+      '<div style="display:flex;justify-content:space-between;font-weight:500"><span>稀疏裁判分 ' + m('<i>S</i><sub>t</sub>') + ' vs 逆序优势 ' + m('<i>A</i><sub>t</sub>') + '</span><span>GAE 把功劳分给前词</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;align-items:end;height:36px">' +
+      tokens.map(function(x, idx){
+        var hA = Math.round((x.A / 1.45) * 26);
+        var hS = x.S ? 26 : 2;
+        return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px">' +
+               '<div style="display:flex;gap:3px;align-items:flex-end;height:26px">' +
+               '<div style="width:7px;height:' + hS + 'px;background:var(--c-gray);border-radius:2px" title="RM打分"></div>' +
+               '<div style="width:7px;height:' + hA + 'px;background:' + (idx===curTok ? 'var(--c-purple)' : 'var(--c-teal)') + ';border-radius:2px" title="优势At"></div>' +
+               '</div><span style="font-size:10px">' + x.w + '</span></div>';
+      }).join("") +
+      '</div></div>';
+
+    var klEl = document.getElementById("kl-detail");
+    klEl.classList.toggle("p-hide", !st.showKL);
+    klEl.innerHTML =
+      '<div style="font-weight:500;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">' +
+      '<span>全词表 KL 散度 4 位小数展开（<span class="m">kl_penalty="full"</span> · 聚焦「' + tk.w + '」<span class="m"><i>t</i>=' + tk.t + '</span>）</span>' +
+      m('<i>D</i><sub>KL</sub>(<i>π</i><sub>θ\'\'</sub> ∥ <i>π</i><sub>θ\'</sub>) = ∑<sub><i>v</i></sub> <i>p</i><sub>θ\'\'</sub>(<i>v</i>)·ln' + fr('<i>p</i><sub>θ\'\'</sub>(<i>v</i>)','<i>p</i><sub>θ\'</sub>(<i>v</i>)')) +
+      '</div>' +
+      '<div class="p-kl-grid">' +
+      tk.kl_items.map(function(it){
+        return '<div class="p-kl-cell">候选词「' + it[0] + '」：' + m(it[1].toFixed(2) + ' vs ' + it[2].toFixed(2)) + '<br>' +
+               m(it[1].toFixed(2) + '×ln(' + it[1].toFixed(2) + '/' + it[2].toFixed(2) + ') = <b>' + it[3] + '</b>') + '</div>';
+      }).join("") +
+      '</div>' +
+      '<div style="margin-top:6px;text-align:center" class="muted">' +
+      '三项精确求和：' + m(tk.kl_items[0][3] + ' + (' + tk.kl_items[1][3] + ') + (' + tk.kl_items[2][3] + ') = <b>+' + tk.kl.toFixed(4) + '</b>') +
+      '；代入 ' + m('<i>β</i>=0.5, <i>S</i><sub>' + tk.t + '</sub>=' + tk.S.toFixed(2)) + ' 得 ' +
+      m('<i>r</i><sub>' + tk.t + '</sub> = <b>' + fmtSign(tk.r_raw) + '</b>') + '（约 ' + m(fmtSign(tk.r)) + '）' +
+      '</div>';
+
+    var p3El = document.getElementById("three-p");
+    p3El.classList.toggle("p-hide", !st.showP3);
+    p3El.innerHTML =
+      '<div class="p-p3-item"><div style="font-weight:500">' + m('<i>p</i><sub>θ\'</sub> (<i>p</i><sub>ref</sub>)') + ' 基准底座</div>' +
+      '<div>「' + tk.w + '」：' + m(tk.p_ref.toFixed(2)) + '（' + m('ln=' + Math.log(tk.p_ref).toFixed(2)) + '）</div>' +
+      '<div class="muted">冻结不变，用作 KL 刹车锚点</div></div>' +
+      '<div class="p-p3-item"><div style="font-weight:500">' + m('<i>p</i><sub>θ\'\'</sub> (<i>p</i><sub>old</sub>)') + ' 采样快照</div>' +
+      '<div>「' + tk.w + '」：' + m(tk.p_old.toFixed(2)) + '（' + m('ln=' + Math.log(tk.p_old).toFixed(2)) + '）</div>' +
+      '<div class="muted">作第 ② 步 KL 分子与第 ④ 步比率分母</div></div>' +
+      '<div class="p-p3-item"><div style="font-weight:500">' + m('<i>p</i><sub>θ</sub> (<i>p</i><sub>new</sub>)') + ' 本轮更新</div>' +
+      '<div>「' + tk.w + '」：' + m(tk.p_new.toFixed(2)) + '（' + m('ln=' + Math.log(tk.p_new).toFixed(2)) + '）</div>' +
+      '<div class="muted">作第 ④ 步比率分子，受 Clip 限幅</div></div>';
+
+    document.getElementById("trl-code").classList.toggle("p-hide", !st.showCode);
+
+    document.getElementById("f-syms").innerHTML = st.syms.map(function(pair){
+      return '<div class="p-sym-row"><b>' + pair[0] + '</b>：' + pair[1] + '</div>';
+    }).join("");
+
+    navBtns.forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-step") === k);
+    });
+
+    allIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      var active = st.hi.indexOf(id) !== -1;
+      el.classList.toggle("p-dim", !active);
+      el.classList.toggle("p-hi", k !== "-1" && active);
+    });
+
+    allConns.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.classList.toggle("p-dim", st.conns.indexOf(id) === -1);
+    });
+
+    allDots.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.style.display = "none";
+    });
+
+    curDots = st.dots.map(function(d){
+      var el = document.getElementById(d.id);
+      if(el) el.style.display = "inline";
+      return {el:el, ax:d.ax, a:d.a, b:d.b};
+    });
+  }
+
+  function tick(ts){
+    if(!lastSwitch) lastSwitch = ts;
+    if(playing && ts - lastSwitch >= stayMs){
+      lastSwitch = ts;
+      var idx = order.indexOf(curStep);
+      var nx = (idx + 1) % order.length;
+      if(nx === 0) nx = 1;
+      curStep = order[nx];
+      render();
+    }
+    var phase = reduce ? 0.5 : (ts % 1000) / 1000;
+    for(var i=0;i<curDots.length;i++){
+      var d = curDots[i];
+      if(!d.el) continue;
+      var v = d.a + (d.b - d.a) * phase;
+      d.el.setAttribute(d.ax === "x" ? "cx" : "cy", v.toFixed(1));
+    }
+    requestAnimationFrame(tick);
+  }
+
+  navBtns.forEach(function(b){
+    b.onclick = function(){
+      stopAuto();
+      curStep = b.getAttribute("data-step");
+      render();
+    };
+  });
+
+  document.querySelectorAll("[data-focus]").forEach(function(el){
+    el.onclick = function(){
+      stopAuto();
+      curStep = el.getAttribute("data-focus");
+      render();
+    };
+  });
+
+  tokEls.forEach(function(el){
+    el.onclick = function(){
+      stopAuto();
+      curTok = parseInt(el.getAttribute("data-tok"), 10);
+      render();
+    };
+  });
+
+  document.getElementById("btn-prev").onclick = function(){
+    stopAuto();
+    var idx = order.indexOf(curStep);
+    curStep = order[(idx - 1 + order.length) % order.length];
+    render();
+  };
+  document.getElementById("btn-next").onclick = function(){
+    stopAuto();
+    var idx = order.indexOf(curStep);
+    curStep = order[(idx + 1) % order.length];
+    render();
+  };
+  btnAuto.onclick = function(){
+    playing = !playing;
+    lastSwitch = performance.now();
+    btnAuto.textContent = playing ? "❚❚ 暂停" : "▶ 自动";
+  };
+  btnTheme.onclick = function(){
+    themeMode = (themeMode + 1) % 3;
+    var root = document.getElementById("p-root");
+    root.classList.remove("is-light","is-dark");
+    if(themeMode === 1){
+      root.classList.add("is-light");
+      btnTheme.textContent = "主题: 浅色";
+    }else if(themeMode === 2){
+      root.classList.add("is-dark");
+      btnTheme.textContent = "主题: 深色";
+    }else{
+      btnTheme.textContent = "主题: 系统";
+    }
+  };
+
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

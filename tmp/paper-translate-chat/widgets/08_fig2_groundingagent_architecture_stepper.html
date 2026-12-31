@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig2_groundingagent_architecture_stepper</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图 2：GroundingAgent 两阶段全流程架构与数据流向交互图</h2>
+<style>
+  .g2-wrap{display:flex;flex-direction:column;gap:10px}
+  .g2-ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1)}
+  .g2-dots{display:flex;gap:4px;flex-wrap:wrap}
+  .g2-dot{padding:4px 9px;border-radius:6px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:var(--surface-2);color:var(--text-secondary)}
+  .g2-dot.on{border-color:var(--accent);background:var(--bg-accent);color:var(--text-primary);font-weight:500}
+  .g2-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+  .g2-panel{padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);display:flex;flex-direction:column;gap:8px}
+  .g2-step{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);transition:border-color .2s,opacity .2s}
+  .g2-step.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  .g2-step.dim{opacity:0.55}
+  .g2-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:500}
+  .g2-sub{font-size:12px;margin-top:4px;line-height:1.5;color:var(--text-secondary)}
+  .g2-math{font-family:Georgia,serif;font-style:italic;background:var(--surface-1);padding:2px 6px;border-radius:4px;border:1px solid var(--border);font-size:12px;display:inline-block;margin-top:4px}
+</style>
+
+<div class="g2-wrap">
+  <div class="g2-ctrl">
+    <div class="g2-dots" id="g2-dots">
+      <button class="g2-dot on" data-s="0">1. 全局描述</button>
+      <button class="g2-dot" data-s="1">2. 概念推断</button>
+      <button class="g2-dot" data-s="2">3. OVD 提案</button>
+      <button class="g2-dot" data-s="3">4. 视觉提示描述</button>
+      <button class="g2-dot" data-s="4">5. CoT 推理</button>
+      <button class="g2-dot" data-s="5">6. 唯一输出</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="g2-prev">上一步</button>
+      <button id="g2-play">暂停</button>
+      <button id="g2-next" class="primary">下一步</button>
+    </div>
+  </div>
+
+  <div class="g2-stage">
+    <div class="g2-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px">阶段一：候选生成 (Candidate Generation)</strong>
+        <span class="m-tag c-purple" style="padding:2px 8px;border-radius:6px;font-size:11px">召回目标 93.8%~98.3%</span>
+      </div>
+      <div class="g2-step active" id="g2-s0">
+        <div class="g2-row"><span>① MLLM 全局图像理解</span><span class="c-purple" style="padding:1px 6px;border-radius:4px;font-size:11px">Llama-3.2-11B-Vision</span></div>
+        <div class="g2-sub">输入原图 <i>I</i>，提取场景全貌与布局关系，避免后续词汇发散。</div>
+        <div class="g2-math"><b>T</b><sub>global</sub> = C(I) ← MLLM(I)</div>
+      </div>
+      <div class="g2-step dim" id="g2-s1">
+        <div class="g2-row"><span>② LLM 联合概念推断</span><span class="c-blue" style="padding:1px 6px;border-radius:4px;font-size:11px">DeepSeek-V3</span></div>
+        <div class="g2-sub">拼接查询 <i>Q</i>（如“壁炉旁的白色椅子”）与全局描述，抽取出实体名词集合。</div>
+        <div class="g2-math">𝒞(Q, C(I)) = {c₁, c₂, …} ← LLM(Concat(Q, C(I)))</div>
+      </div>
+      <div class="g2-step dim" id="g2-s2">
+        <div class="g2-row"><span>③ 开放词汇检测 + 面积过滤</span><span class="c-teal" style="padding:1px 6px;border-radius:4px;font-size:11px">YOLO-World / APE</span></div>
+        <div class="g2-sub">对每个概念 <i>c</i> 检测并取并集，经 NMS 去重、剔除面积 &lt; 2.5% 小框，按面积降序留 Top-10。</div>
+        <div class="g2-math">𝒟′ = Sort(NMS(⋃𝒟<sub>c</sub>(I)), area ≥ 2.5%)</div>
+      </div>
+    </div>
+
+    <div class="g2-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px">阶段二：智能体推理筛选 (Candidate Selection)</strong>
+        <span class="m-tag c-teal" style="padding:2px 8px;border-radius:6px;font-size:11px">平均 3.4 步 CoT</span>
+      </div>
+      <div class="g2-step dim" id="g2-s3">
+        <div class="g2-row"><span>④ 红框 + 背景模糊视觉提示</span><span class="c-amber" style="padding:1px 6px;border-radius:4px;font-size:11px">σ = 10.0 高斯模糊</span></div>
+        <div class="g2-sub">对候选框 <b>b</b><sub>i</sub> 画红框并模糊背景，引导 MLLM 聚焦局部颜色、材质与周边位置。</div>
+        <div class="g2-math"><b>d</b><sub>i</sub> = f<sub>desc</sub>(I, <b>b</b><sub>i</sub>) → 形成候选对 (<b>b</b><sub>i</sub>, <b>d</b><sub>i</sub>)</div>
+      </div>
+      <div class="g2-step dim" id="g2-s4">
+        <div class="g2-row"><span>⑤ 思维链逐步语义+空间对齐</span><span class="c-blue" style="padding:1px 6px;border-radius:4px;font-size:11px">LLM CoT 引擎</span></div>
+        <div class="g2-sub">综合 <i>Q</i>、<b>T</b><sub>global</sub>、归一化坐标 <b>b</b><sub>i</sub> 与描述 <b>d</b><sub>i</sub>，逐一排除干扰项并解释理由。</div>
+        <div class="g2-math"><b>r</b><sub>i</sub> = LLM(Q, <b>T</b><sub>global</sub>, <b>b</b><sub>i</sub>, <b>d</b><sub>i</sub>) ∈ {0, 1}</div>
+      </div>
+      <div class="g2-step dim" id="g2-s5">
+        <div class="g2-row"><span>⑥ One-hot 唯一锁定输出</span><span class="c-green" style="padding:1px 6px;border-radius:4px;font-size:11px">零样本 Avg 65.1%</span></div>
+        <div class="g2-sub">针对单目标任务约束仅 1 个 <i>r</i><sub>k*</sub> = 1，返回 <b>b</b><sub>pred</sub> = <b>b</b><sub>k*</sub>（可接 SAM 输出掩码）。</div>
+        <div class="g2-math"><b>b</b><sub>pred</sub> ← <b>b</b><sub>k*</sub> (k* = find({r<sub>i</sub>}, r<sub>i</sub> = 1))</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:8px 12px;font-size:12px" id="g2-caption">
+    <strong>当前步骤解说：</strong>步骤 1 — MLLM 先读取整张图片生成全局上下文 <i>T</i><sub>global</sub>，让后续模型知道画面里究竟有哪些大背景与物体，避免空想概念。
+  </div>
+</div>
+
+<script>
+(function(){
+  var notes = [
+    "<strong>步骤 1（全局理解）：</strong>MLLM 先生成整张图的全局语义描述 <i>T</i><sub>global</sub>（例如“客厅里有壁炉、沙发和多把椅子”），为后续所有环节提供统一背景参照。",
+    "<strong>步骤 2（概念扩写）：</strong>LLM 将用户查询 <i>Q</i> 与 <i>T</i><sub>global</sub> 拼接，推断出与查询相关且确实存在于画面中的实体概念词表 𝒞（比直接用原句检索召回率更高）。",
+    "<strong>步骤 3（开放词汇检测）：</strong>YOLO-World 按词表框出全部候选区域；随后做 NMS 去重、剔除小于全图 2.5% 的微小噪声框，按面积降序保留 Top-10。",
+    "<strong>步骤 4（视觉提示局部描述）：</strong>将每个候选框用红框圈出、背景施以 σ=10.0 高斯模糊，让 MLLM 专心生成细粒度属性与相对方位描述 <b>d</b><sub>i</sub>。",
+    "<strong>步骤 5（思维链推理验证）：</strong>LLM 在纯文本空间联合比对属性、归一化坐标与 <i>T</i><sub>global</sub>，平均执行 3.4 步推理，逐个写出接受/拒绝原因。",
+    "<strong>步骤 6（结果输出与扩展）：</strong>约束 One-hot 选出唯一最佳边界框 <b>b</b><sub>pred</sub>；若接上 SAM 分割头，还能零样本直接完成指代分割（RES）。"
+  ];
+  var cur = 0, playing = true, timer = null;
+  function render(){
+    for(var i=0;i<6;i++){
+      var el = document.getElementById("g2-s"+i);
+      el.classList.toggle("active", i===cur);
+      el.classList.toggle("dim", i!==cur);
+    }
+    var dots = document.querySelectorAll("#g2-dots .g2-dot");
+    for(var j=0;j<dots.length;j++){ dots[j].classList.toggle("on", j===cur); }
+    document.getElementById("g2-caption").innerHTML = "<strong>当前步骤解说：</strong>" + notes[cur];
+  }
+  function start(){ stop(); timer = setInterval(function(){ cur=(cur+1)%6; render(); }, 3000); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  document.getElementById("g2-next").onclick = function(){ stop(); playing=false; document.getElementById("g2-play").textContent="播放"; cur=(cur+1)%6; render(); };
+  document.getElementById("g2-prev").onclick = function(){ stop(); playing=false; document.getElementById("g2-play").textContent="播放"; cur=(cur+5)%6; render(); };
+  document.getElementById("g2-play").onclick = function(){ playing=!playing; this.textContent=playing?"暂停":"播放"; if(playing) start(); else stop(); };
+  var dots = document.querySelectorAll("#g2-dots .g2-dot");
+  for(var k=0;k<dots.length;k++){
+    dots[k].onclick = function(){ stop(); playing=false; document.getElementById("g2-play").textContent="播放"; cur=parseInt(this.getAttribute("data-s"),10); render(); };
+  }
+  start();
+})();
+</script>
+</body>
+</html>

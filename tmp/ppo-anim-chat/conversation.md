@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`01f6180b-3eee-45a8-b533-b1eb543abe75`  
-> 导出时间：2026-12-29 21:06:56（北京时间）  
-> 最后更新：2026-12-29 20:53:18（北京时间）  
-> 26 轮提问、28 次回答、27 个交互图、18 个附件
+> 导出时间：2026-12-31 10:33:02（北京时间）  
+> 最后更新：2026-12-30 16:01:36（北京时间）  
+> 35 轮提问、39 次回答、39 个交互图、25 个附件
 
 ---
 
@@ -738,4 +738,333 @@ PPO 训大模型一般紧跟在**监督微调（SFT）**之后，它需要一个
 
 再做的好看点 举例具体点
 
-### 回答 · gemini-4-hydrogen · 2026-12-29 20:53:18 → 2026-12-29 20:53:18 · streaming
+### 回答 · gemini-4-hydrogen · 2026-12-29 20:53:18 → 2026-12-29 21:02:19 · error
+
+本轮生成的交互图：
+
+- [reward_model_loss_detailed_v2](widgets/28_reward_model_loss_detailed_v2.html)
+
+### 回答 · gemini-4-hydrogen · 2026-12-29 21:11:19 → 2026-12-29 21:12:17
+
+已精修排版，并加入了 3 个具体 TRL 样本样例与完整的反向更新信号：
+
+### 1. 具体 TRL 数据长什么样？（顶部可切换 3 个真实样例）
+每一条训练样本都由 **3 个字段** 组成，以 **例 2（Python 列表去重）** 为例：
+- **`question`**：`"用 Python 给列表去重并保持顺序怎么写？"`
+- **`chosen`**（更准确、有条理）：`"推荐使用 dict.fromkeys(lst) 转回 list(dict.fromkeys(lst))，时间复杂度 O(n) 且严格保留原顺序。"`
+- **`rejected`**（敷衍、有缺陷）：`"直接用 set(lst) 转化一下就行，虽然顺序可能会乱但代码最短。"`
+
+### 2. 两次打分 + 差值 Loss 的直觉
+对这一条样本，Reward 模型会做 **2 次前向计算**：一次算 `Q + chosen` 的标量分 $r_c$，一次算 `Q + rejected` 的标量分 $r_r$，然后带入公式：
+$$\mathcal{L} = -\log \sigma(r_c - r_r) = \ln\bigl(1 + e^{-(r_c - r_r)}\bigr)$$
+
+你可以点击底部的 **「训前判反 / 刚起步 / 训练收敛」** 三个阶段按钮观察：
+- **训前判反（$\Delta = -3.0$）**：模型把坏回答打得比好回答还高（如 $r_c = -1.2,\; r_r = +1.8$），Loss 暴涨到 **`3.049`**，梯度强度高达 **`0.95`**，反向传播会猛烈拉高 $r_c$、压低 $r_r$；
+- **刚起步（$\Delta = 0.0$）**：两个回答同分，模型认为胜率只有 `50%`，此时 $\mathcal{L} = \ln 2 \approx 0.693$，继续以 `0.50` 的力度拉开分差；
+- **训练收敛（$\Delta = +3.2$）**：好回答比坏回答高出 $3.2$ 分，Loss 快速降到 **`0.040`**，梯度只剩 **`0.04`**，训练趋于稳定。
+
+本轮生成的交互图：
+
+- [reward_model_loss_polished](widgets/29_reward_model_loss_polished.html)
+
+## 第 27 轮 · 提问 · 2026-12-30 15:21:24
+
+这个图我觉得画的不太好 你修改一下
+
+![msg55_1_e35de5a3.png](attachments/msg55_1_e35de5a3.png)
+
+![msg55_2_cd8a6ed0.png](attachments/msg55_2_cd8a6ed0.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 15:21:24 → 2026-12-30 15:22:48
+
+已经帮你重新梳理并重构了这张图，重点修掉了原图里的几个别扭之处：
+
+1. **修正记号混用**：原图把“基准模型”和“重要性采样模型”在文字和分母里搅在了一起，现在严格区分为三张独立角色卡——**$\theta$（正在梯度更新的 Actor）**、**$\theta_{\text{ref}}$（冻结的 SFT 基准模型，算 KL 放进 Reward）**、**$\theta'$（逐步同步更新的采样模型，对应 `old_logprobs`）**。
+2. **修复公式排版重叠与失真**：原本公式里的上下标 $A_{\theta'}^{GAE}$ 和 $s_n^t, a_n^t$ 挤在一起甚至互相遮挡；现在用规范的衬线公式与堆叠分式重新排开，并在推导到最终代码版公式时直接用 $r = \frac{P_\theta}{P_{\theta'}}$ 把 `Clip` 与 `max(-A·r, -A·clip(r))` 写完整。
+3. **补齐“为什么理论写 $\min$、代码却写 `torch.max`”的桥梁**：原图上方公式还没写 Clip，下方代码突然出现 `clamp` 和 `torch.max`，跨度太大。新版在第 3 步先给出带负号的 $\max\bigl(-A_{\theta'}^{\text{GAE}}\cdot r,\; -A_{\theta'}^{\text{GAE}}\cdot\text{clip}(r, 1-\varepsilon, 1+\varepsilon)\bigr)$，第 4 步直接一一映射到 `pg_losses`、`pg_losses2` 和 `torch.max(...)`。
+4. **收紧步骤与对比度**：精简为 5 个清晰步骤，保留 **上一步 / 下一步 / 自动演示 / 点号跳步**，同时去掉了外层黑框堆叠，公式、角色卡和 5 行 PyTorch 源码的层次更干净。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_derivation_and_code](widgets/30_ppo_actor_loss_derivation_and_code.html)
+
+## 第 28 轮 · 提问 · 2026-12-30 15:23:17
+
+代码放到最后然后 加一步代码的理论讲解以及 为啥要把 KL 删了 详细点
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 15:23:17 → 2026-12-30 15:24:32
+
+已经按照你的要求把**源码放到最下方**，并在中间补齐了 **“为什么要把 KL 删掉”** 与 **“代码背后的理论推导”** 两块核心解析（点击第 1~5 步可以逐步高亮联动）。把里面的两个关键细节再展开讲透：
+
+---
+
+### 一、为什么要把 $+\beta\,\text{KL}(P_\theta, P_{\theta_{\text{ref}}})$ 从 Loss 里删掉？
+
+在早期的标准 PPO 推导里，KL 惩罚项确实直接写在 Policy Loss 末尾；但在 **RLHF / TRL 的大模型实现**中，KL 惩罚走了下面这条路：
+
+$$\text{KL}_t = \log\frac{P_{\theta'}(a_t \mid s_t)}{P_{\theta_{\text{ref}}}(a_t \mid s_t)} \;\;\longrightarrow\;\; R_t = R_{\text{RM}}(\text{仅末位}) - \beta\,\text{KL}_t \;\;\longrightarrow\;\; A_t^{\text{GAE}} \;\;\longrightarrow\;\; \text{pg\_loss}$$
+
+这么做有三个很实在的好处：
+1. **防止重复惩罚**：KL 已经通过每一步的 $R_t$ 扣减算进了优势函数 `advantages`（$A_{\theta'}^{\text{GAE}}$）里，如果 `pg_loss` 外面再加一次 $+\beta\,\text{KL}$，相当于对偏离 $\theta_{\text{ref}}$ 的行为惩罚了两遍。
+2. **把句子级总分变成 Token 级密集信号**：Reward 模型只在最后一个 Token 打一次总分，整句话中间几百个 Token 原本都是 $0$ 奖励；把 $-\beta\,\text{KL}_t$ 逐个 Token 扣在每一步 Reward 上，Critic 和 Actor 就能精准知道**具体是哪一个词**开始偏离 SFT 基准分布。
+3. **只计算前向，不用对基准模型求梯度**：放进 Reward 里当常数信号时，只需算一次 `log P_ref` 即可，不用让显存再扛一份 KL 反向传播（同时靠 $\theta'$ 逐步更新与 Clip 保证稳定性）。
+
+---
+
+### 二、源码 5 行背后的理论推导（从公式到 PyTorch）
+
+1. **为什么写 `ratio = torch.exp(logprobs - old_logprobs)`？**
+   理论上概率比是 $r_t = \frac{P_\theta(a_t \mid s_t)}{P_{\theta'}(a_t \mid s_t)}$。在代码里模型输出的是对数概率，直接做乘法或除法容易数值下溢，因此利用指数对数恒等式：
+   $$r_t = \exp\bigl(\log P_\theta - \log P_{\theta'}\bigr)$$
+   数值更稳，梯度也完全等价。
+
+2. **为什么理论公式写 `min(...)`，代码却写 `torch.max(pg_losses, pg_losses2)`？**
+   PPO 原论文的目标函数是要**最大化**回报下界：
+   $$J^{\text{CLIP}} = \min\Bigl(r_t A_t,\; \text{clip}(r_t, 1-\varepsilon, 1+\varepsilon) A_t\Bigr)$$
+   PyTorch 优化器默认做**梯度下降最小化 Loss**，所以两边加负号变成最小化目标，利用恒等式 $-\min(x, y) = \max(-x, -y)$：
+   $$\text{Loss} = -\min\bigl(r_t A_t,\; \text{clip}(r_t) A_t\bigr) = \max\Bigl(\underbrace{-A_t \cdot r_t}_{\text{pg\_losses}},\; \underbrace{-A_t \cdot \text{clip}(r_t)}_{\text{pg\_losses2}}\Bigr)$$
+   - 当 $A_t > 0$（好动作，想提高概率）：如果 $r_t > 1+\varepsilon$，裁剪后的 `-A_t*(1+ε)` 比 `-A_t*r_t` 更大，于是 `torch.max` 选中截断项，**停止继续放大概率**（梯度为 0）；
+   - 当 $A_t < 0$（坏动作，想压低概率）：如果 $r_t < 1-\varepsilon$，裁剪后的 `-A_t*(1-ε)` 比 `-A_t*r_t` 更大，同样被 `torch.max` 选中截断，**防止一次性把坏动作的概率砍没**。
+
+3. **为什么用 `masked_mean(..., mask)` 和 `+ vf_coef * vf_loss`？**
+   - **`mask`**：一条序列前面是用户提问（Prompt）、末尾可能有填充符（Padding），这些位置不是模型生成的回答，必须用 `mask` 剔除，只对真正生成的回答 Token 求平均。
+   - **`vf_loss`**：Actor（策略网络）和 Critic（状态价值网络 $V_\phi$）需要同步训练，因此总 Loss 再加上 `vf_coef * vf_loss`。
+
+本轮生成的交互图：
+
+- [ppo_loss_theory_kl_and_code](widgets/31_ppo_loss_theory_kl_and_code.html)
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 15:23:47 → 2026-12-30 15:25:15
+
+已按你的要求重新布局：**把 PyTorch 源码放到最末尾**，并在前面专门增加了**“为什么删去 KL 项”**和**“写代码前的理论拆解”**两个核心模块（共 6 步可点按切换）。
+
+下面把这两部分的详细逻辑和细节展开讲透：
+
+---
+
+### 一、详细拆解：为什么实际代码里把 $+\beta \cdot \text{KL}$ 删掉了？
+
+理论推导时，PPO Loss 末尾有一项 $+\beta \cdot \text{KL}(P_\theta, P_{\theta_{\text{ref}}})$，用来拽住正在训练的模型 $\theta$，不让它为了刷高 Reward 而把语言能力训废（偏离冻结的基准模型 $\theta_{\text{ref}}$ 太远）。
+
+但在 **RLHF / TRL 的实际代码实现**中，这一项并不是写在最后的 `Loss` 里，而是**被拆进了每个 Token 的 Reward 里**，整条传递链如下：
+
+1. **逐 Token 计算 KL 惩罚**：模型每生成第 $t$ 个 Token，都拿当前模型 $\theta$ 和冻结的 SFT 基准模型 $\theta_{\text{ref}}$ 算一次对数概率差：
+   $$\text{kl}_t = \log P_\theta(a_t \mid s_t) - \log P_{\theta_{\text{ref}}}(a_t \mid s_t)$$
+2. **直接扣进每一步的 Reward**：Reward 模型本来只在回答结束时（`<EOS>`）打一个整句总分 $r_{\text{RM}}$；代码会把每个位置的 KL 当成“即时罚款”扣进去：
+   $$R_t = \begin{cases} -\beta \cdot \text{kl}_t, & t < T \\ r_{\text{RM}} - \beta \cdot \text{kl}_T, & t = T \end{cases}$$
+3. **通过 GAE 变成 `advantages`**：接着用这个扣过 KL 罚款的 $R_t$ 去算每一步的 TD 误差 $\delta_t$ 和广义优势估计 $A_t^{\text{GAE}}$（即代码里的 `advantages`）。
+4. **随 `advantages` 进入 `pg_loss`**：因为 `pg_losses = -advantages * ratio` 里的 `advantages` 已经携带了 KL 惩罚信号，所以**等价于 KL 已经通过 Reward 进入了 Loss 函数**。如果公式末尾再保留 $+\beta \cdot \text{KL}$，就会造成逻辑上的**重复惩罚**，因此直接删去。
+
+*(注：同时由于 $\theta'$ 是用来做重要性采样的旧策略，训练过程中会逐步同步更新以紧跟 $\theta$；而 $\theta_{\text{ref}}$ 始终冻结不动，两者各自承担“控制步长”和“锚定语言分布”的职责。)*
+
+---
+
+### 二、代码背后的理论讲解（看懂末尾 5 行源码的关键 3 件事）
+
+在把数学公式翻成 PyTorch 代码时，有三个看起来“和公式长得不太一样”的技巧：
+
+#### 1. 为什么用 `torch.exp(logprobs - old_logprobs)` 算比值？
+大模型输出词表维度很大，单个 Token 的概率 $P(a\mid s)$ 往往只有 $10^{-4}$ 甚至更小，直接做浮点除法容易出现数值下溢或精度损失。而模型本来就需要计算对数概率 $\log P$，利用指数对数恒等式：
+$$\exp\bigl(\log P_\theta - \log P_{\theta'}\bigr) = \frac{P_\theta}{P_{\theta'}} = r$$
+在对数空间做减法再取 `exp`，计算既快又数值稳定。
+
+#### 2. 为什么理论公式写 $\min$，代码里却写了 `torch.max`？
+- 在理论推导的“奖励目标”视角下，我们要**最大化**截断后的目标函数，所以取悲观下界 $\min$：
+  $$J^{\text{CLIP}} = \min\Bigl(r \cdot A,\;\; \text{clip}(r, 1-\varepsilon, 1+\varepsilon)\cdot A\Bigr)$$
+- 但 PyTorch 优化器执行的是**梯度下降（最小化 Loss）**，因此需要在目标函数前面加一个负号：
+  $$\text{Loss} = -J^{\text{CLIP}} = -\min\Bigl(r \cdot A,\;\; \text{clip}(r, 1-\varepsilon, 1+\varepsilon)\cdot A\Bigr)$$
+- 根据数学恒等式 $-\min(x, y) = \max(-x, -y)$，把负号推进括号里，原来的 $\min$ 就自然翻转成了 **`torch.max(-A * r, -A * clip(r))`**。
+
+#### 3. `clip` 与 `max` 合在一起到底保护了什么？
+- **当 $A > 0$（好动作，希望提高概率）**：如果更新太猛导致 $r > 1+\varepsilon$，$-A \cdot \text{clip}(r)$ 比 $-A \cdot r$ 更大，于是 `torch.max` 选中截断项——梯度不再随 $r$ 增大而变强，防止一步冲过头。
+- **当 $A < 0$（坏动作，希望降低概率）**：如果惩罚太猛导致 $r < 1-\varepsilon$，同样由 `torch.max` 选中截断项，防止把某个词的生成概率一脚踩死到 0。
+
+---
+
+### 三、最终 PyTorch 源码逐行对照（图最下方）
+
+理解上面的逻辑后，再看最后 5 行源码就非常直白了：
+
+```python
+ratio = torch.exp(logprobs - old_logprobs)  # 1. 概率比 r = P_θ / P_θ'
+pg_losses = -advantages * ratio             # 2. 未裁剪的 Loss1（advantages 已含 KL 惩罚）
+pg_losses2 = -advantages * torch.clamp(ratio, 1.0 - cliprange, 1.0 + cliprange)  # 3. 裁剪后的 Loss2
+pg_loss = masked_mean(torch.max(pg_losses, pg_losses2), mask)  # 4. 取悲观上界 max，并对有效 token 求均值
+loss = pg_loss + self.config.vf_coef * vf_loss  # 5. 合并 Actor 策略损失与 Critic 价值损失
+```
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_theory_to_code_v2](widgets/32_ppo_actor_loss_theory_to_code_v2.html)
+
+## 第 29 轮 · 提问 · 2026-12-30 15:27:19
+
+字体和排版
+
+![msg60_1_709270cc.png](attachments/msg60_1_709270cc.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 15:27:19 → 2026-12-30 15:28:19
+
+已针对上一张图里暴露出来的**排版挤占和字体发虚**问题做了全面重构：
+
+1. **解决公式被挤压与横向滚动条**：把三模型分工卡挪到上方横向三列，让「一、公式演进」独占一整行全宽展示，理论公式和代码公式都能**单行完整放开**，不再出现底部滚动条和截断。
+2. **修复上下标错位**：改用 `inline-grid` 严格对齐同时带上下标的记号（如 $A_{\theta_{\text{ref}}}^{\text{GAE}}$、$s_n^t$、$a_n^t$），保证 $t$ 和 $n$ 不会左右错开或飘走；数学符号统一改用更适合公式渲染的衬线字体（`Cambria Math` / `Times New Roman`）。
+3. **提高非激活步骤的可读性**：把未激活模块的透明度从 `0.35` 调高到 `0.68`，避免在切换步骤时下面几块文字和代码灰成一片看不清。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_theory_to_code_v3](widgets/33_ppo_actor_loss_theory_to_code_v3.html)
+
+## 第 30 轮 · 提问 · 2026-12-30 15:33:41
+
+old_logprobs latex 然后你的意思是一共三个模型是么
+
+### 回答 · glm-5.3-flash · 2026-12-30 15:33:41 → 2026-12-30 15:36:29
+
+两处都改好了。先直接回答你的问题：
+
+### 1. `old_logprobs` 的 LaTeX 记号
+
+$$\text{old\_logprobs} = \log P_{\theta'}(a_t \mid s_t)$$
+
+图中三个模型卡片下方现在都标了「数学记号 ↔ 代码变量」的对应关系：
+
+| 数学记号 | 代码变量 | 含义 |
+|---|---|---|
+| $\log P_\theta(a\mid s)$ | `logprobs` | 当前正在更新的 Actor 的对数概率 |
+| $\log P_{\theta'}(a\mid s)$ | `old_logprobs` | 采样数据那一刻的旧策略对数概率 |
+| $\log P_{\theta_{\text{ref}}}(a\mid s)$ | `ref_logprobs` | 冻结基准模型的对数概率（算 KL 用） |
+
+### 2. 到底是几个模型？——**Loss 公式里是 3 个记号，但训练系统里不完全是 3 份权重**
+
+这是个非常好的问题，需要分两层说清楚：
+
+**第一层：Loss 公式里出现的是 3 个记号** $\theta,\ \theta_{\text{ref}},\ \theta'$，对应 3 张角色卡。
+
+**第二层：物理上 $\theta'$ 通常不是一份独立的权重。** 它是**每次 PPO 迭代开始时 Actor 的参数快照**——先按当时的 $\theta$（记作 $\theta'$）rollout 一批数据并**缓存下每个 token 的 `old_logprobs`**，然后在接下来几轮 minibatch 更新里这些旧值保持不动。所以工程上 $\theta'$ 往往只是一份**缓存的对数概率张量**，不需要第 3 个网络常驻显存。
+
+**此外，整套 RLHF 训练循环里其实还有 2 个 Loss 公式之外的参与者：**
+
+- **Reward 模型 (RM)**：在上一阶段训练完后**冻结**，rollout 时给整段回答打分 $r_{\text{RM}}$（不参与梯度更新）；
+- **Critic 价值网络 $V_\phi$**：和 Actor 一起训练，对应源码最后那行的 `vf_loss`。
+
+所以一张更准确的全景图是：
+
+> **常驻 4 个网络**：Actor $\theta$（更新）｜Reference $\theta_{\text{ref}}$（冻结）｜Reward 模型（冻结）｜Critic $V_\phi$（更新）
+> **外加 1 份缓存**：`old_logprobs`（= 采样瞬间 $\theta'$ 的输出，不是新模型）
+
+这也是为什么图里把「参与者一览」放在最顶上——先把 5 个参与者认全，再看 Loss 公式里的 3 个记号就不会混了。
+
+本轮生成的交互图：
+
+- [ppo_loss_models_and_latex_mapping](widgets/34_ppo_loss_models_and_latex_mapping.html)
+
+## 第 31 轮 · 提问 · 2026-12-30 15:42:39
+
+你不感觉写的很奇怪么
+
+![msg64_1_387eeb44.png](attachments/msg64_1_387eeb44.png)
+
+### 回答 · glm-5.3-flash · 2026-12-30 15:42:39 → 2026-12-30 15:47:23
+
+是的，那处确实写坏了，有两个实际问题：
+
+1. **HTML 嵌套下标渲染崩了**：我写了 `P<sub>θ<sub>ref</sub></sub>`（下标里再套下标），浏览器对二级嵌套 `<sub>` 的基线处理很怪，导致 $\theta_{\text{ref}}$ 的 "ref" 位移错乱、和后面的 "log" 挤在一起，看起来就像截图里的乱码。
+2. **记号本身不规范**：把逐词惩罚写成小写斜体混排的 `kl_t` 也不对——KL 是约定俗成的大写正体缩写；而且严格说逐 token 算的是**对数比（log-ratio）**，取期望才是 KL 散度。
+
+我已把全图记号统一修正：正体 **KL**、单层下标渲染 $\theta_{\text{ref}}$、$r_{\text{RM}}$，并允许公式在窄卡片内自动换行不再截断：
+
+确实写怪了，谢谢你截图指出来。问题出在两处，都已修正：
+
+1. **嵌套下标渲染崩坏**（截图里那行）：原来写的是 `P<sub>θ<sub>ref</sub></sub>`——`<sub>` 里再套一层 `<sub>`，浏览器对二级嵌套下标的基线处理很反常，导致 $\theta_{\text{ref}}$ 的 "ref" 错位漂浮，和后面的 "log" 挤成一团。现在改为单层下标内放小号正体 `ref`，渲染稳定：$P_{\theta_{\text{ref}}}$。
+
+2. **记号本身不规范**：
+   - `kl_t` 这种小写斜体缩写不对，KL 是约定俗成的**大写正体**缩写，已改为 $\text{KL}_t$；
+   - 严格说逐 token 算的是**对数比（log-ratio）**，对它取期望才是 KL 散度，所以卡片下方补了一句小注释说明这层关系；
+   - 同理把 $r_{\text{RM}}$、$\text{clip}$、$\text{exp}$、$\text{max}$、`GAE` 等多字母缩写全部改成**正体**，只有 $\theta$、$s$、$a$、$A$、$r$、$\beta$、$\varepsilon$、$N$、$n$、$t$ 这类单字母变量保持斜体。
+
+另外链路卡片里原来 `log P_θ − log P_θref` 被截断的问题，也已改成公式自动换行并给第二行留出完整空间，不会再出现"− lo"这种半截字。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_notation_fixed](widgets/35_ppo_actor_loss_notation_fixed.html)
+
+## 第 32 轮 · 提问 · 2026-12-30 15:49:06
+
+丑
+
+![msg66_1_98c2d57d.png](attachments/msg66_1_98c2d57d.png)
+
+### 回答 · glm-5.3-flash · 2026-12-30 15:49:06 → 2026-12-30 15:49:42
+
+确实丑，那处问题的根源是：四个步骤被塞在**四张窄卡片横排**里，公式在窄卡片内被迫折行，`KL_t = log P_θ(a_t|s_t)` 断成两截、`− log` 挤到下一行还和 `P_θref` 叠在一起，右下角的说明文字也和公式重叠。
+
+已把这一节彻底重排为**竖直时间轴**样式：
+
+- **每一步独占一整行**：编号圆点在左、时间轴竖线贯穿、标题 + 小注 + 公式在右，公式拥有整行宽度，`KL_t = log P_θ(a_t|s_t) − log P_θref(a_t|s_t)` 完整单行显示，不再折断；
+- **阅读动线更顺**：从上往下 1 → 2 → 3 → 4 正好对应“算逐词 KL 惩罚 → 扣进 Reward → GAE 出优势 → 随 advantages 进 Loss”的因果链，一眼看完；
+- **每步配一句人话小注**：比如第 1 步注明“逐词对数比，取期望即 KL 散度”，第 4 步点明“公式末尾再写 +β·KL 就是重复罚款，所以删去”。
+
+这张是替换“模块二”的修正版，其余步骤导航结构不变；如果你觉得这种竖轴样式更清爽，我可以把其他三个模块（公式演进、理论拆解、源码对照）也统一改成同款排版。
+
+本轮生成的交互图：
+
+- [ppo_loss_kl_chain_clean](widgets/36_ppo_loss_kl_chain_clean.html)
+
+## 第 33 轮 · 提问 · 2026-12-30 15:51:21
+
+重画全部的
+
+### 回答 · glm-5.3-flash · 2026-12-30 15:51:21 → 2026-12-30 15:53:27
+
+已把全部模块按统一的**竖直时间轴**风格彻底重画，彻底告别横排窄卡片挤压公式的问题：
+
+1. **模块一（参与者与记号）**：五个参与者按时间轴纵向排列——Actor $\theta$、旧策略快照 $\theta'$、冻结基准 $\theta_{\text{ref}}$、Reward 模型、Critic 价值网络，每步右侧标注对应的数学记号和代码变量（`logprobs` / `old_logprobs` / `ref_logprobs`）。
+2. **模块二（公式演进）**：四步演进轴——理论式 → 删 $\beta\text{KL}$ → 分母换 $\theta'$ → 加 Clip，每步公式独占整行不再折断，长公式改用紧凑记号 $\text{mean}_{n,t}[\cdot]$ 完整展示。
+3. **模块三（KL 去向）**：保留上一版的竖轴四步链路，逐词 $\text{KL}_t$ 公式单行完整呈现。
+4. **模块四（代码理论）**：三步拆解——对数比恒等式、$-\min \leftrightarrow \max$ 翻转、正负优势各自的 Clip 保护方向。
+5. **模块五（源码）**：5 行 PyTorch 代码放最后，每行右侧用 LaTeX 记号（$\frac{P_\theta}{P_{\theta'}}$、$-A_{\theta'}^{\text{GAE}} \cdot r$ 等）一一对应。
+
+顶部导航精简为 6 个步骤圆点，点击任一步只高亮相关模块，其余模块降灰但保持可读（透明度 0.72），不再一片模糊。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_timeline_full](widgets/37_ppo_actor_loss_timeline_full.html)
+
+## 第 34 轮 · 提问 · 2026-12-30 15:55:17
+
+KLt 那里的公式 要改 排版不对 尽量改成一行，还有整体采用横向而不是竖向排布
+
+![msg70_1_d57520fa.png](attachments/msg70_1_d57520fa.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 15:55:17 → 2026-12-30 15:56:35
+
+已全部恢复为**横向排布**，并重点修好了你指出的 **`KL_t` 公式排版错位**问题：
+
+1. **找出并修复 `KL_t` 错位的根因**：之前在 `.tex` 容器上加了 `display: inline-flex; flex-wrap: wrap`，导致里面的 `<sub>` 和右括号 `)` 脱离了标准行内基线，换行后直接飘到上一行错位。现在改回标准行内流排版，同时把模块二第 1 列列宽扩大（`1.85fr`）并设置单行不折行，`KL_t = log P_θ(a_t|s_t) − log P_θref(a_t|s_t)` 整条公式单行居中、上下标严丝合缝。
+2. **全面横向排布**：
+   - 顶部 **三模型角色卡**（$\theta$ / $\theta_{\text{ref}}$ / $\theta'$）横向 3 列；
+   - **公式演进**（理论式 → 代码式）全宽横铺；
+   - **KL 去向 4 步链路**横向 4 列（`1.85 : 1 : 0.95 : 1.05` 比例分配，长公式给足宽度，短公式紧凑收拢）；
+   - **代码理论拆解**（概率比、负号翻 max、Clip 保护）横向 3 列；
+   - **最终 5 行 PyTorch 源码**放最下方，左侧代码、右侧 LaTeX 映射一一对齐。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_horizontal_fixed](widgets/38_ppo_actor_loss_horizontal_fixed.html)
+
+## 第 35 轮 · 提问 · 2026-12-30 16:01:36
+
+![msg72_1_88a04555.png](attachments/msg72_1_88a04555.png)
+
+### 回答 · gemini-4-hydrogen · 2026-12-30 16:01:36 → 2026-12-30 16:02:52
+
+抓到原因了！截图里 `a_n^t` 和 `s_n^t` 之所以上下分得特别开，是因为 `.su` 里同时嵌套了原生 `<sup>` 和 `<sub>`（它们自带 `top:-0.42em` / `bottom:-0.22em` 的相对偏移），结果网格行高加倍偏移量，把 $t$ 顶到括号外边、把 $n$ 拉得老低。
+
+现在已彻底改成**纯净无偏移的 `span` 堆叠**：
+- 去掉双层上下标里 `<sup>`/`<sub>` 的额外 `top`/`bottom` 偏移，由外层容器统一 `vertical-align: -0.28em` 居中对齐，确保 $a_n^t$、$s_n^t$、$A_{\theta_{\text{ref}}}^{\text{GAE}}$ 的上下标紧凑贴着字母右侧，不再上下拉扯或撑歪分式线。
+- 所有的单层下标（如 $P_\theta$、$P_{\theta_{\text{ref}}}$、$\text{KL}_t$）也全部改用独立的 `.sb` 类替代原生 `<sub>`，避免基线跳动。
+
+本轮生成的交互图：
+
+- [ppo_actor_loss_horizontal_v2](widgets/39_ppo_actor_loss_horizontal_v2.html)

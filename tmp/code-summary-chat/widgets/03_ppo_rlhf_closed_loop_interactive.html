@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_rlhf_closed_loop_interactive</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO-RLHF 完整训练闭环流程交互式动图，包含 4 个模型角色、6 个训练阶段与可切换的分步解析</h2>
+<style>
+  .pl-wrap{display:flex;flex-direction:column;gap:10px;font-size:13px}
+  .pl-top{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1)}
+  .pl-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .pl-btn{padding:4px 10px;font-size:12px;border-radius:6px;cursor:pointer}
+  .pl-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+  .pl-pill{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:500;background:var(--bg-accent);color:var(--accent);align-self:flex-start}
+  .pl-stage{padding:10px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1)}
+  .pl-foot{padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);line-height:1.55}
+  .pl-foot-t{font-weight:500;font-size:13px;margin:0 0 4px}
+  .pl-foot-d{margin:0;color:var(--text-secondary);font-size:12.5px}
+  .pl-node{transition:opacity .25s ease}
+  .pl-dim{opacity:.28}
+  .pl-arr-dim{opacity:.25}
+</style>
+
+<div class="pl-wrap">
+  <div class="pl-top">
+    <div class="pl-nav">
+      <button class="pl-btn active" data-idx="-1" id="btn-all">全览</button>
+      <button class="pl-btn" id="btn-prev">←</button>
+      <button class="pl-btn primary" id="btn-next">下一步 →</button>
+      <button class="pl-btn" id="btn-auto">❚❚ 暂停</button>
+      <button class="pl-btn" data-idx="0">0·模型</button>
+      <button class="pl-btn" data-idx="1">1·采样</button>
+      <button class="pl-btn" data-idx="2">2·奖励</button>
+      <button class="pl-btn" data-idx="3">3·GAE</button>
+      <button class="pl-btn" data-idx="4">4·策略</button>
+      <button class="pl-btn" data-idx="5">5·价值</button>
+      <button class="pl-btn" data-idx="6">6·闭环</button>
+    </div>
+    <div class="pl-pill" id="phase-badge">全览 · PPO-RLHF 完整训练闭环（点击任意卡片聚焦，或分步自动演示）</div>
+  </div>
+
+  <div class="pl-stage">
+    <svg width="100%" viewBox="0 0 680 468" role="img">
+      <title>PPO-RLHF 完整训练闭环流程图</title>
+      <desc>展示 4 个模型角色（冻结基准模型、奖励模型、可训 Actor 与 Critic）以及从经验采样、KL 奖励塑形、逆序 GAE、Actor Clip、Critic 联合反传到 On-Policy 同步闭环的完整过程</desc>
+
+      <text class="th" x="340" y="18" text-anchor="middle" dominant-baseline="central">PPO-RLHF 完整训练闭环流程</text>
+      <text class="ts" x="340" y="36" text-anchor="middle" dominant-baseline="central">4 模型与 LoRA 底座 → Rollout 采样 → KL 奖励塑形 → 逆序 GAE → 双头 Loss → 同步闭环</text>
+
+      <g id="m-ref" class="node pl-node c-gray" data-focus="0">
+        <rect x="40" y="52" width="141" height="54" rx="8"/>
+        <text class="th" x="110" y="70" text-anchor="middle" dominant-baseline="central">基准 θ' (冻结)</text>
+        <text class="ts" x="110" y="90" text-anchor="middle" dominant-baseline="central">LM 算 KL 锚点</text>
+      </g>
+
+      <g id="m-rm" class="node pl-node c-gray" data-focus="0">
+        <rect x="193" y="52" width="141" height="54" rx="8"/>
+        <text class="th" x="263" y="70" text-anchor="middle" dominant-baseline="central">裁判 RM (冻结)</text>
+        <text class="ts" x="263" y="90" text-anchor="middle" dominant-baseline="central">末位打 1 个总分</text>
+      </g>
+
+      <g id="m-act" class="node pl-node c-teal" data-focus="0">
+        <rect x="346" y="52" width="141" height="54" rx="8"/>
+        <text class="th" x="416" y="70" text-anchor="middle" dominant-baseline="central">训练 θ (Actor)</text>
+        <text class="ts" x="416" y="90" text-anchor="middle" dominant-baseline="central">LM 头输出词概率</text>
+      </g>
+
+      <g id="m-cri" class="node pl-node c-green" data-focus="0">
+        <rect x="499" y="52" width="141" height="54" rx="8"/>
+        <text class="th" x="569" y="70" text-anchor="middle" dominant-baseline="central">价值 V_ψ (Critic)</text>
+        <text class="ts" x="569" y="90" text-anchor="middle" dominant-baseline="central">Value 头估期望</text>
+      </g>
+
+      <g id="grp-frozen" class="pl-node c-gray">
+        <rect x="40" y="112" width="294" height="22" rx="6"/>
+        <text class="ts" x="187" y="123" text-anchor="middle" dominant-baseline="central">左：2 个冻结模型（无梯度）</text>
+      </g>
+
+      <g id="grp-train" class="pl-node c-teal">
+        <rect x="346" y="112" width="294" height="22" rx="6"/>
+        <text class="ts" x="493" y="123" text-anchor="middle" dominant-baseline="central">右：1 份底座 + 共用 LoRA 双头</text>
+      </g>
+
+      <path id="arr-12" class="arr" d="M224 197 L244 197" marker-end="url(#arrow)"/>
+      <path id="arr-23" class="arr" d="M432 197 L452 197" marker-end="url(#arrow)"/>
+      <path id="arr-34" class="arr" d="M548 246 L548 280" marker-end="url(#arrow)"/>
+      <path id="arr-45" class="arr" d="M456 333 L436 333" marker-end="url(#arrow)"/>
+      <path id="arr-56" class="arr" d="M248 333 L228 333" marker-end="url(#arrow)"/>
+      <path id="arr-61" class="arr" stroke-dasharray="4 3" d="M132 284 L132 250" marker-end="url(#arrow)"/>
+
+      <g id="s-1" class="node pl-node c-teal" data-focus="1">
+        <rect x="40" y="148" width="184" height="98" rx="8"/>
+        <text class="th" x="132" y="168" text-anchor="middle" dominant-baseline="central">① Rollout 经验采样</text>
+        <text class="ts" x="132" y="190" text-anchor="middle" dominant-baseline="central">Prompt x → θ_old 生成 y</text>
+        <text class="ts" x="132" y="210" text-anchor="middle" dominant-baseline="central">存 old_logp / ref / V_old</text>
+        <text class="ts" x="132" y="230" text-anchor="middle" dominant-baseline="central">RM 仅对末位打总分 3.8</text>
+      </g>
+
+      <g id="s-2" class="node pl-node c-purple" data-focus="2">
+        <rect x="248" y="148" width="184" height="98" rx="8"/>
+        <text class="th" x="340" y="168" text-anchor="middle" dominant-baseline="central">② Reward 奖励塑形</text>
+        <text class="ts" x="340" y="190" text-anchor="middle" dominant-baseline="central">对比词表算 D_KL</text>
+        <text class="ts" x="340" y="210" text-anchor="middle" dominant-baseline="central">r_t = -0.2·D_KL + Score</text>
+        <text class="ts" x="340" y="230" text-anchor="middle" dominant-baseline="central">防跑偏：前词微负 末位+3.38</text>
+      </g>
+
+      <g id="s-3" class="node pl-node c-purple" data-focus="3">
+        <rect x="456" y="148" width="184" height="98" rx="8"/>
+        <text class="th" x="548" y="168" text-anchor="middle" dominant-baseline="central">③ 逆序 GAE 算优势</text>
+        <text class="ts" x="548" y="190" text-anchor="middle" dominant-baseline="central">δ_t = r_t + γV' - V_t</text>
+        <text class="ts" x="548" y="210" text-anchor="middle" dominant-baseline="central">从后往前累加得优势 A_t</text>
+        <text class="ts" x="548" y="230" text-anchor="middle" dominant-baseline="central">价值标签 V_label = A_t+V</text>
+      </g>
+
+      <g id="mid-ex" class="c-gray">
+        <rect x="176" y="254" width="328" height="22" rx="6"/>
+        <text class="ts" x="340" y="265" text-anchor="middle" dominant-baseline="central">例：问「天空为什么是蓝色？」→ 答「因为光的散射。」</text>
+      </g>
+
+      <text class="ts" x="556" y="265" dominant-baseline="central">产出 A_t, V_label</text>
+      <text class="ts" x="46" y="265" dominant-baseline="central">同步 θ→θ_old</text>
+
+      <g id="s-6" class="node pl-node c-amber" data-focus="6">
+        <rect x="40" y="284" width="184" height="98" rx="8"/>
+        <text class="th" x="132" y="304" text-anchor="middle" dominant-baseline="central">⑥ 多轮小批 &amp; 闭环</text>
+        <text class="ts" x="132" y="326" text-anchor="middle" dominant-baseline="central">Shuffle 分 Mini-batch</text>
+        <text class="ts" x="132" y="346" text-anchor="middle" dominant-baseline="central">用完即弃 (On-Policy)</text>
+        <text class="ts" x="132" y="366" text-anchor="middle" dominant-baseline="central">同步 θ → θ_old 再采样</text>
+      </g>
+
+      <g id="s-5" class="node pl-node c-coral" data-focus="5">
+        <rect x="248" y="284" width="184" height="98" rx="8"/>
+        <text class="th" x="340" y="304" text-anchor="middle" dominant-baseline="central">⑤ Critic &amp; 联合反传</text>
+        <text class="ts" x="340" y="326" text-anchor="middle" dominant-baseline="central">L_vf = Clip 价值误差</text>
+        <text class="ts" x="340" y="346" text-anchor="middle" dominant-baseline="central">Loss = L_ppo + 0.1·L_vf</text>
+        <text class="ts" x="340" y="366" text-anchor="middle" dominant-baseline="central">小系数防冲偏共享 LoRA</text>
+      </g>
+
+      <g id="s-4" class="node pl-node c-coral" data-focus="4">
+        <rect x="456" y="284" width="184" height="98" rx="8"/>
+        <text class="th" x="548" y="304" text-anchor="middle" dominant-baseline="central">④ Actor (PPO-Clip)</text>
+        <text class="ts" x="548" y="326" text-anchor="middle" dominant-baseline="central">ratio = exp(logp - old)</text>
+        <text class="ts" x="548" y="346" text-anchor="middle" dominant-baseline="central">Clip 锁在 [1-ε, 1+ε] 内</text>
+        <text class="ts" x="548" y="366" text-anchor="middle" dominant-baseline="central">不重算 KL（已融入 r_t）</text>
+      </g>
+
+      <g id="bar-relay" class="pl-node c-gray">
+        <rect x="40" y="398" width="600" height="46" rx="8"/>
+        <text class="ts" x="340" y="421" text-anchor="middle" dominant-baseline="central">数据接力：x → [y, old_logp, ref_p, V_old, RM] → [r_t] → [A_t, V_label] → [Loss] → 更新并同步</text>
+      </g>
+
+      <g id="pkt-layer"></g>
+    </svg>
+  </div>
+
+  <div class="pl-foot">
+    <p class="pl-foot-t" id="foot-title">全览 · 完整训练闭环</p>
+    <p class="pl-foot-d" id="foot-desc">PPO-RLHF 通过“冻结锚点防跑偏 + 裁判末位打分 + 逆序 GAE 拆解功劳 + Clip 稳步更新 + On-Policy 用完即弃”构成完整闭环。点击上方任意阶段按钮或图中的卡片，可单步聚焦查看原理。</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stages = {
+    "-1": {
+      badge: "全览 · PPO-RLHF 完整训练闭环（点击任意卡片聚焦，或分步自动演示）",
+      title: "全览 · 完整训练闭环",
+      desc: "PPO-RLHF 通过“冻结锚点防跑偏 + 裁判末位打分 + 逆序 GAE 拆解功劳 + Clip 稳步更新 + On-Policy 用完即弃”构成完整闭环。点击上方任意阶段按钮或图中的卡片，可单步聚焦查看原理。",
+      nodes: ["m-ref","m-rm","m-act","m-cri","grp-frozen","grp-train","s-1","s-2","s-3","s-4","s-5","s-6","bar-relay"],
+      arrows: ["arr-12","arr-23","arr-34","arr-45","arr-56","arr-61"],
+      routes: [
+        {pts:[[224,197],[244,197]], col:"--c-teal"},
+        {pts:[[432,197],[452,197]], col:"--c-purple"},
+        {pts:[[548,246],[548,280]], col:"--c-purple"},
+        {pts:[[456,333],[436,333]], col:"--c-coral"},
+        {pts:[[248,333],[228,333]], col:"--c-amber"},
+        {pts:[[132,284],[132,250]], col:"--c-amber"}
+      ]
+    },
+    "0": {
+      badge: "0 / 6 · 4 模型与 LoRA 底座",
+      title: "0. 模型底座与显存精简",
+      desc: "训练需要 4 个角色——θ'（基准，算 KL 防跑偏）、RM（对比 Chosen/Rejected 训好，仅末位给 1 个总分）、θ（Actor 语言头可训）、V_ψ（Critic 价值头逐词预测）。工程上只需加载 1 份冻结大模型 + 1 套共享 LoRA 同时接 LM Head 与 Value Head。",
+      nodes: ["m-ref","m-rm","m-act","m-cri","grp-frozen","grp-train"],
+      arrows: [],
+      routes: []
+    },
+    "1": {
+      badge: "1 / 6 · Rollout 经验采样",
+      title: "1. Rollout 经验采样（采样模型 θ_old）",
+      desc: "喂给模型 Prompt x，由 θ_old 开启随机采样自回归生成回复 y，同时存下每个词的旧对数概率 old_logp、基准模型概率 ref_p 和旧预期价值 V_old；最后由 RM 只在回复最后一个 token 上打出一个整句总分（如 3.8），其余词位置为 0。",
+      nodes: ["m-act","m-ref","m-rm","m-cri","s-1","bar-relay"],
+      arrows: ["arr-12"],
+      routes: [{pts:[[224,197],[244,197]], col:"--c-teal"}]
+    },
+    "2": {
+      badge: "2 / 6 · Reward 奖励塑形",
+      title: "2. Reward 塑形（将 KL 惩罚融入每一步）",
+      desc: "拿 Actor 词表分布与冻结基准 θ' 逐词对比计算 KL 散度 D_KL，按 r_t = -0.2·D_KL + Score_t 合成每个词的即时奖励。这样即使只有末尾有裁判分，中间每个词也都能收到“别偏离原版太远”的即时反馈。",
+      nodes: ["m-ref","m-rm","s-1","s-2","bar-relay"],
+      arrows: ["arr-12","arr-23"],
+      routes: [{pts:[[224,197],[244,197]], col:"--c-purple"},{pts:[[432,197],[452,197]], col:"--c-purple"}]
+    },
+    "3": {
+      badge: "3 / 6 · 逆序 GAE 算优势",
+      title: "3. 逆序 GAE（从后往前推算每个词的功劳）",
+      desc: "先算单步 TD 误差 δ_t = r_t + γV_{t+1} - V_t，再从句尾到句首逆序累加（γ=1, λ=0.95），把末尾的高分公平折算回前面的关键好词，得出优势 A_t；同时算出价值监督标签 V_label = A_t + V_old。",
+      nodes: ["m-cri","s-2","s-3","bar-relay"],
+      arrows: ["arr-23","arr-34"],
+      routes: [{pts:[[432,197],[452,197]], col:"--c-purple"},{pts:[[548,246],[548,280]], col:"--c-purple"}]
+    },
+    "4": {
+      badge: "4 / 6 · Actor Loss (PPO-Clip)",
+      title: "4. Actor Loss（PPO-Clip 近端策略更新）",
+      desc: "用当前新参数重算每个词的概率，计算概率比 ratio = exp(logp - old_logp) = P_θ / P_θ_old。用 Clip 把 ratio 限制在 [1-ε, 1+ε] 内，避免单步改动过大把模型改崩；因 KL 已提前融入 r_t 进入 A_t，此处不再重复扣 KL。",
+      nodes: ["m-act","s-3","s-4","bar-relay"],
+      arrows: ["arr-34","arr-45"],
+      routes: [{pts:[[548,246],[548,280]], col:"--c-coral"},{pts:[[456,333],[436,333]], col:"--c-coral"}]
+    },
+    "5": {
+      badge: "5 / 6 · Critic Loss & 联合反传",
+      title: "5. Critic Loss & 双头联合反向传播",
+      desc: "Critic 用 Clip 均方误差 L_vf 向 V_label 靠拢，学会更准地预估回报。总损失为 Loss = L_ppo + 0.1 · L_vf，特意给价值损失乘上 0.1 的小系数，防止 Critic 的梯度反过来把共享 LoRA 特征冲偏。",
+      nodes: ["m-act","m-cri","s-4","s-5","bar-relay"],
+      arrows: ["arr-45","arr-56"],
+      routes: [{pts:[[456,333],[436,333]], col:"--c-coral"},{pts:[[248,333],[228,333]], col:"--c-coral"}]
+    },
+    "6": {
+      badge: "6 / 6 · 多轮小批 & On-Policy 闭环",
+      title: "6. 多轮小批更新 & On-Policy 闭环",
+      desc: "攒够一个 Batch 后打乱切分成 Mini-batch 训练多轮（如 ppo_epochs=3）。由于 PPO 是 On-Policy 算法，旧策略采样的数据用完必须丢弃，然后把最新权重 θ 同步为新的采样锚点 θ_old，开启下一轮 Rollout。",
+      nodes: ["s-5","s-6","s-1","bar-relay"],
+      arrows: ["arr-56","arr-61"],
+      routes: [{pts:[[248,333],[228,333]], col:"--c-amber"},{pts:[[132,284],[132,250]], col:"--c-amber"}]
+    }
+  };
+
+  var order = ["-1","0","1","2","3","4","5","6"];
+  var allNodes = ["m-ref","m-rm","m-act","m-cri","grp-frozen","grp-train","s-1","s-2","s-3","s-4","s-5","s-6","bar-relay"];
+  var allArrows = ["arr-12","arr-23","arr-34","arr-45","arr-56","arr-61"];
+  var curIdx = 0;
+  var playing = true;
+  var lastSwitch = 0;
+  var stayMs = 3800;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) playing = false;
+
+  var pktLayer = document.getElementById("pkt-layer");
+  var btnAuto = document.getElementById("btn-auto");
+  var navBtns = document.querySelectorAll(".pl-btn[data-idx]");
+  var activePackets = [];
+
+  function segLen(pts){
+    var total = 0, lens = [];
+    for(var i=0;i<pts.length-1;i++){
+      var d = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+      lens.push(d); total += d;
+    }
+    return {total:total, lens:lens};
+  }
+
+  function posAt(pts, info, t){
+    var target = t * info.total, acc = 0;
+    for(var i=0;i<info.lens.length;i++){
+      if(acc + info.lens[i] >= target || i === info.lens.length - 1){
+        var r = info.lens[i] ? (target - acc) / info.lens[i] : 0;
+        r = Math.max(0, Math.min(1, r));
+        return [pts[i][0] + (pts[i+1][0]-pts[i][0])*r, pts[i][1] + (pts[i+1][1]-pts[i][1])*r];
+      }
+      acc += info.lens[i];
+    }
+    return pts[0];
+  }
+
+  function applyState(key){
+    curIdx = order.indexOf(String(key));
+    if(curIdx < 0) curIdx = 0;
+    var st = stages[String(key)];
+    document.getElementById("phase-badge").textContent = st.badge;
+    document.getElementById("foot-title").textContent = st.title;
+    document.getElementById("foot-desc").textContent = st.desc;
+
+    navBtns.forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-idx") === String(key));
+    });
+
+    allNodes.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.classList.toggle("pl-dim", st.nodes.indexOf(id) === -1);
+    });
+    allArrows.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.classList.toggle("pl-arr-dim", st.arrows.indexOf(id) === -1);
+    });
+
+    while(pktLayer.firstChild) pktLayer.removeChild(pktLayer.firstChild);
+    activePackets = [];
+    st.routes.forEach(function(rt){
+      var info = segLen(rt.pts);
+      var col = cssVar(rt.col);
+      var c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("r","4.5");
+      c.setAttribute("fill", col);
+      pktLayer.appendChild(c);
+      activePackets.push({el:c, pts:rt.pts, info:info});
+    });
+  }
+
+  function tick(ts){
+    if(!lastSwitch) lastSwitch = ts;
+    if(playing && ts - lastSwitch >= stayMs){
+      lastSwitch = ts;
+      var nextPos = (curIdx + 1) % order.length;
+      if(nextPos === 0) nextPos = 1;
+      applyState(order[nextPos]);
+    }
+    var phase = (ts % 1100) / 1100;
+    for(var i=0;i<activePackets.length;i++){
+      var p = activePackets[i];
+      var xy = posAt(p.pts, p.info, reduce ? 0.5 : phase);
+      p.el.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
+    }
+    requestAnimationFrame(tick);
+  }
+
+  navBtns.forEach(function(b){
+    b.onclick = function(){
+      lastSwitch = performance.now();
+      applyState(b.getAttribute("data-idx"));
+    };
+  });
+
+  document.querySelectorAll("[data-focus]").forEach(function(el){
+    el.onclick = function(){
+      lastSwitch = performance.now();
+      playing = false;
+      btnAuto.textContent = "▶ 自动";
+      applyState(el.getAttribute("data-focus"));
+    };
+  });
+
+  document.getElementById("btn-prev").onclick = function(){
+    lastSwitch = performance.now();
+    applyState(order[(curIdx - 1 + order.length) % order.length]);
+  };
+  document.getElementById("btn-next").onclick = function(){
+    lastSwitch = performance.now();
+    applyState(order[(curIdx + 1) % order.length]);
+  };
+  btnAuto.onclick = function(){
+    playing = !playing;
+    lastSwitch = performance.now();
+    btnAuto.textContent = playing ? "❚❚ 暂停" : "▶ 自动";
+  };
+
+  applyState("-1");
+  btnAuto.textContent = playing ? "❚❚ 暂停" : "▶ 自动";
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

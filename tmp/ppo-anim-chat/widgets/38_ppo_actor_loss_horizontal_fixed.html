@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_actor_loss_horizontal_fixed</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO Actor Loss 横向排版六步图解：参与者、公式演进、KL 去向、理论与源码</h2>
+<style>
+  .pl{display:flex;flex-direction:column;gap:9px;font-family:var(--font-sans);font-size:12.5px;line-height:1.45;color:var(--text-primary)}
+  .pl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}
+  .pl-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .pl-dot{width:23px;height:23px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;font-weight:500;cursor:pointer;padding:0}
+  .pl-dot.cur{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .pl-ban{padding:8px 12px;border-radius:var(--radius);border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .pl-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;transition:opacity .18s,border-color .18s,background .18s}
+  .pl-box.dim{opacity:0.7}
+  .pl-box.hb{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .pl-box.ht{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .pl-box.ha{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+  .pl-box.hc{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+  .pl-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:600px){.pl-roles{grid-template-columns:1fr}}
+  .pl-eqrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto}
+  .pl-chain{display:grid;grid-template-columns:1.85fr 14px 1fr 14px 0.95fr 14px 1.05fr;gap:4px;align-items:stretch;margin-top:6px}
+  @media(max-width:640px){.pl-chain{grid-template-columns:1fr}.pl-charr{display:none}}
+  .pl-step{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:11.5px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:0}
+  .pl-charr{text-align:center;color:var(--text-secondary);font-size:13px;align-self:center}
+  .pl-math3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  @media(max-width:620px){.pl-math3{grid-template-columns:1fr}}
+  .pl-mitem{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+  .pl-code{display:flex;flex-direction:column;gap:4px;font-family:var(--font-mono);font-size:11.5px;margin-top:4px}
+  .pl-cline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);transition:opacity .18s,border-color .18s,background .18s}
+  .pl-cline.dim{opacity:0.7}
+  .pl-cline.hb{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .pl-cline.hc{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+  .pl-cline.ht{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .pl-cline.ha{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+
+  /* 数学排版：保持普通行内流，避免 inline-flex 拆断括号和基线 */
+  .tex{font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:13.5px;line-height:1.45;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex .up{font-style:normal}
+  .tex sub,.tex sup{font-size:0.72em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.22em}
+  .tsm{font-size:0.8em;font-style:normal;margin-left:0.5px}
+  .oneline{white-space:nowrap;display:block;overflow-x:auto}
+  .su{display:inline-grid;grid-template-rows:auto auto;vertical-align:-0.32em;line-height:1.05;font-size:0.7em;margin:0 2px 0 1px;text-align:left}
+  .su sup,.su sub{position:static;font-size:1em;line-height:1.1}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:12px;line-height:1.12;margin:0 3px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 5px 1px}
+  .frac > span:last-child{padding:2px 5px 0}
+  .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:0.9;margin:0 2px}
+  .sum .lim{font-size:9.5px;line-height:1.05}
+  .sum .sig{font-size:18px;line-height:0.95}
+  .strike{text-decoration:line-through;text-decoration-thickness:1.6px;color:var(--c-coral-text)}
+</style>
+
+<div class="pl">
+  <!-- 控制栏 -->
+  <div class="card pl-bar">
+    <div class="pl-nav">
+      <button type="button" id="pl-prev">← 上一步</button>
+      <button type="button" id="pl-next" class="primary">下一步 →</button>
+      <button type="button" id="pl-auto">自动演示</button>
+      <button type="button" class="pl-dot cur" data-s="0">1</button>
+      <button type="button" class="dot pl-dot" data-s="1">2</button>
+      <button type="button" class="dot pl-dot" data-s="2">3</button>
+      <button type="button" class="dot pl-dot" data-s="3">4</button>
+      <button type="button" class="dot pl-dot" data-s="4">5</button>
+      <button type="button" class="dot pl-dot" data-s="5">6</button>
+    </div>
+    <span id="pl-chip" class="chip c-blue">1 / 6 · 理论公式与三模型分工</span>
+  </div>
+
+  <!-- 解说条 -->
+  <div class="pl-ban">
+    <div id="pl-ttl" style="font-weight:500;color:var(--c-blue-text)">第 1 步：Loss 公式里出现的是 3 个模型记号</div>
+    <div id="pl-dsc" style="font-size:12px;margin-top:2px">θ、θ_ref、θ' 是公式里的 3 个记号；整个训练循环另有 Reward 模型与 Critic，见下方参与者一览。</div>
+  </div>
+
+  <!-- 参与者一览 -->
+  <div id="blk-crew" class="card pl-box" style="padding:8px 11px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500">先回答：训练系统里到底有几个模型？</span>
+      <span class="chip c-purple">Loss 记号 3 个 + 训练循环另有 2 个</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px">
+      <span class="chip c-blue"><span class="tex" style="font-size:12px"><var>θ</var></span> Actor（训练中）</span>
+      <span class="chip c-amber"><span class="tex" style="font-size:12px"><var>θ</var>′</span> 旧策略快照</span>
+      <span class="chip c-gray"><span class="tex" style="font-size:12px"><var>θ</var><sub><span class="tsm">ref</span></sub></span> 基准（冻结，算 KL）</span>
+      <span class="chip c-teal"><span class="tex" style="font-size:12px"><var>r</var><sub><span class="tsm">RM</span></sub></span> Reward 模型（冻结）</span>
+      <span class="chip c-purple"><span class="tex" style="font-size:12px"><var>V</var><sub><var>φ</var></sub></span> Critic 价值网络</span>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:4px">θ′ 通常是每轮迭代开始时 Actor 的参数快照（直接缓存当时的 old_logprobs）；Reward 模型冻结，仅在 rollout 时打分。</div>
+  </div>
+
+  <!-- 三模型横向卡 -->
+  <div class="pl-roles">
+    <div id="r-theta" class="pl-box hb">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span class="tex" style="font-weight:500;color:var(--c-blue-text)"><var>θ</var> · 训练模型</span>
+        <span class="chip c-blue">梯度更新</span>
+      </div>
+      <div style="margin-top:4px;font-size:12px">
+        <span class="tex" style="font-size:12.5px">log <var>P</var><sub><var>θ</var></sub>(<var>a</var>|<var>s</var>)</span>
+        <span class="muted"> = </span>
+        <code style="font-size:11px">logprobs</code>
+      </div>
+    </div>
+    <div id="r-ref" class="pl-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span class="tex" style="font-weight:500"><var>θ</var><sub><span class="tsm">ref</span></sub> · 基准模型</span>
+        <span class="chip c-gray">SFT 冻结</span>
+      </div>
+      <div style="margin-top:4px;font-size:12px">
+        <span class="tex" style="font-size:12.5px">log <var>P</var><sub><var>θ</var><span class="tsm">ref</span></sub>(<var>a</var>|<var>s</var>)</span>
+        <span class="muted"> = </span>
+        <code style="font-size:11px">ref_logprobs</code>
+      </div>
+    </div>
+    <div id="r-old" class="pl-box ha">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span class="tex" style="font-weight:500;color:var(--c-amber-text)"><var>θ</var>′ · 采样模型</span>
+        <span class="chip c-amber">逐步同步</span>
+      </div>
+      <div style="margin-top:4px;font-size:12px">
+        <span class="tex" style="font-size:12.5px">log <var>P</var><sub><var>θ</var>′</sub>(<var>a</var>|<var>s</var>)</span>
+        <span class="muted"> = </span>
+        <code style="font-size:11px">old_logprobs</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一、公式演进 -->
+  <div class="card" style="display:flex;flex-direction:column;gap:7px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <span style="font-weight:500">一、公式演进：理论形式 → 实际代码目标公式</span>
+      <span id="eq-badge" class="chip c-gray">理论起点</span>
+    </div>
+
+    <div id="eq-th" class="pl-box hb">
+      <div class="pl-eqrow">
+        <div class="tex">
+          <span class="up" style="font-family:var(--font-sans);font-size:12px;font-weight:500;margin-right:6px">理论公式：</span>
+          <var>Loss</var><sub class="up">ppo</sub> = −
+          <span class="frac"><span>1</span><span><var>N</var></span></span>
+          <span class="sum"><span class="lim"><var>N</var></span><span class="sig">∑</span><span class="lim"><var>n</var>=1</span></span>
+          <span class="sum"><span class="lim"><var>T</var><sub><var>n</var></sub></span><span class="sig">∑</span><span class="lim"><var>t</var>=1</span></span>
+          <span><var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>θ</var><span class="tsm">ref</span></sub></span>(<var>s</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>, <var>a</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>)</span>
+          <span class="frac">
+            <span><var>P</var><sub><var>θ</var></sub>(<var>a</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>|<var>s</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>)</span>
+            <span id="denom"><var>P</var><sub><var>θ</var><span class="tsm">ref</span></sub>(<var>a</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>|<var>s</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>)</span>
+          </span>
+          <span id="kl-term" style="margin-left:4px">+ β · <span class="up">KL</span>(<var>P</var><sub><var>θ</var></sub>, <var>P</var><sub><var>θ</var><span class="tsm">ref</span></sub>)</span>
+        </div>
+        <span id="kl-pill" class="chip c-gray">含显式 +β·KL</span>
+      </div>
+    </div>
+
+    <div id="eq-cd" class="pl-box dim">
+      <div class="pl-eqrow">
+        <div class="tex">
+          <span class="up" style="font-family:var(--font-sans);font-size:12px;font-weight:500;margin-right:6px">代码等价：</span>
+          <var>Loss</var><sub class="up">pg</sub> =
+          <span class="frac"><span>1</span><span><var>N</var></span></span>
+          <span class="sum"><span class="lim"><var>N</var></span><span class="sig">∑</span><span class="lim"><var>n</var>=1</span></span>
+          <span class="sum"><span class="lim"><var>T</var><sub><var>n</var></sub></span><span class="sig">∑</span><span class="lim"><var>t</var>=1</span></span>
+          <span class="up">max</span>(
+          <span style="color:var(--c-blue-text)">−<var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>θ</var>′</sub></span> · <var>r</var></span>
+          ,
+          <span style="color:var(--c-coral-text)">−<var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>θ</var>′</sub></span> · <span class="up">clip</span>(<var>r</var>, 1 − ε, 1 + ε)</span>
+          )
+        </div>
+        <span class="chip c-teal"><span class="tex" style="font-size:12px"><var>r</var> = <var>P</var><sub><var>θ</var></sub>/<var>P</var><sub><var>θ</var>′</sub></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 二、为什么把 KL 删了（横向 4 步，宽首列让 KL_t 单行居中对齐） -->
+  <div id="blk-kl" class="card pl-box dim">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500">二、为什么代码 Loss 里把 <span class="tex" style="font-size:13px">+ β·<span class="up">KL</span></span> 删掉了？</span>
+      <span class="chip c-coral">KL 已提前扣进 Reward，删去避免重复惩罚</span>
+    </div>
+    <div class="pl-chain">
+      <div class="pl-step">
+        <div style="font-weight:500">1. 算逐词对数比</div>
+        <div class="tex oneline" style="font-size:11.8px"><span class="up">KL</span><sub><var>t</var></sub> = log <var>P</var><sub><var>θ</var></sub>(<var>a</var><sub><var>t</var></sub>|<var>s</var><sub><var>t</var></sub>) − log <var>P</var><sub><var>θ</var><span class="tsm">ref</span></sub>(<var>a</var><sub><var>t</var></sub>|<var>s</var><sub><var>t</var></sub>)</div>
+        <div class="muted" style="font-size:10.5px">单步 log-ratio，取期望即 KL 散度</div>
+      </div>
+      <div class="pl-charr">→</div>
+      <div class="pl-step">
+        <div style="font-weight:500">2. 扣进每步 Reward</div>
+        <div class="tex oneline" style="font-size:12px"><var>R</var><sub><var>t</var></sub> = <var>r</var><sub><span class="tsm">RM</span></sub> − β·<span class="up">KL</span><sub><var>t</var></sub></div>
+        <div class="muted" style="font-size:10.5px">RM 总分 − 逐词 KL 罚款</div>
+      </div>
+      <div class="pl-charr">→</div>
+      <div class="pl-step">
+        <div style="font-weight:500">3. GAE 算出优势值</div>
+        <div class="tex oneline" style="font-size:12px"><var>R</var><sub><var>t</var></sub> → δ<sub><var>t</var></sub> → <var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>t</var></sub></span></div>
+        <div class="muted" style="font-size:10.5px">即代码里的 advantages</div>
+      </div>
+      <div class="pl-charr">→</div>
+      <div class="pl-step" style="border-color:var(--c-teal-stroke);background:var(--c-teal-fill)">
+        <div style="font-weight:500;color:var(--c-teal-text)">4. 随 advantages 进 Loss</div>
+        <div style="font-size:11.5px;color:var(--c-teal-text)">无需再加外部 +β·KL</div>
+        <div class="muted" style="font-size:10.5px">避免对同项惩罚两次</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三、代码理论拆解（横向 3 列） -->
+  <div id="blk-theory" class="card pl-box dim">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500">三、写代码前的理论拆解（看懂末尾代码的关键 3 件事）</span>
+      <span class="chip c-blue">数学到代码桥梁</span>
+    </div>
+    <div class="pl-math3">
+      <div class="pl-mitem">
+        <div style="font-weight:500;color:var(--c-blue-text)">① 对数相减再指数 = 概率比</div>
+        <div class="tex" style="font-size:12.5px"><span class="up">exp</span>(log <var>P</var><sub><var>θ</var></sub> − log <var>P</var><sub><var>θ</var>′</sub>) = <span class="frac"><span><var>P</var><sub><var>θ</var></sub></span><span><var>P</var><sub><var>θ</var>′</sub></span></span></div>
+        <div class="muted" style="font-size:11px">直接除极小概率易数值下溢，对数空间相减更稳。</div>
+      </div>
+      <div class="pl-mitem">
+        <div style="font-weight:500;color:var(--c-coral-text)">② 为何公式写 min，代码写 max？</div>
+        <div class="tex" style="font-size:12.5px">−<span class="up">min</span>(<var>x</var>, <var>y</var>) = <span class="up">max</span>(−<var>x</var>, −<var>y</var>)</div>
+        <div class="muted" style="font-size:11px">目标最大化取 min；加负号变最小化 Loss 后翻转为 max。</div>
+      </div>
+      <div class="pl-mitem">
+        <div style="font-weight:500;color:var(--c-teal-text)">③ Clip 怎样护航训练稳定？</div>
+        <div style="font-size:11.5px"><strong><span class="tex"><var>A</var> &gt; 0</span>（好动作）：</strong>截断 r ≤ 1+ε，防猛冲</div>
+        <div style="font-size:11.5px"><strong><span class="tex"><var>A</var> &lt; 0</span>（坏动作）：</strong>截断 r ≥ 1−ε，防踩死</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 四、最终代码实现（放最后） -->
+  <div id="blk-code" class="card pl-box dim">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500">四、最终代码实现（PyTorch / TRL 核心 5 行）</span>
+      <span class="muted" style="font-size:11.5px">代码变量 ↔ 数学符号一一对应</span>
+    </div>
+    <div class="pl-code">
+      <div id="c-1" class="pl-cline dim">
+        <span>ratio = torch.exp(logprobs - old_logprobs)</span>
+        <span class="tex" style="font-size:12px;color:var(--c-blue-text)">← <span class="up">exp</span>(log <var>P</var><sub><var>θ</var></sub> − log <var>P</var><sub><var>θ</var>′</sub>) = <var>P</var><sub><var>θ</var></sub>/<var>P</var><sub><var>θ</var>′</sub></span>
+      </div>
+      <div id="c-2" class="pl-cline dim">
+        <span>pg_losses = -advantages * ratio</span>
+        <span class="tex" style="font-size:12px;color:var(--c-blue-text)">← −<var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>θ</var>′</sub></span>·<var>r</var>（KL 已在 advantages 内）</span>
+      </div>
+      <div id="c-3" class="pl-cline dim">
+        <span>pg_losses2 = -advantages * torch.clamp(ratio, 1.0 - cliprange, 1.0 + cliprange)</span>
+        <span class="tex" style="font-size:12px;color:var(--c-coral-text)">← −<var>A</var><span class="su"><sup><span class="up">GAE</span></sup><sub><var>θ</var>′</sub></span>·<span class="up">clip</span>(<var>r</var>, 1−ε, 1+ε)</span>
+      </div>
+      <div id="c-4" class="pl-cline dim">
+        <span>pg_loss = masked_mean(torch.max(pg_losses, pg_losses2), mask)</span>
+        <span class="tex" style="font-size:12px;color:var(--c-teal-text)">← <span class="up">max</span>(·, ·) 再按有效 token 求均值</span>
+      </div>
+      <div id="c-5" class="pl-cline dim">
+        <span>loss = pg_loss + self.config.vf_coef * vf_loss</span>
+        <span class="tex" style="font-size:12px;color:var(--c-amber-text)">← 加上 Critic <var>V</var><sub><var>φ</var></sub> 的价值损失</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var steps = [
+    {
+      chip: "1 / 6 · Loss 公式的 3 个模型记号",
+      ttl: "第 1 步：Loss 公式里出现的是 3 个模型记号",
+      dsc: "θ、θ′、θ_ref 是公式里的 3 个记号；整个训练循环另有 Reward 模型与 Critic，见上方参与者一览。",
+      eqBadge: "理论起点",
+      klPill: ["chip c-gray", "含显式 +β·KL"],
+      eqTh: "hb", eqCd: "dim",
+      roles: ["r-theta","r-ref","r-old"],
+      klBlk: "dim", thBlk: "dim", cdBlk: "dim",
+      swap: false, strike: false, code: []
+    },
+    {
+      chip: "2 / 6 · 详细解释：为什么删去 +β·KL",
+      ttl: "第 2 步：逐词 KL 惩罚已扣进 Reward，Loss 里不能再罚一次",
+      dsc: "每个 token 的对数比惩罚直接扣在 Reward 上，经 GAE 变成 advantages 后已进入 pg_loss，因此删掉末尾显式的 +β·KL。",
+      eqBadge: "KL 融入 Reward",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      eqTh: "hb", eqCd: "dim",
+      roles: ["r-theta","r-ref"],
+      klBlk: "hc", thBlk: "dim", cdBlk: "dim",
+      swap: false, strike: true, code: []
+    },
+    {
+      chip: "3 / 6 · 采样分母替换与 Clip 引入",
+      ttl: "第 3 步：分母从 θ_ref 换成 θ′，并加上 Clip 形成等价目标公式",
+      dsc: "θ′ 在训练中逐步同步更新以紧跟 θ，保证重要性采样有效；同时给概率比 r 加上 [1−ε, 1+ε] 截断。",
+      eqBadge: "公式等价完成",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      eqTh: "hb", eqCd: "ht",
+      roles: ["r-theta","r-old"],
+      klBlk: "dim", thBlk: "dim", cdBlk: "dim",
+      swap: true, strike: true, code: []
+    },
+    {
+      chip: "4 / 6 · 代码理论讲解（重点）",
+      ttl: "第 4 步：写代码前的三个核心数学转换",
+      dsc: "理解 exp(logprobs − old_logprobs) 为什么等于概率比、理论里的 min 为何翻成 torch.max，以及 A 正负时各自截断哪一侧。",
+      eqBadge: "代码理论准备",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      eqTh: "dim", eqCd: "ht",
+      roles: [],
+      klBlk: "dim", thBlk: "hb", cdBlk: "dim",
+      swap: true, strike: true, code: []
+    },
+    {
+      chip: "5 / 6 · 源码第 1~4 行：Policy Loss",
+      ttl: "第 5 步：对照理论拆解，落地 PyTorch 前 4 行核心代码",
+      dsc: "依次计算 ratio、未裁剪 pg_losses、裁剪后 pg_losses2，并用 torch.max 与 masked_mean 算出策略梯度损失 pg_loss。",
+      eqBadge: "源码逐行对应",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      eqTh: "dim", eqCd: "ht",
+      roles: ["r-theta","r-old"],
+      klBlk: "dim", thBlk: "dim", cdBlk: "ht",
+      swap: true, strike: true, code: [["c-1","hb"],["c-2","hb"],["c-3","hc"],["c-4","ht"]]
+    },
+    {
+      chip: "6 / 6 · 源码第 5 行：合并总 Loss",
+      ttl: "第 6 步：合并 Actor 策略损失与 Critic 价值损失",
+      dsc: "把 pg_loss 和加权后的价值网络损失 vf_loss 相加，一次反向传播同时更新 Actor 与 Critic。",
+      eqBadge: "完整训练 Loss",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      eqTh: "dim", eqCd: "dim",
+      roles: ["r-theta"],
+      klBlk: "dim", thBlk: "dim", cdBlk: "ha",
+      swap: true, strike: true, code: [["c-4","ht"],["c-5","ha"]]
+    }
+  ];
+
+  var cur = 0, auto = false, rafId = null, lastTs = 0;
+  function $(id){ return document.getElementById(id); }
+
+  function render(){
+    var s = steps[cur];
+    $("pl-chip").textContent = s.chip;
+    $("pl-ttl").textContent = s.ttl;
+    $("pl-dsc").textContent = s.dsc;
+    $("eq-badge").textContent = s.eqBadge;
+    $("kl-pill").className = s.klPill[0];
+    $("kl-pill").textContent = s.klPill[1];
+
+    document.querySelectorAll(".pl-dot").forEach(function(b, i){
+      b.className = "pl-dot" + (i === cur ? " cur" : "");
+    });
+
+    $("eq-th").className = "pl-box " + s.eqTh;
+    $("eq-cd").className = "pl-box " + s.eqCd;
+    $("kl-term").className = s.strike ? "strike" : "";
+    $("denom").innerHTML = s.swap
+      ? '<var>P</var><sub><var>θ</var>′</sub>(<var>a</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>|<var>s</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>)'
+      : '<var>P</var><sub><var>θ</var><span class="tsm">ref</span></sub>(<var>a</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>|<var>s</var><span class="su"><sup><var>t</var></sup><sub><var>n</var></sub></span>)';
+
+    ["r-theta","r-ref","r-old"].forEach(function(id){
+      var on = s.roles.indexOf(id) >= 0;
+      $(id).className = "pl-box" + (on ? (id === "r-old" ? " ha" : (id === "r-theta" ? " hb" : "")) : " dim");
+    });
+
+    $("blk-kl").className = "card pl-box " + s.klBlk;
+    $("blk-theory").className = "card pl-box " + s.thBlk;
+    $("blk-code").className = "card pl-box " + (s.cdBlk === "dim" ? "dim" : "");
+
+    ["c-1","c-2","c-3","c-4","c-5"].forEach(function(id){
+      var cls = "dim";
+      s.code.forEach(function(p){ if(p[0] === id) cls = p[1]; });
+      $(id).className = "pl-cline " + cls;
+    });
+  }
+
+  function tick(ts){
+    if(!auto) return;
+    if(!lastTs) lastTs = ts;
+    if(ts - lastTs >= 2800){
+      lastTs = ts;
+      cur = (cur + 1) % steps.length;
+      render();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function setAuto(on){
+    auto = on;
+    var btn = $("pl-auto");
+    btn.textContent = auto ? "暂停演示" : "自动演示";
+    btn.className = auto ? "primary" : "";
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    if(auto){ lastTs = 0; rafId = requestAnimationFrame(tick); }
+  }
+
+  $("pl-prev").onclick = function(){ setAuto(false); cur = (cur + steps.length - 1) % steps.length; render(); };
+  $("pl-next").onclick = function(){ setAuto(false); cur = (cur + 1) % steps.length; render(); };
+  $("pl-auto").onclick = function(){ setAuto(!auto); };
+  document.querySelectorAll(".pl-dot").forEach(function(b){
+    b.onclick = function(){ setAuto(false); cur = parseInt(b.getAttribute("data-s"), 10); render(); };
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_animated_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 算法在 Token 级别的动态训练流程演示</h2>
+<style>
+  .ppo-wrap{display:flex;flex-direction:column;gap:10px;font-size:13px}
+  .ppo-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .ppo-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .ppo-tab{padding:4px 10px;font-size:12px;border-radius:6px;cursor:pointer}
+  .ppo-tab.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent);font-weight:500}
+  .ppo-tokens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .ppo-tok{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+  .ppo-tok-w{font-weight:500;font-size:13px;margin-bottom:4px;display:flex;justify-content:space-between}
+  .ppo-tok-m{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);line-height:1.45}
+  .ppo-node{transition:opacity .25s ease}
+  .ppo-dim{opacity:.35}
+  @media (max-width:540px){.ppo-tokens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<div class="card ppo-wrap">
+  <div class="ppo-bar">
+    <div class="ppo-tabs" id="ppo-tabs">
+      <button class="ppo-tab active" data-step="0">1. 采样作答</button>
+      <button class="ppo-tab" data-step="1">2. 打分与 KL</button>
+      <button class="ppo-tab" data-step="2">3. 算优势 A_t</button>
+      <button class="ppo-tab" data-step="3">4. Clip 更新</button>
+      <button class="ppo-tab" data-step="4">5. 迭代闭环</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="btn-prev" style="font-size:12px;padding:4px 10px">上一步</button>
+      <button id="btn-play" class="primary" style="font-size:12px;padding:4px 10px">暂停动画</button>
+      <button id="btn-next" style="font-size:12px;padding:4px 10px">下一步</button>
+    </div>
+  </div>
+
+  <div id="step-caption" style="padding:8px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:13px">
+    <span id="cap-title" style="font-weight:500">1 / 5 · 采样作答 (Rollout)</span>
+    <span id="cap-desc" class="muted" style="margin-left:8px">Actor 开启 LoRA 随机采样生成回答，并记录每个词的旧概率 π_old</span>
+  </div>
+
+  <svg id="ppo-svg" width="100%" viewBox="0 0 680 296" role="img">
+    <title>PPO 动态训练流程图</title>
+    <desc>动态展示大模型 PPO 训练中 Prompt 到 Actor 生成、Ref/Reward/Critic 评估、GAE 优势计算及 Clip 更新的数据流动</desc>
+
+    <path id="p-1a" class="arr" d="M152 54 L184 54" marker-end="url(#arrow)"/>
+    <path id="p-1b" class="arr" d="M328 54 L360 54" marker-end="url(#arrow)"/>
+
+    <path id="p-2a" class="arr" d="M492 80 L492 102 L114 102 L114 120" marker-end="url(#arrow)"/>
+    <path id="p-2b" class="arr" d="M492 80 L492 102 L328 102 L328 120" marker-end="url(#arrow)"/>
+    <path id="p-2c" class="arr" d="M492 80 L492 102 L542 102 L542 120" marker-end="url(#arrow)"/>
+
+    <path id="p-3a" class="arr" d="M114 178 L114 198 L212 198 L212 214" marker-end="url(#arrow)"/>
+    <path id="p-3b" class="arr" d="M328 178 L328 198 L212 198 L212 214" marker-end="url(#arrow)"/>
+    <path id="p-3c" class="arr" d="M542 178 L542 198 L212 198 L212 214" marker-end="url(#arrow)"/>
+
+    <path id="p-4" class="arr" d="M314 245 L372 245" marker-end="url(#arrow)"/>
+    <path id="p-5" class="arr" stroke-dasharray="5 4" d="M588 245 L652 245 L652 12 L258 12 L258 24" marker-end="url(#arrow)"/>
+
+    <g id="n-prompt" class="ppo-node c-gray">
+      <rect x="36" y="28" width="116" height="52" rx="8"/>
+      <text class="th" x="94" y="46" text-anchor="middle" dominant-baseline="central">Prompt 题目</text>
+      <text class="ts" x="94" y="65" text-anchor="middle" dominant-baseline="central">天空为何是蓝的</text>
+    </g>
+
+    <g id="n-actor" class="ppo-node c-teal">
+      <rect x="188" y="28" width="140" height="52" rx="8"/>
+      <text class="th" x="258" y="46" text-anchor="middle" dominant-baseline="central">Actor 考生</text>
+      <text class="ts" x="258" y="65" text-anchor="middle" dominant-baseline="central">底座 + LoRA 策略</text>
+    </g>
+
+    <g id="n-resp" class="ppo-node c-teal">
+      <rect x="364" y="28" width="256" height="52" rx="8"/>
+      <text class="th" x="492" y="46" text-anchor="middle" dominant-baseline="central">完整序列 batch_data</text>
+      <text class="ts" x="492" y="65" text-anchor="middle" dominant-baseline="central">由于 · 瑞利 · 散射 · EOS</text>
+    </g>
+
+    <g id="n-ref" class="ppo-node c-purple">
+      <rect x="36" y="124" width="156" height="54" rx="8"/>
+      <text class="th" x="114" y="142" text-anchor="middle" dominant-baseline="central">Ref 原版底座</text>
+      <text class="ts" x="114" y="161" text-anchor="middle" dominant-baseline="central">关 LoRA 算 KL 散度</text>
+    </g>
+
+    <g id="n-reward" class="ppo-node c-purple">
+      <rect x="250" y="124" width="156" height="54" rx="8"/>
+      <text class="th" x="328" y="142" text-anchor="middle" dominant-baseline="central">Reward 裁判</text>
+      <text class="ts" x="328" y="161" text-anchor="middle" dominant-baseline="central">末尾打总分 +2.40</text>
+    </g>
+
+    <g id="n-critic" class="ppo-node c-purple">
+      <rect x="464" y="124" width="156" height="54" rx="8"/>
+      <text class="th" x="542" y="142" text-anchor="middle" dominant-baseline="central">Critic 价值头</text>
+      <text class="ts" x="542" y="161" text-anchor="middle" dominant-baseline="central">估每字预期分 V_t</text>
+    </g>
+
+    <g id="n-gae" class="ppo-node c-amber">
+      <rect x="110" y="218" width="204" height="54" rx="8"/>
+      <text class="th" x="212" y="236" text-anchor="middle" dominant-baseline="central">优势估计 (GAE)</text>
+      <text class="ts" x="212" y="255" text-anchor="middle" dominant-baseline="central">A_t = 实际回报 - 预期分</text>
+    </g>
+
+    <g id="n-clip" class="ppo-node c-coral">
+      <rect x="376" y="218" width="212" height="54" rx="8"/>
+      <text class="th" x="482" y="236" text-anchor="middle" dominant-baseline="central">PPO Clip 更新</text>
+      <text class="ts" x="482" y="255" text-anchor="middle" dominant-baseline="central">限幅更新 Actor 与 Critic</text>
+    </g>
+
+    <g id="packets"></g>
+  </svg>
+
+  <div class="ppo-tokens" id="ppo-tokens">
+    <div class="ppo-tok"><div class="ppo-tok-w"><span>Token 1: 由于</span><span class="chip">t=1</span></div><div class="ppo-tok-m" id="tm-0">π_old: 0.62</div></div>
+    <div class="ppo-tok"><div class="ppo-tok-w"><span>Token 2: 瑞利</span><span class="chip">t=2</span></div><div class="ppo-tok-m" id="tm-1">π_old: 0.35</div></div>
+    <div class="ppo-tok"><div class="ppo-tok-w"><span>Token 3: 散射</span><span class="chip">t=3</span></div><div class="ppo-tok-m" id="tm-2">π_old: 0.81</div></div>
+    <div class="ppo-tok"><div class="ppo-tok-w"><span>Token 4: EOS</span><span class="chip">t=4</span></div><div class="ppo-tok-m" id="tm-3">π_old: 0.90</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stages = [
+    {
+      title: "1 / 5 · 采样作答 (Rollout)",
+      desc: "Actor 开启 LoRA 随机采样生成回答，并记录每个词的旧概率 π_old",
+      nodes: ["n-prompt","n-actor","n-resp"],
+      routes: [
+        {pts:[[152,54],[184,54]], col:"--c-teal"},
+        {pts:[[328,54],[360,54]], col:"--c-teal"}
+      ],
+      toks: [
+        "π_old: 0.62<br>状态: 采样保留",
+        "π_old: 0.35<br>状态: 关键探索词",
+        "π_old: 0.81<br>状态: 采样保留",
+        "π_old: 0.90<br>状态: 结束符"
+      ]
+    },
+    {
+      title: "2 / 5 · 裁判打分 + KL 惩罚 (Reward & KL)",
+      desc: "完整序列同时送入 Ref(关 LoRA)、Reward(末尾打分) 与 Critic(估预期分)",
+      nodes: ["n-resp","n-ref","n-reward","n-critic"],
+      routes: [
+        {pts:[[492,80],[492,102],[114,102],[114,120]], col:"--c-purple"},
+        {pts:[[492,80],[492,102],[328,102],[328,120]], col:"--c-purple"},
+        {pts:[[492,80],[492,102],[542,102],[542,120]], col:"--c-purple"}
+      ],
+      toks: [
+        "KL罚: -0.02<br>裁判: 0 -> r=-0.02",
+        "KL罚: -0.08<br>裁判: 0 -> r=-0.08",
+        "KL罚: -0.01<br>裁判: 0 -> r=-0.01",
+        "KL罚: -0.01<br>裁判:+2.40 -> r=+2.39"
+      ]
+    },
+    {
+      title: "3 / 5 · 从后往前算优势 (GAE 惊喜度)",
+      desc: "把末尾高分往回传递，减去 Critic 预期 V_t，算出每个词超常发挥了多少 A_t",
+      nodes: ["n-ref","n-reward","n-critic","n-gae"],
+      routes: [
+        {pts:[[114,178],[114,198],[212,198],[212,214]], col:"--c-amber"},
+        {pts:[[328,178],[328,198],[212,198],[212,214]], col:"--c-amber"},
+        {pts:[[542,178],[542,198],[212,198],[212,214]], col:"--c-amber"}
+      ],
+      toks: [
+        "预期V:1.60 回报:1.98<br>优势 A_1 = +0.38",
+        "预期V:1.45 回报:2.10<br>优势 A_2 = +0.65",
+        "预期V:2.05 回报:2.27<br>优势 A_3 = +0.22",
+        "预期V:2.24 回报:2.39<br>优势 A_4 = +0.15"
+      ]
+    },
+    {
+      title: "4 / 5 · 近端限幅更新 (PPO Epochs)",
+      desc: "用同一批数据循环优化 3 轮，将概率比 ratio 限制在 [0.8, 1.2] 防止改崩",
+      nodes: ["n-gae","n-clip"],
+      routes: [
+        {pts:[[314,245],[372,245]], col:"--c-coral"}
+      ],
+      toks: [
+        "π_new:0.67 ratio:1.08<br>Clip: 安全 (提概率)",
+        "π_new:0.42 ratio:1.20<br>Clip: 触顶限幅!",
+        "π_new:0.84 ratio:1.04<br>Clip: 安全 (提概率)",
+        "π_new:0.92 ratio:1.02<br>Clip: 安全 (微调)"
+      ]
+    },
+    {
+      title: "5 / 5 · 权重升级，进入下一批题 (Loop)",
+      desc: "Actor 与 Critic 权重更新完毕，拉取下一个 Batch 继续下一轮迭代",
+      nodes: ["n-clip","n-actor"],
+      routes: [
+        {pts:[[588,245],[652,245],[652,12],[258,12],[258,24]], col:"--c-coral"}
+      ],
+      toks: [
+        "新策略: 0.67 (+0.05)<br>已同步至 Actor",
+        "新策略: 0.42 (+0.07)<br>学会用“瑞利”",
+        "新策略: 0.84 (+0.03)<br>已同步至 Actor",
+        "新策略: 0.92 (+0.02)<br>准备下一 Batch"
+      ]
+    }
+  ];
+
+  var allNodes = ["n-prompt","n-actor","n-resp","n-ref","n-reward","n-critic","n-gae","n-clip"];
+  var cur = 0, playing = true, lastSwitch = 0, duration = 3600;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) playing = false;
+
+  var tabs = document.querySelectorAll(".ppo-tab");
+  var btnPlay = document.getElementById("btn-play");
+  var pktLayer = document.getElementById("packets");
+
+  function segLen(pts){
+    var total = 0, lens = [];
+    for(var i=0;i<pts.length-1;i++){
+      var dx = pts[i+1][0]-pts[i][0], dy = pts[i+1][1]-pts[i][1];
+      var d = Math.hypot(dx,dy);
+      lens.push(d); total += d;
+    }
+    return {total:total, lens:lens};
+  }
+
+  function posAt(pts, info, t){
+    var target = t * info.total, acc = 0;
+    for(var i=0;i<info.lens.length;i++){
+      if(acc + info.lens[i] >= target || i === info.lens.length - 1){
+        var r = info.lens[i] ? (target - acc) / info.lens[i] : 0;
+        r = Math.max(0, Math.min(1, r));
+        return [
+          pts[i][0] + (pts[i+1][0] - pts[i][0]) * r,
+          pts[i][1] + (pts[i+1][1] - pts[i][1]) * r
+        ];
+      }
+      acc += info.lens[i];
+    }
+    return pts[0];
+  }
+
+  var activePackets = [];
+  function renderStep(idx){
+    cur = idx;
+    var s = stages[cur];
+    document.getElementById("cap-title").textContent = s.title;
+    document.getElementById("cap-desc").textContent = s.desc;
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].classList.toggle("active", i === cur);
+    }
+    for(var j=0;j<allNodes.length;j++){
+      var el = document.getElementById(allNodes[j]);
+      el.classList.toggle("ppo-dim", s.nodes.indexOf(allNodes[j]) === -1);
+    }
+    for(var k=0;k<4;k++){
+      document.getElementById("tm-"+k).innerHTML = s.toks[k];
+    }
+    while(pktLayer.firstChild) pktLayer.removeChild(pktLayer.firstChild);
+    activePackets = [];
+    s.routes.forEach(function(rt){
+      var info = segLen(rt.pts);
+      var col = cssVar(rt.col);
+      for(var m=0;m<2;m++){
+        var c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+        c.setAttribute("r","5");
+        c.setAttribute("fill", col);
+        pktLayer.appendChild(c);
+        activePackets.push({el:c, pts:rt.pts, info:info, offset:m*0.5});
+      }
+    });
+  }
+
+  function tick(ts){
+    if(!lastSwitch) lastSwitch = ts;
+    if(playing && ts - lastSwitch >= duration){
+      lastSwitch = ts;
+      renderStep((cur + 1) % stages.length);
+    }
+    var phase = (ts % 1400) / 1400;
+    for(var i=0;i<activePackets.length;i++){
+      var p = activePackets[i];
+      var t = reduce ? 0.5 : (phase + p.offset) % 1;
+      var xy = posAt(p.pts, p.info, t);
+      p.el.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
+    }
+    requestAnimationFrame(tick);
+  }
+
+  tabs.forEach(function(btn){
+    btn.onclick = function(){
+      lastSwitch = performance.now();
+      renderStep(parseInt(btn.getAttribute("data-step"),10));
+    };
+  });
+  document.getElementById("btn-prev").onclick = function(){
+    lastSwitch = performance.now();
+    renderStep((cur + stages.length - 1) % stages.length);
+  };
+  document.getElementById("btn-next").onclick = function(){
+    lastSwitch = performance.now();
+    renderStep((cur + 1) % stages.length);
+  };
+  btnPlay.onclick = function(){
+    playing = !playing;
+    lastSwitch = performance.now();
+    btnPlay.textContent = playing ? "暂停动画" : "自动播放";
+  };
+
+  renderStep(0);
+  btnPlay.textContent = playing ? "暂停动画" : "自动播放";
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

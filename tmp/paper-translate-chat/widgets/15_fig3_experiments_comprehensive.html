@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig3_experiments_comprehensive</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图 3：RefCOCO 系列主实验对比、阶段瓶颈漏斗与 LLM 推理能力消融</h2>
+<style>
+  .f3-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .f3-pane{display:none}
+  .f3-pane.on{display:block}
+  .f3-funnel{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1)}
+  .f3-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .f3-lbl{width:205px;font-size:12px;font-weight:500}
+  .f3-track{flex:1 1 220px;height:24px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+  .f3-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:12px;font-weight:500;color:#fff}
+</style>
+
+<div class="f3-tabs">
+  <button id="f3-t0" class="primary">A. 零样本主实验对比 (表 1)</button>
+  <button id="f3-t1">B. 瓶颈诊断漏斗 (表 2)</button>
+  <button id="f3-t2">C. LLM 推理消融 (表 3)</button>
+  <button id="f3-t3">D. 检测器召回对比</button>
+</div>
+
+<div class="f3-pane on" id="f3-p0">
+  <div style="max-width:660px;margin:0 auto">
+    <canvas id="f3_c0" role="img" aria-label="GroundingAgent 与各基线方法在 RefCOCO 系列上的平均准确率柱状图"></canvas>
+  </div>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">解读：<b>GroundingAgent（65.1%）</b>刷新严格零样本基线（超 GroundVLP 2.8%），甚至超越使用合成标注训练的 REG（59.5%）。</p>
+</div>
+
+<div class="f3-pane" id="f3-p1">
+  <div class="f3-funnel">
+    <div style="font-size:13px;font-weight:500">为什么前端找出了 93.8% 的真值框，最后却只选对 65.1%？</div>
+    <div class="f3-row">
+      <div class="f3-lbl">1. 候选生成召回率 (YOLO-World)</div>
+      <div class="f3-track"><div class="f3-fill" style="width:93.8%;background:var(--c-teal)">93.8%（换用 APE 可达 98.3%）</div></div>
+    </div>
+    <div class="f3-row">
+      <div class="f3-lbl">2. 实际零样本 (MLLM 写区域描述)</div>
+      <div class="f3-track"><div class="f3-fill" style="width:65.1%;background:var(--c-coral)">65.1%（此处折损 −28.7%）</div></div>
+    </div>
+    <div class="f3-row">
+      <div class="f3-lbl">3. 诊断：Query+ 增强描述</div>
+      <div class="f3-track"><div class="f3-fill" style="width:85.0%;background:var(--c-amber)">85.0%（超越微调 SOTA 84.1%）</div></div>
+    </div>
+    <div class="f3-row">
+      <div class="f3-lbl">4. 诊断上限：直接用原始 Query</div>
+      <div class="f3-track"><div class="f3-fill" style="width:90.6%;background:var(--c-green)">90.6%（持平 Qwen2.5-VL 90.3%）</div></div>
+    </div>
+  </div>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">核心发现：<b>90.6% 是理想上限诊断，不是实际零样本分数</b>；它精准证明“瓶颈不在 LLM 推理，而在 MLLM 看图写局部描述时丢信息或产生幻觉”。</p>
+</div>
+
+<div class="f3-pane" id="f3-p2">
+  <div style="max-width:660px;margin:0 auto">
+    <canvas id="f3_c2" role="img" aria-label="不同 LLM 在 RefCOCO testA 与 testB 上的准确率消融对比"></canvas>
+  </div>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">结论：同为 8B 参数，经过推理训练的 <b>DeepSeek-R1-Llama-8B</b> 比基座 Llama3.1-8B 高出 <b>+4.7% / +3.7%</b>；DeepSeek-R1 最高达 <b>75.9%</b>。</p>
+</div>
+
+<div class="f3-pane" id="f3-p3">
+  <div style="max-width:660px;margin:0 auto">
+    <canvas id="f3_c3" role="img" aria-label="四种开放词汇检测器在候选生成阶段的召回率对比"></canvas>
+  </div>
+  <p class="muted" style="margin:6px 0 0;font-size:12px">结论：仅凭 LLM 结合全局描述生成的词表（不用检测置信度分数），4 款主流检测器平均召回率均在 <b>93.8%–98.3%</b> 之间；去掉全局描述则会明显掉点。</p>
+</div>
+
+<script>
+(function(){
+  new Chart(document.getElementById("f3_c0"), {
+    type: "bar",
+    data: {
+      labels: ["CPT", "VGDiffZero", "ReCLIP", "Red Circle", "RelVLA", "REG(非零样本)", "FGVP", "GroundVLP", "GroundingAgent"],
+      datasets: [{
+        label: "平均准确率 (%)",
+        data: [33.5, 33.9, 48.4, 53.9, 54.0, 59.5, 60.0, 62.3, 65.1],
+        backgroundColor: [
+          cssVar("--c-gray"), cssVar("--c-gray"), cssVar("--c-gray"),
+          cssVar("--c-gray"), cssVar("--c-gray"), cssVar("--c-purple"),
+          cssVar("--c-blue"), cssVar("--c-blue"), cssVar("--c-teal")
+        ]
+      }]
+    },
+    options: { aspectRatio: 2.0, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 75, title: { display: true, text: "Avg 准确率 (%)" } } } }
+  });
+
+  new Chart(document.getElementById("f3_c2"), {
+    type: "bar",
+    data: {
+      labels: ["Qwen2.5-7B", "Llama3.1-8B", "R1-Llama-8B", "DeepSeek-V3", "DeepSeek-R1"],
+      datasets: [
+        { label: "RefCOCO testA (%)", data: [52.0, 55.0, 59.7, 73.3, 75.9], backgroundColor: cssVar("--c-teal") },
+        { label: "RefCOCO testB (%)", data: [41.6, 44.0, 47.7, 60.1, 60.3], backgroundColor: cssVar("--c-purple") }
+      ]
+    },
+    options: { aspectRatio: 2.0, scales: { y: { beginAtZero: true, max: 85, title: { display: true, text: "准确率 (%)" } } } }
+  });
+
+  new Chart(document.getElementById("f3_c3"), {
+    type: "bar",
+    data: {
+      labels: ["YOLO-World (默认)", "OWL-ViT", "GroundingDINO", "APE"],
+      datasets: [{
+        label: "候选生成平均召回率 (%)",
+        data: [93.8, 94.9, 98.2, 98.3],
+        backgroundColor: [cssVar("--c-amber"), cssVar("--c-blue"), cssVar("--c-teal"), cssVar("--c-green")]
+      }]
+    },
+    options: { aspectRatio: 2.0, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: "Recall (%)" } } } }
+  });
+
+  var tabs = [document.getElementById("f3-t0"), document.getElementById("f3-t1"), document.getElementById("f3-t2"), document.getElementById("f3-t3")];
+  var panes = [document.getElementById("f3-p0"), document.getElementById("f3-p1"), document.getElementById("f3-p2"), document.getElementById("f3-p3")];
+  for(var i=0;i<4;i++){
+    (function(idx){
+      tabs[idx].onclick = function(){
+        for(var k=0;k<4;k++){
+          tabs[k].className = (k===idx) ? "primary" : "";
+          panes[k].classList.toggle("on", k===idx);
+        }
+      };
+    })(i);
+  }
+})();
+</script>
+</body>
+</html>

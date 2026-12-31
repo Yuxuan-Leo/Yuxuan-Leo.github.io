@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_vs_grpo_vivid_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用数学题实例动态对比 PPO 与 GRPO 完整计算过程</h2>
+<style>
+.pg-wrap{display:flex;flex-direction:column;gap:8px;font-family:var(--font-sans);color:var(--text-primary)}
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.pg-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.pg-btn{padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer}
+.pg-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent)}
+.pg-play{padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--bg-accent);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer}
+.pg-note{padding:9px 12px;border-radius:8px;background:var(--surface-1);border:1.5px solid var(--accent);font-size:12.5px;line-height:1.7}
+.pg-note-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-weight:500;font-size:13px}
+.pg-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px}
+.pg-box{padding:6px 9px;border-radius:6px;background:var(--surface-0);border:1px solid var(--border);font-size:12px;line-height:1.65}
+.math{font-family:"Times New Roman",Times,Georgia,serif}
+.mi{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.1;font-size:11px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}
+.frac>span:last-child{padding:1px 3px 0}
+</style>
+
+<div class="pg-wrap">
+  <div class="pg-bar">
+    <div class="pg-tabs" role="tablist" aria-label="对比步骤">
+      <button class="pg-btn active" data-step="0">0 · 题目与采样</button>
+      <button class="pg-btn" data-step="1">1 · 算优势 A</button>
+      <button class="pg-btn" data-step="2">2 · Clip 裁剪</button>
+      <button class="pg-btn" data-step="3">3 · 句长与 KL</button>
+      <button class="pg-btn" data-step="4">4 · 梯度更新方向</button>
+    </div>
+    <button id="play-btn" class="pg-play">暂停动图</button>
+  </div>
+
+  <!-- Vivid In-Diagram Narrative Panel -->
+  <div class="pg-note">
+    <div class="pg-note-hd">
+      <span id="note-title">0 · 问题设定与真实采样（不给坏词打 0 分，每个词都有真实概率）</span>
+      <span id="note-badge" class="chip c-amber" style="font-size:11px;font-weight:500">Rollout 采样</span>
+    </div>
+    <div id="note-main"></div>
+    <div class="pg-sub">
+      <div class="pg-box" style="border-color:var(--c-purple-stroke)">
+        <strong style="color:var(--c-purple-text);font-weight:500">PPO 视角：</strong>
+        <span id="note-ppo"></span>
+      </div>
+      <div class="pg-box" style="border-color:var(--c-teal-stroke)">
+        <strong style="color:var(--c-teal-text);font-weight:500">GRPO 视角：</strong>
+        <span id="note-grpo"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Animated SVG Comparison Arena -->
+  <svg id="arena" width="100%" viewBox="0 0 680 434" role="img">
+    <title>PPO 与 GRPO 在数学题实例上的逐帧对比动图</title>
+    <desc>展示题目 2+3×4=? 采样 4 条回答后，PPO 与 GRPO 在优势计算、Clip 裁剪、句长平均、KL 惩罚和梯度方向上的动画对比</desc>
+
+    <!-- Top: Question & 4 Sampled Answers -->
+    <rect id="top-box" x="14" y="6" width="652" height="68" rx="10" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="1.2"/>
+    <text x="28" y="25" font-size="13" font-weight="500" fill="var(--text-primary)">
+      问题 q = “计算 2 + 3 × 4 = ?” （正解 14）  |  老模型 θ′ 采样 4 条回答（无固定 0 分简化）：
+    </text>
+    <!-- 4 mini answer pills -->
+    <rect x="28" y="36" width="150" height="28" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text x="103" y="54" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">o₁ (2词, 对) R=1.0</text>
+
+    <rect x="186" y="36" width="150" height="28" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text x="261" y="54" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">o₂ (3词, 对) R=1.0</text>
+
+    <rect x="344" y="36" width="150" height="28" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text x="419" y="54" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">o₃ (2词, 错) R=0.0</text>
+
+    <rect x="502" y="36" width="150" height="28" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text x="577" y="54" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">o₄ (3词, 错) R=0.0</text>
+
+    <!-- Branch arrows -->
+    <path d="M340 74 L340 84 L173 84 L173 92" fill="none" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <polygon points="169,90 173,96 177,90" fill="var(--border-strong)"/>
+    <path d="M340 74 L340 84 L507 84 L507 92" fill="none" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <polygon points="503,90 507,96 511,90" fill="var(--border-strong)"/>
+
+    <!-- ==================== LEFT TRACK: PPO ==================== -->
+    <rect id="ppo-frame" x="14" y="96" width="318" height="330" rx="12" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.4"/>
+    <text x="28" y="117" font-size="13" font-weight="500" fill="var(--c-purple-text)">PPO（需 Critic 模型，逐词算 GAE）</text>
+    <rect x="228" y="103" width="94" height="20" rx="5" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+    <text id="ppo-badge" x="275" y="117" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">Critic 估值中</text>
+
+    <!-- PPO o1 card -->
+    <rect x="24" y="130" width="298" height="106" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text x="34" y="148" font-size="12" font-weight="500" fill="var(--c-teal-text)">o₁ (做对)：先算 3×4=12 → 再加2得 14</text>
+    <text id="ppo-o1-note" x="312" y="148" text-anchor="end" font-size="11" fill="var(--text-secondary)">Critic: 0.50→0.90→1.0</text>
+
+    <!-- PPO o1 t=1 -->
+    <text x="34" y="169" font-size="11" fill="var(--text-primary)">t=1 “先算3×4”</text>
+    <text id="ppo-o1t1-a" x="138" y="169" font-size="11" font-weight="500" fill="var(--c-teal-text)">A=+0.50</text>
+    <rect x="190" y="159" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="238" y1="157" x2="238" y2="174" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="286" y1="157" x2="286" y2="174" stroke="var(--c-red)" stroke-width="1.4"/>
+    <rect id="ppo-o1t1-bar" x="190" y="159" width="60" height="13" rx="3" fill="var(--c-teal)"/>
+    <text id="ppo-o1t1-r" x="312" y="185" text-anchor="end" font-size="11" fill="var(--text-secondary)">比值 0.52/0.40 = 1.30 → 剪为 1.20</text>
+
+    <!-- PPO o1 t=2 -->
+    <text x="34" y="206" font-size="11" fill="var(--text-primary)">t=2 “再加2得14”</text>
+    <text id="ppo-o1t2-a" x="138" y="206" font-size="11" font-weight="500" fill="var(--c-teal-text)">A=+0.10</text>
+    <rect x="190" y="196" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="238" y1="194" x2="238" y2="211" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="286" y1="194" x2="286" y2="211" stroke="var(--c-red)" stroke-width="1.4"/>
+    <rect id="ppo-o1t2-bar" x="190" y="196" width="60" height="13" rx="3" fill="var(--c-teal)"/>
+    <text id="ppo-o1t2-r" x="312" y="222" text-anchor="end" font-size="11" fill="var(--text-secondary)">比值 0.55/0.50 = 1.10 (未超限)</text>
+
+    <!-- PPO o3 card -->
+    <rect x="24" y="244" width="298" height="106" rx="8" fill="var(--surface-0)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text x="34" y="262" font-size="12" font-weight="500" fill="var(--c-coral-text)">o₃ (做错)：先算 2+3=5 → 再×4得 20</text>
+    <text id="ppo-o3-note" x="312" y="262" text-anchor="end" font-size="11" fill="var(--text-secondary)">Critic: 0.50→0.10→0.0</text>
+
+    <!-- PPO o3 t=1 -->
+    <text x="34" y="283" font-size="11" fill="var(--text-primary)">t=1 “先算2+3”</text>
+    <text id="ppo-o3t1-a" x="138" y="283" font-size="11" font-weight="500" fill="var(--c-coral-text)">A=−0.50</text>
+    <rect x="190" y="273" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="238" y1="271" x2="238" y2="288" stroke="var(--c-red)" stroke-width="1.4"/>
+    <line x1="286" y1="271" x2="286" y2="288" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect id="ppo-o3t1-bar" x="190" y="273" width="60" height="13" rx="3" fill="var(--c-coral)"/>
+    <text id="ppo-o3t1-r" x="312" y="299" text-anchor="end" font-size="11" fill="var(--text-secondary)">比值 0.28/0.40 = 0.70 → 剪为 0.80</text>
+
+    <!-- PPO o3 t=2 -->
+    <text x="34" y="320" font-size="11" fill="var(--text-primary)">t=2 “再×4得20”</text>
+    <text id="ppo-o3t2-a" x="138" y="320" font-size="11" font-weight="500" fill="var(--c-coral-text)">A=−0.10</text>
+    <rect x="190" y="310" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="238" y1="308" x2="238" y2="325" stroke="var(--c-red)" stroke-width="1.4"/>
+    <line x1="286" y1="308" x2="286" y2="325" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect id="ppo-o3t2-bar" x="190" y="310" width="60" height="13" rx="3" fill="var(--c-coral)"/>
+    <text id="ppo-o3t2-r" x="312" y="336" text-anchor="end" font-size="11" fill="var(--text-secondary)">比值 0.45/0.50 = 0.90 (未超限)</text>
+
+    <!-- PPO Footer -->
+    <rect x="24" y="358" width="298" height="58" rx="8" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+    <text id="ppo-foot-1" x="34" y="378" font-size="11.5" font-weight="500" fill="var(--c-purple-text)">按句内直接求和: o₁ 贡献 +0.71，o₃ 贡献 −0.49</text>
+    <text id="ppo-foot-2" x="34" y="399" font-size="11.5" fill="var(--text-secondary)">公式写 Loss_ppo2 (带负号) → 梯度下降更新 θ</text>
+
+    <!-- ==================== RIGHT TRACK: GRPO ==================== -->
+    <rect id="grpo-frame" x="348" y="96" width="318" height="330" rx="12" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/>
+    <text x="362" y="117" font-size="13" font-weight="500" fill="var(--c-teal-text)">GRPO（无 Critic，组内归一化）</text>
+    <rect x="556" y="103" width="100" height="20" rx="5" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text id="grpo-badge" x="606" y="117" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">μ=0.50, σ=0.50</text>
+
+    <!-- GRPO o1 card -->
+    <rect x="358" y="130" width="298" height="106" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text x="368" y="148" font-size="12" font-weight="500" fill="var(--c-teal-text)">o₁ (做对)：先算 3×4=12 → 再加2得 14</text>
+    <text id="grpo-o1-note" x="646" y="148" text-anchor="end" font-size="11" fill="var(--text-secondary)">(1.0−0.5)/0.5 = +1.00</text>
+
+    <!-- GRPO o1 t=1 -->
+    <text x="368" y="169" font-size="11" fill="var(--text-primary)">t=1 “先算3×4”</text>
+    <text id="grpo-o1t1-a" x="472" y="169" font-size="11" font-weight="500" fill="var(--c-teal-text)">A=+1.00</text>
+    <rect x="524" y="159" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="572" y1="157" x2="572" y2="174" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="620" y1="157" x2="620" y2="174" stroke="var(--c-red)" stroke-width="1.4"/>
+    <rect id="grpo-o1t1-bar" x="524" y="159" width="60" height="13" rx="3" fill="var(--c-teal)"/>
+    <text id="grpo-o1t1-r" x="646" y="185" text-anchor="end" font-size="11" fill="var(--text-secondary)">1.20 × 1.00 = +1.20 (被剪)</text>
+
+    <!-- GRPO o1 t=2 -->
+    <text x="368" y="206" font-size="11" fill="var(--text-primary)">t=2 “再加2得14”</text>
+    <text id="grpo-o1t2-a" x="472" y="206" font-size="11" font-weight="500" fill="var(--c-teal-text)">A=+1.00</text>
+    <rect x="524" y="196" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="572" y1="194" x2="572" y2="211" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="620" y1="194" x2="620" y2="211" stroke="var(--c-red)" stroke-width="1.4"/>
+    <rect id="grpo-o1t2-bar" x="524" y="196" width="60" height="13" rx="3" fill="var(--c-teal)"/>
+    <text id="grpo-o1t2-r" x="646" y="222" text-anchor="end" font-size="11" fill="var(--text-secondary)">1.10 × 1.00 = +1.10 (全句同A)</text>
+
+    <!-- GRPO o3 card -->
+    <rect x="358" y="244" width="298" height="106" rx="8" fill="var(--surface-0)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+    <text x="368" y="262" font-size="12" font-weight="500" fill="var(--c-coral-text)">o₃ (做错)：先算 2+3=5 → 再×4得 20</text>
+    <text id="grpo-o3-note" x="646" y="262" text-anchor="end" font-size="11" fill="var(--text-secondary)">(0.0−0.5)/0.5 = −1.00</text>
+
+    <!-- GRPO o3 t=1 -->
+    <text x="368" y="283" font-size="11" fill="var(--text-primary)">t=1 “先算2+3”</text>
+    <text id="grpo-o3t1-a" x="472" y="283" font-size="11" font-weight="500" fill="var(--c-coral-text)">A=−1.00</text>
+    <rect x="524" y="273" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="572" y1="271" x2="572" y2="288" stroke="var(--c-red)" stroke-width="1.4"/>
+    <line x1="620" y1="271" x2="620" y2="288" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect id="grpo-o3t1-bar" x="524" y="273" width="60" height="13" rx="3" fill="var(--c-coral)"/>
+    <text id="grpo-o3t1-r" x="646" y="299" text-anchor="end" font-size="11" fill="var(--text-secondary)">0.80 × (−1.00) = −0.80 (被剪)</text>
+
+    <!-- GRPO o3 t=2 -->
+    <text x="368" y="320" font-size="11" fill="var(--text-primary)">t=2 “再×4得20”</text>
+    <text id="grpo-o3t2-a" x="472" y="320" font-size="11" font-weight="500" fill="var(--c-coral-text)">A=−1.00</text>
+    <rect x="524" y="310" width="122" height="13" rx="3" fill="var(--surface-2)"/>
+    <line x1="572" y1="308" x2="572" y2="325" stroke="var(--c-red)" stroke-width="1.4"/>
+    <line x1="620" y1="308" x2="620" y2="325" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect id="grpo-o3t2-bar" x="524" y="310" width="60" height="13" rx="3" fill="var(--c-coral)"/>
+    <text id="grpo-o3t2-r" x="646" y="336" text-anchor="end" font-size="11" fill="var(--text-secondary)">0.90 × (−1.00) = −0.90 (全句同A)</text>
+
+    <!-- GRPO Footer -->
+    <rect x="358" y="358" width="298" height="58" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+    <text id="grpo-foot-1" x="368" y="378" font-size="11.5" font-weight="500" fill="var(--c-teal-text)">先除以句长|oᵢ|=2 再减 KL(0.01): o₁=+1.14, o₃=−0.86</text>
+    <text id="grpo-foot-2" x="368" y="399" font-size="11.5" fill="var(--text-secondary)">公式写目标函数 J_GRPO (无负号) → 梯度上升更新 θ</text>
+
+    <!-- Animated flow dots -->
+    <circle id="dot-ppo" cx="173" cy="84" r="4.5" fill="var(--c-purple)" opacity="0"/>
+    <circle id="dot-grpo" cx="507" cy="84" r="4.5" fill="var(--c-teal)" opacity="0"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  function frac(a, b) {
+    return '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
+  }
+  function mi(s) {
+    return '<span class="mi">' + s + '</span>';
+  }
+
+  var steps = [
+    {
+      title: "0 · 题目与真实采样（不设“坏词打 0 分”，每个词都有真实概率）",
+      badge: "Step 0 · Rollout 采样",
+      main: "给定数学题 <strong>“计算 2 + 3 × 4 = ?”</strong>，老模型 " + mi("π<sub>θ′</sub>") + " 采出 4 条回答：" + mi("o") + "<sub>1</sub>(2词对)、" + mi("o") + "<sub>2</sub>(3词对)、" + mi("o") + "<sub>3</sub>(2词错)、" + mi("o") + "<sub>4</sub>(3词错)。当前模型 " + mi("π<sub>θ</sub>") + " 已更新过一轮，所以对每个词的概率与老模型不同：好词概率涨了（0.40→0.52），坏词概率跌了（0.40→0.28）。",
+      ppo: "把采出的每条回答当成一条轨迹（共 " + mi("N") + "=4 条，第 " + mi("n") + " 条长 " + mi("T<sub>n</sub>") + "），既要看最终对错，也要请 Critic 给半句话估分。",
+      grpo: "直接把这 4 条回答打成一个组（" + mi("G") + "=4），只看整句最后算对没有（对=1.0，错=0.0），完全不用额外训练 Critic 模型。",
+      ppoBadge: "等待估值", grpoBadge: "等待组内打分",
+      r11: 1.0, r12: 1.0, r31: 1.0, r32: 1.0,
+      ppoFoot1: "准备对 o₁..o₄ 逐词算 GAE 优势", ppoFoot2: "旧概率 P_θ' 已记录，等待与 P_θ 做比",
+      grpoFoot1: "准备用同组 4 个奖励 {1, 1, 0, 0} 归一化", grpoFoot2: "省去 Critic，显存立减一半"
+    },
+    {
+      title: "1 · 算优势 A：PPO 靠 Critic 逐词算功劳 vs GRPO 组内比高低",
+      badge: "Step 1 · 计算优势 A",
+      main: "这是两者最核心的区别！对 " + mi("o") + "<sub>1</sub>，第 1 步写对 <code>3×4=12</code> 最关键，第 2 步只是顺水推舟；对 " + mi("o") + "<sub>3</sub>，第 1 步算成 <code>2+3=5</code> 是罪魁祸首。",
+      ppo: "Critic 估值：刚读题 " + mi("V") + "(s¹)=0.50；写完第一步对的 " + mi("V") + "=0.90、错的 " + mi("V") + "=0.10。倒推 GAE 得：第 1 步功劳大（<strong>+0.50 / −0.50</strong>），第 2 步功劳小（<strong>+0.10 / −0.10</strong>）。",
+      grpo: "组内算均值 " + mi("μ") + "=0.50、标准差 " + mi("σ") + "=0.50。套用 " + frac(mi("r") + "−0.50", "0.50") + "：做对的 " + mi("o") + "<sub>1</sub> 全句每个词都拿 <strong>+1.00</strong>，做错的 " + mi("o") + "<sub>3</sub> 全句每个词都拿 <strong>−1.00</strong>！",
+      ppoBadge: "GAE 逐词不同", grpoBadge: "全句共用同 A",
+      r11: 1.0, r12: 1.0, r31: 1.0, r32: 1.0,
+      ppoFoot1: "o₁ 优势 (+0.50, +0.10) | o₃ 优势 (−0.50, −0.10)", ppoFoot2: "优点：功过分明；代价：多养一个千亿级 Critic",
+      grpoFoot1: "o₁ 全词 +1.00 | o₃ 全词 −1.00", grpoFoot2: "优点：零 Critic 成本，靠组内比较分好坏"
+    },
+    {
+      title: "2 · 算概率比值与 Clip 裁剪：防止新模型步子迈太大训崩",
+      badge: "Step 2 · Clip 裁剪 [0.8, 1.2]",
+      main: "观察下方进度条里的<strong style=\"color:var(--c-red-text)\">红线（0.8 和 1.2 裁剪墙）</strong>！设 " + mi("ε") + "=0.2，只要新旧概率比值超出 [0.8, 1.2]，<code>min(r·A, clip(r)·A)</code> 就会把它按在红线内，避免梯度爆炸。",
+      ppo: mi("o") + "<sub>1</sub> 第 1 词比值 1.30 撞到 1.20 墙 → <code>min(0.65, 0.60)=<strong>+0.60</strong></code>；" + mi("o") + "<sub>3</sub> 第 1 词比值 0.70 撞到 0.80 墙 → <code>min(−0.35, −0.40)=<strong>−0.40</strong></code>。",
+      grpo: "使用完全相同的 Clip 机制：" + mi("o") + "<sub>1</sub> 第 1 词 <code>1.20×(+1.00)=<strong>+1.20</strong></code>（被剪）；" + mi("o") + "<sub>3</sub> 第 1 词 <code>0.80×(−1.00)=<strong>−0.80</strong></code>（被剪）。",
+      ppoBadge: "Clip [0.8, 1.2]", grpoBadge: "Clip [0.8, 1.2]",
+      r11: 1.30, r12: 1.10, r31: 0.70, r32: 0.90,
+      ppoFoot1: "o₁ 求和: 0.60 + 0.11 = +0.71 | o₃: −0.40 − 0.09 = −0.49", ppoFoot2: "超出 [0.8, 1.2] 的步幅被红线挡住",
+      grpoFoot1: "o₁ 各词: +1.20, +1.10 | o₃ 各词: −0.80, −0.90", grpoFoot2: "超出 [0.8, 1.2] 的步幅同样被红线挡住"
+    },
+    {
+      title: "3 · 句长归一化 (1/|oᵢ|) 与 KL 惩罚：GRPO 原文的细节差异",
+      badge: "Step 3 · 句长与 KL",
+      main: "为什么图片最底下 GRPO 原文公式会多出 " + frac("1", "|" + mi("o<sub>i</sub>") + "|") + " 和 " + mi("−βKL[π<sub>θ</sub>‖π<sub>ref</sub>]") + "？这里看一眼数字就明白了：",
+      ppo: "按轨迹数 " + frac("1", mi("N")) + " 平均，句内各个词直接累加（" + mi("o") + "<sub>1</sub> 2词加起来 +0.71，若 3 词就会更大）。KL 惩罚通常对比老模型 " + mi("P<sub>θ′</sub>") + "（或揉进 Reward）。",
+      grpo: "<strong>先除以各自句长</strong>：" + mi("o") + "<sub>1</sub> 取 " + frac("1.20+1.10", "2") + "=<strong>1.15</strong>（2 词和 3 词回答权重公平！）。再直接减去和<strong>初始参考模型 " + mi("π<sub>ref</sub>") + "</strong> 的 KL 惩罚 0.04×0.25=<strong>0.01</strong>。",
+      ppoBadge: "句内直接 ∑_t", grpoBadge: "除以 |oᵢ| 再减 KL",
+      r11: 1.20, r12: 1.10, r31: 0.80, r32: 0.90,
+      ppoFoot1: "句内 ∑_t: o₁=+0.71, o₃=−0.49 (长句总和天然更大)", ppoFoot2: "Loss_ppo 里直接加 +βKL(P_θ, P_θ')",
+      grpoFoot1: "除以句长再减 0.01: o₁=1.15−0.01=+1.14, o₃=−0.86", grpoFoot2: "对比 π_ref 防模型越训越偏离初始语言能力"
+    },
+    {
+      title: "4 · 最终汇总与优化方向：Loss 下降 vs 目标函数 J 上升",
+      badge: "Step 4 · 参数更新完成",
+      main: "把这组 4 条回答的结果汇总后更新参数 " + mi("θ") + "：结果都是让 <code>“先算 3×4=12”</code> 的概率继续升高、让 <code>“先算 2+3=5”</code> 的概率继续降低，只是写法方向相反。",
+      ppo: "截图中 PPO 写的是<strong>损失函数 <code>Loss_ppo2</code>（前面带负号）</strong>，所以把平均正贡献翻成负值，交给 PyTorch 执行<strong>梯度下降</strong>（" + mi("θ ← θ − η∇Loss") + "）。",
+      grpo: "截图中 GRPO 写的是<strong>目标函数 <code>J_GRPO(θ)</code>（前面无负号）</strong>，4 条回答再除以 " + mi("G") + "=4 求均值，代码里加负号或直接做<strong>梯度上升</strong>（" + mi("θ ← θ + η∇J") + "）。",
+      ppoBadge: "梯度下降更新 θ", grpoBadge: "梯度上升更新 θ",
+      r11: 1.20, r12: 1.10, r31: 0.80, r32: 0.90,
+      ppoFoot1: "Loss_ppo2 = −mean(o₁..o₄) → 最小化 Loss", ppoFoot2: "方向：梯度下降（让好词概率↑，坏词概率↓）",
+      grpoFoot1: "J_GRPO(θ) = +mean(o₁..o₄) → 最大化 J", grpoFoot2: "方向：梯度上升（无 Critic，同等完成策略提升）"
+    }
+  ];
+
+  var current = 0;
+  var playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var anim = { r11: 1.0, r12: 1.0, r31: 1.0, r32: 1.0 };
+  var lastTime = null;
+  var elapsed = 0;
+  var DURATION = 5200;
+
+  var btns = document.querySelectorAll(".pg-btn");
+  var playBtn = document.getElementById("play-btn");
+  var dotPpo = document.getElementById("dot-ppo");
+  var dotGrpo = document.getElementById("dot-grpo");
+  var topBox = document.getElementById("top-box");
+  var ppoFrame = document.getElementById("ppo-frame");
+  var grpoFrame = document.getElementById("grpo-frame");
+
+  // Gauge scale: 0.5 -> 0px, 1.0 -> 48px, 1.5 -> 96px (inside 122px width; 0.8 -> 48px? Wait!)
+  // Let's match the red lines in SVG!
+  // In SVG: rect x=190 (PPO) width=122.
+  // Vertical lines: x=238 (dx=48) and x=286 (dx=96).
+  // Map ratio: 0.5 -> 18px, 0.8 -> 48px (red line!), 1.0 -> 68px, 1.2 -> 88px? Let's adjust cleanly:
+  // If 0.8 is at dx=48 and 1.2 is at dx=96, then scale is 120px per 1.0 unit:
+  // x(ratio) = 48 + (ratio - 0.8) * 120!
+  // Check: ratio=0.5 -> 12px; ratio=0.7 -> 36px; ratio=0.8 -> 48px (red line!); ratio=1.0 -> 72px; ratio=1.2 -> 96px (red line!); ratio=1.3 -> 108px.
+  function ratioWidth(r) {
+    return Math.max(8, Math.min(120, 48 + (r - 0.8) * 120));
+  }
+
+  function setStep(idx) {
+    current = idx;
+    elapsed = 0;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", i === idx);
+    }
+    var s = steps[idx];
+    document.getElementById("note-title").textContent = s.title;
+    document.getElementById("note-badge").textContent = s.badge;
+    document.getElementById("note-main").innerHTML = s.main;
+    document.getElementById("note-ppo").innerHTML = s.ppo;
+    document.getElementById("note-grpo").innerHTML = s.grpo;
+    document.getElementById("ppo-badge").textContent = s.ppoBadge;
+    document.getElementById("grpo-badge").textContent = s.grpoBadge;
+    document.getElementById("ppo-foot-1").textContent = s.ppoFoot1;
+    document.getElementById("ppo-foot-2").textContent = s.ppoFoot2;
+    document.getElementById("grpo-foot-1").textContent = s.grpoFoot1;
+    document.getElementById("grpo-foot-2").textContent = s.grpoFoot2;
+
+    topBox.setAttribute("stroke", idx === 0 ? "var(--accent)" : "var(--border-strong)");
+    topBox.setAttribute("stroke-width", idx === 0 ? "2" : "1.2");
+    ppoFrame.setAttribute("stroke-width", idx >= 1 ? "2" : "1.2");
+    grpoFrame.setAttribute("stroke-width", idx >= 1 ? "2" : "1.2");
+
+    var showAdv = idx >= 1;
+    document.getElementById("ppo-o1t1-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("ppo-o1t2-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("ppo-o3t1-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("ppo-o3t2-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("grpo-o1t1-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("grpo-o1t2-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("grpo-o3t1-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+    document.getElementById("grpo-o3t2-a").setAttribute("opacity", showAdv ? "1" : "0.35");
+  }
+
+  function renderBars() {
+    var w11 = ratioWidth(anim.r11).toFixed(1);
+    var w12 = ratioWidth(anim.r12).toFixed(1);
+    var w31 = ratioWidth(anim.r31).toFixed(1);
+    var w32 = ratioWidth(anim.r32).toFixed(1);
+
+    document.getElementById("ppo-o1t1-bar").setAttribute("width", w11);
+    document.getElementById("ppo-o1t2-bar").setAttribute("width", w12);
+    document.getElementById("ppo-o3t1-bar").setAttribute("width", w31);
+    document.getElementById("ppo-o3t2-bar").setAttribute("width", w32);
+
+    document.getElementById("grpo-o1t1-bar").setAttribute("width", w11);
+    document.getElementById("grpo-o1t2-bar").setAttribute("width", w12);
+    document.getElementById("grpo-o3t1-bar").setAttribute("width", w31);
+    document.getElementById("grpo-o3t2-bar").setAttribute("width", w32);
+  }
+
+  function tick(ts) {
+    if (lastTime === null) lastTime = ts;
+    var dt = Math.min(100, ts - lastTime);
+    lastTime = ts;
+
+    var target = steps[current];
+    var alpha = 1 - Math.exp(-dt * 0.007);
+    anim.r11 += (target.r11 - anim.r11) * alpha;
+    anim.r12 += (target.r12 - anim.r12) * alpha;
+    anim.r31 += (target.r31 - anim.r31) * alpha;
+    anim.r32 += (target.r32 - anim.r32) * alpha;
+    renderBars();
+
+    // Animate flow dots down the two tracks
+    if (current >= 1 && current <= 4) {
+      var p = (ts % 1800) / 1800;
+      var y = 100 + p * 270;
+      var op = p < 0.9 ? "0.9" : "0";
+      dotPpo.setAttribute("cy", y.toFixed(1));
+      dotPpo.setAttribute("opacity", op);
+      dotGrpo.setAttribute("cy", y.toFixed(1));
+      dotGrpo.setAttribute("opacity", op);
+    } else {
+      dotPpo.setAttribute("opacity", "0");
+      dotGrpo.setAttribute("opacity", "0");
+    }
+
+    if (playing) {
+      elapsed += dt;
+      if (elapsed >= DURATION) {
+        setStep((current + 1) % steps.length);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    (function (idx) {
+      btns[idx].onclick = function () {
+        playing = false;
+        playBtn.textContent = "自动播放";
+        setStep(idx);
+      };
+    })(i);
+  }
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    elapsed = 0;
+    playBtn.textContent = playing ? "暂停动图" : "自动播放";
+  };
+
+  setStep(0);
+  renderBars();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

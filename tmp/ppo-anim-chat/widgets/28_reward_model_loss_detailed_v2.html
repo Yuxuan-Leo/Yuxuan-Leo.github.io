@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reward_model_loss_detailed_v2</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Reward 模型偏好数据三元组、两次打分与 LogSigmoid 损失函数详细交互图</h2>
+<style>
+  .rmv{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.45}
+  .rmv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}
+  .rmv-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .rmv-tab{padding:4px 10px;font-size:12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .rmv-tab.on{background:var(--c-purple-fill);color:var(--c-purple-text);border-color:var(--c-purple-stroke)}
+  .rmv-data{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+  .rmv-q{background:var(--c-purple-fill);border:1px solid var(--c-purple-stroke);border-radius:6px;padding:7px 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .rmv-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){.rmv-pair{grid-template-columns:1fr}}
+  .rmv-ans{border-radius:8px;border:1.2px solid var(--border);padding:9px 11px;display:flex;flex-direction:column;gap:7px;background:var(--surface-2)}
+  .rmv-ans.ch{background:var(--c-teal-fill);border-color:var(--c-teal-stroke)}
+  .rmv-ans.rj{background:var(--c-coral-fill);border-color:var(--c-coral-stroke)}
+  .rmv-ans-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .rmv-txt{background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:12px;color:var(--text-primary);min-height:42px}
+  .rmv-pipe{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;padding-top:2px}
+  .rmv-rm{padding:3px 8px;border-radius:5px;border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);color:var(--c-blue-text);font-weight:500;font-size:11px;white-space:nowrap}
+  .rmv-score{padding:3px 9px;border-radius:6px;border:1.2px solid transparent;background:var(--surface-1);font-weight:500;font-size:13px;white-space:nowrap}
+  .rmv-loss-card{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:11px 12px;display:flex;flex-direction:column;gap:9px}
+  .rmv-eq{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;overflow-x:auto}
+  .rmv-axis{position:relative;height:36px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:0 14px;display:flex;align-items:center}
+  .rmv-line{position:relative;width:100%;height:3px;background:var(--border-strong);border-radius:999px}
+  .rmv-pin{position:absolute;top:-11px;transform:translateX(-50%);padding:1px 6px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;border:1px solid transparent;transition:left .15s}
+  .rmv-bot{display:grid;grid-template-columns:0.95fr 1.15fr;gap:10px;align-items:stretch}
+  @media(max-width:620px){.rmv-bot{grid-template-columns:1fr}}
+  .rmv-panel{background:var(--surface-1);border:1.2px solid var(--border-strong);border-radius:var(--radius);padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .rmv-pbtn{padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer;font-weight:500}
+  .rmv-pbtn.act{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.35;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .tex sub,.tex sup{font-size:0.74em;line-height:0;position:relative;vertical-align:baseline}
+  .tex sup{top:-0.42em}
+  .tex sub{bottom:-0.23em}
+</style>
+
+<div class="rmv">
+  <!-- 1. 具体 TRL 样本切换 -->
+  <div class="card rmv-bar">
+    <div style="font-weight:500;font-size:12.5px">选一条具体的 TRL 偏好样本：</div>
+    <div class="rmv-tabs">
+      <button type="button" id="ex-db" class="rmv-tab on">例 1：什么是数据库？</button>
+      <button type="button" id="ex-py" class="rmv-tab">例 2：Python 列表去重</button>
+      <button type="button" id="ex-sleep" class="rmv-tab">例 3：失眠怎么缓解？</button>
+    </div>
+  </div>
+
+  <!-- 2. TRL 数据三元组 + 两次前向打分 -->
+  <div class="rmv-data">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500;font-size:12.5px">第一步：TRL 样本三元组（Question / Chosen / Rejected）→ 分别输入同一个 Reward 模型</span>
+      <span class="chip c-blue" style="font-size:11px">同一模型前向传播 2 次（参数共享）</span>
+    </div>
+
+    <div class="rmv-q">
+      <span class="chip c-purple" style="font-size:11px">Question</span>
+      <span id="q-txt" style="font-weight:500;color:var(--c-purple-text)">“什么是数据库？请简明解释。”</span>
+    </div>
+
+    <div class="rmv-pair">
+      <div class="rmv-ans ch">
+        <div class="rmv-ans-hd">
+          <span style="font-weight:500;color:var(--c-teal-text)">Chosen（人类偏好的好回答）</span>
+          <span class="chip c-teal" style="font-size:10.5px">第 1 次打分</span>
+        </div>
+        <div id="ch-txt" class="rmv-txt">“数据库是按特定数据结构组织、存储并高效管理数据的仓库，支持并发访问与事务安全，如 MySQL、PostgreSQL。”</div>
+        <div class="rmv-pipe">
+          <span class="muted">拼接 [Q + Chosen] →</span>
+          <span class="rmv-rm">Reward 模型</span>
+          <span>→</span>
+          <span id="sc-c" class="rmv-score tex" style="color:var(--c-teal-text);border-color:var(--c-teal-stroke)"><var>r</var><sub>c</sub> = +2.1</span>
+        </div>
+      </div>
+
+      <div class="rmv-ans rj">
+        <div class="rmv-ans-hd">
+          <span style="font-weight:500;color:var(--c-coral-text)">Rejected（被淘汰的差回答）</span>
+          <span class="chip c-coral" style="font-size:10.5px">第 2 次打分</span>
+        </div>
+        <div id="rj-txt" class="rmv-txt">“数据库就是一个用来装东西的电子盒子，你把文件丢进去就行，具体怎么用全看个人习惯。”</div>
+        <div class="rmv-pipe">
+          <span class="muted">拼接 [Q + Rejected] →</span>
+          <span class="rmv-rm">同一个 RM</span>
+          <span>→</span>
+          <span id="sc-r" class="rmv-score tex" style="color:var(--c-coral-text);border-color:var(--c-coral-stroke)"><var>r</var><sub>r</sub> = −0.9</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 差值代入与数轴拉距 -->
+  <div class="rmv-loss-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500;font-size:12.5px">第二步：求得分差并代入 LogSigmoid 损失函数</span>
+      <span id="st-badge" class="chip c-teal">判对了：Chosen 领先 3.0 分</span>
+    </div>
+
+    <div class="rmv-eq">
+      <div class="tex">
+        ℒ = −log σ(<var>r</var><sub>chosen</sub> − <var>r</var><sub>rejected</sub>)
+        = −log σ(<span id="eq-sub" style="font-weight:500">(+2.1) − (−0.9)</span>)
+        = −log σ(<span id="eq-diff" style="font-weight:500">+3.0</span>)
+        = <strong id="eq-res" style="color:var(--c-teal-text);font-size:15px">0.049</strong>
+      </div>
+      <span id="eq-grad-msg" style="font-size:11.5px;color:var(--c-teal-text)">梯度已很小，仅微调巩固优势</span>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px" class="muted">
+        <span>数轴打分位置（训练目标：把 <strong style="color:var(--c-teal-text)">Chosen 往右推 ↑</strong>，把 <strong style="color:var(--c-coral-text)">Rejected 往左压 ↓</strong>）</span>
+        <span>范围 [−4, +4]</span>
+      </div>
+      <div class="rmv-axis">
+        <div class="rmv-line">
+          <div id="gap-bar" style="position:absolute;top:-1px;height:5px;border-radius:999px;background:var(--c-teal)"></div>
+          <div id="pin-r" class="rmv-pin" style="left:38%;background:var(--c-coral-fill);color:var(--c-coral-text);border-color:var(--c-coral-stroke)">← r_r = −0.9</div>
+          <div id="pin-c" class="rmv-pin" style="left:76%;background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)">r_c = +2.1 →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 滑块微调 + LogSigmoid 曲线 -->
+  <div class="rmv-bot">
+    <div class="rmv-panel">
+      <div style="font-weight:500;font-size:12.5px">拖动滑块模拟训练过程：</div>
+
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--c-teal-text);font-weight:500">Chosen 得分 <span class="tex"><var>r</var><sub>chosen</sub></span></span>
+          <strong id="v-c" class="tex">+2.1</strong>
+        </div>
+        <input id="sl-c" type="range" min="-3.5" max="3.5" step="0.1" value="2.1">
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--c-coral-text);font-weight:500">Rejected 得分 <span class="tex"><var>r</var><sub>rejected</sub></span></span>
+          <strong id="v-r" class="tex">−0.9</strong>
+        </div>
+        <input id="sl-r" type="range" min="-3.5" max="3.5" step="0.1" value="-0.9">
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button type="button" id="p-bad" class="rmv-pbtn">刚训练判反了 (Δ=−3.0)</button>
+        <button type="button" id="p-mid" class="rmv-pbtn">一样高分不出 (Δ=0)</button>
+        <button type="button" id="p-ok" class="rmv-pbtn act">训练后判对了 (Δ=+3.0)</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+          <div class="muted" style="font-size:11px">模型判对概率 σ(Δ)</div>
+          <div id="v-sig" style="font-size:14px;font-weight:500">95.3%</div>
+        </div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+          <div class="muted" style="font-size:11px">反向传播推力 |∂ℒ/∂Δ|</div>
+          <div id="v-grad" style="font-size:14px;font-weight:500">0.047（微弱）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rmv-panel" style="padding:10px 12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500">
+        <span><span class="tex">ℒ(Δ) = −log σ(Δ)</span> 曲线</span>
+        <span class="muted" style="font-size:11px">Δ = r_chosen − r_rejected</span>
+      </div>
+      <svg width="100%" viewBox="0 0 360 186" role="img">
+        <title>Reward 模型 LogSigmoid 损失函数曲线</title>
+        <desc>展示当 Chosen 得分低于 Rejected（Δ 小于 0）时 Loss 指数级飙升，当 Chosen 高于 Rejected（Δ 大于 0）时 Loss 快速下降逼近 0。</desc>
+
+        <rect x="42" y="16" width="148" height="136" fill="var(--c-coral-fill)" opacity="0.48"/>
+        <rect x="190" y="16" width="148" height="136" fill="var(--c-teal-fill)" opacity="0.48"/>
+        <text x="116" y="30" text-anchor="middle" font-size="10.5" font-weight="500" fill="var(--c-coral-text)">Δ &lt; 0：指数级暴涨惩罚</text>
+        <text x="264" y="30" text-anchor="middle" font-size="10.5" font-weight="500" fill="var(--c-teal-text)">Δ &gt; 0：快速下降收敛</text>
+
+        <!-- 辅助网格线 -->
+        <line x1="42" y1="90" x2="338" y2="90" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="3 3"/>
+        <line x1="42" y1="28" x2="338" y2="28" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="3 3"/>
+        <line x1="190" y1="16" x2="190" y2="156" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- 坐标轴 -->
+        <line x1="42" y1="152" x2="344" y2="152" stroke="var(--border-strong)" stroke-width="1.2"/>
+        <line x1="42" y1="16" x2="42" y2="152" stroke="var(--border-strong)" stroke-width="1.2"/>
+
+        <text x="42" y="167" text-anchor="middle" font-size="10" fill="var(--text-secondary)">−4</text>
+        <text x="116" y="167" text-anchor="middle" font-size="10" fill="var(--text-secondary)">−2</text>
+        <text x="190" y="167" text-anchor="middle" font-size="10" fill="var(--text-secondary)">0</text>
+        <text x="264" y="167" text-anchor="middle" font-size="10" fill="var(--text-secondary)">+2</text>
+        <text x="338" y="167" text-anchor="middle" font-size="10" fill="var(--text-secondary)">+4</text>
+        <text x="36" y="155" text-anchor="end" font-size="10" fill="var(--text-secondary)">0</text>
+        <text x="36" y="93" text-anchor="end" font-size="10" fill="var(--text-secondary)">2</text>
+        <text x="36" y="31" text-anchor="end" font-size="10" fill="var(--text-secondary)">4</text>
+
+        <!-- Δ=0 锚点 ln(2)=0.693 -->
+        <circle cx="190" cy="130.5" r="3" fill="var(--c-amber-stroke)"/>
+        <text x="196" y="127" font-size="9.5" fill="var(--c-amber-text)">Δ=0 → 0.69</text>
+
+        <polyline id="curve-pl" fill="none" stroke="var(--c-purple-stroke)" stroke-width="2.4" stroke-linecap="round" points=""/>
+        <line id="pt-x" x1="301" y1="150" x2="301" y2="152" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line id="pt-y" x1="42" y1="150" x2="301" y2="150" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle id="pt-c" cx="301" cy="150" r="5" fill="var(--c-teal)" stroke="var(--surface-1)" stroke-width="1.5"/>
+        <text id="pt-t" x="292" y="140" text-anchor="end" font-size="11" font-weight="500" fill="var(--text-primary)">(3.0, 0.05)</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var examples = {
+    db: {
+      q: "“什么是数据库？请简明解释。”",
+      ch: "“数据库是按特定数据结构组织、存储并高效管理数据的仓库，支持并发访问与事务安全，如 MySQL、PostgreSQL。”",
+      rj: "“数据库就是一个用来装东西的电子盒子，你把文件丢进去就行，具体怎么用全看个人习惯。”",
+      rc: 2.1, rr: -0.9
+    },
+    py: {
+      q: "“Python 里怎么去掉列表重复元素并保留原本顺序？”",
+      ch: "“直接用 list(dict.fromkeys(nums))，时间复杂度 O(n)，且 Python 3.7+ 会严格保留首次出现的顺序。”",
+      rj: "“用 list(set(nums)) 就行，它肯定能保留你原来的列表顺序。”（事实错误：set 会打乱顺序）",
+      rc: 2.5, rr: -1.3
+    },
+    sleep: {
+      q: "“最近压力大，晚上老是睡不着怎么办？”",
+      ch: "“可以先试试睡前 1 小时放下手机、用 4-7-8 深呼吸法放松；若连续两周以上严重失眠，建议及时就医咨询。”",
+      rj: "“那你早点闭上眼睛别想那么多不就行了，数羊试试看。”",
+      rc: 1.8, rr: -0.6
+    }
+  };
+
+  var slC = document.getElementById("sl-c");
+  var slR = document.getElementById("sl-r");
+  var pBad = document.getElementById("p-bad");
+  var pMid = document.getElementById("p-mid");
+  var pOk = document.getElementById("p-ok");
+  function $(id){ return document.getElementById(id); }
+
+  function px(d){ return 42 + ((Math.max(-4, Math.min(4, d)) + 4) / 8) * 296; }
+  function py(l){ return 152 - (Math.min(4.2, l) / 4.2) * 130; }
+
+  var pts = [];
+  for(var x = -4; x <= 4.01; x += 0.2){
+    pts.push(px(x).toFixed(1) + "," + py(Math.log(1 + Math.exp(-x))).toFixed(1));
+  }
+  $("curve-pl").setAttribute("points", pts.join(" "));
+
+  function fmt(v){ return (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(v).toFixed(1); }
+
+  function setEx(k){
+    ["db","py","sleep"].forEach(function(key){
+      $("ex-" + key).className = "rmv-tab" + (key === k ? " on" : "");
+    });
+    var d = examples[k];
+    $("q-txt").textContent = d.q;
+    $("ch-txt").textContent = d.ch;
+    $("rj-txt").textContent = d.rj;
+    slC.value = d.rc;
+    slR.value = d.rr;
+    update();
+  }
+
+  function update(){
+    var rc = parseFloat(slC.value);
+    var rr = parseFloat(slR.value);
+    var diff = rc - rr;
+    var sig = 1 / (1 + Math.exp(-diff));
+    var loss = Math.log(1 + Math.exp(-diff));
+    var grad = 1 - sig;
+
+    $("sc-c").innerHTML = '<var>r</var><sub>c</sub> = ' + fmt(rc);
+    $("sc-r").innerHTML = '<var>r</var><sub>r</sub> = ' + fmt(rr);
+    $("v-c").textContent = fmt(rc);
+    $("v-r").textContent = fmt(rr);
+    $("eq-sub").textContent = "(" + fmt(rc) + ") − (" + fmt(rr) + ")";
+    $("eq-diff").textContent = fmt(diff);
+    $("eq-res").textContent = loss.toFixed(3);
+    $("v-sig").textContent = (sig * 100).toFixed(1) + "%";
+    $("v-grad").textContent = grad.toFixed(3) + (grad > 0.65 ? "（强烈拉扯）" : (grad > 0.25 ? "（持续拉距）" : "（微弱）"));
+
+    var badge = $("st-badge");
+    var eqRes = $("eq-res");
+    var eqMsg = $("eq-grad-msg");
+    var dot = $("pt-c");
+    var gapBar = $("gap-bar");
+
+    if(diff < -0.2){
+      badge.className = "chip c-coral";
+      badge.textContent = "判反了：Rejected 反而领先 " + Math.abs(diff).toFixed(1) + " 分";
+      eqRes.style.color = "var(--c-coral-text)";
+      eqMsg.style.color = "var(--c-coral-text)";
+      eqMsg.textContent = "Loss 暴涨！反向传播猛推 Chosen ↑、压低 Rejected ↓";
+      dot.setAttribute("fill", "var(--c-coral)");
+      gapBar.style.background = "var(--c-coral)";
+    } else if(diff <= 0.2){
+      badge.className = "chip c-amber";
+      badge.textContent = "难分伯仲：两者几乎同分";
+      eqRes.style.color = "var(--c-amber-text)";
+      eqMsg.style.color = "var(--c-amber-text)";
+      eqMsg.textContent = "刚好卡在拐点 ln(2) ≈ 0.693，继续把两者拉开";
+      dot.setAttribute("fill", "var(--c-amber)");
+      gapBar.style.background = "var(--c-amber)";
+    } else {
+      badge.className = "chip c-teal";
+      badge.textContent = "判对了：Chosen 领先 " + diff.toFixed(1) + " 分";
+      eqRes.style.color = "var(--c-teal-text)";
+      eqMsg.style.color = "var(--c-teal-text)";
+      eqMsg.textContent = "差值为正，Loss 快速降到接近 0";
+      dot.setAttribute("fill", "var(--c-teal)");
+      gapBar.style.background = "var(--c-teal)";
+    }
+
+    // 更新数轴图钉位置 [-4, +4] -> [6%, 94%]
+    var pC = 6 + ((rc + 4) / 8) * 88;
+    var pR = 6 + ((rr + 4) / 8) * 88;
+    $("pin-c").style.left = pC.toFixed(1) + "%";
+    $("pin-r").style.left = pR.toFixed(1) + "%";
+    $("pin-c").textContent = "r_c = " + fmt(rc) + " →";
+    $("pin-r").textContent = "← r_r = " + fmt(rr);
+    gapBar.style.left = Math.min(pC, pR).toFixed(1) + "%";
+    gapBar.style.width = Math.max(1, Math.abs(pC - pR)).toFixed(1) + "%";
+
+    // 更新曲线点
+    var cx = px(diff), cy = py(loss);
+    dot.setAttribute("cx", cx.toFixed(1));
+    dot.setAttribute("cy", cy.toFixed(1));
+    $("pt-x").setAttribute("x1", cx.toFixed(1)); $("pt-x").setAttribute("x2", cx.toFixed(1)); $("pt-x").setAttribute("y1", cy.toFixed(1));
+    $("pt-y").setAttribute("y1", cy.toFixed(1)); $("pt-y").setAttribute("y2", cy.toFixed(1)); $("pt-y").setAttribute("x2", cx.toFixed(1));
+
+    var t = $("pt-t");
+    t.textContent = "(" + diff.toFixed(1) + ", " + loss.toFixed(2) + ")";
+    t.setAttribute("x", cx > 230 ? (cx - 8).toFixed(1) : (cx + 8).toFixed(1));
+    t.setAttribute("text-anchor", cx > 230 ? "end" : "start");
+    t.setAttribute("y", Math.max(46, cy - 8).toFixed(1));
+
+    pBad.className = "rmv-pbtn" + (Math.abs(diff + 3.0) < 0.05 ? " act" : "");
+    pMid.className = "rmv-pbtn" + (Math.abs(diff) < 0.05 ? " act" : "");
+    pOk.className = "rmv-pbtn" + (Math.abs(diff - 3.0) < 0.05 ? " act" : "");
+  }
+
+  $("ex-db").onclick = function(){ setEx("db"); };
+  $("ex-py").onclick = function(){ setEx("py"); };
+  $("ex-sleep").onclick = function(){ setEx("sleep"); };
+  slC.oninput = update;
+  slR.oninput = update;
+  pBad.onclick = function(){ slC.value = -1.5; slR.value = 1.5; update(); };
+  pMid.onclick = function(){ slC.value = 0.5; slR.value = 0.5; update(); };
+  pOk.onclick = function(){ slC.value = 2.1; slR.value = -0.9; update(); };
+
+  setEx("db");
+})();
+</script>
+</body>
+</html>

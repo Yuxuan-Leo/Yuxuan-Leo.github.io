@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_gae_full_calculation_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 计算每个 Token 的 Advantage 完整数值推导与误差传导动态图</h2>
+<style>
+.ppo-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ppo-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ppo-params{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:10px;font-size:12px}
+.param-item{display:flex;align-items:center;gap:6px;flex:1 1 170px}
+.ppo-pipe{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;gap:4px;align-items:center;margin-bottom:10px}
+.ppo-box{padding:8px 6px;border-radius:var(--radius);border:1px solid var(--border);text-align:center;transition:transform .2s,opacity .2s}
+.ppo-box.active{border-width:2px;transform:translateY(-2px)}
+.ppo-arr{position:relative;height:20px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ppo-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0}
+.ppo-grid{display:grid;grid-template-columns:108px repeat(5,minmax(0,1fr)) 62px;gap:5px;align-items:stretch}
+.g-lbl{display:flex;flex-direction:column;justify-content:center;padding:5px 7px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px;font-weight:500}
+.g-cell{padding:6px 4px;border-radius:var(--radius);border:1px solid var(--border);text-align:center;font-size:12px;transition:transform .2s,opacity .2s;cursor:pointer}
+.g-cell.end{cursor:default;opacity:0.8}
+.g-cell.hi{transform:scale(1.04);border-width:2px}
+.g-sub{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.g-num{font-family:var(--font-mono);font-size:12px;font-weight:500}
+.math{font-family:Georgia,"Times New Roman",serif;font-style:normal}
+.math i{font-style:italic}
+.math sub,.math sup{font-size:0.75em;line-height:0}
+.calc-box{margin-top:10px;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px;display:flex;flex-direction:column;gap:4px}
+.calc-line{font-family:var(--font-mono);font-size:12px;color:var(--text-primary)}
+@media(max-width:580px){.ppo-pipe{grid-template-columns:1fr}.ppo-arr{display:none}.ppo-grid{grid-template-columns:82px repeat(5,minmax(0,1fr)) 50px}}
+</style>
+
+<div class="card">
+  <div class="ppo-bar">
+    <div class="ppo-tabs">
+      <button id="btn-play" class="primary">暂停动画</button>
+      <button id="btn-mode">切换：大模型场景</button>
+    </div>
+    <div class="ppo-tabs">
+      <button id="st-0" class="primary">① Reward</button>
+      <button id="st-1">② StateValue</button>
+      <button id="st-2">③ δ 与 GAE</button>
+      <button id="st-3">④ 误差传导</button>
+    </div>
+  </div>
+
+  <div class="ppo-params">
+    <label class="param-item">
+      <span class="math"><i>γ</i> =</span>
+      <input id="gamma-sl" type="range" min="0.5" max="1.0" step="0.05" value="0.90" style="flex:1">
+      <span id="gamma-val" class="g-num">0.90</span>
+    </label>
+    <label class="param-item">
+      <span class="math"><i>λ</i> =</span>
+      <input id="lam-sl" type="range" min="0.5" max="1.0" step="0.05" value="0.95" style="flex:1">
+      <span id="lam-val" class="g-num">0.95</span>
+    </label>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="math"><i>γλ</i> = <b id="gl-val" class="g-num">0.855</b></span>
+      <button id="btn-reset" style="padding:2px 8px;font-size:11px">默认(0.90, 0.95)</button>
+    </div>
+  </div>
+
+  <div class="ppo-pipe">
+    <div id="box-0" class="ppo-box c-purple active">
+      <div style="font-weight:500;font-size:13px">1. 生成 Reward</div>
+      <div class="g-sub">每个 token 的 <span class="math"><i>r</i><sub><i>t</i></sub></span></div>
+    </div>
+    <div class="ppo-arr"><span class="muted">→</span><span id="dot-0" class="ppo-dot"></span></div>
+    <div id="box-1" class="ppo-box c-gray">
+      <div style="font-weight:500;font-size:13px">2. 训练 StateValue</div>
+      <div class="g-sub">拟合 <span class="math"><i>V</i>(<i>s</i><sub><i>t</i></sub>)</span></div>
+    </div>
+    <div class="ppo-arr"><span class="muted">→</span><span id="dot-1" class="ppo-dot"></span></div>
+    <div id="box-2" class="ppo-box c-gray">
+      <div style="font-weight:500;font-size:13px">3. 计算 <span class="math"><i>δ</i><sub><i>t</i></sub></span> 与 GAE</div>
+      <div class="g-sub"><span class="math"><i>A</i><sub><i>t</i></sub> = <i>δ</i><sub><i>t</i></sub> + <i>γλ</i>·<i>A</i><sub><i>t</i>+1</sub></span></div>
+    </div>
+  </div>
+
+  <div class="ppo-grid">
+    <div class="g-lbl c-gray">Token (<span class="math"><i>t</i></span>)<span class="g-sub">点击列看推导</span></div>
+    <div class="g-cell c-teal" data-col="0"><div style="font-weight:500">数据库</div><div class="g-sub math"><i>t</i> = 0</div></div>
+    <div class="g-cell c-teal" data-col="1"><div style="font-weight:500">用于</div><div class="g-sub math"><i>t</i> = 1</div></div>
+    <div class="g-cell c-teal" data-col="2"><div style="font-weight:500">存储</div><div class="g-sub math"><i>t</i> = 2</div></div>
+    <div class="g-cell c-teal" data-col="3"><div style="font-weight:500">数据</div><div class="g-sub math"><i>t</i> = 3</div></div>
+    <div class="g-cell c-teal" data-col="4"><div style="font-weight:500">。</div><div class="g-sub math"><i>t</i> = 4</div></div>
+    <div class="g-cell c-gray end"><div style="font-weight:500">结束</div><div class="g-sub math"><i>t</i> = 5</div></div>
+
+    <div id="lbl-r" class="g-lbl c-purple">Reward <span class="math"><i>r</i><sub><i>t</i></sub></span><span class="g-sub">基础监督信号</span></div>
+    <div id="r-0" class="g-cell c-coral" data-col="0"></div>
+    <div id="r-1" class="g-cell c-coral" data-col="1"></div>
+    <div id="r-2" class="g-cell c-coral" data-col="2"></div>
+    <div id="r-3" class="g-cell c-coral" data-col="3"></div>
+    <div id="r-4" class="g-cell c-teal" data-col="4"></div>
+    <div class="g-cell c-gray end"><div class="g-num">—</div><div class="g-sub">终止</div></div>
+
+    <div id="lbl-v" class="g-lbl c-gray"><span class="math"><i>V</i>(<i>s</i><sub><i>t</i></sub>)</span> 预测<span class="g-sub">靠 <span class="math"><i>r</i><sub><i>t</i></sub></span> 累加训</span></div>
+    <div id="v-0" class="g-cell c-gray" data-col="0"></div>
+    <div id="v-1" class="g-cell c-gray" data-col="1"></div>
+    <div id="v-2" class="g-cell c-gray" data-col="2"></div>
+    <div id="v-3" class="g-cell c-gray" data-col="3"></div>
+    <div id="v-4" class="g-cell c-gray" data-col="4"></div>
+    <div class="g-cell c-gray end"><div class="g-num">0.00</div><div class="g-sub math"><i>V</i>(<i>s</i><sub>5</sub>)=0</div></div>
+
+    <div id="lbl-d" class="g-lbl c-gray">TD误差 <span class="math"><i>δ</i><sub><i>t</i></sub></span><span class="g-sub math"><i>r</i><sub><i>t</i></sub>+<i>γV</i><sub><i>t</i>+1</sub>−<i>V</i><sub><i>t</i></sub></span></div>
+    <div id="d-0" class="g-cell c-gray" data-col="0"></div>
+    <div id="d-1" class="g-cell c-gray" data-col="1"></div>
+    <div id="d-2" class="g-cell c-gray" data-col="2"></div>
+    <div id="d-3" class="g-cell c-gray" data-col="3"></div>
+    <div id="d-4" class="g-cell c-gray" data-col="4"></div>
+    <div class="g-cell c-gray end"><div class="g-num">—</div><div class="g-sub">无后续</div></div>
+
+    <div id="lbl-a" class="g-lbl c-gray">GAE <span class="math"><i>A</i><sub><i>t</i></sub></span><span class="g-sub math"><i>δ</i><sub><i>t</i></sub>+<i>γλA</i><sub><i>t</i>+1</sub></span></div>
+    <div id="a-0" class="g-cell c-gray" data-col="0"></div>
+    <div id="a-1" class="g-cell c-gray" data-col="1"></div>
+    <div id="a-2" class="g-cell c-gray" data-col="2"></div>
+    <div id="a-3" class="g-cell c-gray" data-col="3"></div>
+    <div id="a-4" class="g-cell c-gray" data-col="4"></div>
+    <div class="g-cell c-gray end"><div class="g-num">0.00</div><div class="g-sub math"><i>A</i><sub>5</sub>=0</div></div>
+  </div>
+
+  <div id="calc-box" class="calc-box c-purple">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <span id="status-title" style="font-weight:500">① 生成每个 Token 的 Reward</span>
+      <span id="status-note" class="g-sub" style="margin-top:0"></span>
+    </div>
+    <div id="calc-d" class="calc-line"></div>
+    <div id="calc-a" class="calc-line"></div>
+  </div>
+</div>
+
+<script>
+var toks = ["数据库", "用于", "存储", "数据", "。"];
+var presets = {
+  llm: {
+    btn: "切换：大模型场景",
+    r: [-0.96, -0.30, -0.90, -0.20, 3.38],
+    rSub: ["仅KL", "仅KL", "仅KL", "仅KL", "RM+KL"],
+    v: [0.25, 1.05, 1.80, 2.65, 3.10],
+    notes: [
+      "前 4 个 token 无 RM 得分，只能靠 −0.2×KL 充当局部奖励",
+      "从右向左累加衰减 r_t 作为拟合目标，源头信号本身带偏",
+      "先算单步 δ_t，再从 t=4 往回累加出每个 token 的 A_t",
+      "整句 RM=+3.8，但“数据库”“存储”因 KL 较高反被算成负优势"
+    ]
+  },
+  game: {
+    btn: "切换：理想步步有奖",
+    r: [1.00, 0.50, -0.80, 1.20, 3.00],
+    rSub: ["真实+", "真实+", "掉血−", "真实+", "通关+"],
+    v: [3.10, 2.50, 2.90, 3.50, 2.90],
+    notes: [
+      "如游戏每步吃金币(+)/掉血(−)，每步奖励都直接评价动作好坏",
+      "每步都有真实监督信号，V(s_t) 能准确评估局势价值",
+      "掉血步(t=2) 的 δ_2 显著为负，准确指出该步失误",
+      "源头 r_t 准确 → V(s_t) 拟合准 → GAE 精确惩罚失误步"
+    ]
+  }
+};
+
+var mode = "llm";
+var step = 0;
+var playing = true;
+var selectedCol = 2;
+var stepStart = 0;
+var STEP_MS = 3200;
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fmt(n, dec) {
+  var s = n.toFixed(dec === undefined ? 2 : dec);
+  return (n > 0 ? "+" : "") + s;
+}
+
+function compute(gamma, lam) {
+  var d = presets[mode];
+  var g = [0, 0, 0, 0, 0];
+  var delta = [0, 0, 0, 0, 0];
+  var adv = [0, 0, 0, 0, 0];
+  var gl = gamma * lam;
+  for (var t = 4; t >= 0; t--) {
+    var nextG = (t === 4) ? 0 : g[t + 1];
+    var nextV = (t === 4) ? 0 : d.v[t + 1];
+    var nextA = (t === 4) ? 0 : adv[t + 1];
+    g[t] = d.r[t] + gamma * nextG;
+    delta[t] = d.r[t] + gamma * nextV - d.v[t];
+    adv[t] = delta[t] + gl * nextA;
+  }
+  return { g: g, delta: delta, adv: adv, gamma: gamma, lam: lam, gl: gl };
+}
+
+function render(activeTok) {
+  var gamma = parseFloat(document.getElementById("gamma-sl").value);
+  var lam = parseFloat(document.getElementById("lam-sl").value);
+  document.getElementById("gamma-val").textContent = gamma.toFixed(2);
+  document.getElementById("lam-val").textContent = lam.toFixed(2);
+  document.getElementById("gl-val").textContent = (gamma * lam).toFixed(3);
+
+  var d = presets[mode];
+  var res = compute(gamma, lam);
+  document.getElementById("btn-mode").textContent = d.btn;
+
+  for (var s = 0; s < 4; s++) {
+    document.getElementById("st-" + s).className = (s === step) ? "primary" : "";
+  }
+  for (var b = 0; b < 3; b++) {
+    var box = document.getElementById("box-" + b);
+    var isOn = (step === b) || (step === 3);
+    var ramp = (step === 3 && mode === "llm") ? "c-coral" : (isOn ? (b === 0 ? "c-purple" : (b === 1 ? "c-teal" : "c-coral")) : "c-gray");
+    if (step === 3 && mode === "game") ramp = "c-teal";
+    box.className = "ppo-box " + ramp + (isOn ? " active" : "");
+  }
+
+  var focusIdx = (activeTok >= 0) ? activeTok : selectedCol;
+  document.getElementById("lbl-r").className = "g-lbl " + (step === 0 || step === 3 ? (mode === "llm" ? "c-coral" : "c-teal") : "c-gray");
+  document.getElementById("lbl-v").className = "g-lbl " + (step === 1 || step === 3 ? (mode === "llm" && step === 3 ? "c-coral" : "c-teal") : "c-gray");
+  document.getElementById("lbl-d").className = "g-lbl " + (step === 2 ? "c-purple" : "c-gray");
+  document.getElementById("lbl-a").className = "g-lbl " + (step >= 2 ? (mode === "llm" ? "c-coral" : "c-teal") : "c-gray");
+
+  for (var i = 0; i < 5; i++) {
+    var rc = document.getElementById("r-" + i);
+    var vc = document.getElementById("v-" + i);
+    var dc = document.getElementById("d-" + i);
+    var ac = document.getElementById("a-" + i);
+
+    rc.innerHTML = '<div class="g-num">' + fmt(d.r[i]) + '</div><div class="g-sub">' + d.rSub[i] + '</div>';
+    vc.innerHTML = '<div class="g-num">' + d.v[i].toFixed(2) + '</div><div class="g-sub">目标' + res.g[i].toFixed(2) + '</div>';
+    dc.innerHTML = '<div class="g-num">' + fmt(res.delta[i], 3) + '</div><div class="g-sub">TD误差</div>';
+    var aTag = res.adv[i] >= 0 ? "正向" : (mode === "llm" ? "误判惩罚" : "精准惩罚");
+    ac.innerHTML = '<div class="g-num">' + fmt(res.adv[i]) + '</div><div class="g-sub">' + aTag + '</div>';
+
+    var colHi = (focusIdx === i);
+    rc.className = "g-cell " + (d.r[i] >= 0 ? "c-teal" : "c-coral") + ((step === 0 && colHi) ? " hi" : "");
+    rc.style.opacity = (step === 0 || step === 3 || colHi) ? "1" : "0.65";
+
+    vc.className = "g-cell " + (step >= 1 ? (mode === "llm" && step === 3 ? "c-coral" : "c-purple") : "c-gray") + ((step === 1 && colHi) ? " hi" : "");
+    vc.style.opacity = (step >= 1 || colHi) ? "1" : "0.45";
+
+    dc.className = "g-cell " + (step >= 2 ? (res.delta[i] >= 0 ? "c-teal" : "c-coral") : "c-gray") + ((step === 2 && colHi) ? " hi" : "");
+    dc.style.opacity = (step >= 2 || colHi) ? "1" : "0.45";
+
+    var errHi = (step === 3 && mode === "llm" && (i === 0 || i === 2));
+    ac.className = "g-cell " + (step >= 2 ? (res.adv[i] >= 0 ? "c-teal" : "c-coral") : "c-gray") + (((step === 2 && colHi) || errHi) ? " hi" : "");
+    ac.style.opacity = (step >= 2 || colHi) ? "1" : "0.45";
+  }
+
+  var t = focusIdx;
+  var nextV = (t === 4) ? 0 : d.v[t + 1];
+  var nextA = (t === 4) ? 0 : res.adv[t + 1];
+  var stepTitles = [
+    "① 生成每个 Token 的 Reward",
+    "② 训练 StateValue 网络 V(s_t)",
+    "③ 反向推导 δ_t 与 GAE Advantage",
+    "④ 误差传导结果"
+  ];
+  var bar = document.getElementById("calc-box");
+  bar.className = "calc-box " + (step === 3 && mode === "llm" ? "c-coral" : (step === 3 ? "c-teal" : "c-purple"));
+  document.getElementById("status-title").textContent = stepTitles[step] + "（当前：t=" + t + " “" + toks[t] + "”）";
+  document.getElementById("status-note").textContent = d.notes[step];
+  document.getElementById("calc-d").innerHTML =
+    "<span class='math'><i>δ</i><sub>" + t + "</sub> = <i>r</i><sub>" + t + "</sub> + <i>γV</i>(<i>s</i><sub>" + (t + 1) + "</sub>) − <i>V</i>(<i>s</i><sub>" + t + "</sub>)</span> = " +
+    d.r[t].toFixed(2) + " + " + gamma.toFixed(2) + "×" + nextV.toFixed(2) + " − " + d.v[t].toFixed(2) + " = <b>" + fmt(res.delta[t], 3) + "</b>";
+  document.getElementById("calc-a").innerHTML =
+    "<span class='math'><i>A</i><sub>" + t + "</sub> = <i>δ</i><sub>" + t + "</sub> + <i>γλA</i><sub>" + (t + 1) + "</sub></span> = " +
+    fmt(res.delta[t], 3) + " + " + res.gl.toFixed(3) + "×" + nextA.toFixed(3) + " = <b>" + fmt(res.adv[t], 2) + "</b>";
+}
+
+function tick(ts) {
+  if (!stepStart) stepStart = ts;
+  if (playing && !reduceMotion) {
+    var elapsed = ts - stepStart;
+    if (elapsed >= STEP_MS) {
+      step = (step + 1) % 4;
+      stepStart = ts;
+      elapsed = 0;
+    }
+    var p = elapsed / STEP_MS;
+    var tokIdx = (step === 0) ? Math.min(4, Math.floor(p * 5)) : ((step === 1 || step === 2) ? Math.max(0, 4 - Math.floor(p * 5)) : -1);
+    var d0 = document.getElementById("dot-0");
+    var d1 = document.getElementById("dot-1");
+    var phase = (elapsed % 1200) / 1200;
+    d0.style.opacity = (step === 1 || step === 3) ? String(Math.sin(phase * Math.PI)) : "0";
+    d0.style.transform = "translateX(" + ((phase - 0.5) * 16).toFixed(1) + "px)";
+    d1.style.opacity = (step === 2 || step === 3) ? String(Math.sin(phase * Math.PI)) : "0";
+    d1.style.transform = "translateX(" + ((phase - 0.5) * 16).toFixed(1) + "px)";
+    render(tokIdx);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("btn-play").onclick = function () {
+  playing = !playing;
+  this.textContent = playing ? "暂停动画" : "播放动画";
+  if (playing) stepStart = performance.now();
+  else {
+    document.getElementById("dot-0").style.opacity = "0";
+    document.getElementById("dot-1").style.opacity = "0";
+    render(-1);
+  }
+};
+document.getElementById("btn-mode").onclick = function () {
+  mode = (mode === "llm") ? "game" : "llm";
+  stepStart = performance.now();
+  render(-1);
+};
+document.getElementById("btn-reset").onclick = function () {
+  document.getElementById("gamma-sl").value = 0.90;
+  document.getElementById("lam-sl").value = 0.95;
+  render(-1);
+};
+document.getElementById("gamma-sl").oninput = function () { render(-1); };
+document.getElementById("lam-sl").oninput = function () { render(-1); };
+
+for (var k = 0; k < 4; k++) {
+  (function (idx) {
+    document.getElementById("st-" + idx).onclick = function () {
+      step = idx;
+      stepStart = performance.now();
+      render(-1);
+    };
+  })(k);
+}
+var colEls = document.querySelectorAll("[data-col]");
+for (var c = 0; c < colEls.length; c++) {
+  colEls[c].onclick = function () {
+    selectedCol = parseInt(this.getAttribute("data-col"), 10);
+    playing = false;
+    document.getElementById("btn-play").textContent = "播放动画";
+    render(-1);
+  };
+}
+
+render(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

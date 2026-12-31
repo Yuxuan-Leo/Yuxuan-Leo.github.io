@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_importance_sampling_numeric_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 重要性采样具体数值例子与纠偏过程动态演示</h2>
+<style>
+.is-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.is-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:10px}
+.is-prob{margin:6px 0}
+.is-track{height:18px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);overflow:hidden;position:relative;margin-top:3px}
+.is-fill{height:100%;transition:width .25s;display:flex;align-items:center;padding-left:6px;font-family:var(--font-mono);font-size:11px;font-weight:500;white-space:nowrap}
+.is-pipe{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;gap:4px;align-items:center;margin-top:10px;text-align:center}
+.is-node{padding:6px 4px;border-radius:6px;border:1px solid var(--border);font-size:11px}
+.is-foot{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px;line-height:1.6}
+.is-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px}
+.mono{font-family:var(--font-mono);font-weight:500}
+.m{font-family:Georgia,"Times New Roman",serif}
+.m i{font-style:italic}
+.m sub{font-size:.74em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15}
+.frac-t{border-bottom:1px solid currentColor;padding:0 3px 1px}
+.frac-b{padding:1px 3px 0}
+</style>
+
+<div class="is-bar">
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <button id="btn-play" class="primary">暂停</button>
+    <button id="btn-s0" class="primary">① 老模型采样</button>
+    <button id="btn-s1">② 第1次更新</button>
+    <button id="btn-s2">③ 复用旧数据(核心)</button>
+    <button id="btn-s3">④ 对比不纠偏的错</button>
+  </div>
+  <span id="theta-chip" class="chip c-purple">当前 θ = 0.00</span>
+</div>
+
+<div class="is-cards">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-weight:500">轨迹 1：选“存储”（好词）</span>
+      <span class="chip c-teal mono">A₁ = +2.0</span>
+    </div>
+    <div class="is-prob">
+      <div class="muted" style="font-size:11px">老模型采样时概率 <span class="m"><i>P</i><sub><i>θ'</i></sub></span>（固定在旧数据里）</div>
+      <div class="is-track"><div class="is-fill c-gray" style="width:50%">50.0%</div></div>
+    </div>
+    <div class="is-prob">
+      <div class="muted" style="font-size:11px">当前新模型概率 <span class="m"><i>P</i><sub><i>θ</i></sub></span>（随 <span class="m"><i>θ</i></span> 实时上涨）</div>
+      <div class="is-track"><div id="bar-1" class="is-fill c-teal" style="width:50%">50.0%</div></div>
+    </div>
+    <div class="is-pipe">
+      <div id="w-1" class="is-node c-purple"><div class="muted">权重 <span class="m"><i>P</i><sub><i>θ</i></sub>/<i>P</i><sub><i>θ'</i></sub></span></div><div class="mono" style="margin-top:2px">1.00</div></div>
+      <div class="muted">×</div>
+      <div id="d-1" class="is-node c-gray"><div class="muted"><span class="m">∇log <i>P</i><sub><i>θ</i></sub></span></div><div class="mono" style="margin-top:2px">0.50</div></div>
+      <div class="muted">=</div>
+      <div id="g-1" class="is-node c-teal"><div class="muted">最终梯度</div><div class="mono" style="margin-top:2px">+1.00</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-weight:500">轨迹 2：选“乱码”（坏词）</span>
+      <span class="chip c-coral mono">A₂ = −2.0</span>
+    </div>
+    <div class="is-prob">
+      <div class="muted" style="font-size:11px">老模型采样时概率 <span class="m"><i>P</i><sub><i>θ'</i></sub></span>（旧数据里仍占一半）</div>
+      <div class="is-track"><div class="is-fill c-gray" style="width:50%">50.0%</div></div>
+    </div>
+    <div class="is-prob">
+      <div class="muted" style="font-size:11px">当前新模型概率 <span class="m"><i>P</i><sub><i>θ</i></sub></span>（随 <span class="m"><i>θ</i></span> 实时下降）</div>
+      <div class="is-track"><div id="bar-2" class="is-fill c-coral" style="width:50%">50.0%</div></div>
+    </div>
+    <div class="is-pipe">
+      <div id="w-2" class="is-node c-purple"><div class="muted">权重 <span class="m"><i>P</i><sub><i>θ</i></sub>/<i>P</i><sub><i>θ'</i></sub></span></div><div class="mono" style="margin-top:2px">1.00</div></div>
+      <div class="muted">×</div>
+      <div id="d-2" class="is-node c-gray"><div class="muted"><span class="m">∇log <i>P</i><sub><i>θ</i></sub></span></div><div class="mono" style="margin-top:2px">−0.50</div></div>
+      <div class="muted">=</div>
+      <div id="g-2" class="is-node c-teal"><div class="muted">最终梯度</div><div class="mono" style="margin-top:2px">+1.00</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="foot-box" class="is-foot c-purple">
+  <div id="foot-title" style="font-weight:500;margin-bottom:4px">① 老模型 θ' = 0.00 采样 2 条数据并冻结</div>
+  <div id="foot-math" class="m"></div>
+</div>
+
+<div class="is-ctrl">
+  <label style="display:flex;align-items:center;gap:8px;flex:1 1 240px">
+    <span class="m">手动拖动当前参数 <i>θ</i> =</span>
+    <input id="th-sl" type="range" min="0" max="2.2" step="0.02" value="0" style="flex:1">
+    <span id="th-val" class="mono" style="min-width:38px">0.00</span>
+  </label>
+  <button id="btn-is">纠偏开关：已开启重要性采样</button>
+</div>
+
+<script>
+var step = 0, playing = true, useIS = true, startTs = 0, STEP_MS = 3600;
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var stepThetas = [0.0, 0.0, 1.0, 1.0];
+
+function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+
+function render(theta) {
+  document.getElementById("th-sl").value = theta.toFixed(2);
+  document.getElementById("th-val").textContent = theta.toFixed(2);
+  document.getElementById("theta-chip").textContent = "当前 θ = " + theta.toFixed(2) + "（老 θ' = 0.00）";
+  for (var s = 0; s < 4; s++) document.getElementById("btn-s" + s).className = (s === step) ? "primary" : "";
+
+  var isBtn = document.getElementById("btn-is");
+  isBtn.textContent = useIS ? "纠偏开关：已开启重要性采样" : "纠偏开关：已关闭（看错在哪）";
+  isBtn.className = useIS ? "" : "primary";
+
+  var p1 = sigmoid(theta), p2 = 1 - p1;
+  var pOld = 0.5;
+  var w1 = useIS ? (p1 / pOld) : 1.0;
+  var w2 = useIS ? (p2 / pOld) : 1.0;
+
+  var dlog1 = 1 - p1, dlog2 = -p1;
+  var dp1 = p1 * (1 - p1), dp2 = -p1 * (1 - p1);
+  var grad1 = 2.0 * w1 * dlog1;
+  var grad2 = -2.0 * w2 * dlog2;
+  var avgGrad = 0.5 * (grad1 + grad2);
+
+  var b1 = document.getElementById("bar-1");
+  var b2 = document.getElementById("bar-2");
+  b1.style.width = (p1 * 100).toFixed(1) + "%";
+  b1.textContent = (p1 * 100).toFixed(1) + "%";
+  b2.style.width = Math.max(8, p2 * 100).toFixed(1) + "%";
+  b2.textContent = (p2 * 100).toFixed(1) + "%";
+
+  document.getElementById("w-1").innerHTML = '<div class="muted">权重 <span class="m"><i>P</i><sub><i>θ</i></sub>/<i>P</i><sub><i>θ\'</i></sub></span></div><div class="mono" style="margin-top:2px">' + (useIS ? w1.toFixed(2) + "×" : "1.00(关)") + '</div>';
+  document.getElementById("d-1").innerHTML = '<div class="muted"><span class="m">∇log <i>P</i><sub><i>θ</i></sub></span></div><div class="mono" style="margin-top:2px">' + dlog1.toFixed(3) + '</div>';
+  document.getElementById("g-1").innerHTML = '<div class="muted">轨迹1梯度</div><div class="mono" style="margin-top:2px">+' + grad1.toFixed(3) + '</div>';
+
+  document.getElementById("w-2").innerHTML = '<div class="muted">权重 <span class="m"><i>P</i><sub><i>θ</i></sub>/<i>P</i><sub><i>θ\'</i></sub></span></div><div class="mono" style="margin-top:2px">' + (useIS ? w2.toFixed(2) + "×" : "1.00(关)") + '</div>';
+  document.getElementById("d-2").innerHTML = '<div class="muted"><span class="m">∇log <i>P</i><sub><i>θ</i></sub></span></div><div class="mono" style="margin-top:2px">' + dlog2.toFixed(3) + '</div>';
+  document.getElementById("g-2").innerHTML = '<div class="muted">轨迹2梯度</div><div class="mono" style="margin-top:2px">+' + grad2.toFixed(3) + '</div>';
+
+  document.getElementById("w-1").className = "is-node " + (useIS ? "c-teal" : "c-coral");
+  document.getElementById("w-2").className = "is-node " + (useIS ? "c-purple" : "c-coral");
+  document.getElementById("g-2").className = "is-node " + (useIS ? "c-teal" : "c-coral");
+
+  var foot = document.getElementById("foot-box");
+  var ft = document.getElementById("foot-title");
+  var fm = document.getElementById("foot-math");
+
+  if (!useIS && theta > 0.05) {
+    foot.className = "is-foot c-coral";
+    ft.textContent = "关闭纠偏时出错：旧数据里“乱码”占 50%，新模型里其实只剩 " + (p2 * 100).toFixed(1) + "%！";
+    fm.innerHTML = "不乘权重直接算轨迹 2：<i>A</i><sub>2</sub>·∇log <i>P</i><sub><i>θ</i></sub> = (−2.0)×(" + dlog2.toFixed(3) + ") = <b class='mono'>+" + grad2.toFixed(3) + "</b>（被严重过度惩罚！正确值应为 <b class='mono'>+" + (2 * (-dp2 / pOld)).toFixed(3) + "</b>）";
+  } else if (step === 0) {
+    foot.className = "is-foot c-purple";
+    ft.textContent = "① 老模型 θ' = 0.00 生成 2 条样本并存入缓冲区（以后不再重采）";
+    fm.innerHTML = "此时 <i>P</i><sub><i>θ'</i></sub>(“存储”) = 0.50，<i>P</i><sub><i>θ'</i></sub>(“乱码”) = 0.50；分别算出优势 <i>A</i><sub>1</sub> = +2.0、<i>A</i><sub>2</sub> = −2.0。";
+  } else if (step === 1) {
+    foot.className = "is-foot c-teal";
+    ft.textContent = "② 第 1 次更新（θ = 0.00 → 1.00）：新旧模型相同，权重正好等于 1";
+    fm.innerHTML = "PPT 第 2 行：<i>A</i>·<span class='frac'><span class='frac-t'><i>P</i><sub><i>θ</i></sub></span><span class='frac-b'><i>P</i><sub><i>θ'</i></sub></span></span>·∇log <i>P</i><sub><i>θ</i></sub> = 2×<span class='frac'><span class='frac-t'>0.50</span><span class='frac-b'>0.50</span></span>×0.50 = <b>1.00</b> &nbsp;|&nbsp; PPT 第 4 行（约掉 <i>P</i><sub><i>θ</i></sub>）：<i>A</i>·<span class='frac'><span class='frac-t'>∇<i>P</i><sub><i>θ</i></sub></span><span class='frac-b'><i>P</i><sub><i>θ'</i></sub></span></span> = 2×<span class='frac'><span class='frac-t'>0.25</span><span class='frac-b'>0.50</span></span> = <b>1.00</b>";
+  } else {
+    foot.className = "is-foot " + (step === 3 ? "c-coral" : "c-purple");
+    ft.textContent = (step === 2 ? "③ 第 2 次更新（θ = " + theta.toFixed(2) + "）：不重采，直接复用旧数据再算梯度！" : "④ 为什么约分成立 + 权重怎么纠偏");
+    fm.innerHTML =
+      "轨迹 2（“乱码”）：权重 <span class='frac'><span class='frac-t'>" + p2.toFixed(3) + "</span><span class='frac-b'>0.500</span></span> = <b class='mono'>" + w2.toFixed(3) + "</b> 把旧数据多出来的样本比例压回去；<br>" +
+      "PPT 第 2 行：(−2)×" + w2.toFixed(3) + "×(" + dlog2.toFixed(3) + ") = <b class='mono'>+" + grad2.toFixed(4) + "</b> &nbsp;≡&nbsp; " +
+      "PPT 第 4 行：(−2)×<span class='frac'><span class='frac-t'>" + dp2.toFixed(4) + "</span><span class='frac-b'>0.500</span></span> = <b class='mono'>+" + grad2.toFixed(4) + "</b> &nbsp;→ 平均梯度 = <b class='mono'>+" + avgGrad.toFixed(4) + "</b>";
+  }
+}
+
+function tick(ts) {
+  if (!startTs) startTs = ts;
+  if (playing && !reduceMotion) {
+    var elap = Math.max(0, ts - startTs);
+    if (elap >= STEP_MS) {
+      step = (step + 1) % 4;
+      startTs = ts;
+      elap = 0;
+      if (step === 3) useIS = false;
+      else useIS = true;
+    }
+    var p = elap / STEP_MS;
+    var th = 0;
+    if (step === 0) th = 0;
+    else if (step === 1) th = Math.min(1.0, p * 1.15);
+    else if (step === 2) th = 1.0 + Math.min(0.7864, p * 0.9);
+    else th = 1.0;
+    render(th);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("btn-play").onclick = function () {
+  playing = !playing;
+  this.textContent = playing ? "暂停" : "播放";
+  if (playing) startTs = performance.now();
+  else render(parseFloat(document.getElementById("th-sl").value));
+};
+for (var k = 0; k < 4; k++) {
+  (function (idx) {
+    document.getElementById("btn-s" + idx).onclick = function () {
+      step = idx;
+      useIS = (idx !== 3);
+      playing = false;
+      document.getElementById("btn-play").textContent = "播放";
+      render(stepThetas[idx]);
+    };
+  })(k);
+}
+document.getElementById("th-sl").oninput = function () {
+  playing = false;
+  document.getElementById("btn-play").textContent = "播放";
+  step = 2;
+  render(parseFloat(this.value));
+};
+document.getElementById("btn-is").onclick = function () {
+  useIS = !useIS;
+  playing = false;
+  document.getElementById("btn-play").textContent = "播放";
+  render(parseFloat(document.getElementById("th-sl").value));
+};
+
+render(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

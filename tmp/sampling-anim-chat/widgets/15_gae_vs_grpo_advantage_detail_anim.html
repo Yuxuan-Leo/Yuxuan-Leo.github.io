@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gae_vs_grpo_advantage_detail_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">详细手算对比：PPO 的 Critic+GAE 逐词倒推与 GRPO 的无 Critic 组内计算</h2>
+<style>
+.ad-wrap{display:flex;flex-direction:column;gap:8px;font-family:var(--font-sans);color:var(--text-primary)}
+.ad-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.ad-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.ad-btn{padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer}
+.ad-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent)}
+.ad-play{padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--bg-accent);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer}
+.ad-card{padding:9px 12px;border-radius:8px;background:var(--surface-1);border:1.5px solid var(--accent);font-size:12.5px;line-height:1.75}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;margin-top:6px}
+.ad-box{padding:8px 10px;border-radius:6px;background:var(--surface-0);border:1px solid var(--border);font-size:12px;line-height:1.8}
+.math{font-family:"Times New Roman",Times,Georgia,serif}
+.mi{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic}
+.math sub,.math sup,.ad-card sub,.ad-card sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+.math sub,.ad-card sub{bottom:-.25em}
+.math sup,.ad-card sup{top:-.44em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.1;font-size:11px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px}
+.frac>span:last-child{padding:1px 3px 0}
+.nw{white-space:nowrap;display:inline}
+</style>
+
+<div class="ad-wrap">
+  <div class="ad-bar">
+    <div class="ad-tabs" role="tablist" aria-label="优势计算步骤">
+      <button class="ad-btn active" data-step="0">0 · 什么是 Critic 与无 Critic</button>
+      <button class="ad-btn" data-step="1">1 · 前向估值 vs 整句判分</button>
+      <button class="ad-btn" data-step="2">2 · 从后往前倒推 GAE vs 组内标准化</button>
+      <button class="ad-btn" data-step="3">3 · 为什么一个精确、一个省显存</button>
+    </div>
+    <button id="ad-play-btn" class="ad-play">暂停动图</button>
+  </div>
+
+  <!-- Formula & Calculation Detail Panel -->
+  <div class="ad-card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-weight:500;font-size:13px">
+      <span id="ad-title">0 · 核心区别：PPO 多养一个 Critic 估半句话分 vs GRPO 直接比同组结果</span>
+      <span id="ad-tag" class="chip c-purple" style="font-size:11px;font-weight:500">原理拆解</span>
+    </div>
+    <div id="ad-summary"></div>
+    <div class="ad-grid">
+      <div class="ad-box math" style="border-color:var(--c-purple-stroke)">
+        <div style="font-family:var(--font-sans);font-weight:500;color:var(--c-purple-text);margin-bottom:2px">PPO（Critic + GAE 逐词手算过程）</div>
+        <div id="ad-ppo-math"></div>
+      </div>
+      <div class="ad-box math" style="border-color:var(--c-teal-stroke)">
+        <div style="font-family:var(--font-sans);font-weight:500;color:var(--c-teal-text);margin-bottom:2px">GRPO（无 Critic 组内相对计算过程）</div>
+        <div id="ad-grpo-math"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Visual Diagram -->
+  <svg id="ad-svg" width="100%" viewBox="0 0 680 468" role="img">
+    <title>PPO Critic+GAE 与 GRPO 无 Critic 优势计算详图</title>
+    <desc>分上下两部分详细展示正确序列 o1=[2][+][12][=][14] 在 PPO 中如何通过 Critic 状态价值 V(s_t)、TD 误差 δ_t 和 GAE 反向递推算出逐词不同的优势，以及在 GRPO 中如何通过 4 条回答的组内均值和标准差直接算出全句相同的优势</desc>
+
+    <!-- ==================== TOP HALF: PPO (Critic + GAE) ==================== -->
+    <rect x="14" y="8" width="652" height="236" rx="12" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.4"/>
+    <text x="28" y="29" font-size="13" font-weight="500" fill="var(--c-purple-text)">
+      上：PPO 的 Critic + GAE 计算（以 <tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2"> = [2][+][12][=][14] 为例，设 </tspan><tspan font-family="Times New Roman,serif" font-style="italic">γ</tspan><tspan>=1, </tspan><tspan font-family="Times New Roman,serif" font-style="italic">λ</tspan><tspan>=1）</tspan>
+    </text>
+
+    <!-- 6 State nodes s1..s6 (Critic V(s_t)) -->
+    <!-- x positions: 28, 134, 240, 346, 452, 558 (width 94, gap 12) -->
+    <!-- Row 1: State + Critic V(s) -->
+    <g id="ppo-states">
+      <!-- s1 -->
+      <rect id="s1-box" x="28" y="42" width="94" height="52" rx="7" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="75" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-primary)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2"> 读题“=”</tspan></text>
+      <text x="75" y="74" text-anchor="middle" font-size="11" fill="var(--c-purple-text)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2">) = 0.50</tspan></text>
+      <text x="75" y="88" text-anchor="middle" font-size="11" fill="var(--text-muted)">对错各半</text>
+
+      <!-- s2 -->
+      <rect id="s2-box" x="134" y="42" width="94" height="52" rx="7" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="181" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-primary)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2"> “…2”</tspan></text>
+      <text x="181" y="74" text-anchor="middle" font-size="11" fill="var(--c-purple-text)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2">) = 0.75</tspan></text>
+      <text x="181" y="88" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">方向对了！</text>
+
+      <!-- s3 -->
+      <rect id="s3-box" x="240" y="42" width="94" height="52" rx="7" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="287" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-primary)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2"> “…2+”</tspan></text>
+      <text x="287" y="74" text-anchor="middle" font-size="11" fill="var(--c-purple-text)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2">) = 0.75</tspan></text>
+      <text x="287" y="88" text-anchor="middle" font-size="11" fill="var(--text-muted)">意料之中</text>
+
+      <!-- s4 -->
+      <rect id="s4-box" x="346" y="42" width="94" height="52" rx="7" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="393" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-primary)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2"> “…2+12”</tspan></text>
+      <text x="393" y="74" text-anchor="middle" font-size="11" fill="var(--c-purple-text)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2">) = 0.95</tspan></text>
+      <text x="393" y="88" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">稳操胜券！</text>
+
+      <!-- s5 -->
+      <rect id="s5-box" x="452" y="42" width="94" height="52" rx="7" fill="var(--surface-0)" stroke="var(--c-purple-stroke)" stroke-width="1"/>
+      <text x="499" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--text-primary)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">5</tspan><tspan dy="-2"> “…12=”</tspan></text>
+      <text x="499" y="74" text-anchor="middle" font-size="11" fill="var(--c-purple-text)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">5</tspan><tspan dy="-2">) = 0.95</tspan></text>
+      <text x="499" y="88" text-anchor="middle" font-size="11" fill="var(--text-muted)">只差填14</text>
+
+      <!-- s6 (terminal) -->
+      <rect id="s6-box" x="558" y="42" width="94" height="52" rx="7" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="605" y="58" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">6</tspan><tspan dy="-2"> 结束“…14”</tspan></text>
+      <text x="605" y="74" text-anchor="middle" font-size="11" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11">5</tspan><tspan dy="-2"> = 1.00</tspan></text>
+      <text x="605" y="88" text-anchor="middle" font-size="11" fill="var(--text-secondary)"><tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan><tspan dy="2" font-size="11">6</tspan><tspan dy="-2">) = 0</tspan></text>
+    </g>
+
+    <!-- Forward Token Action Arrows between s_t and s_{t+1} -->
+    <g font-size="11" font-weight="500" fill="var(--c-teal-text)" text-anchor="middle">
+      <text x="128" y="109">“2”</text>
+      <text x="234" y="109">“+”</text>
+      <text x="340" y="109">“12”</text>
+      <text x="446" y="109">“=”</text>
+      <text x="552" y="109">“14”</text>
+    </g>
+
+    <!-- Row 2: Step TD Errors δ_t -->
+    <g id="ppo-deltas">
+      <rect x="75" y="117" width="106" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text x="128" y="134" text-anchor="middle" font-size="11" fill="var(--text-secondary)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2">=0+0.75−0.50</tspan>
+      </text>
+      <text x="128" y="152" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--c-teal-text)">= +0.25 (大惊喜)</text>
+
+      <rect x="186" y="117" width="96" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text x="234" y="134" text-anchor="middle" font-size="11" fill="var(--text-secondary)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2">=0+0.75−0.75</tspan>
+      </text>
+      <text x="234" y="152" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--text-muted)">= 0.00</text>
+
+      <rect x="287" y="117" width="106" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text x="340" y="134" text-anchor="middle" font-size="11" fill="var(--text-secondary)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2">=0+0.95−0.75</tspan>
+      </text>
+      <text x="340" y="152" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--c-teal-text)">= +0.20 (算对12)</text>
+
+      <rect x="398" y="117" width="96" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text x="446" y="134" text-anchor="middle" font-size="11" fill="var(--text-secondary)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2">=0+0.95−0.95</tspan>
+      </text>
+      <text x="446" y="152" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--text-muted)">= 0.00</text>
+
+      <rect x="499" y="117" width="106" height="44" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text x="552" y="134" text-anchor="middle" font-size="11" fill="var(--text-secondary)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">5</tspan><tspan dy="-2">=1+0−0.95</tspan>
+      </text>
+      <text x="552" y="152" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--c-teal-text)">= +0.05 (收尾)</text>
+    </g>
+
+    <!-- Backward GAE Arrows (Right to Left!) -->
+    <g id="gae-back-arrows">
+      <line x1="498" y1="205" x2="495" y2="205" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <path d="M498 205 L494 205" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <line x1="498" y1="205" x2="494" y2="205" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <line x1="498" y1="205" x2="495" y2="205" stroke="var(--c-purple)" stroke-width="1.5"/>
+    </g>
+
+    <!-- Row 3: Backward GAE A_t = δ_t + γλ A_{t+1} -->
+    <g id="ppo-gaes">
+      <rect id="gae-1" x="75" y="176" width="106" height="54" rx="7" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+      <text x="128" y="193" text-anchor="middle" font-size="11" fill="var(--text-secondary)">0.25 + 0.25</text>
+      <text x="128" y="213" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2"> = +0.50</tspan></text>
+
+      <rect id="gae-2" x="186" y="176" width="96" height="54" rx="7" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="234" y="193" text-anchor="middle" font-size="11" fill="var(--text-secondary)">0.00 + 0.25</text>
+      <text x="234" y="213" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2"> = +0.25</tspan></text>
+
+      <rect id="gae-3" x="287" y="176" width="106" height="54" rx="7" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+      <text x="340" y="193" text-anchor="middle" font-size="11" fill="var(--text-secondary)">0.20 + 0.05</text>
+      <text x="340" y="213" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2"> = +0.25</tspan></text>
+
+      <rect id="gae-4" x="398" y="176" width="96" height="54" rx="7" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="446" y="193" text-anchor="middle" font-size="11" fill="var(--text-secondary)">0.00 + 0.05</text>
+      <text x="446" y="213" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2"> = +0.05</tspan></text>
+
+      <rect id="gae-5" x="499" y="176" width="106" height="54" rx="7" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="552" y="193" text-anchor="middle" font-size="11" fill="var(--text-secondary)">起点: <tspan font-family="Times New Roman,serif" font-style="italic">δ</tspan><tspan dy="2" font-size="11">5</tspan></text>
+      <text x="552" y="213" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11">5</tspan><tspan dy="-2"> = +0.05</tspan></text>
+
+      <!-- Small backward arrowheads between GAE boxes -->
+      <line x1="499" y1="203" x2="494" y2="203" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <line x1="398" y1="203" x2="393" y2="203" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <line x1="287" y1="203" x2="282" y2="203" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <line x1="186" y1="203" x2="181" y2="203" stroke="var(--c-purple)" stroke-width="1.5"/>
+      <text x="28" y="200" font-size="11" font-weight="500" fill="var(--c-purple-text)">从右往左</text>
+      <text x="28" y="216" font-size="11" font-weight="500" fill="var(--c-purple-text)">← 倒推</text>
+    </g>
+
+    <!-- Animated pulse dot for PPO -->
+    <circle id="ppo-dot" cx="552" cy="68" r="5" fill="var(--c-purple)" opacity="0"/>
+
+    <!-- ==================== BOTTOM HALF: GRPO (No Critic, Group Relative) ==================== -->
+    <rect x="14" y="256" width="652" height="204" rx="12" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.4"/>
+    <text x="28" y="277" font-size="13" font-weight="500" fill="var(--c-teal-text)">
+      下：GRPO 无 Critic 计算（不要 <tspan font-family="Times New Roman,serif" font-style="italic">V</tspan>(<tspan font-family="Times New Roman,serif" font-style="italic">s</tspan>)，只用同组 <tspan font-family="Times New Roman,serif" font-style="italic">G</tspan>=4 条回答的最终奖惩 <tspan font-family="Times New Roman,serif" font-style="italic">r</tspan> 互相比较）
+    </text>
+
+    <!-- Left: Group 4 Rewards -->
+    <g id="grpo-group">
+      <rect x="28" y="292" width="188" height="154" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="122" y="311" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">1. 组内仅看最终对错分</text>
+      <text x="40" y="335" font-size="11.5" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2"> [2][+][12][=][14] → </tspan><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2">=1.0</tspan></text>
+      <text x="40" y="357" font-size="11.5" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2"> [2][+][12][=][14][。] → </tspan><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11">2</tspan><tspan dy="-2">=1.0</tspan></text>
+      <text x="40" y="379" font-size="11.5" fill="var(--c-coral-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2"> [5][×][4][=][20] → </tspan><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2">=0.0</tspan></text>
+      <text x="40" y="401" font-size="11.5" fill="var(--c-coral-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2"> [5][×][4][=][20][。] → </tspan><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11">4</tspan><tspan dy="-2">=0.0</tspan></text>
+      <text x="122" y="429" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--text-secondary)">
+        中间半句话完全不估值！
+      </text>
+    </g>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="218" y1="369" x2="242" y2="369" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="240,365 248,369 240,373" fill="var(--border-strong)"/>
+
+    <!-- Middle: Mean & Std -->
+    <g id="grpo-stats">
+      <rect x="250" y="292" width="174" height="154" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="337" y="311" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">2. 算组内均值与标准差</text>
+      <text x="262" y="340" font-size="11.5" fill="var(--text-secondary)">均值 <tspan font-family="Times New Roman,serif" font-style="italic">μ</tspan> = (1+1+0+0)/4 = <tspan font-weight="500" fill="var(--text-primary)">0.50</tspan></text>
+      <text x="262" y="366" font-size="11.5" fill="var(--text-secondary)">标准差 <tspan font-family="Times New Roman,serif" font-style="italic">σ</tspan> = √[(0.5²×4)/4] = <tspan font-weight="500" fill="var(--text-primary)">0.50</tspan></text>
+      <rect x="262" y="384" width="150" height="48" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="337" y="403" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--c-teal-text)">
+        <tspan font-family="Times New Roman,serif" font-style="italic">A</tspan><tspan dy="2" font-size="11" font-style="italic">i</tspan><tspan dy="-2"> = (</tspan><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan><tspan dy="2" font-size="11" font-style="italic">i</tspan><tspan dy="-2"> − </tspan><tspan font-family="Times New Roman,serif" font-style="italic">μ</tspan><tspan>) / </tspan><tspan font-family="Times New Roman,serif" font-style="italic">σ</tspan>
+      </text>
+      <text x="337" y="422" text-anchor="middle" font-size="11" fill="var(--text-secondary)">对: +1.00  |  错: −1.00</text>
+    </g>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="426" y1="369" x2="450" y2="369" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="448,365 456,369 448,373" fill="var(--border-strong)"/>
+
+    <!-- Right: Broadcast to every token -->
+    <g id="grpo-broadcast">
+      <rect x="458" y="292" width="194" height="154" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="555" y="311" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">3. 广播给整句所有 Token</text>
+
+      <!-- o1 5 tokens -->
+      <text x="468" y="331" font-size="11" font-weight="500" fill="var(--c-teal-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">1</tspan><tspan dy="-2"> 全部 5 词同分：</tspan></text>
+      <rect x="468" y="337" width="32" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="484" y="350" text-anchor="middle" font-size="11" fill="var(--text-primary)">“2”</text>
+      <text x="484" y="364" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">+1</text>
+
+      <rect x="503" y="337" width="32" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="519" y="350" text-anchor="middle" font-size="11" fill="var(--text-primary)">“+”</text>
+      <text x="519" y="364" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">+1</text>
+
+      <rect x="538" y="337" width="32" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="554" y="350" text-anchor="middle" font-size="11" fill="var(--text-primary)">“12”</text>
+      <text x="554" y="364" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">+1</text>
+
+      <rect x="573" y="337" width="32" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="589" y="350" text-anchor="middle" font-size="11" fill="var(--text-primary)">“=”</text>
+      <text x="589" y="364" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">+1</text>
+
+      <rect x="608" y="337" width="32" height="32" rx="4" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="624" y="350" text-anchor="middle" font-size="11" fill="var(--text-primary)">“14”</text>
+      <text x="624" y="364" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">+1</text>
+
+      <!-- o3 5 tokens -->
+      <text x="468" y="388" font-size="11" font-weight="500" fill="var(--c-coral-text)"><tspan font-family="Times New Roman,serif" font-style="italic">o</tspan><tspan dy="2" font-size="11">3</tspan><tspan dy="-2"> 全部 5 词同分：</tspan></text>
+      <rect x="468" y="394" width="32" height="32" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="484" y="407" text-anchor="middle" font-size="11" fill="var(--text-primary)">“5”</text>
+      <text x="484" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">−1</text>
+
+      <rect x="503" y="394" width="32" height="32" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="519" y="407" text-anchor="middle" font-size="11" fill="var(--text-primary)">“×”</text>
+      <text x="519" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">−1</text>
+
+      <rect x="538" y="394" width="32" height="32" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="554" y="407" text-anchor="middle" font-size="11" fill="var(--text-primary)">“4”</text>
+      <text x="554" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">−1</text>
+
+      <rect x="573" y="394" width="32" height="32" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="589" y="407" text-anchor="middle" font-size="11" fill="var(--text-primary)">“=”</text>
+      <text x="589" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">−1</text>
+
+      <rect x="608" y="394" width="32" height="32" rx="4" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="624" y="407" text-anchor="middle" font-size="11" fill="var(--text-primary)">“20”</text>
+      <text x="624" y="421" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">−1</text>
+    </g>
+
+    <circle id="grpo-dot" cx="218" cy="369" r="5" fill="var(--c-teal)" opacity="0"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  function frac(a, b) {
+    return '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
+  }
+  function mi(s) {
+    return '<span class="mi">' + s + '</span>';
+  }
+
+  var steps = [
+    {
+      title: "0 · 核心区别：PPO 多养一个 Critic 估半句话分 vs GRPO 直接比同组结果",
+      tag: "原理拆解",
+      summary: "同样是算每个 token 的优势 " + mi("A") + "，<strong>PPO</strong> 要用和语言模型一样大的 <strong>Critic 网络</strong>实时盯着每一个前缀；<strong>GRPO</strong> 则彻底删除 Critic，改成一次性对同一道题生成一组（" + mi("G") + " 条）答案互相比较。",
+      ppo: "需要两个千亿大模型同时驻留显存：<strong>Actor</strong> " + mi("π<sub>θ</sub>") + "（负责选词）+ <strong>Critic</strong> " + mi("V<sub>ϕ</sub>") + "(" + mi("s<sub>t</sub>") + ")（负责给写到一半的算式打期待分）。",
+      grpo: "只需 <strong>Actor</strong> " + mi("π<sub>θ</sub>") + "（和只做前向推理的参考模型 " + mi("π<sub>ref</sub>") + "），<strong>彻底省去 Critic 网络的训练和显存</strong>。",
+      hl: "all"
+    },
+    {
+      title: "1 · 第一步：PPO 逐词向前估值并算惊喜度 δ_t vs GRPO 只看整句总分 r_i",
+      tag: "前向打分",
+      summary: "在生成 " + mi("o") + "<sub>1</sub> = <code>[2][+][12][=][14]</code> 的过程中，看看两套系统分别收集到了什么信号：",
+      ppo: "每吐出 1 个词，Critic 立刻估一个状态分 " + mi("V") + "(" + mi("s<sub>t</sub>") + ")，再算该步<strong>惊喜度</strong>：<br><span class='nw'>" + mi("δ<sub>t</sub>") + " = " + mi("r<sub>t</sub>") + " + " + mi("γV") + "(" + mi("s<sub>t+1</sub>") + ") − " + mi("V") + "(" + mi("s<sub>t</sub>") + ")</span>。例如吐出 <code>“2”</code> 时预期从 0.50 跳到 0.75，得 " + mi("δ") + "<sub>1</sub> = <strong>+0.25</strong>；算出 <code>“12”</code> 跳到 0.95，得 " + mi("δ") + "<sub>3</sub> = <strong>+0.20</strong>。",
+      grpo: "生成过程中<strong>什么都不算</strong>！等 4 条回答全部吐完后，由判分规则只给出 4 个最终结果分：<br>" + mi("r") + "<sub>1</sub>=<strong>1.0</strong>， " + mi("r") + "<sub>2</sub>=<strong>1.0</strong>， " + mi("r") + "<sub>3</sub>=<strong>0.0</strong>， " + mi("r") + "<sub>4</sub>=<strong>0.0</strong>。",
+      hl: "forward"
+    },
+    {
+      title: "2 · 第二步：PPO 从右往左倒推 GAE vs GRPO 组内算均值标准差",
+      tag: "核心手算",
+      summary: "注意看下图中<strong>箭头方向</strong>：PPO 必须从最后一个词<strong>从右往左倒推</strong>；GRPO 则是组内算出一个数后<strong>直接广播</strong>给全句所有词。",
+      ppo: "用 GAE 递推公式 <span class='nw'>" + mi("A<sub>t</sub>") + " = " + mi("δ<sub>t</sub>") + " + " + mi("γλA<sub>t+1</sub>") + "</span>（设 " + mi("γ") + "=1, " + mi("λ") + "=1）从第 5 词倒推回第 1 词：<br>" + mi("A") + "<sub>5</sub> = 0.05 → " + mi("A") + "<sub>4</sub> = 0 + 0.05 = 0.05 → " + mi("A") + "<sub>3</sub> = 0.20 + 0.05 = <strong>0.25</strong> → " + mi("A") + "<sub>2</sub> = 0.25 → " + mi("A") + "<sub>1</sub> = 0.25 + 0.25 = <strong>+0.50</strong>！",
+      grpo: "算组内均值 " + mi("μ") + " = " + frac("1+1+0+0", "4") + " = 0.50，标准差 " + mi("σ") + " = 0.50：<br>对的 " + mi("o") + "<sub>1</sub>：" + mi("A") + " = " + frac("1.0 − 0.50", "0.50") + " = <strong>+1.00</strong>（5 词全拿 +1.00）；<br>错的 " + mi("o") + "<sub>3</sub>：" + mi("A") + " = " + frac("0.0 − 0.50", "0.50") + " = <strong>−1.00</strong>（5 词全拿 −1.00）。",
+      hl: "backward"
+    },
+    {
+      title: "3 · 优劣总结：为什么 PPO 细粒度更准、而 GRPO 更适合推理大模型？",
+      tag: "本质权衡",
+      summary: "对比最终算出来的两组优势值，两者的哲学差异一目了然：",
+      ppo: "<strong>功过分明（过程监督近似）</strong>：关键拐点 <code>“2”</code> 拿 +0.50、<code>“12”</code> 拿 +0.25、水字数的 <code>“=”</code> 只拿 +0.05。但要多训一个 Critic，一旦 Critic 估不准，全盘皆偏。",
+      grpo: "<strong>以量取胜（零 Critic 成本）</strong>：虽然 <code>“=”</code> 也和 <code>“2”</code> 一样拿 +1.00，但靠采一组 " + mi("G") + "=16/64 条回答对比，平均梯度自然会把真正导致对错的词凸显出来，显存省下一大半！",
+      hl: "all"
+    }
+  ];
+
+  var current = 0;
+  var playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lastTime = null;
+  var elapsed = 0;
+  var DURATION = 5400;
+
+  var btns = document.querySelectorAll(".ad-btn");
+  var playBtn = document.getElementById("ad-play-btn");
+  var ppoDot = document.getElementById("ppo-dot");
+  var grpoDot = document.getElementById("grpo-dot");
+
+  function setStep(idx) {
+    current = idx;
+    elapsed = 0;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", i === idx);
+    }
+    var s = steps[idx];
+    document.getElementById("ad-title").innerHTML = s.title;
+    document.getElementById("ad-tag").textContent = s.tag;
+    document.getElementById("ad-summary").innerHTML = s.summary;
+    document.getElementById("ad-ppo-math").innerHTML = s.ppo;
+    document.getElementById("ad-grpo-math").innerHTML = s.grpo;
+
+    document.getElementById("ppo-states").setAttribute("opacity", (idx === 1 || idx === 0 || idx === 3) ? "1" : "0.7");
+    document.getElementById("ppo-deltas").setAttribute("opacity", idx >= 1 ? "1" : "0.4");
+    document.getElementById("ppo-gaes").setAttribute("opacity", idx >= 2 ? "1" : "0.35");
+
+    document.getElementById("grpo-group").setAttribute("opacity", idx >= 1 ? "1" : "0.55");
+    document.getElementById("grpo-stats").setAttribute("opacity", idx >= 2 ? "1" : "0.4");
+    document.getElementById("grpo-broadcast").setAttribute("opacity", idx >= 2 ? "1" : "0.4");
+  }
+
+  function tick(ts) {
+    if (lastTime === null) lastTime = ts;
+    var dt = Math.min(100, ts - lastTime);
+    lastTime = ts;
+
+    if (current === 1) {
+      var p1 = (ts % 2200) / 2200;
+      ppoDot.setAttribute("cx", (75 + p1 * 530).toFixed(1));
+      ppoDot.setAttribute("cy", "68");
+      ppoDot.setAttribute("opacity", p1 < 0.92 ? "0.95" : "0");
+
+      grpoDot.setAttribute("cx", "122");
+      grpoDot.setAttribute("cy", (330 + p1 * 75).toFixed(1));
+      grpoDot.setAttribute("opacity", p1 < 0.92 ? "0.95" : "0");
+    } else if (current === 2) {
+      var p2 = (ts % 2400) / 2400;
+      // Backward right-to-left along GAE row!
+      ppoDot.setAttribute("cx", (552 - p2 * 424).toFixed(1));
+      ppoDot.setAttribute("cy", "203");
+      ppoDot.setAttribute("opacity", p2 < 0.92 ? "0.95" : "0");
+
+      // Forward left-to-right across GRPO group -> stats -> broadcast
+      grpoDot.setAttribute("cx", (218 + p2 * 240).toFixed(1));
+      grpoDot.setAttribute("cy", "369");
+      grpoDot.setAttribute("opacity", p2 < 0.92 ? "0.95" : "0");
+    } else {
+      ppoDot.setAttribute("opacity", "0");
+      grpoDot.setAttribute("opacity", "0");
+    }
+
+    if (playing) {
+      elapsed += dt;
+      if (elapsed >= DURATION) {
+        setStep((current + 1) % steps.length);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    (function (idx) {
+      btns[idx].onclick = function () {
+        playing = false;
+        playBtn.textContent = "自动播放";
+        setStep(idx);
+      };
+    })(i);
+  }
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    elapsed = 0;
+    playBtn.textContent = playing ? "暂停动图" : "自动播放";
+  };
+
+  setStep(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

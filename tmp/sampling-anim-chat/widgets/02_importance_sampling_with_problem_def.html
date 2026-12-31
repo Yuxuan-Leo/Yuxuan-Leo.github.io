@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>importance_sampling_with_problem_def</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">含完整问题定义的大模型重要性采样两次更新动图</h2>
+<style>
+.is-wrap{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans);color:var(--text-primary)}
+.is-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.is-steps{display:flex;flex-wrap:wrap;gap:6px}
+.is-btn{padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer}
+.is-btn.active{background:var(--bg-accent);border-color:var(--accent);color:var(--accent)}
+.is-play{padding:5px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--bg-accent);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer}
+.is-caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:8px;background:var(--surface-1);border:1px solid var(--border);font-size:13px;line-height:1.5}
+.is-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary)}
+.is-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+
+<div class="is-wrap">
+  <div class="is-toolbar">
+    <div class="is-steps" role="tablist" aria-label="演示步骤">
+      <button class="is-btn active" data-step="0">0 · 问题定义</button>
+      <button class="is-btn" data-step="1">1 · 老模型采样</button>
+      <button class="is-btn" data-step="2">2 · 第1次更新 (θ₀→θ₁)</button>
+      <button class="is-btn" data-step="3">3 · 第2次更新 (复用旧数据)</button>
+      <button class="is-btn" data-step="4">4 · 更新完成 (θ₂)</button>
+    </div>
+    <button id="play-btn" class="is-play">暂停动图</button>
+  </div>
+
+  <div class="is-caption">
+    <div>
+      <span id="step-badge" class="chip c-purple" style="margin-right:8px;font-size:12px;font-weight:500">0 · 问题定义</span>
+      <span id="step-desc" style="font-weight:500">状态 s = "什么是数据库？"，时刻 t 需在词表 {"存储", "乱码"} 中二选一。</span>
+    </div>
+    <span id="theta-readout" style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)">θ = 0.0000</span>
+  </div>
+
+  <svg id="scene" width="100%" viewBox="0 0 680 426" role="img">
+    <title>含问题定义的重要性采样两次更新过程动图</title>
+    <desc>展示状态s="什么是数据库？"、候选词a1="存储"与a2="乱码"的打分Softmax定义，以及两次更新中重要性权重纠偏与概率变化</desc>
+
+    <!-- Top: Problem Definition Panel -->
+    <g id="problem-box">
+      <rect id="problem-rect" x="16" y="12" width="648" height="76" rx="10" fill="var(--surface-1)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="30" y="33" font-size="13" font-weight="500" fill="var(--text-primary)">问题设定：状态 s = "什么是数据库？"（在时刻 t 生成下一个词）</text>
+      <text x="30" y="54" font-size="12" fill="var(--text-secondary)">
+        词表（动作空间）仅 2 个词：
+        <tspan font-weight="500" fill="var(--c-teal-text)">a₁ = "存储"（好词，logit = θ）</tspan>
+        <tspan fill="var(--text-muted)">  |  </tspan>
+        <tspan font-weight="500" fill="var(--c-coral-text)">a₂ = "乱码"（坏词，logit 固定 = 0）</tspan>
+      </text>
+      <text id="softmax-formula" x="30" y="75" font-size="12" font-family="var(--font-mono)" fill="var(--c-purple-text)">Softmax: P_θ(a₁|s) = e^θ / (e^θ + e⁰) = 1 / (1 + e^-0.0000) = 0.5000，P_θ(a₂|s) = 0.5000</text>
+    </g>
+
+    <!-- Left: Frozen Rollout Buffer -->
+    <g id="buffer-group">
+      <rect id="buffer-rect" x="16" y="102" width="196" height="206" rx="12" fill="var(--surface-1)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 3"/>
+      <text x="114" y="122" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">旧数据缓冲区 (θ' = 0.0)</text>
+      <text x="114" y="138" text-anchor="middle" font-size="11" fill="var(--text-muted)">固定复用，不再重新生成</text>
+
+      <g class="c-teal">
+        <rect x="28" y="152" width="172" height="66" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2"/>
+        <text x="40" y="172" font-size="13" font-weight="500" fill="var(--c-teal-text)">轨迹1: a₁ = "存储"</text>
+        <text x="40" y="191" font-size="12" fill="var(--text-primary)">GAE 优势 A₁ = +2.0</text>
+        <text x="40" y="208" font-size="11" fill="var(--text-secondary)">老概率 P_θ'(a₁|s) = 0.50</text>
+      </g>
+
+      <g class="c-coral">
+        <rect x="28" y="230" width="172" height="66" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)" stroke-width="1.2"/>
+        <text x="40" y="250" font-size="13" font-weight="500" fill="var(--c-coral-text)">轨迹2: a₂ = "乱码"</text>
+        <text x="40" y="269" font-size="12" fill="var(--text-primary)">GAE 优势 A₂ = -2.0</text>
+        <text x="40" y="286" font-size="11" fill="var(--text-secondary)">老概率 P_θ'(a₂|s) = 0.50</text>
+      </g>
+    </g>
+
+    <!-- Arrows Left -> Middle -->
+    <line x1="202" y1="185" x2="246" y2="185" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="246,181 254,185 246,189" fill="var(--border-strong)"/>
+    <line x1="202" y1="263" x2="246" y2="263" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="246,259 254,263 246,267" fill="var(--border-strong)"/>
+
+    <!-- Middle: Importance Weights -->
+    <g id="weight-group">
+      <rect x="256" y="102" width="168" height="206" rx="12" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1"/>
+      <text x="340" y="122" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">重要性权重纠偏</text>
+      <text x="340" y="138" text-anchor="middle" font-size="11" fill="var(--text-muted)">w = P_θ(a|s) / P_θ'(a|s)</text>
+
+      <!-- Weight 1 -->
+      <rect x="268" y="152" width="144" height="66" rx="8" fill="var(--surface-0)" stroke="var(--c-teal-stroke)" stroke-width="1"/>
+      <text x="278" y="170" font-size="12" font-weight="500" fill="var(--c-teal-text)">w₁ ("存储")</text>
+      <text id="w1-val" x="402" y="170" text-anchor="end" font-size="12" font-weight="500" font-family="var(--font-mono)" fill="var(--c-teal-text)">1.0000</text>
+      <rect x="278" y="180" width="124" height="12" rx="3" fill="var(--surface-2)"/>
+      <line x1="340" y1="177" x2="340" y2="195" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+      <rect id="w1-bar" x="278" y="180" width="62" height="12" rx="3" fill="var(--c-teal)"/>
+      <text id="w1-note" x="278" y="208" font-size="11" fill="var(--text-secondary)">基准权重 = 1.0</text>
+
+      <!-- Weight 2 -->
+      <rect x="268" y="230" width="144" height="66" rx="8" fill="var(--surface-0)" stroke="var(--c-coral-stroke)" stroke-width="1"/>
+      <text x="278" y="248" font-size="12" font-weight="500" fill="var(--c-coral-text)">w₂ ("乱码")</text>
+      <text id="w2-val" x="402" y="248" text-anchor="end" font-size="12" font-weight="500" font-family="var(--font-mono)" fill="var(--c-coral-text)">1.0000</text>
+      <rect x="278" y="258" width="124" height="12" rx="3" fill="var(--surface-2)"/>
+      <line x1="340" y1="255" x2="340" y2="273" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+      <rect id="w2-bar" x="278" y="258" width="62" height="12" rx="3" fill="var(--c-coral)"/>
+      <text id="w2-note" x="278" y="286" font-size="11" fill="var(--text-secondary)">基准权重 = 1.0</text>
+    </g>
+
+    <!-- Arrows Middle -> Right -->
+    <line x1="424" y1="185" x2="458" y2="185" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="458,181 466,185 458,189" fill="var(--border-strong)"/>
+    <line x1="424" y1="263" x2="458" y2="263" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="458,259 466,263 458,267" fill="var(--border-strong)"/>
+
+    <!-- Animated gradient pulses -->
+    <circle id="pulse-1" cx="220" cy="185" r="4" fill="var(--c-teal)" opacity="0"/>
+    <circle id="pulse-2" cx="220" cy="263" r="4" fill="var(--c-coral)" opacity="0"/>
+
+    <!-- Right: Current Policy Model -->
+    <g>
+      <rect x="468" y="102" width="196" height="206" rx="12" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="1.2"/>
+      <text id="model-title" x="566" y="122" text-anchor="middle" font-size="13" font-weight="500" fill="var(--c-purple-text)">当前模型 θ = 0.0000</text>
+      <text id="logit-line" x="566" y="138" text-anchor="middle" font-size="11" fill="var(--text-secondary)">打分: "存储"=0.0000 | "乱码"=0</text>
+
+      <!-- Prob 1 -->
+      <text x="482" y="166" font-size="12" font-weight="500" fill="var(--text-primary)">P_θ(a₁="存储"|s)</text>
+      <text id="p1-pct" x="650" y="166" text-anchor="end" font-size="12" font-weight="500" font-family="var(--font-mono)" fill="var(--c-teal-text)">50.00%</text>
+      <rect x="482" y="174" width="168" height="20" rx="5" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <rect id="p1-bar" x="482" y="174" width="84" height="20" rx="5" fill="var(--c-teal)"/>
+
+      <!-- Prob 2 -->
+      <text x="482" y="224" font-size="12" font-weight="500" fill="var(--text-primary)">P_θ(a₂="乱码"|s)</text>
+      <text id="p2-pct" x="650" y="224" text-anchor="end" font-size="12" font-weight="500" font-family="var(--font-mono)" fill="var(--c-coral-text)">50.00%</text>
+      <rect x="482" y="232" width="168" height="20" rx="5" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <rect id="p2-bar" x="482" y="232" width="84" height="20" rx="5" fill="var(--c-coral)"/>
+
+      <!-- Avg gradient -->
+      <rect x="482" y="266" width="168" height="30" rx="6" fill="var(--surface-0)" stroke="var(--border)" stroke-width="1"/>
+      <text id="grad-avg" x="566" y="285" text-anchor="middle" font-size="12" font-weight="500" font-family="var(--font-mono)" fill="var(--c-purple-text)">初始状态（未更新）</text>
+    </g>
+
+    <!-- Bottom Calculation Panel -->
+    <g>
+      <rect x="16" y="322" width="648" height="86" rx="10" fill="var(--surface-1)" stroke="var(--border)" stroke-width="1"/>
+      <text id="calc-line1" x="30" y="345" font-size="12" font-weight="500" fill="var(--text-primary)">问题模型: 仅用 1 个标量参数 θ 给 "存储" 打分，"乱码" 打分固定为 0</text>
+      <text id="calc-line2" x="30" y="367" font-size="12" fill="var(--text-secondary)">求导性质: 设 p = P_θ(a₁|s)，则 ∇_θ p = p(1-p)，∇_θ log p = 1-p；对 a₂ 有 ∇_θ(1-p) = -p(1-p)</text>
+      <text id="calc-line3" x="30" y="390" font-size="12" font-weight="500" fill="var(--c-amber-text)">初始 θ' = 0.0 时，两个词打分相同 (0 vs 0)，所以初始选词概率各占 50%</text>
+    </g>
+  </svg>
+
+  <div class="is-legend">
+    <span><span class="is-dot" style="background:var(--c-teal)"></span>a₁ = "存储" (好词，logit = θ，A₁ = +2.0)</span>
+    <span><span class="is-dot" style="background:var(--c-coral)"></span>a₂ = "乱码" (坏词，logit = 0，A₂ = -2.0)</span>
+    <span><span class="is-dot" style="background:var(--c-purple)"></span>当前被优化的模型 θ</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var states = [
+    {
+      badge: "0 · 问题定义",
+      desc: "状态 s = \"什么是数据库？\"，时刻 t 需在词表 {\"存储\", \"乱码\"} 中二选一。",
+      theta: 0.0,
+      p1: 0.50,
+      p2: 0.50,
+      w1: 1.0000,
+      w2: 1.0000,
+      w1Note: "尚未进入更新",
+      w2Note: "尚未进入更新",
+      gradAvg: "初始参数 θ' = 0.0",
+      highlightProblem: true,
+      line1: "问题模型: 仅用 1 个标量参数 θ 给 a₁=\"存储\" 打分，a₂=\"乱码\" 打分固定为 0",
+      line2: "求导性质: 设 p = P_θ(a₁|s)，则 ∇p = p(1-p)、∇log p = 1-p；对 a₂ 有 ∇(1-p) = -p(1-p)",
+      line3: "初始 θ' = 0.0 时两个词打分都是 0，经 Softmax 后选词概率各占 50%"
+    },
+    {
+      badge: "1 · 老模型采样",
+      desc: "老模型 θ' = 0.0 采样 N=2 条轨迹并算出优势值 A，锁存到旧数据缓冲区。",
+      theta: 0.0,
+      p1: 0.50,
+      p2: 0.50,
+      w1: 1.0000,
+      w2: 1.0000,
+      w1Note: "老模型 = 当前模型",
+      w2Note: "老模型 = 当前模型",
+      gradAvg: "缓冲区采样完成",
+      highlightProblem: false,
+      line1: "Rollout 采样: P_θ'(\"存储\"|s) = 0.50，P_θ'(\"乱码\"|s) = 0.50",
+      line2: "轨迹1 选 \"存储\" (A₁ = +2.0, P_θ'=0.50)；轨迹2 选 \"乱码\" (A₂ = -2.0, P_θ'=0.50)",
+      line3: "这两条旧数据存入缓冲区，接下来将连续复用两次而不重新生成"
+    },
+    {
+      badge: "2 · 第1次更新 (θ₀→θ₁)",
+      desc: "首次用旧数据时 θ₀ = θ' = 0.0，重要性权重均为 1.0，梯度 g₀ = +1.0000。",
+      theta: 1.0,
+      p1: 0.50,
+      p2: 0.50,
+      w1: 1.0000,
+      w2: 1.0000,
+      w1Note: "0.50 / 0.50 = 1.00",
+      w2Note: "0.50 / 0.50 = 1.00",
+      gradAvg: "平均梯度 g₀ = +1.0000",
+      highlightProblem: false,
+      line1: "轨迹1梯度: (+2.0) × 1.0000 × 0.50 = +1.0000   |   轨迹2梯度: (-2.0) × 1.0000 × (-0.50) = +1.0000",
+      line2: "平均梯度 g₀ = (1.0000 + 1.0000) / 2 = +1.0000，取学习率 η = 1.0",
+      line3: "参数更新: θ₁ = 0.0 + 1.0 × 1.0000 = 1.0000（\"存储\" 打分从 0 涨到 1.0）"
+    },
+    {
+      badge: "3 · 第2次更新 (复用旧数据)",
+      desc: "θ₁ = 1.0 与老模型不同，乘重要性权重：放大好词 (1.4622)、缩小坏词 (0.5378) 纠偏！",
+      theta: 1.0,
+      p1: 0.7311,
+      p2: 0.2689,
+      w1: 1.4622,
+      w2: 0.5378,
+      w1Note: "放大: 0.7311 / 0.50",
+      w2Note: "缩小: 0.2689 / 0.50",
+      gradAvg: "平均梯度 g₁ = +0.7864",
+      highlightProblem: false,
+      line1: "轨迹1: (+2.0) × 1.4622 × 0.2689 = +0.7864   |   轨迹2: (-2.0) × 0.5378 × (-0.7311) = +0.7864",
+      line2: "纠偏对比: 若不乘 w₂=0.5378，轨迹2 会被误算成 +1.4622（过度惩罚近 2 倍！）",
+      line3: "参数更新: θ₂ = 1.0 + 1.0 × 0.7864 = 1.7864"
+    },
+    {
+      badge: "4 · 更新完成 (θ₂)",
+      desc: "仅靠 1 次采样完成 2 次更新，\"存储\" 选中概率从 50.00% → 73.11% → 85.65%！",
+      theta: 1.7864,
+      p1: 0.8565,
+      p2: 0.1435,
+      w1: 1.7130,
+      w2: 0.2870,
+      w1Note: "最新比值: 0.8565 / 0.50",
+      w2Note: "最新比值: 0.1435 / 0.50",
+      gradAvg: "θ₂ = 1.7864 更新完成",
+      highlightProblem: false,
+      line1: "最终概率: P_θ₂(\"存储\"|s) = 1 / (1 + e^-1.7864) = 85.65%，P_θ₂(\"乱码\"|s) = 14.35%",
+      line2: "公式对应: PPT 第4行 A·(∇P_θ / P_θ') 与 PyTorch exp(log_p - log_p_old)*A 求导一致",
+      line3: "结果: 在状态 s=\"什么是数据库？\" 下，\"存储\" 相比 \"乱码\" 的优势已从 50% 提至 85.65%"
+    }
+  ];
+
+  var current = 0;
+  var playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var anim = {
+    theta: states[0].theta,
+    p1: states[0].p1,
+    p2: states[0].p2,
+    w1: states[0].w1,
+    w2: states[0].w2
+  };
+  var lastTime = null;
+  var stepElapsed = 0;
+  var STEP_DURATION = 3400;
+
+  var btns = document.querySelectorAll(".is-btn");
+  var playBtn = document.getElementById("play-btn");
+  var pulse1 = document.getElementById("pulse-1");
+  var pulse2 = document.getElementById("pulse-2");
+  var problemRect = document.getElementById("problem-rect");
+
+  function setStep(idx) {
+    current = idx;
+    stepElapsed = 0;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", i === idx);
+    }
+    var s = states[idx];
+    document.getElementById("step-badge").textContent = s.badge;
+    document.getElementById("step-desc").textContent = s.desc;
+    document.getElementById("w1-note").textContent = s.w1Note;
+    document.getElementById("w2-note").textContent = s.w2Note;
+    document.getElementById("grad-avg").textContent = s.gradAvg;
+    document.getElementById("calc-line1").textContent = s.line1;
+    document.getElementById("calc-line2").textContent = s.line2;
+    document.getElementById("calc-line3").textContent = s.line3;
+
+    problemRect.setAttribute("stroke", s.highlightProblem ? "var(--accent)" : "var(--border)");
+    problemRect.setAttribute("stroke-width", s.highlightProblem ? "1.8" : "1");
+  }
+
+  function renderValues() {
+    var thStr = anim.theta.toFixed(4);
+    var p1Str = anim.p1.toFixed(4);
+    var p2Str = anim.p2.toFixed(4);
+
+    document.getElementById("theta-readout").textContent = "θ = " + thStr;
+    document.getElementById("model-title").textContent = "当前模型 θ = " + thStr;
+    document.getElementById("logit-line").textContent = "打分: \"存储\"=" + thStr + " | \"乱码\"=0";
+    document.getElementById("softmax-formula").textContent =
+      "Softmax: P_θ(a₁|s) = e^θ / (e^θ + e⁰) = 1 / (1 + e^-" + thStr + ") = " + p1Str + "，P_θ(a₂|s) = " + p2Str;
+
+    document.getElementById("p1-pct").textContent = (anim.p1 * 100).toFixed(2) + "%";
+    document.getElementById("p2-pct").textContent = (anim.p2 * 100).toFixed(2) + "%";
+    document.getElementById("p1-bar").setAttribute("width", Math.max(4, anim.p1 * 168).toFixed(1));
+    document.getElementById("p2-bar").setAttribute("width", Math.max(4, anim.p2 * 168).toFixed(1));
+
+    document.getElementById("w1-val").textContent = anim.w1.toFixed(4);
+    document.getElementById("w2-val").textContent = anim.w2.toFixed(4);
+    document.getElementById("w1-bar").setAttribute("width", Math.min(124, Math.max(4, (anim.w1 / 2.0) * 124)).toFixed(1));
+    document.getElementById("w2-bar").setAttribute("width", Math.min(124, Math.max(4, (anim.w2 / 2.0) * 124)).toFixed(1));
+  }
+
+  function tick(ts) {
+    if (lastTime === null) lastTime = ts;
+    var dt = Math.min(100, ts - lastTime);
+    lastTime = ts;
+
+    var target = states[current];
+    var alpha = 1 - Math.exp(-dt * 0.008);
+    anim.theta += (target.theta - anim.theta) * alpha;
+    anim.p1 += (target.p1 - anim.p1) * alpha;
+    anim.p2 += (target.p2 - anim.p2) * alpha;
+    anim.w1 += (target.w1 - anim.w1) * alpha;
+    anim.w2 += (target.w2 - anim.w2) * alpha;
+    renderValues();
+
+    if (current === 2 || current === 3) {
+      var phase = (ts % 1400) / 1400;
+      var px = phase < 0.45 ? 204 + (phase / 0.45) * 48 : 426 + ((phase - 0.45) / 0.55) * 38;
+      var op = phase < 0.45 || phase > 0.48 ? "0.95" : "0";
+      pulse1.setAttribute("cx", px.toFixed(1));
+      pulse1.setAttribute("opacity", op);
+      pulse2.setAttribute("cx", px.toFixed(1));
+      pulse2.setAttribute("opacity", op);
+    } else {
+      pulse1.setAttribute("opacity", "0");
+      pulse2.setAttribute("opacity", "0");
+    }
+
+    if (playing) {
+      stepElapsed += dt;
+      if (stepElapsed >= STEP_DURATION) {
+        setStep((current + 1) % states.length);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    (function (idx) {
+      btns[idx].onclick = function () {
+        playing = false;
+        playBtn.textContent = "自动播放";
+        setStep(idx);
+      };
+    })(i);
+  }
+
+  playBtn.onclick = function () {
+    playing = !playing;
+    stepElapsed = 0;
+    playBtn.textContent = playing ? "暂停动图" : "自动播放";
+  };
+
+  setStep(0);
+  renderValues();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

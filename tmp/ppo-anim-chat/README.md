@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`01f6180b-3eee-45a8-b533-b1eb543abe75`
-- 导出时间：2026-12-29 21:06（北京时间）
-- 规模：26 轮提问、28 次回答、27 个交互图、18 个附件
+- 导出时间：2026-12-31 10:33（北京时间）
+- 规模：35 轮提问、39 次回答、39 个交互图、25 个附件
 - 使用过的模型：gemini-4-hydrogen、glm-5.3-flash、deepseek-flash
 
 ## 文件
@@ -47,6 +47,18 @@
 | `25_lm_head_vs_score_head_final_output.html` | lm_head_vs_score_head_final_output | gemini-4-hydrogen |
 | `26_fused_llm_rm_latex_stepper.html` | fused_llm_rm_latex_stepper | gemini-4-hydrogen |
 | `27_reward_model_loss_interactive.html` | reward_model_loss_interactive | gemini-4-hydrogen |
+| `28_reward_model_loss_detailed_v2.html` | reward_model_loss_detailed_v2 | gemini-4-hydrogen |
+| `29_reward_model_loss_polished.html` | reward_model_loss_polished | gemini-4-hydrogen |
+| `30_ppo_actor_loss_derivation_and_code.html` | ppo_actor_loss_derivation_and_code | gemini-4-hydrogen |
+| `31_ppo_loss_theory_kl_and_code.html` | ppo_loss_theory_kl_and_code | gemini-4-hydrogen |
+| `32_ppo_actor_loss_theory_to_code_v2.html` | ppo_actor_loss_theory_to_code_v2 | gemini-4-hydrogen |
+| `33_ppo_actor_loss_theory_to_code_v3.html` | ppo_actor_loss_theory_to_code_v3 | gemini-4-hydrogen |
+| `34_ppo_loss_models_and_latex_mapping.html` | ppo_loss_models_and_latex_mapping | glm-5.3-flash |
+| `35_ppo_actor_loss_notation_fixed.html` | ppo_actor_loss_notation_fixed | glm-5.3-flash |
+| `36_ppo_loss_kl_chain_clean.html` | ppo_loss_kl_chain_clean | glm-5.3-flash |
+| `37_ppo_actor_loss_timeline_full.html` | ppo_actor_loss_timeline_full | glm-5.3-flash |
+| `38_ppo_actor_loss_horizontal_fixed.html` | ppo_actor_loss_horizontal_fixed | gemini-4-hydrogen |
+| `39_ppo_actor_loss_horizontal_v2.html` | ppo_actor_loss_horizontal_v2 | gemini-4-hydrogen |
 
 ## 查看方式
 

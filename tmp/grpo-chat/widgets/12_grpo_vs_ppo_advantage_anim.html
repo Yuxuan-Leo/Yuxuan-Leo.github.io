@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grpo_vs_ppo_advantage_anim</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">GRPO 与 PPO 计算每个 Token Advantage 的动态原理演示</h2>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.row-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px;transition:opacity .25s,transform .25s}
+.grp-p,.grp-r{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp-r{flex:1 1 220px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:6px;border:1px solid var(--border);font-size:12px;transition:transform .2s,opacity .2s}
+.tok.pop{transform:scale(1.06);border-width:2px}
+.adv-tag{font-family:var(--font-mono);font-size:11px;font-weight:500;margin-top:2px}
+.score-pill{min-width:52px;text-align:center;padding:5px 8px;border-radius:99px;border:1px solid var(--border);font-family:var(--font-mono);font-size:12px;font-weight:500}
+.brackets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.brk{padding:6px 10px;border-radius:var(--radius);border:1px dashed var(--border-strong);font-size:12px;text-align:center}
+.math-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-around;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:10px;font-size:12px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.cmp-step{padding:6px 8px;border-radius:6px;border:1px solid var(--border);font-size:12px;margin-top:6px;transition:transform .2s,opacity .25s}
+.mono{font-family:var(--font-mono);font-weight:500}
+.math i{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.math sub{font-size:.75em}
+</style>
+
+<div class="bar">
+  <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <button id="btn-play" class="primary">暂停</button>
+    <button id="btn-s0" class="primary">1. 同题多答</button>
+    <button id="btn-s1">2. 组内比高低</button>
+    <button id="btn-s2">3. 广播到Token</button>
+    <button id="btn-s3">4. 对比PPO</button>
+  </div>
+  <span id="badge" class="chip c-purple">第 1 / 4 步</span>
+</div>
+
+<div id="grpo-view" class="card">
+  <div id="rows-wrap"></div>
+
+  <div id="brk-row" class="brackets" style="opacity:.45">
+    <div class="brk c-coral" style="flex:1 1 180px">左边橙色 = 状态 <span class="math"><i>s</i></span>（同一个问题）</div>
+    <div class="brk c-teal" style="flex:2 1 280px">右边整句话 = 1 个完整动作 <span class="math"><i>a</i></span>（不再拆词算分）</div>
+  </div>
+
+  <div id="calc-strip" class="math-strip c-purple" style="opacity:.35">
+    <span>组内均值 <span class="math"><i>μ</i></span> = <b class="mono">5.03</b></span>
+    <span>组内标准差 <span class="math"><i>σ</i></span> = <b class="mono">1.16</b></span>
+    <span>公式：<span class="math"><i>A</i><sub><i>i</i></sub> = (<i>r</i><sub><i>i</i></sub> − <i>μ</i>) / <i>σ</i></span></span>
+  </div>
+</div>
+
+<div id="cmp-view" class="cmp-grid" style="display:none">
+  <div class="card">
+    <div style="font-weight:500;margin-bottom:6px">PPO：只采 1 条，硬拆到每个词</div>
+    <div id="ppo-0" class="cmp-step c-coral">① 采样 1 个回答，整句得 <b class="mono">3.8</b></div>
+    <div id="ppo-1" class="cmp-step c-gray">② 中间词无分，硬凑 <span class="mono">-0.2×KL</span> 当奖励</div>
+    <div id="ppo-2" class="cmp-step c-gray">③ 额外训练 Critic 网络预测 <span class="math"><i>V</i>(<i>s</i><sub><i>t</i></sub>)</span></div>
+    <div id="ppo-3" class="cmp-step c-gray">④ 用 GAE 逐词算出不同优势：<span class="mono">-0.15, +0.13, -0.16...</span></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:500;margin-bottom:6px">GRPO：同题采 1 组，整句比高下</div>
+    <div id="grp-0" class="cmp-step c-teal">① 同问题采 3 个回答：<span class="mono">3.8 / 5.2 / 6.1</span></div>
+    <div id="grp-1" class="cmp-step c-gray">② 不给单个词打分，省掉 Critic 网络</div>
+    <div id="grp-2" class="cmp-step c-gray">③ 减均值除标准差：<span class="mono">-1.06 / +0.14 / +0.92</span></div>
+    <div id="grp-3" class="cmp-step c-gray">④ 整句共享同一优势，复制给句内所有词</div>
+  </div>
+</div>
+
+<script>
+var promptToks = ["什么", "是", "数据库", "？"];
+var rows = [
+  { toks: ["数据库", "用于", "存储", "数据", "。"], r: 3.8, adv: -1.06, ramp: "c-coral" },
+  { toks: ["数据库", "是", "一个", "有", "组织", "的", "数据", "集合"], r: 5.2, adv: 0.14, ramp: "c-teal" },
+  { toks: ["数据库", "是", "用来", "高效", "存取", "数据", "的", "软件"], r: 6.1, adv: 0.92, ramp: "c-teal" }
+];
+
+var step = 0, playing = true, startTs = 0, STEP_MS = 3200;
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var labels = ["第 1 / 4 步：同题采样", "第 2 / 4 步：组内相对打分", "第 3 / 4 步：优势复制到每个词", "第 4 / 4 步：PPO vs GRPO 对比"];
+
+function fmt(n) { return (n > 0 ? "+" : "") + n.toFixed(2); }
+
+function render(prog) {
+  document.getElementById("badge").textContent = labels[step];
+  for (var s = 0; s < 4; s++) document.getElementById("btn-s" + s).className = (s === step) ? "primary" : "";
+
+  var isCmp = (step === 3);
+  document.getElementById("grpo-view").style.display = isCmp ? "none" : "block";
+  document.getElementById("cmp-view").style.display = isCmp ? "grid" : "none";
+
+  if (!isCmp) {
+    var wrap = document.getElementById("rows-wrap");
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var hiRow = (step === 0 && Math.floor(prog * 3) === i) || (step === 1 && Math.floor(prog * 3) === i);
+      var rowCls = step >= 1 ? row.ramp : "c-gray";
+      html += '<div class="row-box ' + rowCls + '" style="' + (hiRow ? "border-width:2px;transform:translateX(3px)" : "") + '">';
+      html += '<div class="grp-p">';
+      for (var p = 0; p < promptToks.length; p++) {
+        html += '<span class="tok c-coral">' + promptToks[p] + '</span>';
+      }
+      html += '</div><span class="muted">→</span><div class="grp-r">';
+      var fillCount = (step === 2) ? Math.min(row.toks.length, Math.floor(prog * (row.toks.length + 1))) : (step > 2 ? row.toks.length : 0);
+      for (var t = 0; t < row.toks.length; t++) {
+        var hasAdv = (step === 2 && t < fillCount);
+        var isPop = (step === 2 && t === fillCount - 1 && playing);
+        var tokCls = hasAdv ? row.ramp : "c-gray";
+        html += '<span class="tok ' + tokCls + (isPop ? " pop" : "") + '"><span>' + row.toks[t] + '</span>';
+        if (step >= 2) {
+          html += '<span class="adv-tag">' + (hasAdv ? fmt(row.adv) : "…") + '</span>';
+        }
+        html += '</span>';
+      }
+      html += '</div>';
+      html += '<div class="score-pill ' + (step >= 1 ? row.ramp : "c-purple") + '">';
+      if (step === 0) html += row.r.toFixed(1);
+      else if (step === 1) html += row.r.toFixed(1) + ' → ' + fmt(row.adv);
+      else html += 'A=' + fmt(row.adv);
+      html += '</div></div>';
+    }
+    wrap.innerHTML = html;
+
+    var brk = document.getElementById("brk-row");
+    brk.style.opacity = step === 1 ? "1" : "0.65";
+    var cs = document.getElementById("calc-strip");
+    cs.style.opacity = step >= 1 ? "1" : "0.4";
+  } else {
+    var activeSub = Math.min(3, Math.floor(prog * 4));
+    for (var k = 0; k < 4; k++) {
+      var pe = document.getElementById("ppo-" + k);
+      var ge = document.getElementById("grp-" + k);
+      var on = (k <= activeSub);
+      var cur = (k === activeSub);
+      pe.className = "cmp-step " + (on ? "c-coral" : "c-gray");
+      pe.style.opacity = on ? "1" : "0.45";
+      pe.style.transform = cur ? "translateX(3px)" : "none";
+      ge.className = "cmp-step " + (on ? "c-teal" : "c-gray");
+      ge.style.opacity = on ? "1" : "0.45";
+      ge.style.transform = cur ? "translateX(3px)" : "none";
+    }
+  }
+}
+
+function tick(ts) {
+  if (!startTs) startTs = ts;
+  if (playing && !reduceMotion) {
+    var elap = Math.max(0, ts - startTs);
+    if (elap >= STEP_MS) {
+      step = (step + 1) % 4;
+      startTs = ts;
+      elap = 0;
+    }
+    render(elap / STEP_MS);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("btn-play").onclick = function () {
+  playing = !playing;
+  this.textContent = playing ? "暂停" : "播放";
+  if (playing) startTs = performance.now();
+  else render(1);
+};
+for (var s = 0; s < 4; s++) {
+  (function (idx) {
+    document.getElementById("btn-s" + idx).onclick = function () {
+      step = idx;
+      startTs = performance.now();
+      render(1);
+    };
+  })(s);
+}
+render(1);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

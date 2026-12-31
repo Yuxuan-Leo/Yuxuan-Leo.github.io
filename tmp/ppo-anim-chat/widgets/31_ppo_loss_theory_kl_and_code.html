@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_loss_theory_kl_and_code</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO Actor Loss 演进、删除 KL 原因、代码理论推导与 PyTorch 源码对照</h2>
+<style>
+  .pl{display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5}
+  .pl strong{font-weight:500}
+  .pl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
+  .pl-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .pl-dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;font-weight:500;cursor:pointer;padding:0}
+  .pl-dot.cur{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .pl-banner{padding:9px 12px;border-radius:var(--radius);border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);color:var(--text-primary)}
+  .pl-top{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;align-items:stretch}
+  .pl-mid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+  @media(max-width:640px){.pl-top,.pl-mid{grid-template-columns:1fr}}
+  .pl-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;transition:opacity .2s,border-color .2s,background .2s;overflow-x:auto}
+  .pl-box.dim{opacity:0.36}
+  .pl-box.hb{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .pl-box.ht{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .pl-box.ha{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+  .pl-box.hc{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+  .pl-role{border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:8px;transition:opacity .2s,border-color .2s,background .2s}
+  .pl-role.dim{opacity:0.38}
+  .pl-role.hl{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+  .pl-pipe{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+  .pl-pnode{padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);font-size:11.5px}
+  .pl-code{display:flex;flex-direction:column;gap:4px;font-family:var(--font-mono);font-size:11.5px}
+  .pl-cline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;border:1px solid transparent;background:var(--surface-2);transition:opacity .2s,border-color .2s,background .2s}
+  .pl-cline.dim{opacity:0.35}
+  .pl-cline.hb{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .pl-cline.hc{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+  .pl-cline.hg{border-color:var(--c-green-stroke);background:var(--c-green-fill)}
+  .pl-cline.ha{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.4;font-variant-numeric:lining-nums;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+  .tex var{font-style:italic;font-family:inherit}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:11.5px;line-height:1.18;margin:0 2px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 4px 1px}
+  .frac > span:last-child{padding:1px 4px 0}
+  .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:0.95;margin:0 2px}
+  .sum .lim{font-size:10px;line-height:1.05}
+  .sum .sig{font-size:17px;line-height:1}
+  .ss{display:inline-flex;flex-direction:column;vertical-align:-0.25em;line-height:1.05;font-size:10px;margin:0 2px 0 1px;text-align:left}
+  .strike{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--c-coral-text)}
+</style>
+
+<div class="pl">
+  <!-- 顶部控制条 -->
+  <div class="card pl-bar">
+    <div class="pl-nav">
+      <button type="button" id="pl-prev">← 上一步</button>
+      <button type="button" id="pl-next" class="primary">下一步 →</button>
+      <button type="button" id="pl-auto">自动演示</button>
+      <button type="button" class="pl-dot cur" data-s="0">1</button>
+      <button type="button" class="pl-dot" data-s="1">2</button>
+      <button type="button" class="pl-dot" data-s="2">3</button>
+      <button type="button" class="pl-dot" data-s="3">4</button>
+      <button type="button" class="pl-dot" data-s="4">5</button>
+    </div>
+    <span id="pl-chip" class="chip c-blue">1 / 5 · 理论起点与三模型分工</span>
+  </div>
+
+  <!-- 步骤解说栏 -->
+  <div class="pl-banner">
+    <div id="pl-ttl" style="font-weight:500;color:var(--c-blue-text)">第 1 步：区分 θ、θ_ref、θ' 三个角色，看理论 PPO Loss 起点</div>
+    <div id="pl-dsc" style="font-size:12px;margin-top:2px">理论公式里把基准模型放在分母，并显式带 +β·KL；工程实现会做两处等价改造，再翻译为底层代码。</div>
+  </div>
+
+  <!-- 第一层：公式演进 + 三模型分工 -->
+  <div class="pl-top">
+    <div class="card" style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500">公式演进：理论公式 → 代码等价公式</span>
+        <span id="eq-tag" class="chip c-gray">理论起点</span>
+      </div>
+
+      <div id="eq-theory" class="pl-box hb">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+          <span style="font-size:11.5px;font-weight:500">理论 PPO Loss</span>
+          <span id="kl-pill" class="chip c-gray">含显式 +βKL</span>
+        </div>
+        <div class="tex">
+          <var>Loss</var><sub>ppo</sub> = −
+          <span class="frac"><span>1</span><span><var>N</var></span></span>
+          <span class="sum"><span class="lim"><var>N</var></span><span class="sig">∑</span><span class="lim"><var>n</var>=1</span></span>
+          <span class="sum"><span class="lim"><var>T</var><sub><var>n</var></sub></span><span class="sig">∑</span><span class="lim"><var>t</var>=1</span></span>
+          <span><var>A</var><span class="ss"><span>GAE</span><span>θ<sub>ref</sub></span></span>(<var>s</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>, <var>a</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>)</span>
+          <span class="frac">
+            <span><var>P</var><sub>θ</sub>(<var>a</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>|<var>s</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>)</span>
+            <span id="denom-ref"><var>P</var><sub>θ<sub>ref</sub></sub>(<var>a</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>|<var>s</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>)</span>
+          </span>
+          <span id="kl-term" style="margin-left:3px">+ β·KL(<var>P</var><sub>θ</sub>, <var>P</var><sub>θ<sub>ref</sub></sub>)</span>
+        </div>
+      </div>
+
+      <div id="eq-bridge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:11.5px;opacity:0.45">
+        <span>↓</span>
+        <span class="chip c-amber">① 分母 θ_ref → θ'</span>
+        <span class="chip c-coral">② 删去显式 +βKL</span>
+        <span class="chip c-teal">③ 加入 Clip 裁剪</span>
+      </div>
+
+      <div id="eq-code" class="pl-box dim">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+          <span style="font-size:11.5px;font-weight:500">代码实装版 Clipped Loss（令 r = P_θ / P_θ'）</span>
+          <span class="chip c-teal">最小化目标</span>
+        </div>
+        <div class="tex">
+          <var>Loss</var><sub>pg</sub> =
+          <span class="frac"><span>1</span><span><var>N</var></span></span>
+          <span class="sum"><span class="lim"><var>N</var></span><span class="sig">∑</span><span class="lim"><var>n</var>=1</span></span>
+          <span class="sum"><span class="lim"><var>T</var><sub><var>n</var></sub></span><span class="sig">∑</span><span class="lim"><var>t</var>=1</span></span>
+          <span>max</span><span>(</span>
+          <span style="color:var(--c-blue-text)">−<var>A</var><span class="ss"><span>GAE</span><span>θ'</span></span>·<var>r</var></span>
+          <span>,</span>
+          <span style="color:var(--c-coral-text)">−<var>A</var><span class="ss"><span>GAE</span><span>θ'</span></span>·clip(<var>r</var>, 1−ε, 1+ε)</span>
+          <span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0">
+      <div style="font-weight:500">三个模型记号分工</div>
+
+      <div id="role-theta" class="pl-role">
+        <div>
+          <div class="tex" style="font-weight:500;color:var(--c-blue-text)"><var>θ</var> · 训练模型（Actor）</div>
+          <div class="muted" style="font-size:11.5px">正在梯度更新；代码里对应 <code style="font-size:11px">logprobs</code></div>
+        </div>
+        <span class="chip c-blue">更新中</span>
+      </div>
+
+      <div id="role-ref" class="pl-role">
+        <div>
+          <div class="tex" style="font-weight:500"><var>θ</var><sub>ref</sub> · 基准模型（Reference）</div>
+          <div class="muted" style="font-size:11.5px">SFT 参数冻结；负责算 KL 放进 Reward</div>
+        </div>
+        <span class="chip c-gray">冻结</span>
+      </div>
+
+      <div id="role-old" class="pl-role">
+        <div>
+          <div class="tex" style="font-weight:500;color:var(--c-amber-text)"><var>θ</var>' · 采样模型（Old Policy）</div>
+          <div class="muted" style="font-size:11.5px">逐步同步更新贴近 θ；对应 <code style="font-size:11px">old_logprobs</code></div>
+        </div>
+        <span class="chip c-amber">逐步同步</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二层：为啥删 KL + 代码背后的理论讲解 -->
+  <div class="pl-mid">
+    <!-- 左盒：为什么把 +βKL 从 Loss 删掉 -->
+    <div id="card-kl" class="card pl-box dim" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500">机制解析 A：为什么要把 +β·KL 从 Loss 里删掉？</span>
+        <span class="chip c-coral">已并入 Reward</span>
+      </div>
+      <div class="pl-pipe">
+        <span class="pl-pnode tex">KL<sub>t</sub> = log<span class="frac"><span><var>P</var><sub>θ'</sub></span><span><var>P</var><sub>θ<sub>ref</sub></sub></span></span></span>
+        <span>→</span>
+        <span class="pl-pnode tex"><var>R</var><sub>t</sub> = <var>R</var><sub>RM</sub> − β·KL<sub>t</sub></span>
+        <span>→</span>
+        <span class="pl-pnode tex"><var>A</var><span class="ss"><span>GAE</span><span>θ'</span></span></span>
+        <span>→</span>
+        <span class="pl-pnode" style="border-color:var(--c-teal-stroke);color:var(--c-teal-text)">已在 pg_loss 中</span>
+      </div>
+      <div class="muted" style="font-size:11.5px">
+        ① <strong>避免重复惩罚</strong>：KL 惩罚已经扣在每步 Reward 里并算进优势 <span class="tex"><var>A</var><sup>GAE</sup></span>，Loss 再写就罚两次。<br>
+        ② <strong>细粒度归因</strong>：Reward 模型只在句末打总分，把 KL 放进每步 Reward 能让 Critic 学会逐 token 防跑偏。
+      </div>
+    </div>
+
+    <!-- 右盒：代码的理论讲解 -->
+    <div id="card-code-theory" class="card pl-box dim" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500">机制解析 B：代码为什么写 exp 和 torch.max？</span>
+        <span class="chip c-teal">理论 → 源码桥梁</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px">
+        <div class="pl-pnode">
+          ① <strong>对数差还原比值</strong>：
+          <span class="tex"><var>r</var> = <span class="frac"><span><var>P</var><sub>θ</sub></span><span><var>P</var><sub>θ'</sub></span></span> = exp(log<var>P</var><sub>θ</sub> − log<var>P</var><sub>θ'</sub>)</span>（防下溢）
+        </div>
+        <div class="pl-pnode">
+          ② <strong>负号把 min 翻成 max</strong>：最大化 <span class="tex">min(<var>r</var><var>A</var>, clip(<var>r</var>)<var>A</var>)</span> 取负转为最小化 Loss，由恒等式 <span class="tex">−min(<var>x</var>,<var>y</var>) = max(−<var>x</var>,−<var>y</var>)</span>，代码用 <code style="font-size:11px">torch.max</code>！
+        </div>
+        <div class="pl-pnode">
+          ③ <strong>悲观取保守界</strong>：无论是 <span class="tex"><var>A</var>&gt;0</span> 还是 <span class="tex"><var>A</var>&lt;0</span>，超出 <span class="tex">[1−ε, 1+ε]</span> 时 <code style="font-size:11px">max</code> 都选中截断常数项，梯度自动归零防步子过大。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三层（放到最后）：PyTorch 源码逐行对照 -->
+  <div id="card-code" class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="font-weight:500">最终落地：PyTorch 源码逐行映射（TRL / PPOTrainer 核心 5 行）</span>
+      <span class="chip c-gray">梯度下降最小化 loss</span>
+    </div>
+
+    <div class="pl-code">
+      <div id="c-1" class="pl-cline dim">
+        <span>ratio = torch.exp(logprobs - old_logprobs)</span>
+        <span style="font-family:var(--font-sans);color:var(--c-blue-text)">← ① 概率比 r = P_θ / P_θ'</span>
+      </div>
+      <div id="c-2" class="pl-cline dim">
+        <span>pg_losses = -advantages * ratio</span>
+        <span style="font-family:var(--font-sans);color:var(--c-blue-text)">← ② 未裁剪项：−A·r</span>
+      </div>
+      <div id="c-3" class="pl-cline dim">
+        <span>pg_losses2 = -advantages * torch.clamp(ratio, 1.0 - cliprange, 1.0 + cliprange)</span>
+        <span style="font-family:var(--font-sans);color:var(--c-coral-text)">← ③ 裁剪项：−A·clip(r, 1−ε, 1+ε)</span>
+      </div>
+      <div id="c-4" class="pl-cline dim">
+        <span>pg_loss = masked_mean(torch.max(pg_losses, pg_losses2), mask)</span>
+        <span style="font-family:var(--font-sans);color:var(--c-green-text)">← ④ 按位取 max（悲观下界），再对有效 token 求均值</span>
+      </div>
+      <div id="c-5" class="pl-cline dim">
+        <span>loss = pg_loss + self.config.vf_coef * vf_loss</span>
+        <span style="font-family:var(--font-sans);color:var(--c-amber-text)">← ⑤ 总 Loss = 策略 Loss + 系数 × 价值网络 Loss</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var steps = [
+    {
+      chip: "1 / 5 · 理论起点与三模型分工",
+      ttl: "第 1 步：区分 θ、θ_ref、θ' 三个角色，看理论 PPO Loss 起点",
+      dsc: "理论公式里把基准模型放在分母，并显式带 +β·KL；实际代码中把「基准防跑偏」和「旧策略采样」拆成两个模型。",
+      eqTag: "理论起点",
+      klPill: ["chip c-gray", "含显式 +βKL"],
+      litEq: ["eq-theory"],
+      roles: ["role-theta","role-ref","role-old"],
+      swapDenom: false,
+      strikeKl: false,
+      bridge: false,
+      klCard: false,
+      theoryCard: false,
+      code: []
+    },
+    {
+      chip: "2 / 5 · 差异一：采样模型 θ' 与基准 θ_ref 分离",
+      ttl: "第 2 步：分母从 θ_ref 换成 θ'（逐步同步的采样模型）",
+      dsc: "θ_ref 始终冻结不能动；若一直拿 θ_ref 做重要性采样，随着 θ 越学越远会失效。因此引入 θ' 跟随 θ 逐步更新，保持相近。",
+      eqTag: "替换采样分母",
+      klPill: ["chip c-gray", "含显式 +βKL"],
+      litEq: ["eq-theory"],
+      roles: ["role-ref","role-old"],
+      swapDenom: true,
+      strikeKl: false,
+      bridge: true,
+      klCard: false,
+      theoryCard: false,
+      code: []
+    },
+    {
+      chip: "3 / 5 · 差异二：为什么把 +β·KL 从 Loss 里删掉",
+      ttl: "第 3 步：KL 惩罚已经走 Reward → GAE 进入了优势项，Loss 里删去 +β·KL",
+      dsc: "每个 token 的 Reward 都已减去 β·KL(P_θ', P_θref)，经 GAE 算进 advantages。若 Loss 里还留 +β·KL 就是重复惩罚！",
+      eqTag: "删 KL + 加 Clip",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      litEq: ["eq-theory","eq-code"],
+      roles: ["role-theta","role-ref"],
+      swapDenom: true,
+      strikeKl: true,
+      bridge: true,
+      klCard: true,
+      theoryCard: false,
+      code: []
+    },
+    {
+      chip: "4 / 5 · 代码理论：exp 与 min 变 max 的数学推导",
+      ttl: "第 4 步：为什么代码写 exp 相减、写 torch.max 而不是 min？",
+      dsc: "理论目标要「最大化 min(...)」，加上负号变为「最小化 Loss」后，由 −min(x,y) = max(−x,−y) 自然变成 torch.max。",
+      eqTag: "理论 ↔ 源码桥梁",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      litEq: ["eq-code"],
+      roles: ["role-theta","role-old"],
+      swapDenom: true,
+      strikeKl: true,
+      bridge: false,
+      klCard: false,
+      theoryCard: true,
+      code: []
+    },
+    {
+      chip: "5 / 5 · 最终落地：PyTorch 源码逐行映射",
+      ttl: "第 5 步：对照公式读懂最后 5 行核心代码（含 mask 与 vf_loss）",
+      dsc: "前 4 行算出 Actor 策略损失 pg_loss（mask 过滤掉 padding 和 prompt），第 5 行加上 Critic 价值网络损失得到总 loss。",
+      eqTag: "源码收尾",
+      klPill: ["chip c-coral", "已进 Reward · 删去"],
+      litEq: ["eq-code"],
+      roles: ["role-theta","role-old"],
+      swapDenom: true,
+      strikeKl: true,
+      bridge: false,
+      klCard: true,
+      theoryCard: true,
+      code: [["c-1","hb"],["c-2","hb"],["c-3","hc"],["c-4","hg"],["c-5","ha"]]
+    }
+  ];
+
+  var cur = 0, auto = false, rafId = null, lastTs = 0;
+  function $(id){ return document.getElementById(id); }
+
+  function render(){
+    var s = steps[cur];
+    $("pl-chip").textContent = s.chip;
+    $("pl-ttl").textContent = s.ttl;
+    $("pl-dsc").textContent = s.dsc;
+    $("eq-tag").textContent = s.eqTag;
+    $("kl-pill").className = s.klPill[0];
+    $("kl-pill").textContent = s.klPill[1];
+
+    document.querySelectorAll(".pl-dot").forEach(function(b, i){
+      b.className = "pl-dot" + (i === cur ? " cur" : "");
+    });
+
+    $("eq-theory").className = "pl-box" + (s.litEq.indexOf("eq-theory") >= 0 ? " hb" : " dim");
+    $("eq-code").className = "pl-box" + (s.litEq.indexOf("eq-code") >= 0 ? " ht" : " dim");
+    $("eq-bridge").style.opacity = s.bridge ? "1" : "0.4";
+
+    $("kl-term").className = s.strikeKl ? "strike" : "";
+    $("denom-ref").innerHTML = s.swapDenom
+      ? '<var>P</var><sub>θ\'</sub>(<var>a</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>|<var>s</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>)'
+      : '<var>P</var><sub>θ<sub>ref</sub></sub>(<var>a</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>|<var>s</var><span class="ss"><span><var>t</var></span><span><var>n</var></span></span>)';
+
+    ["role-theta","role-ref","role-old"].forEach(function(id){
+      var on = s.roles.indexOf(id) >= 0;
+      $(id).className = "pl-role" + (on ? (cur === 1 && id === "role-old" ? " hl" : "") : " dim");
+    });
+
+    $("card-kl").className = "card pl-box" + (s.klCard ? " hc" : " dim");
+    $("card-code-theory").className = "card pl-box" + (s.theoryCard ? " ht" : " dim");
+
+    ["c-1","c-2","c-3","c-4","c-5"].forEach(function(id){
+      var found = null;
+      s.code.forEach(function(pair){ if(pair[0] === id) found = pair[1]; });
+      $(id).className = "pl-cline " + (found ? found : "dim");
+    });
+  }
+
+  function tick(ts){
+    if(!auto) return;
+    if(!lastTs) lastTs = ts;
+    if(ts - lastTs >= 2800){
+      lastTs = ts;
+      cur = (cur + 1) % steps.length;
+      render();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function setAuto(on){
+    auto = on;
+    var btn = $("pl-auto");
+    btn.textContent = auto ? "暂停演示" : "自动演示";
+    btn.className = auto ? "primary" : "";
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    if(auto){ lastTs = 0; rafId = requestAnimationFrame(tick); }
+  }
+
+  $("pl-prev").onclick = function(){ setAuto(false); cur = (cur + steps.length - 1) % steps.length; render(); };
+  $("pl-next").onclick = function(){ setAuto(false); cur = (cur + 1) % steps.length; render(); };
+  $("pl-auto").onclick = function(){ setAuto(!auto); };
+  document.querySelectorAll(".pl-dot").forEach(function(b){
+    b.onclick = function(){ setAuto(false); cur = parseInt(b.getAttribute("data-s"), 10); render(); };
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

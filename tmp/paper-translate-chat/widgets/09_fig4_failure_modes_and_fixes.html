@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig4_failure_modes_and_fixes</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图 4：GroundingAgent 四大典型失效模式与自一致性纠错机制图解</h2>
+<style>
+  .g4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .g4-card{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-1);display:flex;flex-direction:column;gap:6px}
+  .g4-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+</style>
+
+<div class="g4-grid">
+  <div class="g4-card">
+    <div class="g4-head">
+      <strong style="font-size:13px">(a) 前景遮挡引发幻觉</strong>
+      <span class="chip c-red">MLLM 误读</span>
+    </div>
+    <svg width="100%" viewBox="0 0 260 92" role="img">
+      <title>前景遮挡导致描述幻觉示意</title>
+      <desc>前方遮挡物挡住目标大部分区域，MLLM 对红框内残缺视觉产生幻觉</desc>
+      <rect x="35" y="18" width="60" height="62" rx="6" class="c-gray"/>
+      <text class="ts" x="65" y="42" text-anchor="middle">目标物体</text>
+      <rect x="65" y="26" width="75" height="58" rx="6" class="c-amber"/>
+      <text class="ts" x="102" y="56" text-anchor="middle">前景遮挡物</text>
+      <rect x="31" y="14" width="68" height="70" rx="4" fill="none" stroke="var(--c-red)" stroke-width="2" stroke-dasharray="4 2"/>
+      <text class="ts" x="198" y="34" text-anchor="middle">红框内夹杂前景</text>
+      <text class="ts" x="198" y="54" text-anchor="middle">→ MLLM 描述失真</text>
+    </svg>
+    <div class="muted" style="font-size:12px"><b>缓解思路：</b>自一致性 5 次采样聚合共识，RefCOCO-val 提至 <b>68.5%</b>（+1.4%）。</div>
+  </div>
+
+  <div class="g4-card">
+    <div class="g4-head">
+      <strong style="font-size:13px">(b) 相邻多实例被合并</strong>
+      <span class="chip c-coral">检测器合框</span>
+    </div>
+    <svg width="100%" viewBox="0 0 260 92" role="img">
+      <title>检测器把多个相邻目标框成一个大框</title>
+      <desc>两个相邻对象被合为一个候选框，导致语义属性互相串台</desc>
+      <rect x="28" y="24" width="44" height="50" rx="6" class="c-blue"/>
+      <text class="ts" x="50" y="50" text-anchor="middle">实例 A</text>
+      <rect x="80" y="24" width="44" height="50" rx="6" class="c-teal"/>
+      <text class="ts" x="102" y="50" text-anchor="middle">实例 B</text>
+      <rect x="20" y="16" width="112" height="66" rx="6" fill="none" stroke="var(--c-coral)" stroke-width="2.5"/>
+      <text class="ts" x="194" y="36" text-anchor="middle">合框描述混淆 A/B</text>
+      <text class="ts" x="194" y="56" text-anchor="middle">→ 难以区分单目标</text>
+    </svg>
+    <div class="muted" style="font-size:12px"><b>影响：</b>单个大框覆盖两个同类物体，即使选中也难以满足精细唯一指代。</div>
+  </div>
+
+  <div class="g4-card">
+    <div class="g4-head">
+      <strong style="font-size:13px">(c) 候选框局部残缺</strong>
+      <span class="chip c-amber">IoU &lt; 0.5</span>
+    </div>
+    <svg width="100%" viewBox="0 0 260 92" role="img">
+      <title>检测框只覆盖目标局部导致 IoU 不达标</title>
+      <desc>真实框包含整体，预测框只框出一半导致 IoU 小于 0.5</desc>
+      <rect x="24" y="16" width="108" height="64" rx="6" fill="none" stroke="var(--c-green)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text class="ts" x="78" y="10" text-anchor="middle">真实框 GT</text>
+      <rect x="28" y="22" width="52" height="52" rx="4" class="c-amber"/>
+      <text class="ts" x="54" y="48" text-anchor="middle">局部框</text>
+      <text class="ts" x="194" y="38" text-anchor="middle">思路对了但框不全</text>
+      <text class="ts" x="194" y="58" text-anchor="middle">→ 评测判为失败</text>
+    </svg>
+    <div class="muted" style="font-size:12px"><b>原因：</b>阶段一框本身偏小或仅框住局部部件，后续阶段二不会再微调坐标。</div>
+  </div>
+
+  <div class="g4-card">
+    <div class="g4-head">
+      <strong style="font-size:13px">(d) 文本指代模糊 / 小目标</strong>
+      <span class="chip c-gray">拒答 0.73%~1.69%</span>
+    </div>
+    <svg width="100%" viewBox="0 0 260 92" role="img">
+      <title>模糊查询与小目标过滤限制</title>
+      <desc>模糊指代导致拒答，同时小于 2.5% 面积的物体在阶段一会被过滤</desc>
+      <rect x="24" y="18" width="104" height="26" rx="6" class="c-gray"/>
+      <text class="ts" x="76" y="31" text-anchor="middle" dominant-baseline="central">Query: “那个东西”</text>
+      <rect x="24" y="54" width="18" height="18" rx="3" class="c-red"/>
+      <text class="ts" x="88" y="63" text-anchor="middle" dominant-baseline="central">&lt; 2.5% 小物体被滤除</text>
+      <text class="ts" x="194" y="38" text-anchor="middle">LLM 触发拒识保护</text>
+      <text class="ts" x="194" y="58" text-anchor="middle">3 次运行波动 ±0.55%</text>
+    </svg>
+    <div class="muted" style="font-size:12px"><b>扩展：</b>接 SAM 无需微调即得分割掩码，RefCOCO/+/g-val 达 <b>57.3 / 51.2 / 56.5 mIoU</b>。</div>
+  </div>
+</div>
+</body>
+</html>

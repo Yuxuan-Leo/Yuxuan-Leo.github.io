@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_gae_visual_latex_fixed</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">PPO 在大模型场景下 GAE 优势计算的信号流向可视化（修复越界与布局）</h2>
+<style>
+.v-wrap{max-width:680px;margin:0 auto}
+.v-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.v-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v-svg{width:100%;height:auto;display:block;user-select:none}
+.v-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px}
+.v-sliders{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px;padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border);font-size:12px}
+.v-sl{display:flex;align-items:center;gap:6px;flex:1 1 150px}
+.v-mono{font-family:var(--font-mono);font-size:12px;font-weight:500}
+.v-math{font-family:Georgia,"Times New Roman",serif;font-size:12px;line-height:1.7}
+.v-math i{font-style:italic}
+.v-math sub{font-size:.72em}
+</style>
+
+<div class="v-wrap">
+  <div class="v-top">
+    <div class="v-grp">
+      <button id="v-play" class="primary">暂停</button>
+      <button id="v-mode">大模型场景（点此切到游戏对比）</button>
+    </div>
+    <div class="v-grp">
+      <button id="vs-0" class="primary">① 源头 Reward</button>
+      <button id="vs-1">② 拟合价值</button>
+      <button id="vs-2">③ GAE 方向</button>
+      <button id="vs-3">④ 核心结论</button>
+    </div>
+  </div>
+
+  <svg id="stage" class="v-svg" viewBox="0 0 680 650" role="img" aria-label="PPO GAE 信号流向图">
+    <rect x="140" y="78" width="512" height="188" rx="10" fill="var(--surface-1)" stroke="var(--border)"/>
+    <rect x="140" y="276" width="512" height="176" rx="10" fill="var(--surface-1)" stroke="var(--border)"/>
+    <rect x="140" y="462" width="512" height="176" rx="10" fill="var(--surface-1)" stroke="var(--border)"/>
+
+    <line x1="152" y1="196" x2="640" y2="196" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+    <line x1="152" y1="562" x2="640" y2="562" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+    <text x="148" y="191" text-anchor="end" font-size="10" fill="var(--text-muted)">0</text>
+    <text x="148" y="557" text-anchor="end" font-size="10" fill="var(--text-muted)">0</text>
+
+    <text x="150" y="96" font-size="12" fill="var(--text-muted)">Reward <tspan font-family="Georgia,serif" font-style="italic">r</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan>（柱朝上 = 正奖励，朝下 = 负惩罚）</text>
+    <text x="150" y="294" font-size="12" fill="var(--text-muted)"><tspan font-family="Georgia,serif" font-style="italic">V</tspan>(<tspan font-family="Georgia,serif" font-style="italic">s</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan>) 拟合曲线</text>
+    <text x="640" y="294" text-anchor="end" font-size="12" fill="var(--text-muted)">← 从右向左累加 <tspan font-family="Georgia,serif" font-style="italic">r</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan></text>
+    <text x="150" y="480" font-size="12" fill="var(--text-muted)">GAE 优势 <tspan font-family="Georgia,serif" font-style="italic">A</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan>（↑ 鼓励，↓ 惩罚）</text>
+    <text x="640" y="480" text-anchor="end" font-size="12" fill="var(--text-muted)"><tspan font-family="Georgia,serif" font-style="italic">A</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan> = <tspan font-family="Georgia,serif" font-style="italic">δ</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t</tspan> + <tspan font-family="Georgia,serif" font-style="italic">γλA</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="8">t+1</tspan></text>
+
+    <line x1="80" y1="242" x2="80" y2="266" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="75,265 85,265 80,274" fill="var(--border-strong)"/>
+    <line x1="80" y1="436" x2="80" y2="452" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="75,451 85,451 80,460" fill="var(--border-strong)"/>
+
+    <path d="M24 536 L10 536 L10 110 L16 110" stroke="var(--border-strong)" stroke-width="1.5" fill="none"/>
+    <polygon points="15,105 15,115 23,110" fill="var(--border-strong)"/>
+
+    <circle id="p-01" r="4" fill="var(--accent)" opacity="0"/>
+    <circle id="p-12" r="4" fill="var(--accent)" opacity="0"/>
+    <circle id="p-02" r="4" fill="var(--c-coral)" opacity="0"/>
+
+    <g id="lbox-0" style="cursor:pointer">
+      <rect id="lrect-0" x="24" y="78" width="112" height="164" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)" stroke-width="2"/>
+      <text x="80" y="152" text-anchor="middle" font-size="13" font-weight="500" fill="var(--c-purple-text)">1. 生成 Reward</text>
+      <text x="80" y="174" text-anchor="middle" font-size="11" fill="var(--text-secondary)">每个 token 的 <tspan font-family="Georgia,serif" font-style="italic">r</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="7">t</tspan></text>
+    </g>
+
+    <g id="lbox-1" style="cursor:pointer">
+      <rect id="lrect-1" x="24" y="276" width="112" height="160" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text x="80" y="346" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">2. 训练 Critic</text>
+      <text x="80" y="370" text-anchor="middle" font-size="11" fill="var(--text-secondary)">拟合 <tspan font-family="Georgia,serif" font-style="italic">V</tspan>(<tspan font-family="Georgia,serif" font-style="italic">s</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="7">t</tspan>)</text>
+    </g>
+
+    <g id="lbox-2" style="cursor:pointer">
+      <rect id="lrect-2" x="24" y="462" width="112" height="156" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text x="80" y="518" text-anchor="middle" font-size="13" font-weight="500" fill="var(--text-primary)">3. 计算 GAE</text>
+      <text x="80" y="540" text-anchor="middle" font-size="11" fill="var(--text-secondary)"><tspan font-family="Georgia,serif" font-style="italic">A</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="7">t</tspan> = <tspan font-family="Georgia,serif" font-style="italic">δ</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="7">t</tspan> + <tspan font-family="Georgia,serif" font-style="italic">γλA</tspan><tspan font-family="Georgia,serif" font-style="italic" baseline-shift="sub" font-size="7">t+1</tspan></text>
+      <text x="80" y="564" text-anchor="middle" font-size="11" fill="var(--text-secondary)">决定词的概率升降</text>
+    </g>
+
+    <g id="top-banners">
+      <rect id="ban-left" x="140" y="6" width="404" height="24" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text id="ban-left-txt" x="342" y="22" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">RM 无法给单个词打分（Score = 0，只能用 −0.2×KL 凑数）</text>
+      <rect id="ban-right" x="552" y="6" width="100" height="24" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text id="ban-right-txt" x="602" y="22" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">RM 总分 +3.8</text>
+    </g>
+
+    <g id="dyn-layer"></g>
+  </svg>
+
+  <div id="v-foot" class="v-foot c-purple">
+    <div style="flex:1 1 280px">
+      <div id="vf-title" style="font-weight:500"></div>
+      <div id="vf-desc" class="muted" style="margin-top:2px"></div>
+    </div>
+    <div id="vf-math" class="v-math" style="text-align:right"></div>
+  </div>
+
+  <div class="v-sliders">
+    <label class="v-sl">
+      <span class="v-math"><i>γ</i> =</span>
+      <input id="vg" type="range" min="0.5" max="1.0" step="0.05" value="0.90" style="flex:1">
+      <span id="vg-txt" class="v-mono">0.90</span>
+    </label>
+    <label class="v-sl">
+      <span class="v-math"><i>λ</i> =</span>
+      <input id="vl" type="range" min="0.5" max="1.0" step="0.05" value="0.95" style="flex:1">
+      <span id="vl-txt" class="v-mono">0.95</span>
+    </label>
+    <span class="muted">点任意列锁定该步推导</span>
+  </div>
+</div>
+
+<script>
+var NS = "http://www.w3.org/2000/svg";
+var CX = [214, 312, 410, 508, 606];
+var TOKS = ["数据库", "用于", "存储", "数据", "。"];
+var ZERO_A = 196, SCALE_A = 21;
+var BASE_B = 436, SCALE_B = 22;
+var ZERO_C = 562, SCALE_C = 75;
+
+var MODES = {
+  llm: {
+    btn: "当前：大模型场景（点击切到游戏对比）",
+    leftBan: "RM 无法给单个词打分（Score = 0，只能用 −0.2×KL 凑数）",
+    rightBan: "RM 总分 +3.8",
+    r: [-0.96, -0.30, -0.90, -0.20, 3.38],
+    v: [0.25, 1.05, 1.80, 2.65, 3.10],
+    titles: [
+      "① 源头失真：前 4 个词的柱子全在零线下方",
+      "② 价值拟合：Critic 只能拟合“末端高分 − 一路 KL 噪声”",
+      "③ 误差倒推：δ 带着噪声从右向左滚动累加",
+      "④ 荒谬结果：整句拿高分，核心词“数据库”“存储”反被 ↓ 压低概率"
+    ],
+    descs: [
+      "这两个词本身没写错，只是 KL 偏大，就收到 −0.96 和 −0.90 的负信号",
+      "绿色空心圈是真实累加目标 G，紫色实心点是 Critic 预测的 V",
+      "每步从右向左算 δ，再乘 γλ 传给前一个词",
+      "源头 r 不准 + Critic 拟合误差 → PPO 对部分好词给出负优势"
+    ]
+  },
+  game: {
+    btn: "当前：游戏场景（点击切回大模型对比）",
+    leftBan: "每一步环境都有真实反馈：吃金币 (+)、掉血 (−)",
+    rightBan: "通关 +3.0",
+    r: [1.00, 0.50, -0.80, 1.20, 3.00],
+    v: [3.10, 2.50, 2.90, 3.50, 2.90],
+    titles: [
+      "① 源头清晰：每根柱子直接反映这步赚了还是亏了",
+      "② 价值准确：Critic 学会评估当前局势值多少分",
+      "③ 精准归因：只有掉血的第 3 步产生明显负 TD 误差",
+      "④ 完美闭环：只惩罚失误那一步 (↓)，好步全部 ↑ 鼓励"
+    ],
+    descs: [
+      "第 3 步踩坑掉血 (−0.80)，其余步骤都是真实正向收益",
+      "每步 r 都有真实含义，V 预测的局势曲线非常靠谱",
+      "通过 δ = r + γV(s) − V(s) 精准揪出第 3 步的失误",
+      "PPO + GAE 在传统 RL 大放异彩，正因为源头 r 足够准确"
+    ]
+  }
+};
+
+var mode = "llm", step = 0, playing = true, selCol = 2, startTs = 0;
+var STEP_MS = 3400;
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(t, a, txt) {
+  var n = document.createElementNS(NS, t);
+  for (var k in a) n.setAttribute(k, a[k]);
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+function calc(gamma, lam) {
+  var d = MODES[mode];
+  var g = [0,0,0,0,0], delta = [0,0,0,0,0], adv = [0,0,0,0,0];
+  var gl = gamma * lam;
+  for (var t = 4; t >= 0; t--) {
+    var ng = t === 4 ? 0 : g[t + 1];
+    var nv = t === 4 ? 0 : d.v[t + 1];
+    var na = t === 4 ? 0 : adv[t + 1];
+    g[t] = d.r[t] + gamma * ng;
+    delta[t] = d.r[t] + gamma * nv - d.v[t];
+    adv[t] = delta[t] + gl * na;
+  }
+  return { g: g, delta: delta, adv: adv, gl: gl };
+}
+function fmt(n, p) { return (n > 0 ? "+" : "") + n.toFixed(p === undefined ? 2 : p); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function draw(animTok, pulse) {
+  var gamma = parseFloat(document.getElementById("vg").value);
+  var lam = parseFloat(document.getElementById("vl").value);
+  document.getElementById("vg-txt").textContent = gamma.toFixed(2);
+  document.getElementById("vl-txt").textContent = lam.toFixed(2);
+
+  var d = MODES[mode], res = calc(gamma, lam);
+  var rawFocus = (animTok >= 0) ? animTok : selCol;
+  var focus = clamp(Math.floor(rawFocus), 0, 4);
+
+  document.getElementById("v-mode").textContent = d.btn;
+  document.getElementById("ban-left-txt").textContent = d.leftBan;
+  document.getElementById("ban-right-txt").textContent = d.rightBan;
+  var bl = document.getElementById("ban-left"), blt = document.getElementById("ban-left-txt");
+  bl.setAttribute("fill", mode === "llm" ? "var(--c-coral-fill)" : "var(--c-teal-fill)");
+  bl.setAttribute("stroke", mode === "llm" ? "var(--c-coral-stroke)" : "var(--c-teal-stroke)");
+  blt.setAttribute("fill", mode === "llm" ? "var(--c-coral-text)" : "var(--c-teal-text)");
+
+  for (var s = 0; s < 4; s++) document.getElementById("vs-" + s).className = (s === step) ? "primary" : "";
+
+  for (var b = 0; b < 3; b++) {
+    var rc = document.getElementById("lrect-" + b);
+    var on = (step === b) || (step === 3);
+    var ramp = (step === 3 && mode === "llm") ? "coral" : (step === 3 ? "teal" : (b === 0 ? "purple" : (b === 1 ? "teal" : "coral")));
+    rc.setAttribute("fill", on ? "var(--c-" + ramp + "-fill)" : "var(--surface-2)");
+    rc.setAttribute("stroke", on ? "var(--c-" + ramp + "-stroke)" : "var(--border)");
+    rc.setAttribute("stroke-width", on ? "2" : "1");
+  }
+
+  var layer = document.getElementById("dyn-layer");
+  layer.innerHTML = "";
+
+  layer.appendChild(el("rect", {
+    x: CX[focus] - 42, y: 34, width: 84, height: 608, rx: 8,
+    fill: "var(--surface-2)", "fill-opacity": "0.22", stroke: "var(--border-strong)",
+    "stroke-opacity": "0.45", "stroke-dasharray": "3 3"
+  }));
+
+  var ptsV = [], ptsG = [];
+  for (var i = 0; i < 5; i++) {
+    ptsV.push(CX[i] + "," + clamp(BASE_B - d.v[i] * SCALE_B, 318, 440).toFixed(1));
+    ptsG.push(CX[i] + "," + clamp(BASE_B - Math.max(0, res.g[i]) * SCALE_B, 318, 440).toFixed(1));
+  }
+
+  for (var i = 0; i < 5; i++) {
+    var cx = CX[i], isF = (i === focus);
+    var grp = el("g", { style: "cursor:pointer" });
+    (function (idx) {
+      grp.onclick = function () { selCol = idx; playing = false; document.getElementById("v-play").textContent = "播放"; draw(-1, 0); };
+    })(i);
+    grp.appendChild(el("rect", { x: cx - 40, y: 34, width: 80, height: 608, fill: "transparent" }));
+
+    grp.appendChild(el("rect", {
+      x: cx - 32, y: 38, width: 64, height: 30, rx: 8,
+      fill: isF ? "var(--c-teal-fill)" : "var(--surface-2)",
+      stroke: isF ? "var(--c-teal-stroke)" : "var(--border)",
+      "stroke-width": isF ? "2" : "1"
+    }));
+    grp.appendChild(el("text", { x: cx, y: 57, "text-anchor": "middle", "font-size": "13", "font-weight": "500", fill: isF ? "var(--c-teal-text)" : "var(--text-primary)" }, TOKS[i]));
+
+    var rVal = d.r[i], rPos = rVal >= 0;
+    var rH = Math.max(8, Math.abs(rVal) * SCALE_A);
+    var rGrow = (step === 0 && isF && playing) ? (0.88 + 0.12 * pulse) : 1;
+    var rHa = rH * rGrow;
+    grp.appendChild(el("rect", {
+      x: cx - 15, y: (rPos ? ZERO_A - rHa : ZERO_A).toFixed(1), width: 30, height: rHa.toFixed(1), rx: 4,
+      fill: rPos ? "var(--c-teal)" : "var(--c-coral)", opacity: (step === 0 || step === 3 || isF) ? "0.9" : "0.45"
+    }));
+    grp.appendChild(el("text", {
+      x: cx, y: (rPos ? ZERO_A - rHa - 6 : ZERO_A + rHa + 13).toFixed(1),
+      "text-anchor": "middle", "font-size": "11", "font-weight": "500",
+      fill: rPos ? "var(--c-teal-text)" : "var(--c-coral-text)"
+    }, fmt(rVal)));
+
+    var yv = clamp(BASE_B - d.v[i] * SCALE_B, 318, 440);
+    var yg = clamp(BASE_B - Math.max(0, res.g[i]) * SCALE_B, 318, 440);
+    var vOp = (step >= 1 || isF) ? "1" : "0.3";
+    if (step >= 1) {
+      grp.appendChild(el("line", { x1: cx, y1: yv.toFixed(1), x2: cx, y2: yg.toFixed(1), stroke: "var(--c-coral)", "stroke-width": "1.5", opacity: vOp }));
+      grp.appendChild(el("circle", { cx: cx, cy: yg.toFixed(1), r: "4", fill: "var(--surface-1)", stroke: "var(--c-teal)", "stroke-width": "2", opacity: vOp }));
+      grp.appendChild(el("circle", { cx: cx, cy: yv.toFixed(1), r: (isF && step === 1) ? "6" : "4.5", fill: "var(--c-purple)", opacity: vOp }));
+      grp.appendChild(el("text", { x: cx, y: (yv - 10).toFixed(1), "text-anchor": "middle", "font-size": "11", "font-weight": "500", fill: "var(--c-purple-text)", opacity: vOp }, d.v[i].toFixed(2)));
+    }
+
+    var aVal = res.adv[i], aPos = aVal >= 0;
+    var aH = Math.max(8, Math.min(28, Math.abs(aVal) * SCALE_C));
+    var aOp = (step >= 2 || isF) ? "1" : "0.28";
+    if (step === 3 && mode === "llm" && !aPos) {
+      grp.appendChild(el("rect", {
+        x: cx - 36, y: 494, width: 72, height: 138, rx: 8,
+        fill: "var(--c-coral-fill)", stroke: "var(--c-coral-stroke)", "stroke-width": "1.5",
+        "stroke-dasharray": "4 2", opacity: String(0.6 + 0.4 * pulse)
+      }));
+    }
+    grp.appendChild(el("rect", {
+      x: cx - 14, y: (aPos ? ZERO_C - aH : ZERO_C).toFixed(1), width: 28, height: aH.toFixed(1), rx: 4,
+      fill: aPos ? "var(--c-teal)" : "var(--c-coral)", opacity: aOp
+    }));
+    var tipBase = aPos ? (ZERO_C - aH) : (ZERO_C + aH);
+    var tip = aPos ? tipBase - 6 : tipBase + 6;
+    grp.appendChild(el("polygon", {
+      points: (cx - 7) + "," + tipBase.toFixed(1) + " " + (cx + 7) + "," + tipBase.toFixed(1) + " " + cx + "," + tip.toFixed(1),
+      fill: aPos ? "var(--c-teal)" : "var(--c-coral)", opacity: aOp
+    }));
+    grp.appendChild(el("text", {
+      x: cx, y: (aPos ? tip - 5 : tip + 12).toFixed(1), "text-anchor": "middle", "font-size": "11", "font-weight": "500",
+      fill: aPos ? "var(--c-teal-text)" : "var(--c-coral-text)", opacity: aOp
+    }, (aPos ? "↑ " : "↓ ") + fmt(aVal)));
+    grp.appendChild(el("text", {
+      x: cx, y: 626, "text-anchor": "middle", "font-size": "11", "font-weight": "500",
+      fill: aPos ? "var(--c-teal-text)" : "var(--c-coral-text)", opacity: aOp
+    }, aPos ? "鼓励" : (mode === "llm" ? "误伤!" : "惩罚")));
+
+    layer.appendChild(grp);
+  }
+
+  if (step >= 1) {
+    layer.appendChild(el("polyline", { points: ptsG.join(" "), fill: "none", stroke: "var(--c-teal)", "stroke-width": "1.5", "stroke-dasharray": "4 3", opacity: "0.7" }));
+    layer.appendChild(el("polyline", { points: ptsV.join(" "), fill: "none", stroke: "var(--c-purple)", "stroke-width": "2.2" }));
+  }
+
+  document.getElementById("v-foot").className = "v-foot " + (step === 3 && mode === "llm" ? "c-coral" : (step === 3 ? "c-teal" : "c-purple"));
+  document.getElementById("vf-title").textContent = d.titles[step];
+  document.getElementById("vf-desc").textContent = d.descs[step];
+
+  var t = focus, nv = (t === 4) ? 0 : d.v[t + 1], na = (t === 4) ? 0 : res.adv[t + 1];
+  document.getElementById("vf-math").innerHTML =
+    "“" + TOKS[t] + "”（<i>t</i> = " + t + "）：<br>" +
+    "<i>δ</i><sub>" + t + "</sub> = <i>r</i><sub>" + t + "</sub> + <i>γV</i><sub>" + (t + 1) + "</sub> − <i>V</i><sub>" + t + "</sub> = " +
+    d.r[t].toFixed(2) + " + " + gamma.toFixed(2) + "×" + nv.toFixed(2) + " − " + d.v[t].toFixed(2) + " = <b>" + fmt(res.delta[t], 2) + "</b><br>" +
+    "<i>A</i><sub>" + t + "</sub> = <i>δ</i><sub>" + t + "</sub> + <i>γλA</i><sub>" + (t + 1) + "</sub> = " +
+    fmt(res.delta[t], 2) + " + " + res.gl.toFixed(2) + "×" + na.toFixed(2) + " = <b>" + fmt(res.adv[t], 2) + "</b>";
+}
+
+function tick(ts) {
+  if (!startTs) startTs = ts;
+  if (playing && !reduceMotion) {
+    var elap = Math.max(0, ts - startTs);
+    if (elap >= STEP_MS) { step = (step + 1) % 4; startTs = ts; elap = 0; }
+    var p = elap / STEP_MS;
+    var tok = (step === 0) ? clamp(Math.floor(p * 5), 0, 4) : ((step === 1 || step === 2) ? clamp(4 - Math.floor(p * 5), 0, 4) : 2);
+    var pulse = 0.5 + 0.5 * Math.sin(elap * 0.008);
+    var f = (elap % 1100) / 1100;
+
+    var p01 = document.getElementById("p-01");
+    p01.setAttribute("opacity", (step === 1 || step === 3) ? "1" : "0");
+    p01.setAttribute("cx", "80");
+    p01.setAttribute("cy", (242 + f * 24).toFixed(1));
+
+    var p12 = document.getElementById("p-12");
+    p12.setAttribute("opacity", (step === 2 || step === 3) ? "1" : "0");
+    p12.setAttribute("cx", "80");
+    p12.setAttribute("cy", (436 + f * 16).toFixed(1));
+
+    var p02 = document.getElementById("p-02");
+    p02.setAttribute("opacity", (step === 2 || step === 3) ? "1" : "0");
+    p02.setAttribute("cx", "10");
+    p02.setAttribute("cy", (110 + f * 426).toFixed(1));
+
+    draw(tok, pulse);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById("v-play").onclick = function () {
+  playing = !playing;
+  this.textContent = playing ? "暂停" : "播放";
+  if (playing) startTs = performance.now();
+  else {
+    document.getElementById("p-01").setAttribute("opacity", "0");
+    document.getElementById("p-12").setAttribute("opacity", "0");
+    document.getElementById("p-02").setAttribute("opacity", "0");
+    draw(-1, 0);
+  }
+};
+document.getElementById("v-mode").onclick = function () { mode = (mode === "llm") ? "game" : "llm"; startTs = performance.now(); draw(-1, 0); };
+for (var k = 0; k < 4; k++) { (function (idx) { document.getElementById("vs-" + idx).onclick = function () { step = idx; startTs = performance.now(); draw(-1, 0); }; })(k); }
+for (var b = 0; b < 3; b++) { (function (idx) { document.getElementById("lbox-" + idx).onclick = function () { step = idx; startTs = performance.now(); draw(-1, 0); }; })(b); }
+document.getElementById("vg").oninput = function () { draw(-1, 0); };
+document.getElementById("vl").oninput = function () { draw(-1, 0); };
+
+draw(0, 1);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

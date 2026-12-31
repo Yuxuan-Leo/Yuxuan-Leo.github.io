@@ -3,8 +3,8 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`2f764aa1-0dc6-43f2-b531-31445ccc6c50`
-- 导出时间：2026-12-28 10:51（北京时间）
-- 规模：10 轮提问、12 次回答、11 个交互图、4 个附件
+- 导出时间：2026-12-31 10:33（北京时间）
+- 规模：14 轮提问、16 次回答、14 个交互图、10 个附件
 - 使用过的模型：gemini-4-hydrogen、kimi-k3.1-pro
 
 ## 文件
@@ -31,6 +31,9 @@
 | `09_r_tau_vs_g0_vs_gt.html` | r_tau_vs_g0_vs_gt | gemini-4-hydrogen |
 | `10_why_expectation_over_trajectories.html` | why_expectation_over_trajectories | gemini-4-hydrogen |
 | `11_q_value_bellman_derivation.html` | q_value_bellman_derivation | gemini-4-hydrogen |
+| `12_reward_model_pairwise_loss_anim.html` | reward_model_pairwise_loss_anim | gemini-4-hydrogen |
+| `13_reward_model_vivid_latex_anim.html` | reward_model_vivid_latex_anim | gemini-4-hydrogen |
+| `14_reward_model_clean_latex_anim.html` | reward_model_clean_latex_anim | gemini-4-hydrogen |
 
 ## 查看方式
 
