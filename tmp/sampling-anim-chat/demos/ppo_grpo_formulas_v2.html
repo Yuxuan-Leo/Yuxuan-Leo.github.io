@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPO 与 GRPO 目标函数及损失函数对比</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #f5f6f8;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .slide {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: #eceef2;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .sec { display: flex; align-items: stretch; }
+    .sec + .sec { border-top: 2px dashed #475569; }
+    .lbl {
+      width: 84px;
+      flex: 0 0 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px dashed #475569;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .body {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hd { font-size: 18px; font-weight: 700; color: #0f172a; }
+    .eq {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 20px;
+      line-height: 2.25;
+      padding-left: 20px;
+    }
+    .eq-sm { font-size: 16.5px; line-height: 2.3; padding-left: 8px; }
+    .eq sub, .eq sup {
+      font-size: 0.7em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    .eq sub { bottom: -0.28em; }
+    .eq sup { top: -0.46em; }
+    .mi { font-style: italic; }
+    .nw { white-space: nowrap; display: inline; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 5px;
+      line-height: 1.15;
+      font-size: 0.84em;
+    }
+    .frac > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 5px 2px; }
+    .frac > span:last-child { padding: 2px 5px 0; }
+    .sum {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 5px;
+      line-height: 1;
+    }
+    .sum-top, .sum-bot { font-size: 0.66em; line-height: 1.1; }
+    .sum-sym { font-size: 1.4em; line-height: 1.05; }
+    .ss {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      line-height: 1.08;
+      font-size: 0.68em;
+      margin-left: 1px;
+      text-align: left;
+    }
+    .c-r { color: #dc2626; }
+    .c-b { color: #0284c7; }
+    .par { font-size: 1.3em; font-weight: 400; vertical-align: middle; margin: 0 1px; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <!-- PPO -->
+    <div class="sec">
+      <div class="lbl">PPO</div>
+      <div class="body">
+        <div class="hd">目标函数：</div>
+        <div class="eq">
+          <span class="nw"><span class="mi">J</span><sub><span class="mi">PPO</span></sub> =</span>
+          <span class="frac"><span>1</span><span><span class="mi">N</span></span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">N</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">n</span>=1</span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">T</span><sub><span class="mi">n</span></sub></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">t</span>=1</span></span>
+          <span class="nw"><span class="mi">A</span><span class="ss"><span><span class="mi">GAE</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+          <span class="frac">
+            <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+          </span>
+        </div>
+
+        <div class="hd">损失函数：</div>
+        <div class="eq">
+          <span class="nw"><span class="mi">Loss</span><sub><span class="mi">ppo</span></sub> = −</span>
+          <span class="frac"><span>1</span><span><span class="mi">N</span></span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">N</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">n</span>=1</span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">T</span><sub><span class="mi">n</span></sub></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">t</span>=1</span></span>
+          <span class="nw"><span class="mi">A</span><span class="ss"><span><span class="mi">GAE</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+          <span class="frac">
+            <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+          </span>
+          <span class="nw"> + <span class="mi">βKL</span>(<span class="mi">P</span><sub><span class="mi">θ</span></sub>, <span class="mi">P</span><sub><span class="mi">θ</span>′</sub>)</span>
+        </div>
+
+        <div class="eq">
+          <span class="nw"><span class="mi">Loss</span><sub><span class="mi">ppo</span>2</sub> = −</span>
+          <span class="frac"><span>1</span><span><span class="mi">N</span></span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">N</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">n</span>=1</span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">T</span><sub><span class="mi">n</span></sub></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">t</span>=1</span></span>
+          <span class="nw"><span class="mi">min</span><span class="par">(</span></span>
+          <span class="nw c-r">
+            <span class="mi">A</span><span class="ss"><span><span class="mi">GAE</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)
+            <span class="frac">
+              <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+              <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            </span>,
+          </span>
+          <span class="nw c-b">
+            <span class="mi">clip</span>(
+            <span class="frac">
+              <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+              <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            </span>, 1 − <span class="mi">ε</span>, 1 + <span class="mi">ε</span>)
+            <span class="mi">A</span><span class="ss"><span><span class="mi">GAE</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)
+          </span>
+          <span class="par">)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRPO -->
+    <div class="sec">
+      <div class="lbl">GRPO</div>
+      <div class="body">
+        <div class="hd">目标函数：</div>
+        <div class="eq">
+          <span class="nw"><span class="mi">J</span><sub><span class="mi">GRPO</span></sub> =</span>
+          <span class="frac"><span>1</span><span><span class="mi">N</span></span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">N</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">n</span>=1</span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">T</span><sub><span class="mi">n</span></sub></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">t</span>=1</span></span>
+          <span class="nw"><span class="mi">min</span><span class="par">(</span></span>
+          <span class="nw c-r">
+            <span class="mi">A</span><span class="ss"><span><span class="mi">GRPO</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)
+            <span class="frac">
+              <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+              <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            </span>,
+          </span>
+          <span class="nw c-b">
+            <span class="mi">clip</span>(
+            <span class="frac">
+              <span><span class="mi">P</span><sub><span class="mi">θ</span></sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+              <span><span class="mi">P</span><sub><span class="mi">θ</span>′</sub>(<span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span> | <span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)</span>
+            </span>, 1 − <span class="mi">ε</span>, 1 + <span class="mi">ε</span>)
+            <span class="mi">A</span><span class="ss"><span><span class="mi">GRPO</span></span><span><span class="mi">θ</span>′</span></span>(<span class="mi">s</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>, <span class="mi">a</span><span class="ss"><span><span class="mi">t</span></span><span><span class="mi">n</span></span></span>)
+          </span>
+          <span class="nw"><span class="par">)</span> − <span class="mi">βKL</span>(<span class="mi">P</span><sub><span class="mi">θ</span></sub>, <span class="mi">P</span><sub><span class="mi">θ</span>′</sub>)</span>
+        </div>
+
+        <div class="eq eq-sm">
+          <span class="nw"><span class="mi">J</span><sub><span class="mi">GRPO</span></sub>(<span class="mi">θ</span>) = 𝔼[<span class="mi">q</span> ∼ <span class="mi">P</span>(<span class="mi">Q</span>), {<span class="mi">o</span><sub><span class="mi">i</span></sub>}<span class="ss"><span><span class="mi">G</span></span><span><span class="mi">i</span>=1</span></span> ∼ <span class="mi">π</span><sub><span class="mi">θ</span><sub><span class="mi">old</span></sub></sub>(<span class="mi">O</span> | <span class="mi">q</span>)]</span>
+          <span class="frac"><span>1</span><span><span class="mi">G</span></span></span>
+          <span class="sum"><span class="sum-top"><span class="mi">G</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">i</span>=1</span></span>
+          <span class="frac"><span>1</span><span>|<span class="mi">o</span><sub><span class="mi">i</span></sub>|</span></span>
+          <span class="sum"><span class="sum-top">|<span class="mi">o</span><sub><span class="mi">i</span></sub>|</span><span class="sum-sym">∑</span><span class="sum-bot"><span class="mi">t</span>=1</span></span>
+          <span class="nw"><span class="par">{</span><span class="mi">min</span>[</span>
+          <span class="nw">
+            <span class="frac">
+              <span><span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mi">o</span><sub><span class="mi">i</span>,<span class="mi">t</span></sub> | <span class="mi">q</span>, <span class="mi">o</span><sub><span class="mi">i</span>,&lt;<span class="mi">t</span></sub>)</span>
+              <span><span class="mi">π</span><sub><span class="mi">θ</span><sub><span class="mi">old</span></sub></sub>(<span class="mi">o</span><sub><span class="mi">i</span>,<span class="mi">t</span></sub> | <span class="mi">q</span>, <span class="mi">o</span><sub><span class="mi">i</span>,&lt;<span class="mi">t</span></sub>)</span>
+            </span>
+            <span class="mi">A</span><span class="ss"><span><span class="mi">GRPO</span></span><span><span class="mi">i</span>,<span class="mi">t</span></span></span>,
+          </span>
+          <span class="nw">
+            <span class="mi">clip</span>(
+            <span class="frac">
+              <span><span class="mi">π</span><sub><span class="mi">θ</span></sub>(<span class="mi">o</span><sub><span class="mi">i</span>,<span class="mi">t</span></sub> | <span class="mi">q</span>, <span class="mi">o</span><sub><span class="mi">i</span>,&lt;<span class="mi">t</span></sub>)</span>
+              <span><span class="mi">π</span><sub><span class="mi">θ</span><sub><span class="mi">old</span></sub></sub>(<span class="mi">o</span><sub><span class="mi">i</span>,<span class="mi">t</span></sub> | <span class="mi">q</span>, <span class="mi">o</span><sub><span class="mi">i</span>,&lt;<span class="mi">t</span></sub>)</span>
+            </span>, 1−<span class="mi">ε</span>, 1+<span class="mi">ε</span>)<span class="mi">A</span><span class="ss"><span><span class="mi">GRPO</span></span><span><span class="mi">i</span>,<span class="mi">t</span></span></span>]
+          </span>
+          <span class="nw"> − <span class="mi">βKL</span>[<span class="mi">π</span><sub><span class="mi">θ</span></sub> || <span class="mi">π</span><sub><span class="mi">ref</span></sub>]<span class="par">}</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

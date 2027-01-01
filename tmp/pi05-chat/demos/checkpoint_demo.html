@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Checkpointing 演示</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    color: #e5edf7;
+    background: #0b1220;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 1100px; margin: auto; }
+  h1 { margin-bottom: 8px; font-size: 28px; }
+  .subtitle { color: #94a3b8; margin-bottom: 24px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  button {
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 10px 18px;
+    color: #dbeafe;
+    background: #172033;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  button:hover { background: #22304a; }
+  button.active { background: #0369a1; border-color: #38bdf8; }
+  .panel {
+    padding: 24px;
+    border: 1px solid #243149;
+    border-radius: 16px;
+    background: #111b2d;
+  }
+  .network {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+    margin: 32px 0;
+  }
+  .node {
+    flex: 1;
+    min-width: 0;
+    min-height: 150px;
+    padding: 16px 8px;
+    text-align: center;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    background: #172033;
+    transition: .25s;
+  }
+  .node .icon { font-size: 30px; }
+  .node h3 { margin: 10px 0; font-size: 15px; }
+  .node p { margin: 5px 0; color: #94a3b8; font-size: 12px; }
+  .node.computed { border-color: #38bdf8; }
+  .node.saved {
+    border-color: #34d399;
+    background: #102d2a;
+    box-shadow: 0 0 18px #34d39922;
+  }
+  .node.dropped { opacity: .55; border-style: dashed; }
+  .node.backward {
+    border-color: #fbbf24;
+    background: #352711;
+    box-shadow: 0 0 20px #fbbf2433;
+    opacity: 1;
+  }
+  .arrow { align-self: center; color: #64748b; font-size: 24px; }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .stat {
+    padding: 16px;
+    border-radius: 10px;
+    background: #0b1220;
+  }
+  .stat b { color: #7dd3fc; font-size: 22px; }
+  .bar { height: 10px; margin-top: 12px; background: #243149; border-radius: 8px; }
+  #memoryBar { height: 100%; width: 0; background: #34d399; border-radius: 8px; transition: .3s; }
+  #message {
+    min-height: 52px;
+    padding: 14px;
+    border-left: 4px solid #38bdf8;
+    color: #bfdbfe;
+    background: #0b1220;
+    line-height: 1.6;
+  }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: #94a3b8; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; }
+  .note { color: #94a3b8; line-height: 1.8; margin-top: 20px; }
+  @media (max-width: 800px) {
+    body { padding: 16px; }
+    .network { flex-direction: column; }
+    .arrow { transform: rotate(90deg); }
+    .node { min-height: 110px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gradient Checkpointing：中间激活值去哪了？</h1>
+  <div class="subtitle">绿色＝保存中间值　灰色虚线＝未保存/已释放　黄色＝正在反向传播</div>
+
+  <div class="toolbar">
+    <button id="normalBtn" class="active" onclick="setMode('normal')">普通反向传播</button>
+    <button id="checkpointBtn" onclick="setMode('checkpoint')">Checkpoint</button>
+    <button onclick="play()">▶ 播放演示</button>
+    <button onclick="reset()">重置</button>
+  </div>
+
+  <section class="panel">
+    <div class="network" id="network"></div>
+
+    <div class="stats">
+      <div class="stat">
+        前向计算次数<br>
+        <b id="forwardCount">0</b>
+      </div>
+      <div class="stat">
+        中间值占用（示意）<br>
+        <b id="memory">0 MB</b>
+        <div class="bar"><div id="memoryBar"></div></div>
+      </div>
+    </div>
+
+    <div id="message">选择一种方式，然后点击“播放演示”。</div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#34d399"></i>保存激活值</span>
+      <span><i class="dot" style="background:#64748b"></i>未保存或已释放</span>
+      <span><i class="dot" style="background:#fbbf24"></i>计算梯度</span>
+    </div>
+  </section>
+
+  <p class="note">
+    普通方式：前向保存中间值，反向直接使用，速度较快但显存占用高。<br>
+    Checkpoint：前向不长期保存中间值；反向先重新执行前向，再计算梯度，因此多一次前向计算。
+  </p>
+</main>
+
+<script>
+const names = ["输入 img", "SigLIP Block 1", "SigLIP Block 2", "SigLIP Block 3", "输出 img_emb"];
+const icons = ["🖼️", "⚙️", "⚙️", "⚙️", "📦"];
+let mode = "normal";
+let nodes = [];
+let runId = 0;
+let forwardCount = 0;
+
+const network = document.getElementById("network");
+const message = document.getElementById("message");
+
+function buildNetwork() {
+  network.innerHTML = "";
+  nodes = names.map((name, i) => {
+    const node = document.createElement("div");
+    node.className = "node";
+    node.innerHTML = `
+      <div class="icon">${icons[i]}</div>
+      <h3>${name}</h3>
+      <p class="state">尚未计算</p>
+      <p class="activation">激活值：—</p>
+    `;
+    network.appendChild(node);
+    if (i < names.length - 1) {
+      const arrow = document.createElement("div");
+      arrow.className = "arrow";
+      arrow.textContent = "→";
+      network.appendChild(arrow);
+    }
+    return { element: node, saved: false };
+  });
+}
+
+function setNode(i, state, activation, className = "", saved = false) {
+  const node = nodes[i];
+  node.element.className = `node ${className}`;
+  node.element.querySelector(".state").textContent = state;
+  node.element.querySelector(".activation").textContent = `激活值：${activation}`;
+  node.saved = saved;
+  updateMemory();
+}
+
+function updateMemory() {
+  const mb = nodes.filter(n => n.saved).length * 12;
+  document.getElementById("memory").textContent = `${mb} MB`;
+  document.getElementById("memoryBar").style.width = `${mb / 60 * 100}%`;
+  document.getElementById("forwardCount").textContent = forwardCount;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function reset() {
+  runId++;
+  forwardCount = 0;
+  buildNetwork();
+  updateMemory();
+  message.textContent = "选择一种方式，然后点击“播放演示”。";
+}
+
+function setMode(value) {
+  mode = value;
+  document.getElementById("normalBtn").classList.toggle("active", value === "normal");
+  document.getElementById("checkpointBtn").classList.toggle("active", value === "checkpoint");
+  reset();
+}
+
+async function normalDemo(id) {
+  message.textContent = "① 前向传播：每计算一层，就保存反向传播需要的中间激活值。";
+
+  for (let i = 0; i < nodes.length; i++) {
+    if (id !== runId) return;
+    setNode(i, "前向计算完成", "已保存 💾", "saved", true);
+    await sleep(650);
+  }
+
+  forwardCount = 1;
+  updateMemory();
+  message.textContent = "② 反向传播：直接读取之前保存的激活值，不需要重新执行前向。";
+  await sleep(1000);
+
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    if (id !== runId) return;
+    setNode(i, "正在计算梯度", "读取已保存的值", "backward", true);
+    await sleep(650);
+
+    if (i > 0 && i < nodes.length - 1) {
+      setNode(i, "梯度计算完成", "使用后释放", "dropped", false);
+    }
+  }
+  message.textContent = "完成：只执行了一次前向，但前向期间保存了全部中间激活值。";
+}
+
+async function checkpointDemo(id) {
+  message.textContent = "① Checkpoint 前向：内部会计算，但不长期保存中间激活值。";
+  setNode(0, "保存函数输入", "已保存 💾", "saved", true);
+  await sleep(650);
+
+  for (let i = 1; i < nodes.length - 1; i++) {
+    if (id !== runId) return;
+    setNode(i, "临时前向计算", "计算后释放", "computed", false);
+    await sleep(650);
+    setNode(i, "没有保留中间结果", "未保存", "dropped", false);
+  }
+
+  setNode(4, "保存函数输出", "已保存 💾", "saved", true);
+  forwardCount = 1;
+  updateMemory();
+  await sleep(1000);
+
+  message.textContent = "② 开始反向传播：中间值不存在，先重新执行一次图像编码器前向。";
+
+  for (let i = 1; i < nodes.length - 1; i++) {
+    if (id !== runId) return;
+    setNode(i, "反向阶段：重新前向", "重建并暂存", "saved", true);
+    await sleep(650);
+  }
+
+  forwardCount = 2;
+  updateMemory();
+  message.textContent = "③ 中间值已重建，现在从输出向输入计算梯度。";
+  await sleep(900);
+
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    if (id !== runId) return;
+    setNode(i, "正在计算梯度", "使用重建的激活值", "backward", true);
+    await sleep(650);
+
+    if (i > 0 && i < nodes.length - 1) {
+      setNode(i, "梯度计算完成", "使用后再次释放", "dropped", false);
+    }
+  }
+  message.textContent = "完成：显存更省，但反向时多执行了一次前向计算。";
+}
+
+async function play() {
+  reset();
+  const id = runId;
+  if (mode === "normal") {
+    await normalDemo(id);
+  } else {
+    await checkpointDemo(id);
+  }
+}
+
+buildNetwork();
+</script>
+</body>
+</html>

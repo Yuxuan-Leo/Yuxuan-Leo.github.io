@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>GAE 优势函数紧凑推导汇总</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f6f8fa;
+    color: #1f2328;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  h1 {
+    font-size: 16px;
+    border-bottom: 2px solid #0969da;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  h1 span { font-size: 12px; font-weight: normal; color: #656d76; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    border: 1px solid #d8dee4;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #fbfcfd;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0969da;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    background: #ddf4ff;
+    color: #0969da;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+  .math {
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 14px;
+    background: #fff;
+    border: 1px solid #eaeef2;
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin: 5px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .math-highlight {
+    background: #f0f7ff;
+    border-color: #9ecbff;
+    font-weight: 600;
+  }
+  .cancel {
+    color: #cf222e;
+    text-decoration: line-through;
+    background: #ffebe9;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .note { color: #57606a; font-size: 12px; margin-top: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  th, td {
+    border: 1px solid #d8dee4;
+    padding: 4px 8px;
+    text-align: left;
+  }
+  th { background: #f3f4f6; font-weight: 600; }
+  ul { padding-left: 16px; margin-top: 4px; }
+  li { margin-bottom: 3px; }
+  sub, sup { font-size: 0.72em; line-height: 0; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.85em;
+    margin: 0 2px;
+  }
+  .frac > span:first-child { border-bottom: 1px solid #1f2328; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>
+    GAE（广义优势估计）推导紧凑汇总
+    <span>多步采样 → TD 误差展开 → 指数加权 → 最终递推式</span>
+  </h1>
+
+  <div class="grid">
+    <!-- 背景：多步优势估计 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">0</span> 多步优势函数 A<sub>&theta;</sub><sup>k</sup>（上标为采样步数）</div>
+      <p>利用 V<sub>&theta;</sub>(s<sub>t+1</sub>) &approx; r<sub>t+1</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+2</sub>) 不断向后展开：</p>
+      <div class="math">A<sub>&theta;</sub><sup>1</sup> = r<sub>t</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+      <div class="math">A<sub>&theta;</sub><sup>2</sup> = r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup>V<sub>&theta;</sub>(s<sub>t+2</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+      <div class="math">A<sub>&theta;</sub><sup>T</sup> = r<sub>t</sub> + &gamma;r<sub>t+1</sub> + &hellip; + &gamma;<sup>T&minus;t</sup>r<sub>T</sub> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</div>
+      <p class="note"><strong>权衡：</strong>步数越少方差小但偏差大（依赖 V<sub>&theta;</sub>）；步数越多偏差小但方差大。</p>
+    </div>
+
+    <!-- 第一步：望远镜相消 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">1</span> 用 TD 误差 &delta; 表示 A<sub>&theta;</sub><sup>k</sup>（望远镜相消）</div>
+      <p>定义单步 TD 误差：<strong>&delta;<sub>t</sub> = r<sub>t</sub> + &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>) &minus; V<sub>&theta;</sub>(s<sub>t</sub>)</strong>，则：</p>
+      <div class="math">A<sub>&theta;</sub><sup>1</sup> = &delta;<sub>t</sub></div>
+      <div class="math">
+        &delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub> = [r<sub>t</sub> + <span class="cancel">&gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>)</span> &minus; V<sub>&theta;</sub>(s<sub>t</sub>)] + [&gamma;r<sub>t+1</sub> + &gamma;<sup>2</sup>V<sub>&theta;</sub>(s<sub>t+2</sub>) <span class="cancel">&minus; &gamma;V<sub>&theta;</sub>(s<sub>t+1</sub>)</span>] = A<sub>&theta;</sub><sup>2</sup>
+      </div>
+      <div class="math">一般地：A<sub>&theta;</sub><sup>k</sup> = &delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub> + &gamma;<sup>2</sup>&delta;<sub>t+2</sub> + &hellip; + &gamma;<sup>k&minus;1</sup>&delta;<sub>t+k&minus;1</sub></div>
+      <p class="note">中间相邻项的 &gamma;<sup>i</sup>V<sub>&theta;</sub>(s<sub>t+i</sub>) 一正一负全部抵消。</p>
+    </div>
+
+    <!-- 第二步：加权平均定义 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">2</span> 设计指数加权平均（归一化）</div>
+      <p>为兼顾各步优势，按权重 1, &lambda;, &lambda;<sup>2</sup>, &hellip;（0 &lt; &lambda; &lt; 1）对所有 A<sub>&theta;</sub><sup>k</sup> 加权平均。</p>
+      <p>因无穷等比数列之和为：</p>
+      <div class="math">
+        1 + &lambda; + &lambda;<sup>2</sup> + &lambda;<sup>3</sup> + &hellip; = <span class="frac"><span>1</span><span>1 &minus; &lambda;</span></span>
+      </div>
+      <p>故乘以 <strong>(1 &minus; &lambda;)</strong> 使总权重和为 1，得到 GAE 定义式：</p>
+      <div class="math">A<sub>&theta;</sub><sup>GAE</sup> = (1 &minus; &lambda;)(A<sub>&theta;</sub><sup>1</sup> + &lambda;A<sub>&theta;</sub><sup>2</sup> + &lambda;<sup>2</sup>A<sub>&theta;</sub><sup>3</sup> + &hellip;)</div>
+    </div>
+
+    <!-- 第三步：合并同类项化简 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">3</span> 代入 &delta; 并合并同类项</div>
+      <div class="math">A<sub>&theta;</sub><sup>GAE</sup> = (1 &minus; &lambda;)[&delta;<sub>t</sub> + &lambda;(&delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub>) + &lambda;<sup>2</sup>(&delta;<sub>t</sub> + &gamma;&delta;<sub>t+1</sub> + &gamma;<sup>2</sup>&delta;<sub>t+2</sub>) + &hellip;]</div>
+      <ul>
+        <li><strong>&delta;<sub>t</sub> 的系数：</strong>(1 &minus; &lambda;)(1 + &lambda; + &lambda;<sup>2</sup> + &hellip;) = <strong>1</strong></li>
+        <li><strong>&delta;<sub>t+1</sub> 的系数：</strong>(1 &minus; &lambda;)(&lambda; + &lambda;<sup>2</sup> + &hellip;)&gamma; = (1 &minus; &lambda;)&middot;<span class="frac"><span>&lambda;</span><span>1&minus;&lambda;</span></span>&middot;&gamma; = <strong>&gamma;&lambda;</strong></li>
+        <li><strong>&delta;<sub>t+l</sub> 的系数：</strong>同理消去 (1 &minus; &lambda;)，得 <strong>(&gamma;&lambda;)<sup>l</sup></strong></li>
+      </ul>
+      <div class="math math-highlight">
+        最终公式：A<sub>t</sub><sup>GAE</sup> = &Sigma;<sub>l=0</sub><sup>&infin;</sup> (&gamma;&lambda;)<sup>l</sup> &delta;<sub>t+l</sub> = &delta;<sub>t</sub> + (&gamma;&lambda;)&delta;<sub>t+1</sub> + (&gamma;&lambda;)<sup>2</sup>&delta;<sub>t+2</sub> + &hellip;
+      </div>
+    </div>
+
+    <!-- 结论与工程实现 -->
+    <div class="card full">
+      <div class="card-title"><span class="badge">4</span> 物理意义与代码递推实现</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">超参数 / 实现</th>
+            <th style="width:32%">等价形式</th>
+            <th>含义与特点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>&lambda; = 0</strong></td>
+            <td>A<sub>t</sub><sup>GAE</sup> = &delta;<sub>t</sub> = A<sub>&theta;</sub><sup>1</sup></td>
+            <td>退化为 1 步 TD 误差，方差最小、偏差最大</td>
+          </tr>
+          <tr>
+            <td><strong>&lambda; = 1</strong></td>
+            <td>A<sub>t</sub><sup>GAE</sup> = &Sigma;<sub>l=0</sub><sup>&infin;</sup> &gamma;<sup>l</sup>&delta;<sub>t+l</sub> = A<sub>&theta;</sub><sup>T</sup></td>
+            <td>退化为全轨迹蒙特卡洛回报减基线，偏差最小、方差最大</td>
+          </tr>
+          <tr>
+            <td><strong>代码反向递推</strong>（常用 &lambda;&approx;0.95）</td>
+            <td><strong>A<sub>t</sub><sup>GAE</sup> = &delta;<sub>t</sub> + &gamma;&lambda; A<sub>t+1</sub><sup>GAE</sup></strong></td>
+            <td>无需两层循环，从轨迹终点 t = T 倒序遍历一次即可 O(T) 算出全部优势</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
