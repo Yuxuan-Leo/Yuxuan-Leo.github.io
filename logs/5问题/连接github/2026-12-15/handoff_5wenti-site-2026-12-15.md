@@ -469,3 +469,4 @@
 - 2027-01-01：15.4 s-05 在「当时有个非常有意思…Hugging Face Zephyr」段上方插入 `rlhf_ai_feedback_frontier_zh.html`（23,465 B，iframe id `cs336-ai-frontier-frame`），md 同步；eager 加载高度 823、prev=P「当年（GPT-4 时代）…」、next=P「当时有个非常有意思…」、溢出 0、0 error；nano-coding 提交推送；线上 page/widget 200；handoff 本行。
 - 2027-01-01：15.4 s-05-1「自训练：Constitutional AI 与 Self-Instruct」h3 下方插入 `rlhf_self_training_cai_zh.html`（18,248 B，iframe id `cs336-self-training-frame`），md 同步；eager 加载高度 473、prev=H3、next=P「还有一些模型生成并非纯粹蒸馏」、溢出 0、0 error；nano-coding 提交推送；线上 page/widget 200；handoff 本行。
 - 2027-01-01：15.4 s-05-2「模型也逃不掉人类有的偏见：长度效应」h3 下方插入 `rlhf_length_effects_zh.html`（22,742 B，iframe id `cs336-length-effects-frame`，附件原名带 (1) 已去掉），md 同步；eager 加载高度 523、prev=H3、next=P「最后，Tatsu 提醒…」、溢出 0、0 error；nano-coding 提交推送；线上 page/widget 200；handoff 本行。
+- 2027-01-01：15.4 s-05-2 按用户要求把「有时以相当成问题的方式」改为「有时以相当长的方式」（index.html:219 与  4-rlhf-data-and-annotation.md:202 各 1 处）；nano-coding 提交推送；handoff 本行。
