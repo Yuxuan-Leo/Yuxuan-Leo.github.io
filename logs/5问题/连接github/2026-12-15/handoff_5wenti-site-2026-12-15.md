@@ -485,3 +485,4 @@
 - 2027-01-01：16-rlvr 六个页面（首页 + 5 个子页）的 chapter-meta 与「内容来源」callout 加上超链接「引用 PPT ↗」→ https://github.com/stanford-cs336/lectures/blob/main/lecture_16.pdf ；builder 模板同步，重建后本地检查通过，nano-coding 提交推送，handoff 本行。
 - 2027-01-01：新建 `nano-coding/cs224r/`（CS224R Learning 深度强化学习骨架（原名用户口误说 CS224Z，已更正）：复制 cs336learning 的 style.css/app.js/favicon.svg 并改主题键为 cs224r-theme；首页 + 侧边栏 + 搜索框，目录仅「课程笔记整理中」占位，无讲义正文），README 增加 CS224R Learning 条目；本地 1440/390 × light/dark 截图检查 overflow=0、0 error；nano-coding 提交推送，handoff 本行。
 - 2027-01-01 更正：用户把“CS224R”说成 CS224Z；站点目录与 URL 统一改为 cs224r（cs224r-theme），补 Stanford CS224R 课程主页链接、README 改为《深度强化学习》，本地 1440/390 light/dark 通过，nano-coding 提交推送，handoff 本行。
+- 2027-01-01：cs224r 侧边栏首个 nav-group 标题「01 课程」改为「01 Introduction」；提交推送，handoff 本行。
