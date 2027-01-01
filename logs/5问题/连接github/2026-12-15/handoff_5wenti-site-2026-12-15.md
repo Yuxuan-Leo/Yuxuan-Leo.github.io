@@ -486,3 +486,4 @@
 - 2027-01-01：新建 `nano-coding/cs224r/`（CS224R Learning 深度强化学习骨架（原名用户口误说 CS224Z，已更正）：复制 cs336learning 的 style.css/app.js/favicon.svg 并改主题键为 cs224r-theme；首页 + 侧边栏 + 搜索框，目录仅「课程笔记整理中」占位，无讲义正文），README 增加 CS224R Learning 条目；本地 1440/390 × light/dark 截图检查 overflow=0、0 error；nano-coding 提交推送，handoff 本行。
 - 2027-01-01 更正：用户把“CS224R”说成 CS224Z；站点目录与 URL 统一改为 cs224r（cs224r-theme），补 Stanford CS224R 课程主页链接、README 改为《深度强化学习》，本地 1440/390 light/dark 通过，nano-coding 提交推送，handoff 本行。
 - 2027-01-01：cs224r 侧边栏首个 nav-group 标题「01 课程」改为「01 Introduction」；提交推送，handoff 本行。
+- 2027-01-01 23:0x：cs224r 新增  1-introduction/index.html +  1-introduction.md（《课程介绍：什么是深度强化学习》，据 E:\temp\论文阅读\bili_CS224R_2025_L01_课程介绍\CS224R_2025_L01_课程介绍_中文文字稿.md 整理分段起 10 个 h2 小标题，生成脚本 E:\temp\5问题\_tmp\build_cs224r_l1.py）；首页 nav 链接、开始阅读按钮、book-facts 01/01/10、contents-row、page-toc 同步，补 </nav>；本地 Playwright 1440/390×明暗 8 组：overflow=0、errors=0、h2=10、toc=10、mjx=41；提交推送后验证线上 page/md 200。
