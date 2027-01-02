@@ -543,3 +543,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-08「模仿学习看似直接…误差累积」与「部署策略时…协变量偏移」两段合并为一段（页面与 .md 同步，保留原有 <strong> 与文字，无删改）；本地 1440/390 检查通过、0 报错；nano-coding 提交 $h。
 
 - 2027-01-02：CS224R 第 2 讲 s-09「解决方案：DAgger 与在线干预」5 段并为 3 段：①大量数据/纠正数据方案；②DAgger 循环+专家查询与直接接管难点；③场景多样性与专家水平上限（页面与 .md 同步，文字未删改）；本地 1440/390 通过、0 报错；nano-coding 提交 $h。
+
+- 2027-01-02：CS224R 第 2 讲 s-08 合并段「模仿学习看似直接…协变量偏移…」：段上方插入 compounding_errors_slide_cn.html（16,787 B，监督学习固定输入 vs 行为克隆 p_expert≠p_π 幻灯片，iframe cs224r-compounding-slide-frame），段下方插入 compounding_errors_demo.html（17,106 B，实车演示：ε 默认 0.25，可暂停/拖时间步，iframe cs224r-compounding-demo-frame）；本地 1440/390 位置与无溢出检查通过（高 448/421 与 599/372）、0 报错；nano-coding 提交 $h。
