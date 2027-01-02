@@ -1,4 +1,4 @@
-﻿# Handoff · 5问题 / 连接github · 2026-12-15
+# Handoff · 5问题 / 连接github · 2026-12-15
 
 ## 仓库与路径
 - 个人站点：`https://github.com/Yuxuan-Leo/Yuxuan-Leo.github.io`，本地 `E:\temp\5问题\_gh\site`，线上 <https://yuxuan-leo.github.io/>；动画子站 <https://yuxuan-leo.github.io/leetcode/>
@@ -563,4 +563,4 @@
 
 - 2027-01-02：chat-archive 行内公式「小方块+公式上浮」修复：.md .katex 原为 display:inline-block;overflow-x:auto（5511025 引入），在经典滚动条桌面浏览器上 44/127 个公式 1-2px 溢出即现白色滚动条小方块、inline-block 基线使公式上浮；改为桌面 display:inline，仅在 @media(max-width:700px) 用 inline-block+overflow-x:auto 并隐藏滚动条（scrollbar-width:none / ::-webkit-scrollbar display:none）；app.css?v=20270102b；本地 42 会话×1440/390 审计 ov=0 kerr=0 rawTex=0；site 提交 2e54897，线上校验 app.css 含 display:inline 与 max-width:700px。
 
-- 2027-01-02 18:55：更新五人会话与额度。新增 Meng「LaTeX 排版符号速查」→ tmp/latex-symbol-chat（9 轮/9 回答/44 图/3 附件/44 widget）；更新 Meng「重绘去遮挡并解释sim与ref ann」→ tmp/redraw-occlusion-chat（33 轮/34 回答/26 图/21 附件）。存档共 43 条（Yuxuan 14 / Meng 10 / Fan 9 / Zhang 4 / Wang 6），tools/README.md 计数同步（Meng 侧栏 10、Zhang 2、存档 43）。额度：12-31~01-02 合计 68.71M tokens / 276 次 / ¥329.73（Yuxuan 22.93M/¥112.10、Meng 13.70M/¥71.27、Fan 8.94M/¥38.16、Zhang 9.06M/¥36.16、Wang 14.07M/¥72.03）；01-02 当日 26.64M / 79 次 / ¥124.12；usage.json updated_at 2027-01-02T18:54:13+08:00。本地 1440/390 验证新会话 9 轮/14 公式/44 图 与 33 轮/26 图无溢出 0 报错；site 提交 b45cc6f，线上第 6 次轮询确认 index 含 latex-symbol-chat（43 条）与 usage 更新。
+- 2027-01-02 18:55：更新五人会话与额度。新增 Meng「LaTeX 排版符号速查」→ tmp/latex-symbol-chat（9 轮/9 回答/44 图/3 附件/44 widget）；更新 Meng「重绘去遮挡并解释sim与ref ann」→ tmp/redraw-occlusion-chat（33 轮/34 回答/26 图/21 附件）。存档共 43 条（Yuxuan 14 / Meng 10 / Fan 9 / Zhang 4 / Wang 6），tools/README.md 计数同步（Meng 侧栏 10、Zhang 2、存档 43）。额度：12-31~01-02 合计 68.71M tokens / 276 次 / ¥329.73（Yuxuan 22.93M/¥112.10、Meng 13.70M/¥71.27、Fan 8.94M/¥38.16、Zhang 9.06M/¥36.16、Wang 14.07M/¥72.03）；01-02 当日 26.64M / 79 次 / ¥124.12；usage.json updated_at 2027-01-02T18:48:13+08:00。本地 1440/390 验证新会话 9 轮/14 公式/44 图 与 33 轮/26 图无溢出 0 报错；site 提交 b45cc6f，线上第 6 次轮询确认 index 含 latex-symbol-chat（43 条）与 usage 更新。
