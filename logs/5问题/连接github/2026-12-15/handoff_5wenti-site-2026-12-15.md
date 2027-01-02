@@ -531,3 +531,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-05「这些分布表达力的对比实验：…」段上方新增 imitation_learning_v1_vs_v0_cn.html（16,991 B，原样复制：扩散 vs GMM/L1 在仿真搬运与真实挂衬衫任务的成功率柱状图，含单人/多人示范），iframe id cs224r-imitation-v1-vs-v0-frame；后附备注「扩散对于多样性泛化能力不如高斯，但是高斯不如扩散表达能力强」；本地 1440/390 overflow=0 errors=0 iframe 高 320；nano-coding 提交 $h1，线上验证通过。
 
 - 2027-01-02：CS224R 第 2 讲 s-05「总结：如果数据来自单一且一致的演示者…」段上方新增两路线对比 SVG（embodied_two_routes_zh.html，11,536 B，含深/浅主题变量，左侧 Diffusion/Flow Matching：π₀、Gr00t N1、Figure Helix；右侧 Discretize+Auto-Reg：OpenVLA 256 分箱 Token、复用 LLM、逐维采样）；iframe id cs224r-two-routes-frame；本地 1440/390 overflow=0 errors=0 iframe 高 320；nano-coding 提交 $h1，线上验证通过。
+
+- 2027-01-02：CS224R 第 2 讲 s-05 标题下的「用神经网络学习分布（6 步）」generative_modeling_distributions_stepper.html 替换为 	hree_models_objective_animator.html（38,248 B，原样复制：总览+GMM 概率密度求导+自回归训练/测试+扩散去噪目标，可切视图、重播/暂停、拖动去噪进度），iframe id cs224r-three-models-objective-frame，caption 按实际内容重写；旧 widget 文件已从仓库删除（无其他引用）；本地滚动加载后 1440 高 642 / 390 高 1472、overflow=0、errors=0；nano-coding 提交 $h1，线上验证通过。
