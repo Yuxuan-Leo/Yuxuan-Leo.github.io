@@ -537,3 +537,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-05「总结：如果数据来自单一且一致的演示者…」段下方新增 waymo_emma_wayve_lingo2_zh.html（12,229 B，自带主题变量与箭头 marker：Waymo EMMA 推理文本→逐点轨迹 Token；Wayve LINGO-2 驾驶旁白→离散动作 Token）；iframe id cs224r-emma-lingo2-frame；本地 1440/390 overflow=0 errors=0，iframe 高 400/320；nano-coding 提交 $h1，线上验证通过。
 
 - 2027-01-02：CS224R 第 2 讲 s-08 标题「误差累积与分布偏移」→「在线算法和离线算法」（页面 h2 与右侧目录、.md 同步；id 不变）；本地 1440/390 无溢出、0 报错；nano-coding 提交 $h，线上校验通过。
+
+- 2027-01-02：CS224R 第 2 讲 s-08「在线算法和离线算法」标题正下方、正文之前插入 summary_so_far_offline_cn.html（11,730 B，阶段总结：核心思想/离线定义/优缺点）；iframe id cs224r-offline-summary-frame；本地 1440/390 overflow=0 errors=0，iframe 高 397/599、内部宽 738/342 无溢出；nano-coding 提交 $h，线上校验通过。
