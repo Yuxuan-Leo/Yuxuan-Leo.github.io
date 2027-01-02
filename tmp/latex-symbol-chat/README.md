@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`6f4fe0a5-49d6-4e20-b543-7a3f06b71f22`
-- 导出时间：2027-01-02 18:47（北京时间）
-- 规模：9 轮提问、9 次回答、44 个交互图、2 个附件
-- 使用过的模型：gemini-4-hydrogen
+- 导出时间：2027-01-02 20:16（北京时间）
+- 规模：16 轮提问、16 次回答、57 个交互图、8 个附件
+- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash
 
 ## 文件
 
@@ -64,6 +64,19 @@
 | `42_slide_08_redrawn_exact.html` | slide_08_redrawn_exact | gemini-4-hydrogen |
 | `43_slide_08_svg_braces.html` | slide_08_svg_braces | gemini-4-hydrogen |
 | `44_slide_08_final_fix.html` | slide_08_final_fix | gemini-4-hydrogen |
+| `45_slide_13_red_pen.html` | slide_13_red_pen | gemini-4-hydrogen |
+| `46_slide_13_red_pen_v2.html` | slide_13_red_pen_v2 | gemini-4-hydrogen |
+| `47_slide_13_red_pen_clean.html` | slide_13_red_pen_clean | gemini-4-hydrogen |
+| `48_slide_13_red_pen_final.html` | slide_13_red_pen_final | gemini-4-hydrogen |
+| `49_slide_13_future_rewards_red.html` | slide_13_future_rewards_red | gemini-4-hydrogen |
+| `50_slide_13_causality_clear.html` | slide_13_causality_clear | gemini-4-hydrogen |
+| `51_slide_13_causality_v2.html` | slide_13_causality_v2 | gemini-4-hydrogen |
+| `52_slide_13_final_board.html` | slide_13_final_board | gemini-4-hydrogen |
+| `53_slide_13_causality_polished.html` | slide_13_causality_polished | gemini-4-hydrogen |
+| `54_slide_13_expectation_and_sample.html` | slide_13_expectation_and_sample | glm-5.3-flash |
+| `55_slide_13_expectation_sample_final.html` | slide_13_expectation_sample_final | glm-5.3-flash |
+| `56_slide_13_two_line_layout.html` | slide_13_two_line_layout | glm-5.3-flash |
+| `57_slide_13_two_line_fixed.html` | slide_13_two_line_fixed | glm-5.3-flash |
 
 ## 查看方式
 

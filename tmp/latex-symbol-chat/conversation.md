@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`6f4fe0a5-49d6-4e20-b543-7a3f06b71f22`  
-> 导出时间：2027-01-02 18:47:09（北京时间）  
-> 最后更新：2027-01-02 15:33:02（北京时间）  
-> 9 轮提问、9 次回答、44 个交互图、2 个附件
+> 导出时间：2027-01-02 20:16:40（北京时间）  
+> 最后更新：2027-01-02 19:11:15（北京时间）  
+> 16 轮提问、16 次回答、57 个交互图、8 个附件
 
 ---
 
@@ -2084,3 +2084,134 @@ Latex 排版 符号
 - [slide_08_redrawn_exact](widgets/42_slide_08_redrawn_exact.html)
 - [slide_08_svg_braces](widgets/43_slide_08_svg_braces.html)
 - [slide_08_final_fix](widgets/44_slide_08_final_fix.html)
+
+## 第 10 轮 · 提问 · 2027-01-02 18:49:29
+
+下面改进的用红笔表示
+
+![msg18_1_319812b2.png](attachments/msg18_1_319812b2.png)
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 18:49:29 → 2027-01-02 18:55:44 · aborted
+
+本轮生成的交互图：
+
+- [slide_13_red_pen](widgets/45_slide_13_red_pen.html)
+- [slide_13_red_pen_v2](widgets/46_slide_13_red_pen_v2.html)
+- [slide_13_red_pen_clean](widgets/47_slide_13_red_pen_clean.html)
+- [slide_13_red_pen_final](widgets/48_slide_13_red_pen_final.html)
+
+## 第 11 轮 · 提问 · 2027-01-02 18:50:49
+
+这里为啥标红
+
+![msg20_1_568d3548.png](attachments/msg20_1_568d3548.png)
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 18:55:44 → 2027-01-02 18:57:09 · aborted
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 18:57:16 → 2027-01-02 18:57:38
+
+这里标红是因为它与上面的原公式相比，**运算结构发生了变化**（虽然符号本身都叫 $\sum_{t=1}^T$）：
+
+1. **原公式是“各自先求和，再相乘”**
+   $$\left(\sum_{t=1}^T \nabla_\theta \log \pi_\theta(\mathbf{a}_{i,t}|\mathbf{s}_{i,t})\right) \cdot \left(\sum_{t=1}^T r(\mathbf{s}_{i,t},\mathbf{a}_{i,t})\right)$$
+   此时 $\sum_{t=1}^T$ 被一对大括号关在前面，意味着**所有时刻 $t$ 的动作梯度都共用同一个整条轨迹总奖励**，两个求和互相独立。
+
+2. **改进后把 $\sum_{t=1}^T$ 提到了外层（拆掉了前面的括号）**
+   $$\color{#dc2626}{\sum_{t=1}^T}\; \nabla_\theta \log \pi_\theta(\mathbf{a}_{i,t}|\mathbf{s}_{i,t}) \left(\sum_{\color{#dc2626}{t'=t}}^T r(\mathbf{s}_{i,\color{#dc2626}{t'}},\mathbf{a}_{i,\color{#dc2626}{t'}})\right)$$
+   因为后面奖励的下限 $\color{#dc2626}{t'=t}$ **依赖于外层的 $t$**，不能再把所有 $\nabla_\theta \log \pi_\theta$ 先加完再乘了，必须展开成逐时刻 $t$ 的循环：时刻 $t$ 的动作，只能乘上从 $t'=t$ 开始的未来奖励。
+
+---
+
+不过你问得很敏锐：**原版第 13 页 PPT 里其实并没有圈出这个 $\sum_{t=1}^T$**，原版只用蓝圈标出了最核心的 **`t'=t`**。
+
+如果你觉得把 $\sum_{t=1}^T$ 标红反而容易分散注意力、希望**只用红笔标出 `t'=t`（或未来奖励求和那一块）**，告诉我一声，我马上帮你改成只标那里。
+
+## 第 12 轮 · 提问 · 2027-01-02 18:58:41
+
+只标出未来将力求和
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 18:58:41 → 2027-01-02 18:59:12
+
+已按要求重绘第 13 页：取消了外层 $\sum_{t=1}^T$ 的红色标记，仅用红笔圈出并标红了 **未来奖励求和** $\left(\sum_{t'=t}^T r(\mathbf{s}_{i,t'},\mathbf{a}_{i,t'})\right)$ 以及底部的文字说明。
+
+本轮生成的交互图：
+
+- [slide_13_future_rewards_red](widgets/49_slide_13_future_rewards_red.html)
+
+## 第 13 轮 · 提问 · 2027-01-02 19:04:24
+
+OK 我觉得你可以再强调一下 前面求和的改变 比如👆
+
+![msg25_1_95b5782c.png](attachments/msg25_1_95b5782c.png)
+
+![msg25_2_1872fe6f.png](attachments/msg25_2_1872fe6f.png)
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 19:04:24 → 2027-01-02 19:06:01
+
+因为**白板上写的是“理论期望”，而 PPT 第 13 页写的是“采样估计（蒙特卡洛近似）”**——这两者本质上是同一公式的两种写法：
+
+### 1. 为什么白板写 $E_{\tau\sim p_\theta(\tau)}[\dots]$，而 PPT 写 $\approx \frac{1}{N}\sum_{i=1}^N$？
+
+* **理论期望形式（白板写法，用 `=`）：**
+  $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p_\theta(\tau)}\left[\sum_{t=1}^T \nabla_\theta \log \pi_\theta(\mathbf{a}_t|\mathbf{s}_t)\left(\sum_{t'=t}^T r(\mathbf{s}_{t'},\mathbf{a}_{t'})\right)\right]$$
+  教授在白板上是从第 9 页的期望定义直接往下推，用**精确的期望**来说明“为什么把 $t' < t$ 的过去奖励去掉在数学期望上也是等价的（无偏的）”。
+
+* **样本均值估计形式（PPT 第 13 页写法，用 `≈`）：**
+  $$\nabla_\theta J(\theta) \approx \frac{1}{N}\sum_{i=1}^N \sum_{t=1}^T \nabla_\theta \log \pi_\theta(\mathbf{a}_{i,t}|\mathbf{s}_{i,t})\left(\sum_{t'=t}^T r(\mathbf{s}_{i,t'},\mathbf{a}_{i,t'})\right)$$
+  实际写代码训练时算不出积分期望，只能从策略 $\pi_\theta$ 里采样 $N$ 条轨迹 $\{\tau^1, \dots, \tau^N\}$，用这 $N$ 条轨迹的**平均值 $\frac{1}{N}\sum_{i=1}^N$** 来近似期望 $\mathbb{E}_{\tau\sim p_\theta(\tau)}[\dots]$（大数定律）。
+
+> 你看原版 PPT 第 20 页的“Latest version of our gradient”里，就又写回了带 $\mathbb{E}_{\tau\sim p_\theta(\tau)}$ 的理论形式。
+
+---
+
+如果你希望第 13 页幻灯片把**白板上的理论期望写法**也一起补上去（写成 $\nabla_\theta J(\theta) = \mathbb{E}[\dots] \approx \frac{1}{N}\sum_{i=1}^N \dots$ 的对照形式），告诉我一声，我帮你重新渲染一版！
+
+本轮生成的交互图：
+
+- [slide_13_causality_clear](widgets/50_slide_13_causality_clear.html)
+- [slide_13_causality_v2](widgets/51_slide_13_causality_v2.html)
+- [slide_13_final_board](widgets/52_slide_13_final_board.html)
+- [slide_13_causality_polished](widgets/53_slide_13_causality_polished.html)
+
+## 第 14 轮 · 提问 · 2027-01-02 19:05:35
+
+怎么不写E （。。。）
+
+## 第 15 轮 · 提问 · 2027-01-02 19:08:57
+
+那你写上 多一种形式
+
+![msg28_1_a8f6d0c9.png](attachments/msg28_1_a8f6d0c9.png)
+
+### 回答 · glm-5.3-flash · 2027-01-02 19:08:57 → 2027-01-02 19:11:11
+
+已按你的要求在第 13 页新增了**两种形式对照**：
+
+1. **① 理论期望形式（白板写法，等号 =）**：完整还原白板上的 $\mathbb{E}_{\tau\sim p_\theta(\tau)}[\dots]$ 结构，并接着用 $\approx \frac{1}{N}\sum_{i=1}^N$ 衔接到采样近似，说明“期望 → 蒙特卡洛平均”的过渡；
+2. **② 采样估计形式（PPT 原版写法）**：即 $\frac{1}{N}\sum_{i=1}^N\sum_{t=1}^T$ 的完整蒙特卡洛形式。
+
+同时保留了之前的双色标注：**蓝框**强调求和结构改变（$\sum_{t=1}^T$ 提到外层），**红圈**强调仅对未来奖励求和（下限 $t'=t$）。
+
+如需其他页面也补充“期望/采样”双形式，或需要把这版导出为独立 HTML 文件，随时告诉我。
+
+本轮生成的交互图：
+
+- [slide_13_expectation_and_sample](widgets/54_slide_13_expectation_and_sample.html)
+- [slide_13_expectation_sample_final](widgets/55_slide_13_expectation_sample_final.html)
+
+## 第 16 轮 · 提问 · 2027-01-02 19:11:15
+
+这里换行一下
+
+![msg30_1_e0742372.png](attachments/msg30_1_e0742372.png)
+
+### 回答 · glm-5.3-flash · 2027-01-02 19:11:15 → 2027-01-02 19:13:29
+
+已换行排版完成：**① 理论期望形式**现在分成两行——第一行是带 $\mathbb{E}_{\tau\sim p_\theta(\tau)}[\dots]$ 的完整期望公式（等号），第二行以 $\approx \frac{1}{N}\sum_{i=1}^N$ 开头衔接蓝框求和与红圈未来奖励项，不再挤在同一行，横向溢出问题已解决。② 采样估计形式保持独立一行展示。
+
+如需进一步调整（比如第二行也拆开、或希望整个卡片更紧凑），随时告诉我。
+
+本轮生成的交互图：
+
+- [slide_13_two_line_layout](widgets/56_slide_13_two_line_layout.html)
+- [slide_13_two_line_fixed](widgets/57_slide_13_two_line_fixed.html)
