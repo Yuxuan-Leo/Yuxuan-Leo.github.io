@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig3_transformer_journey</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图3：一层Transformer的张量旅程动态演示</h2>
+<style>
+.f3-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f3-num{padding:2px 8px;border-radius:6px;background:var(--c-amber-fill);color:var(--c-amber-text);border:1px solid var(--c-amber-stroke);font-size:12px}
+.f3-n{cursor:pointer;transition:opacity .2s}
+</style>
+<div class="card">
+  <div class="f3-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f3-num">图 3</span><span>一层 Transformer 的张量旅程</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="f3-play" class="primary">暂停</button>
+      <button id="f3-step">单步</button>
+      <button id="f3-head">当前: 单头教学版 [1,14,4096]</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 426" role="img">
+    <title>图 3：一层 Transformer 的张量旅程</title>
+    <desc>完整展示 X^(l) 经过 ①Norm ②QKV投影 ③QK^T÷√d ④Causal Mask+Softmax ⑤Weights×V ⑥输出投影+残差 ⑦Norm+MLP+残差 的立体张量形状演变</desc>
+
+    <!-- 残差旁路 -->
+    <path d="M84 18 C360 4, 598 4, 598 202" stroke="var(--c-gray-stroke)" stroke-width="1.6" stroke-dasharray="5 3" fill="none"/>
+    <path d="M598 286 C598 386, 462 386, 462 348" stroke="var(--c-gray-stroke)" stroke-width="1.6" stroke-dasharray="5 3" fill="none"/>
+    <!-- 主流向箭头 -->
+    <path d="M164 62 L182 62 M340 62 L358 62" stroke="var(--border-strong)" stroke-width="1.8"/>
+    <path d="M510 112 L510 128 L130 128 L130 140" stroke="var(--border-strong)" stroke-width="1.8" fill="none"/>
+    <path d="M294 190 L312 190" stroke="var(--border-strong)" stroke-width="1.8"/>
+    <path d="M588 238 L588 250 L180 250 L180 264" stroke="var(--border-strong)" stroke-width="1.8" fill="none"/>
+    <path d="M340 318 L360 318 M494 318 L514 318" stroke="var(--border-strong)" stroke-width="1.8"/>
+
+    <!-- 输入 X^(l) -->
+    <g id="f3-n0" class="f3-n c-teal" data-i="0">
+      <rect x="14" y="18" width="150" height="88" rx="10"/>
+      <text x="89" y="38" text-anchor="middle" font-size="12" font-weight="500">X^(l) 输入张量</text>
+      <!-- 立体张量网格 -->
+      <rect x="34" y="48" width="110" height="32" rx="4" fill="var(--surface-1)"/>
+      <line x1="34" y1="64" x2="144" y2="64" stroke="var(--c-teal-stroke)"/><line x1="62" y1="48" x2="62" y2="80" stroke="var(--c-teal-stroke)"/><line x1="90" y1="48" x2="90" y2="80" stroke="var(--c-teal-stroke)"/><line x1="118" y1="48" x2="118" y2="80" stroke="var(--c-teal-stroke)"/>
+      <text x="89" y="96" text-anchor="middle" font-size="11">[1, 14, 4096]</text>
+    </g>
+
+    <!-- ① Norm -->
+    <g id="f3-n1" class="f3-n c-amber" data-i="1">
+      <rect x="182" y="18" width="158" height="88" rx="10"/>
+      <text x="261" y="38" text-anchor="middle" font-size="12" font-weight="500">① Norm (LayerNorm)</text>
+      <rect x="206" y="48" width="110" height="30" rx="15" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="261" y="67" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">RMSNorm 归一化</text>
+      <text x="261" y="96" text-anchor="middle" font-size="11">[1, 14, 4096]</text>
+    </g>
+
+    <!-- ② Q / K / V 投影 -->
+    <g id="f3-n2" class="f3-n c-green" data-i="2">
+      <rect x="358" y="18" width="308" height="94" rx="10"/>
+      <text x="512" y="38" text-anchor="middle" font-size="12" font-weight="500">② Q / K / V 线性投影 + RoPE</text>
+      <rect x="374" y="48" width="84" height="38" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="416" y="71" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">Q</text>
+      <rect x="470" y="48" width="84" height="38" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text x="512" y="71" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">K</text>
+      <rect x="566" y="48" width="84" height="38" rx="6" fill="var(--surface-1)" stroke="var(--c-green-stroke)"/>
+      <text x="608" y="71" text-anchor="middle" font-size="12" font-weight="500">V</text>
+      <text id="f3-qkv-shape" x="512" y="103" text-anchor="middle" font-size="11">各 [1, 14, 4096]</text>
+    </g>
+
+    <!-- ③ QK^T ÷ √d -->
+    <g id="f3-n3" class="f3-n c-teal" data-i="3">
+      <rect x="14" y="140" width="280" height="98" rx="10"/>
+      <text id="f3-s3-title" x="154" y="160" text-anchor="middle" font-size="12" font-weight="500">③ QKᵀ ÷ √4096</text>
+      <rect x="28" y="170" width="66" height="24" rx="4" fill="var(--c-coral-fill)"/><text x="61" y="186" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">Q</text>
+      <text x="104" y="186" text-anchor="middle" font-size="12">×</text>
+      <rect x="114" y="170" width="54" height="44" rx="4" fill="var(--surface-1)"/><text x="141" y="196" text-anchor="middle" font-size="11">Kᵀ</text>
+      <text x="180" y="192" text-anchor="middle" font-size="12">→</text>
+      <rect x="194" y="170" width="86" height="48" rx="5" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text id="f3-scr-shape" x="237" y="192" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">Scores</text>
+      <text id="f3-scr-dim" x="237" y="208" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">[1, 14, 14]</text>
+    </g>
+
+    <!-- ④ Causal Mask + Softmax -->
+    <g id="f3-n4" class="f3-n c-amber" data-i="4">
+      <rect x="312" y="140" width="354" height="98" rx="10"/>
+      <text x="489" y="160" text-anchor="middle" font-size="12" font-weight="500">④ Causal Mask + Softmax</text>
+      <g id="f3-mask-grid" transform="translate(330,170)"></g>
+      <rect x="422" y="180" width="72" height="28" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="458" y="198" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">Softmax</text>
+      <text x="506" y="198" text-anchor="middle" font-size="12">→</text>
+      <rect x="520" y="170" width="130" height="48" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text x="585" y="191" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">Weights</text>
+      <text id="f3-wgt-dim" x="585" y="208" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">[1, 14, 14]</text>
+    </g>
+
+    <!-- ⑤ Weights × V -->
+    <g id="f3-n5" class="f3-n c-green" data-i="5">
+      <rect x="14" y="264" width="326" height="94" rx="10"/>
+      <text x="177" y="284" text-anchor="middle" font-size="12" font-weight="500">⑤ Weights × V → Context</text>
+      <rect x="28" y="296" width="84" height="42" rx="5" fill="var(--c-purple-fill)"/><text x="70" y="321" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">Weights</text>
+      <text x="122" y="321" text-anchor="middle" font-size="12">×</text>
+      <rect x="132" y="296" width="74" height="42" rx="5" fill="var(--surface-1)"/><text x="169" y="321" text-anchor="middle" font-size="11">V</text>
+      <text x="216" y="321" text-anchor="middle" font-size="12">→</text>
+      <rect x="228" y="296" width="98" height="42" rx="5" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text x="277" y="314" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">Context</text><text x="277" y="330" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">[1,14,4096]</text>
+    </g>
+
+    <!-- ⑥ 输出投影 + 残差 -->
+    <g id="f3-n6" class="f3-n c-purple" data-i="6">
+      <rect x="360" y="264" width="134" height="94" rx="10"/>
+      <text x="427" y="284" text-anchor="middle" font-size="12" font-weight="500">⑥ W_O + 残差</text>
+      <rect x="374" y="296" width="66" height="28" rx="6" fill="var(--c-coral-fill)"/><text x="407" y="314" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">Linear</text>
+      <circle cx="466" cy="310" r="14" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="466" y="315" text-anchor="middle" font-size="14" font-weight="500" fill="var(--c-coral-text)">+</text>
+      <text x="427" y="346" text-anchor="middle" font-size="11">U [1, 14, 4096]</text>
+    </g>
+
+    <!-- ⑦ Norm + MLP + 残差 -> X^(l+1) -->
+    <g id="f3-n7" class="f3-n c-amber" data-i="7">
+      <rect x="514" y="264" width="152" height="94" rx="10"/>
+      <text x="590" y="284" text-anchor="middle" font-size="12" font-weight="500">⑦ Norm+MLP+残差</text>
+      <rect x="528" y="294" width="124" height="20" rx="4" fill="var(--surface-1)"/><text x="590" y="308" text-anchor="middle" font-size="11">4096 → 16384 → 4096</text>
+      <rect x="528" y="320" width="124" height="26" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text x="590" y="337" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">X^(l+1) [1,14,4096]</text>
+    </g>
+
+    <!-- 底部3条重点总结 -->
+    <rect x="14" y="372" width="190" height="36" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text x="109" y="394" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">每层都有自己的 Q/K/V</text>
+    <rect x="216" y="372" width="194" height="36" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="313" y="394" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">主隐藏状态形状始终不变</text>
+    <rect x="422" y="372" width="244" height="36" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+    <text x="544" y="394" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">多头: QKV [B,H,T,d_h]; Scores [B,H,T,T]</text>
+
+    <circle id="f3-dot" cx="89" cy="62" r="7" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="2.5"/>
+  </svg>
+  <div id="f3-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">主干隐藏状态 X^(l) 形状为 [1, 14, 4096]，同时留出一条残差高速路直达第 ⑥ 步。</div>
+</div>
+<script>
+(function(){
+  var ns="http://www.w3.org/2000/svg",mg=document.getElementById("f3-mask-grid");
+  for(var r=0;r<5;r++){
+    for(var c=0;c<5;c++){
+      var rc=document.createElementNS(ns,"rect");
+      rc.setAttribute("x",c*15);rc.setAttribute("y",r*10);rc.setAttribute("width",13);rc.setAttribute("height",8);rc.setAttribute("rx",1);
+      rc.setAttribute("fill",c<=r?"var(--c-teal)":"var(--surface-2)");
+      mg.appendChild(rc);
+    }
+  }
+  var multi=false,cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,start=null,ms=1450,rafId=null;
+  var pts=[
+    {x:89,y:62,m:"输入 X^(l) [1, 14, 4096]：第 l 层的输入张量，准备进入 Norm 与 Attention 支路。"},
+    {x:261,y:62,m:"① Norm：Pre-Norm（RMSNorm）先对 4096 维特征归一化，防止深层训练数值爆炸。"},
+    {x:512,y:62,m:"② Q/K/V 投影：线性映射产生 Q, K, V，并注入 RoPE 旋转位置编码。"},
+    {x:154,y:190,m:"③ 缩放点积：QKᵀ 除以 √d（单头除以 64，32头每头除以 √128≈11.31），把方差稳住。"},
+    {x:489,y:190,m:"④ Causal Mask + Softmax：上三角加 -∞ 后按行 Softmax，未来权重归零。"},
+    {x:177,y:310,m:"⑤ Weights × V：按注意力权重汇总历史 Value 向量，得到 Context [1, 14, 4096]。"},
+    {x:427,y:310,m:"⑥ W_O 投影 + 残差相加：多头合并后加回层输入 X^(l)，得到 U [1, 14, 4096]。"},
+    {x:590,y:310,m:"⑦ Norm + MLP + 残差：4096→16384→4096 逐位置非线性变换，输出 X^(l+1) 形状不变！"}
+  ];
+  var dot=document.getElementById("f3-dot"),msg=document.getElementById("f3-msg"),playBtn=document.getElementById("f3-play"),headBtn=document.getElementById("f3-head");
+  function syncHead(){
+    document.getElementById("f3-qkv-shape").textContent=multi?"拆分 32 头: 各 [1, 32, 14, 128]":"各 [1, 14, 4096]";
+    document.getElementById("f3-s3-title").textContent=multi?"③ QKᵀ ÷ √128 (d_head=128)":"③ QKᵀ ÷ √4096";
+    document.getElementById("f3-scr-dim").textContent=multi?"[1, 32, 14, 14]":"[1, 14, 14]";
+    document.getElementById("f3-wgt-dim").textContent=multi?"[1, 32, 14, 14]":"[1, 14, 14]";
+    headBtn.textContent=multi?"当前: 多头实战版 (H=32, d=128)":"当前: 单头教学版 [1,14,4096]";
+  }
+  function show(i,prog){
+    var s=pts[i],nsPt=pts[(i+1)%8];
+    msg.textContent=s.m;
+    for(var k=0;k<8;k++)document.getElementById("f3-n"+k).style.opacity=(k===i)?"1":"0.46";
+    if(prog!==undefined){
+      var f=Math.min(1,Math.max(0,(prog-0.65)/0.35));
+      dot.setAttribute("cx",(s.x+(nsPt.x-s.x)*f).toFixed(1));
+      dot.setAttribute("cy",(s.y+(nsPt.y-s.y)*f).toFixed(1));
+    }else{dot.setAttribute("cx",s.x);dot.setAttribute("cy",s.y);}
+  }
+  function tick(ts){
+    if(!playing)return;if(!start)start=ts;
+    var el=(ts-start)%(ms*8);cur=Math.floor(el/ms);show(cur,(el%ms)/ms);rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){start=performance.now()-cur*ms;rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("f3-step").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);cur=(cur+1)%8;show(cur);
+  };
+  headBtn.onclick=function(){multi=!multi;syncHead();};
+  for(var k=0;k<8;k++){
+    (function(idx){
+      document.getElementById("f3-n"+idx).onclick=function(){
+        playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);cur=idx;show(idx);
+      };
+    })(k);
+  }
+  syncHead();
+  if(playing)rafId=requestAnimationFrame(tick);else{playBtn.textContent="播放";show(0);}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ar_inference_animator</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">连续动作离散化与自回归推理过程交互动画</h2>
+<style>
+  .ar-bar { transition: height 0.35s ease, y 0.35s ease, opacity 0.25s ease; }
+  .ar-step-dim { opacity: 0.35; transition: opacity 0.25s ease; }
+  .ar-step-active { opacity: 1; transition: opacity 0.25s ease; }
+  .ar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ar-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+</style>
+<div class="card">
+  <div class="ar-row">
+    <div>
+      <span id="ar-badge" class="chip c-purple">步骤 1 / 5</span>
+      <span id="ar-title" style="font-weight:500;font-size:14px;margin-left:6px">输入状态并输出转向角分箱分布</span>
+    </div>
+    <div class="ar-btns">
+      <button id="btn-prev">上一步</button>
+      <button id="btn-next" class="primary">下一步</button>
+      <button id="btn-play">暂停动画</button>
+    </div>
+  </div>
+  <div class="ar-row" style="margin-bottom:6px">
+    <span id="ar-sub" class="muted" style="font-size:13px">单峰高斯无法表达「左并线 vs 直行」双峰意图，离散化为 7 个柱子即可直接拟合。</span>
+    <div class="ar-btns">
+      <button id="btn-b1" class="c-coral">分支 A：采样 a₁ = -2 (左并线)</button>
+      <button id="btn-b2">分支 B：采样 a₁ = 0 (直行)</button>
+    </div>
+  </div>
+  <svg id="ar-svg" width="100%" viewBox="0 0 680 330" role="img">
+    <title>连续动作离散化与自回归推理过程</title>
+    <desc>展示状态输入、转向角多峰分箱分布、采样回传与加速度条件分布的完整自回归流程</desc>
+
+    <g id="n-state" class="c-gray ar-step-active">
+      <rect x="16" y="24" width="118" height="58" rx="8"/>
+      <text x="75" y="44" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500">当前状态 sₜ</text>
+      <text x="75" y="64" text-anchor="middle" dominant-baseline="central" font-size="11">左车道有车·前方通畅</text>
+    </g>
+
+    <g id="n-cond" class="c-coral ar-step-dim">
+      <rect x="16" y="138" width="118" height="52" rx="8"/>
+      <text x="75" y="156" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500">回传条件 Token</text>
+      <text id="txt-cond" x="75" y="175" text-anchor="middle" dominant-baseline="central" font-size="12">a₁ = -2 (左并线)</text>
+    </g>
+
+    <g id="n-model" class="c-gray ar-step-active">
+      <rect x="164" y="48" width="134" height="82" rx="8"/>
+      <text x="231" y="78" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500">自回归序列模型</text>
+      <text x="231" y="100" text-anchor="middle" dominant-baseline="central" font-size="11">Transformer Decoder</text>
+    </g>
+
+    <g id="n-out" class="c-gray ar-step-dim">
+      <rect x="16" y="242" width="282" height="58" rx="8"/>
+      <text x="157" y="262" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500">最终执行动作 [steering, acc]</text>
+      <text id="txt-out" x="157" y="282" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500">aₜ = [-2°, +2 m/s²]（左转并加速超车）</text>
+    </g>
+
+    <path id="e-state" d="M134 53 L160 72" fill="none" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path id="e-cond" class="ar-step-dim" d="M134 152 L160 116" fill="none" stroke="var(--c-coral)" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <path id="e-h1" d="M298 78 L330 78" fill="none" stroke="var(--c-purple)" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <path id="e-h2" class="ar-step-dim" d="M298 106 L316 106 L316 246 L330 246" fill="none" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <path id="e-fb" class="ar-step-dim" d="M408 152 L408 164 L138 164" fill="none" stroke="var(--c-coral)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path id="e-o1" class="ar-step-dim" d="M75 190 L75 238" fill="none" stroke="var(--c-purple)" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path id="e-o2" class="ar-step-dim" d="M334 271 L302 271" fill="none" stroke="var(--c-teal)" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+    <g id="panel-h1" class="ar-step-active">
+      <rect x="334" y="14" width="330" height="138" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text x="348" y="34" font-size="13" font-weight="500" fill="var(--c-purple-text)">① P(aₜ,₁ | sₜ) 转向角多峰分布（离散分箱）</text>
+      <line x1="350" y1="122" x2="648" y2="122" stroke="var(--border-strong)" stroke-width="1"/>
+      <g id="bars-h1"></g>
+    </g>
+
+    <g id="panel-h2" class="ar-step-dim">
+      <rect x="334" y="178" width="330" height="138" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="title-h2" x="348" y="198" font-size="13" font-weight="500" fill="var(--c-teal-text)">② P(aₜ,₂ | sₜ, aₜ,₁ = -2) 加速度条件分布</text>
+      <line x1="350" y1="286" x2="648" y2="286" stroke="var(--border-strong)" stroke-width="1"/>
+      <g id="bars-h2"></g>
+    </g>
+
+    <circle id="ar-dot" cx="408" cy="152" r="5" fill="var(--c-coral)" opacity="0"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var h1Bins = [
+    { lbl: "-3", p: 0.08 }, { lbl: "-2", p: 0.36 }, { lbl: "-1", p: 0.09 },
+    { lbl: "0",  p: 0.30 }, { lbl: "+1", p: 0.09 }, { lbl: "+2", p: 0.05 }, { lbl: "+3", p: 0.03 }
+  ];
+  var h2Branches = {
+    "-2": {
+      condText: "a₁ = -2 (左并线)",
+      h2Title: "② P(aₜ,₂ | sₜ, aₜ,₁ = -2) 加速度条件分布",
+      outText: "aₜ = [-2°, +2 m/s²]（左转并加速超车）",
+      sampleIdx: 4,
+      h1Idx: 1,
+      bins: [
+        { lbl: "-2", p: 0.02 }, { lbl: "-1", p: 0.04 }, { lbl: "0", p: 0.10 },
+        { lbl: "+1", p: 0.28 }, { lbl: "+2", p: 0.40 }, { lbl: "+3", p: 0.16 }
+      ]
+    },
+    "0": {
+      condText: "a₁ = 0 (直行)",
+      h2Title: "② P(aₜ,₂ | sₜ, aₜ,₁ = 0) 加速度条件分布",
+      outText: "aₜ = [0°, 0 m/s²]（保持直行与当前车速）",
+      sampleIdx: 2,
+      h1Idx: 3,
+      bins: [
+        { lbl: "-2", p: 0.07 }, { lbl: "-1", p: 0.22 }, { lbl: "0", p: 0.42 },
+        { lbl: "+1", p: 0.21 }, { lbl: "+2", p: 0.06 }, { lbl: "+3", p: 0.02 }
+      ]
+    }
+  };
+  var steps = [
+    { t: "输入状态并输出转向角分箱分布", s: "单峰高斯无法表达「左并线 vs 直行」双峰意图，离散化为 7 个柱子即可直接拟合。" },
+    { t: "从 P(aₜ,₁ | sₜ) 中采样第 1 维动作", s: "按柱子高度（概率）采样出具体转向角分箱，如左并线 -2 或直行 0。" },
+    { t: "自回归回传：把 aₜ,₁ 喂回模型", s: "像语言模型把已生成的词送回前文一样，将采样到的 aₜ,₁ 作为条件输入 Transformer。" },
+    { t: "输出条件分布 P(aₜ,₂ | sₜ, aₜ,₁)", s: "给定不同的 aₜ,₁，加速度柱状图明显偏移：-2 时偏高加速，0 时集中在保持车速。" },
+    { t: "采样 aₜ,₂ 并拼装最终二维动作", s: "按条件分布采样加速度，得到完整动作 [steering, acc]，推理完成。" }
+  ];
+
+  var curStep = 0, branch = "-2", playing = true, lastSwitch = 0;
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function initBars() {
+    var g1 = document.getElementById("bars-h1");
+    h1Bins.forEach(function (b, i) {
+      var x = 358 + i * 41, h = Math.round(b.p * 175), y = 122 - h;
+      g1.appendChild(el("rect", { id: "h1b-" + i, class: "ar-bar", x: x, y: y, width: 28, height: h, rx: 3, fill: "var(--c-purple-fill)", stroke: "var(--c-purple-stroke)", "stroke-width": 1.2 }));
+      g1.appendChild(el("text", { x: x + 14, y: 138, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)" }, b.lbl));
+      g1.appendChild(el("text", { id: "h1p-" + i, x: x + 14, y: y - 5, "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)" }, Math.round(b.p * 100) + "%"));
+    });
+    var g2 = document.getElementById("bars-h2");
+    for (var i = 0; i < 6; i++) {
+      var x = 364 + i * 46;
+      g2.appendChild(el("rect", { id: "h2b-" + i, class: "ar-bar", x: x, y: 260, width: 32, height: 26, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal-stroke)", "stroke-width": 1.2 }));
+      g2.appendChild(el("text", { id: "h2l-" + i, x: x + 16, y: 302, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)" }, ""));
+      g2.appendChild(el("text", { id: "h2p-" + i, x: x + 16, y: 254, "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)" }, ""));
+    }
+  }
+
+  function setDim(id, active) {
+    var n = document.getElementById(id);
+    n.classList.toggle("ar-step-active", active);
+    n.classList.toggle("ar-step-dim", !active);
+  }
+
+  function render() {
+    var cfg = h2Branches[branch];
+    document.getElementById("ar-badge").textContent = "步骤 " + (curStep + 1) + " / " + steps.length;
+    document.getElementById("ar-title").textContent = steps[curStep].t;
+    document.getElementById("ar-sub").textContent = steps[curStep].s;
+    document.getElementById("txt-cond").textContent = cfg.condText;
+    document.getElementById("title-h2").textContent = cfg.h2Title;
+    document.getElementById("txt-out").textContent = cfg.outText;
+
+    document.getElementById("btn-b1").className = branch === "-2" ? "c-coral" : "";
+    document.getElementById("btn-b2").className = branch === "0" ? "c-coral" : "";
+
+    var fbX = 358 + cfg.h1Idx * 41 + 14;
+    document.getElementById("e-fb").setAttribute("d", "M" + fbX + " 152 L" + fbX + " 164 L138 164");
+
+    h1Bins.forEach(function (b, i) {
+      var rect = document.getElementById("h1b-" + i);
+      var isPicked = curStep >= 1 && i === cfg.h1Idx;
+      rect.setAttribute("fill", isPicked ? "var(--c-coral)" : "var(--c-purple-fill)");
+      rect.setAttribute("stroke", isPicked ? "var(--c-coral-stroke)" : "var(--c-purple-stroke)");
+      rect.setAttribute("stroke-width", isPicked ? "2" : "1.2");
+    });
+
+    cfg.bins.forEach(function (b, i) {
+      var h = Math.round(b.p * 175), y = 286 - h;
+      var rect = document.getElementById("h2b-" + i);
+      rect.setAttribute("y", y);
+      rect.setAttribute("height", h);
+      var isPicked = curStep >= 4 && i === cfg.sampleIdx;
+      rect.setAttribute("fill", isPicked ? "var(--c-coral)" : "var(--c-teal-fill)");
+      rect.setAttribute("stroke", isPicked ? "var(--c-coral-stroke)" : "var(--c-teal-stroke)");
+      rect.setAttribute("stroke-width", isPicked ? "2" : "1.2");
+      document.getElementById("h2l-" + i).textContent = b.lbl;
+      var pt = document.getElementById("h2p-" + i);
+      pt.setAttribute("y", y - 5);
+      pt.textContent = Math.round(b.p * 100) + "%";
+    });
+
+    setDim("n-cond", curStep >= 2);
+    setDim("e-fb", curStep >= 2);
+    setDim("e-cond", curStep >= 2);
+    setDim("e-h2", curStep >= 3);
+    setDim("panel-h2", curStep >= 3);
+    setDim("e-o1", curStep >= 4);
+    setDim("e-o2", curStep >= 4);
+    setDim("n-out", curStep >= 4);
+  }
+
+  function tick(ts) {
+    if (!lastSwitch) lastSwitch = ts;
+    if (playing && ts - lastSwitch > 2400) {
+      curStep = (curStep + 1) % steps.length;
+      lastSwitch = ts;
+      render();
+    }
+    var dot = document.getElementById("ar-dot");
+    if (curStep === 2) {
+      var cfg = h2Branches[branch];
+      var startX = 358 + cfg.h1Idx * 41 + 14;
+      var p = ((ts - lastSwitch) % 1400) / 1400;
+      var x = startX - (startX - 138) * p;
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", 164);
+      dot.setAttribute("opacity", "1");
+    } else {
+      dot.setAttribute("opacity", "0");
+    }
+    requestAnimationFrame(tick);
+  }
+
+  initBars();
+  render();
+  requestAnimationFrame(tick);
+
+  document.getElementById("btn-next").onclick = function () { playing = false; document.getElementById("btn-play").textContent = "自动播放"; curStep = (curStep + 1) % steps.length; render(); };
+  document.getElementById("btn-prev").onclick = function () { playing = false; document.getElementById("btn-play").textContent = "自动播放"; curStep = (curStep + steps.length - 1) % steps.length; render(); };
+  document.getElementById("btn-play").onclick = function () { playing = !playing; lastSwitch = performance.now(); this.textContent = playing ? "暂停动画" : "自动播放"; };
+  document.getElementById("btn-b1").onclick = function () { branch = "-2"; render(); };
+  document.getElementById("btn-b2").onclick = function () { branch = "0"; render(); };
+})();
+</script>
+</body>
+</html>

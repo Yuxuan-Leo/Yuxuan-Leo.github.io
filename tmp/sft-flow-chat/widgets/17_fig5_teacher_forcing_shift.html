@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig5_teacher_forcing_shift</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图5：Teacher Forcing与标签错位动态演示</h2>
+<style>
+.f5-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f5-num{padding:2px 8px;border-radius:6px;background:var(--c-coral-fill);color:var(--c-coral-text);border:1px solid var(--c-coral-stroke);font-size:12px}
+</style>
+<div class="card">
+  <div class="f5-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f5-num">图 5</span><span>Teacher Forcing 与标签错位（位置 i 的 logits 预测位置 i+1）</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="f5-play" class="primary">暂停</button>
+      <button id="f5-step">单步对齐</button>
+      <button id="f5-eos">边界: 有 &lt;eos&gt; (正常)</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 426" role="img">
+    <title>图 5：Teacher Forcing 与标签错位</title>
+    <desc>展示位置i的logits预测i+1、老师纠错“冬天vs夏天”动画、Label Shift矩阵、以及有EOS和无EOS的边界区别</desc>
+
+    <!-- 顶部对齐示意图 -->
+    <rect x="14" y="8" width="652" height="72" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="150" y="26" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">Prompt: x₁ … x₇</text>
+    <text x="480" y="26" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-green-text)">Answer: 夏天 大家 一般 喜欢 吃 西瓜 。</text>
+    <g id="f5-top-align" transform="translate(24,34)"></g>
+
+    <!-- 左中：① Teacher Forcing 漫画角色区 -->
+    <rect x="14" y="90" width="320" height="148" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="174" y="110" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">① Teacher Forcing：始终喂真实 Token</text>
+    <!-- 老师矢量头像 -->
+    <circle cx="58" cy="148" r="16" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <circle cx="53" cy="145" r="2" fill="var(--text-primary)"/><circle cx="63" cy="145" r="2" fill="var(--text-primary)"/>
+    <path d="M53 153 Q58 157 63 153" stroke="var(--text-primary)" stroke-width="1.5" fill="none"/>
+    <rect x="86" y="124" width="70" height="28" rx="8" fill="var(--surface-1)" stroke="var(--c-green-stroke)"/>
+    <text x="121" y="142" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">“夏天” ✓</text>
+    <!-- 机器人矢量头像 -->
+    <rect x="266" y="132" width="32" height="28" rx="6" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <circle cx="276" cy="143" r="2.5" fill="var(--text-primary)"/><circle cx="288" cy="143" r="2.5" fill="var(--text-primary)"/>
+    <path d="M276 153 Q282 150 288 153" stroke="var(--text-primary)" stroke-width="1.5" fill="none"/>
+    <rect id="f5-bot-say" x="182" y="124" width="76" height="28" rx="8" fill="var(--surface-1)" stroke="var(--c-coral-stroke)"/>
+    <text id="f5-bot-txt" x="220" y="142" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">“冬天” ✗</text>
+    <rect x="26" y="176" width="296" height="22" rx="5" fill="var(--surface-1)"/><text x="174" y="191" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">✓ 即使模型猜错“冬天”，下一步仍用真实“夏天”</text>
+    <rect x="26" y="204" width="296" height="22" rx="5" fill="var(--surface-1)"/><text x="174" y="219" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">✓ 不把模型 argmax 喂回训练输入</text>
+
+    <!-- 右中：② Label Shift + Mask -->
+    <rect x="346" y="90" width="320" height="148" rx="10" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+    <text x="506" y="110" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">② Label Shift + Mask</text>
+    <text x="358" y="133" font-size="11" fill="var(--text-secondary)">tokens</text>
+    <text x="358" y="159" font-size="11" fill="var(--text-secondary)">logits[:-1]</text>
+    <text x="358" y="185" font-size="11" fill="var(--text-secondary)">labels[1:]</text>
+    <g id="f5-shift-grid" transform="translate(418,118)"></g>
+    <text x="506" y="210" text-anchor="middle" font-size="11" fill="var(--c-green-text)">✓ Prompt label = -100（不算直接 Loss）</text>
+    <text x="506" y="227" text-anchor="middle" font-size="11" fill="var(--c-green-text)">✓ 最后一个 Prompt 位 x₇ 的 logits 必须保留!</text>
+
+    <!-- 底部：③ 两个容易混淆的边界情况 -->
+    <rect x="14" y="248" width="652" height="132" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="340" y="268" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">③ 两个容易混淆的边界情况（点击右上角切换高亮对比）</text>
+
+    <g id="f5-eos-yes">
+      <rect x="28" y="280" width="304" height="90" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <text x="180" y="298" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">有 EOS 的情况（正常 ✓）</text>
+      <text x="180" y="320" text-anchor="middle" font-size="11" fill="var(--text-primary)">[西瓜] → [。] → [&lt;eos&gt;]</text>
+      <text x="180" y="340" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">logits(。) → 监督学习输出 &lt;eos&gt;</text>
+      <text x="180" y="359" text-anchor="middle" font-size="11" fill="var(--text-secondary)">✓ 最后一个答案 token “。” 也参与 Loss</text>
+    </g>
+
+    <g id="f5-eos-no">
+      <rect x="348" y="280" width="304" height="90" rx="8" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="500" y="298" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">无 EOS 的情况（缺失结束符 ✗）</text>
+      <text x="500" y="320" text-anchor="middle" font-size="11" fill="var(--text-primary)">[吃] → [西瓜] → [。]  [无下位]</text>
+      <text x="500" y="340" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">logits(。) → ? （切片被丢弃）</text>
+      <text x="500" y="359" text-anchor="middle" font-size="11" fill="var(--text-secondary)">✗ 最后一句号不参与 Loss，模型学不会停</text>
+    </g>
+
+    <!-- ④ 公式总结 -->
+    <rect x="14" y="388" width="652" height="30" rx="8" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="340" y="407" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">④ Teacher Forcing = 真实历史 + 因果掩码 + 下一 token 标签</text>
+  </svg>
+  <div id="f5-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">当前：logits(x₇) 预测答案第一个字「夏天」，Prompt 其余位 label = -100。</div>
+</div>
+<script>
+(function(){
+  var ns="http://www.w3.org/2000/svg";
+  var topG=document.getElementById("f5-top-align"),shG=document.getElementById("f5-shift-grid");
+  var pairs=[["x7","夏天"],["夏天","大家"],["大家","一般"],["一般","喜欢"],["喜欢","吃"],["吃","西瓜"],["西瓜","。"]];
+  var topCards=[];
+  pairs.forEach(function(p,i){
+    var x=i*90;
+    var r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",0);r.setAttribute("width",84);r.setAttribute("height",38);r.setAttribute("rx",6);
+    var t=document.createElementNS(ns,"text");t.setAttribute("x",x+42);t.setAttribute("y",23);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","11");
+    t.textContent=p[0]+" → "+p[1];
+    topG.appendChild(r);topG.appendChild(t);topCards.push({r:r,t:t});
+  });
+
+  var sToks=["x6","x7","夏天","大家","西瓜","。"];
+  var sLbls=["-100","夏天","大家","…","。","eos"];
+  var shCols=[];
+  for(var i=0;i<6;i++){
+    var x=i*40;
+    var r1=document.createElementNS(ns,"rect");r1.setAttribute("x",x);r1.setAttribute("y",0);r1.setAttribute("width",36);r1.setAttribute("height",20);r1.setAttribute("rx",4);
+    r1.setAttribute("fill",i<2?"var(--c-teal-fill)":"var(--surface-1)");r1.setAttribute("stroke","var(--border)");
+    var t1=document.createElementNS(ns,"text");t1.setAttribute("x",x+18);t1.setAttribute("y",14);t1.setAttribute("text-anchor","middle");t1.setAttribute("font-size","10");t1.textContent=sToks[i];
+    shG.appendChild(r1);shG.appendChild(t1);
+
+    if(i<5){
+      var r2=document.createElementNS(ns,"rect");r2.setAttribute("x",x);r2.setAttribute("y",26);r2.setAttribute("width",36);r2.setAttribute("height",20);r2.setAttribute("rx",4);
+      r2.setAttribute("fill","var(--c-purple-fill)");r2.setAttribute("stroke","var(--c-purple-stroke)");
+      var t2=document.createElementNS(ns,"text");t2.setAttribute("x",x+18);t2.setAttribute("y",40);t2.setAttribute("text-anchor","middle");t2.setAttribute("font-size","10");t2.textContent="lg"+(i+6);
+      shG.appendChild(r2);shG.appendChild(t2);
+
+      var r3=document.createElementNS(ns,"rect");r3.setAttribute("x",x);r3.setAttribute("y",52);r3.setAttribute("width",36);r3.setAttribute("height",20);r3.setAttribute("rx",4);
+      r3.setAttribute("fill",i===0?"var(--surface-2)":"var(--c-amber-fill)");r3.setAttribute("stroke","var(--border)");
+      var t3=document.createElementNS(ns,"text");t3.setAttribute("x",x+18);t3.setAttribute("y",66);t3.setAttribute("text-anchor","middle");t3.setAttribute("font-size","10");t3.textContent=sLbls[i];
+      shG.appendChild(r3);shG.appendChild(t3);
+      shCols.push({r2:r2,r3:r3});
+    }
+  }
+
+  var hasEos=true,cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var msg=document.getElementById("f5-msg"),playBtn=document.getElementById("f5-play"),eosBtn=document.getElementById("f5-eos");
+  function draw(){
+    topCards.forEach(function(c,k){
+      var on=(k===cur);
+      c.r.setAttribute("fill",on?"var(--c-amber-fill)":"var(--surface-1)");
+      c.r.setAttribute("stroke",on?"var(--c-amber-stroke)":"var(--border)");
+      c.t.setAttribute("fill",on?"var(--c-amber-text)":"var(--text-primary)");
+    });
+    var sc=Math.min(4,Math.max(1,cur+1));
+    shCols.forEach(function(col,k){
+      col.r2.setAttribute("opacity",(k===sc)?"1":"0.45");
+      col.r3.setAttribute("opacity",(k===sc)?"1":"0.45");
+    });
+    document.getElementById("f5-eos-yes").style.opacity=hasEos?"1":"0.35";
+    document.getElementById("f5-eos-no").style.opacity=hasEos?"0.35":"1";
+    eosBtn.textContent=hasEos?"边界: 有 <eos> (正常)":"边界: 无 <eos> (缺结束符)";
+    msg.textContent="错位对齐 ["+pairs[cur][0]+" → "+pairs[cur][1]+"]：无论模型猜成什么，下一步输入永远用标准答案（Teacher Forcing）。";
+  }
+  function tick(ts){
+    if(!playing)return;if(!last)last=ts;
+    if(ts-last>1250){last=ts;cur=(cur+1)%pairs.length;draw();}
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("f5-step").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);cur=(cur+1)%pairs.length;draw();
+  };
+  eosBtn.onclick=function(){hasEos=!hasEos;draw();};
+  draw();
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

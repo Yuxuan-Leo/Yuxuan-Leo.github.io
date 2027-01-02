@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>driving_bimodal_ar_combined</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">自动驾驶双峰决策场景与离散化自回归推理联动动图</h2>
+<style>
+  .dm-bar { transition: height 0.3s ease, y 0.3s ease, opacity 0.25s ease; }
+  .dm-dim { opacity: 0.32; transition: opacity 0.25s ease; }
+  .dm-on { opacity: 1; transition: opacity 0.25s ease; }
+  .dm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .dm-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+</style>
+<div class="card">
+  <div class="dm-row">
+    <div class="dm-btns">
+      <button id="m-a" class="c-teal">策略 A：左并线超车 (-2°, +2)</button>
+      <button id="m-b">策略 B：本车道直行 (0°, 0)</button>
+      <button id="m-avg">反例：单峰高斯均值 (-1°, +1 骑线)</button>
+    </div>
+    <div class="dm-btns">
+      <button id="s-prev">上一步</button>
+      <button id="s-next" class="primary">下一步</button>
+      <button id="s-play">暂停</button>
+    </div>
+  </div>
+  <div class="dm-row" style="margin-bottom:6px">
+    <div>
+      <span id="dm-badge" class="chip c-purple">步骤 1 / 5</span>
+      <span id="dm-title" style="font-weight:500;font-size:13px;margin-left:6px">感知当前路况 sₜ，输出转向角双峰分布</span>
+    </div>
+    <span id="dm-note" class="muted" style="font-size:12px">左右两道各有一套安全动作，绝不能取中间平均值</span>
+  </div>
+
+  <svg width="100%" viewBox="0 0 680 468" role="img">
+    <title>自动驾驶双峰决策路况与离散化自回归联动图</title>
+    <desc>上方展示自车、前方慢车与左后方来车的动态轨迹模拟，下方展示对应的离散分箱直方图与自回归条件推理流程</desc>
+
+    <!-- 上半部分：生动路况场景 -->
+    <rect x="16" y="10" width="648" height="156" rx="10" fill="var(--surface-1)" stroke="var(--border)"/>
+    <text x="28" y="27" font-size="12" font-weight="500" fill="var(--text-primary)">实景路况 sₜ：前方慢车减速 · 左侧车道空间充足 · 左后方有来车</text>
+    <text id="scene-tag" x="652" y="27" text-anchor="end" font-size="12" font-weight="500" fill="var(--c-teal-text)">当前演练：策略 A（向左并线并加速超车）</text>
+
+    <!-- 路面底色与车道线 -->
+    <rect x="28" y="36" width="624" height="118" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <line x1="28" y1="95" x2="652" y2="95" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="14 10"/>
+    <text x="36" y="52" font-size="11" fill="var(--text-muted)">左车道（快车道）</text>
+    <text x="36" y="146" font-size="11" fill="var(--text-muted)">当前车道</text>
+
+    <!-- 潜在轨迹虚线预览 -->
+    <path id="traj-a" d="M210 124 C290 124, 330 66, 420 66 L545 66" fill="none" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
+    <path id="traj-b" d="M210 124 L375 124" fill="none" stroke="var(--c-purple)" stroke-width="2" stroke-dasharray="5 4" opacity="0.35"/>
+    <path id="traj-avg" d="M210 124 C290 124, 330 95, 430 95 L515 95" fill="none" stroke="var(--c-red)" stroke-width="2.2" stroke-dasharray="4 3" opacity="0"/>
+
+    <!-- 左后方来车 -->
+    <g id="car-rear" transform="translate(60, 54)">
+      <rect x="0" y="0" width="54" height="24" rx="5" fill="var(--c-gray-fill)" stroke="var(--c-gray-stroke)" stroke-width="1.5"/>
+      <rect x="34" y="4" width="12" height="16" rx="2" fill="var(--surface-0)" opacity="0.7"/>
+      <text x="-4" y="-5" font-size="11" fill="var(--text-secondary)">左后方车</text>
+    </g>
+
+    <!-- 前方慢车 -->
+    <g id="car-front" transform="translate(430, 112)">
+      <rect x="0" y="0" width="56" height="24" rx="5" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.5"/>
+      <rect x="36" y="4" width="12" height="16" rx="2" fill="var(--surface-0)" opacity="0.7"/>
+      <text x="28" y="-5" text-anchor="middle" font-size="11" fill="var(--c-amber-text)">前方慢车</text>
+    </g>
+
+    <!-- 自车 Ego -->
+    <g id="car-ego" transform="translate(180, 112)">
+      <rect x="0" y="0" width="58" height="24" rx="5" fill="var(--c-teal)" stroke="var(--c-teal-stroke)" stroke-width="1.5"/>
+      <rect x="37" y="4" width="13" height="16" rx="2" fill="var(--surface-0)" opacity="0.85"/>
+      <text x="29" y="13" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--surface-0)">自车</text>
+    </g>
+
+    <!-- 危险骑线提示 -->
+    <g id="warn-avg" opacity="0">
+      <rect x="368" y="81" width="144" height="24" rx="6" fill="var(--bg-danger)" stroke="var(--danger)" stroke-width="1.2"/>
+      <text x="440" y="93" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--danger)">均值 -1° 导致骑线碰撞风险</text>
+    </g>
+
+    <!-- 场景连接到状态框 -->
+    <line class="arr" x1="74" y1="166" x2="74" y2="184" marker-end="url(#arrow)"/>
+
+    <!-- 下半部分左侧：自回归推理流 -->
+    <g id="box-s" class="c-gray dm-on">
+      <rect x="16" y="188" width="116" height="52" rx="8"/>
+      <text class="th" x="74" y="206" text-anchor="middle" dominant-baseline="central">路况状态 sₜ</text>
+      <text class="ts" x="74" y="225" text-anchor="middle" dominant-baseline="central">多车位置与车速</text>
+    </g>
+
+    <g id="box-tr" class="c-gray dm-on">
+      <rect x="154" y="198" width="134" height="76" rx="8"/>
+      <text class="th" x="221" y="226" text-anchor="middle" dominant-baseline="central">自回归序列模型</text>
+      <text class="ts" x="221" y="248" text-anchor="middle" dominant-baseline="central">Transformer</text>
+    </g>
+
+    <g id="box-c" class="c-coral dm-dim">
+      <rect x="16" y="274" width="116" height="52" rx="8"/>
+      <text class="th" x="74" y="292" text-anchor="middle" dominant-baseline="central">回传条件 a₁</text>
+      <text id="lbl-cond" class="ts" x="74" y="311" text-anchor="middle" dominant-baseline="central">a₁ = -2° (左并线)</text>
+    </g>
+
+    <g id="box-out" class="c-teal dm-dim">
+      <rect x="16" y="366" width="272" height="56" rx="8"/>
+      <text class="th" x="152" y="385" text-anchor="middle" dominant-baseline="central">输出并执行动作 [steering, acc]</text>
+      <text id="lbl-out" class="ts" x="152" y="405" text-anchor="middle" dominant-baseline="central">[-2°, +2 m/s²] → 向左并线超车</text>
+    </g>
+
+    <!-- 流程连线 -->
+    <line class="arr" x1="132" y1="214" x2="150" y2="222" marker-end="url(#arrow)"/>
+    <line id="arr-c" class="arr dm-dim" x1="132" y1="292" x2="150" y2="256" stroke="var(--c-coral)" marker-end="url(#arrow)"/>
+    <line class="arr" x1="288" y1="224" x2="308" y2="224" stroke="var(--c-purple)" marker-end="url(#arrow)"/>
+    <path id="arr-h2" class="arr dm-dim" d="M288 256 L300 256 L300 394 L308 394" stroke="var(--c-teal)" marker-end="url(#arrow)"/>
+    <path id="arr-fb" class="arr dm-dim" d="M380 310 L380 318 L136 318" stroke="var(--c-coral)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <line id="arr-o1" class="arr dm-dim" x1="74" y1="326" x2="74" y2="362" marker-end="url(#arrow)"/>
+    <line id="arr-o2" class="arr dm-dim" x1="312" y1="394" x2="292" y2="394" marker-end="url(#arrow)"/>
+
+    <!-- 下半部分右侧：柱状图 ① -->
+    <g id="p-h1" class="dm-on">
+      <rect x="312" y="182" width="352" height="128" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="t-h1" x="326" y="201" font-size="13" font-weight="500" fill="var(--c-purple-text)">① P(aₜ,₁ | sₜ) 转向角双峰分箱分布</text>
+      <line x1="326" y1="286" x2="650" y2="286" stroke="var(--border-strong)" stroke-width="1"/>
+      <g id="g-h1"></g>
+      <path id="gauss-curve" d="M340 284 Q420 280 462 224 Q484 198 506 224 Q548 280 630 284" fill="none" stroke="var(--c-red)" stroke-width="2.2" stroke-dasharray="4 3" opacity="0"/>
+    </g>
+
+    <!-- 下半部分右侧：柱状图 ② -->
+    <g id="p-h2" class="dm-dim">
+      <rect x="312" y="332" width="352" height="124" rx="8" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text id="t-h2" x="326" y="351" font-size="13" font-weight="500" fill="var(--c-teal-text)">② P(aₜ,₂ | sₜ, aₜ,₁ = -2°) 加速度条件分布</text>
+      <line x1="326" y1="432" x2="650" y2="432" stroke="var(--border-strong)" stroke-width="1"/>
+      <g id="g-h2"></g>
+    </g>
+
+    <!-- 回传流动小圆点 -->
+    <circle id="fb-dot" cx="380" cy="318" r="4.5" fill="var(--c-coral)" opacity="0"/>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var h1Data = [
+    { lbl: "-3°", p: 0.07 }, { lbl: "-2°", p: 0.37 }, { lbl: "-1°", p: 0.08 },
+    { lbl: "0°",  p: 0.33 }, { lbl: "+1°", p: 0.08 }, { lbl: "+2°", p: 0.04 }, { lbl: "+3°", p: 0.03 }
+  ];
+  var modes = {
+    "a": {
+      tag: "当前演练：策略 A（向左并线并加速超车）",
+      tagColor: "var(--c-teal-text)",
+      cond: "a₁ = -2° (左并线)",
+      h2Title: "② P(aₜ,₂ | sₜ, aₜ,₁ = -2°) 加速度条件分布",
+      out: "[-2°, +2 m/s²] → 向左并线并加速超过左后方车",
+      outClass: "c-teal",
+      egoColor: "var(--c-teal)",
+      egoStroke: "var(--c-teal-stroke)",
+      h1Idx: 1, h2Idx: 4, isAvg: false,
+      h2Bins: [
+        { lbl: "-2", p: 0.02 }, { lbl: "-1", p: 0.04 }, { lbl: "0", p: 0.10 },
+        { lbl: "+1", p: 0.28 }, { lbl: "+2", p: 0.40 }, { lbl: "+3", p: 0.16 }
+      ]
+    },
+    "b": {
+      tag: "当前演练：策略 B（留在当前车道匀速直行）",
+      tagColor: "var(--c-purple-text)",
+      cond: "a₁ = 0° (保持直行)",
+      h2Title: "② P(aₜ,₂ | sₜ, aₜ,₁ = 0°) 加速度条件分布",
+      out: "[0°, 0 m/s²] → 方向盘回正，跟车保持安全匀速",
+      outClass: "c-purple",
+      egoColor: "var(--c-purple)",
+      egoStroke: "var(--c-purple-stroke)",
+      h1Idx: 3, h2Idx: 2, isAvg: false,
+      h2Bins: [
+        { lbl: "-2", p: 0.08 }, { lbl: "-1", p: 0.22 }, { lbl: "0", p: 0.43 },
+        { lbl: "+1", p: 0.19 }, { lbl: "+2", p: 0.06 }, { lbl: "+3", p: 0.02 }
+      ]
+    },
+    "avg": {
+      tag: "反例演练：单峰高斯取平均（危险骑线！）",
+      tagColor: "var(--danger)",
+      cond: "无自回归条件耦合",
+      h2Title: "② 单峰高斯独立预测（均值 +1 m/s²）",
+      out: "[-1°, +1 m/s²] → 压在车道虚线上，两头不安全",
+      outClass: "c-red",
+      egoColor: "var(--c-red)",
+      egoStroke: "var(--c-red-stroke)",
+      h1Idx: 2, h2Idx: 3, isAvg: true,
+      h2Bins: [
+        { lbl: "-2", p: 0.04 }, { lbl: "-1", p: 0.14 }, { lbl: "0", p: 0.28 },
+        { lbl: "+1", p: 0.34 }, { lbl: "+2", p: 0.16 }, { lbl: "+3", p: 0.04 }
+      ]
+    }
+  };
+  var steps = [
+    { t: "感知路况 sₜ，输出转向角双峰分箱分布", n: "两个波峰分别对应「-2° 左并线」和「0° 直行」" },
+    { t: "从转向角分布中采样第 1 维动作 aₜ,₁", n: "按柱子高度采样，不会取到中间的 -1° 谷底" },
+    { t: "自回归回传：把采样结果 aₜ,₁ 喂回模型", n: "告诉模型「我已经决定往左并线还是直行了」" },
+    { t: "生成加速度条件分布 P(aₜ,₂ | sₜ, aₜ,₁)", n: "左并线时分布右移向高加速；直行时集中在 0 附近" },
+    { t: "采样加速度 aₜ,₂ 并在实景路况中执行动作", n: "可切换上方策略 A / B / 反例对比实际车辆轨迹" }
+  ];
+
+  var curMode = "a", curStep = 0, playing = true, lastStepTs = 0, startTs = 0;
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function initBars() {
+    var g1 = document.getElementById("g-h1");
+    h1Data.forEach(function (b, i) {
+      var x = 336 + i * 45, h = Math.round(b.p * 165), y = 286 - h;
+      g1.appendChild(el("rect", { id: "d1b-" + i, class: "dm-bar", x: x, y: y, width: 30, height: h, rx: 3, fill: "var(--c-purple-fill)", stroke: "var(--c-purple-stroke)", "stroke-width": 1.2 }));
+      g1.appendChild(el("text", { x: x + 15, y: 300, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)" }, b.lbl));
+      g1.appendChild(el("text", { id: "d1p-" + i, x: x + 15, y: y - 4, "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)" }, Math.round(b.p * 100) + "%"));
+    });
+    var g2 = document.getElementById("g-h2");
+    for (var i = 0; i < 6; i++) {
+      var x = 342 + i * 50;
+      g2.appendChild(el("rect", { id: "d2b-" + i, class: "dm-bar", x: x, y: 400, width: 34, height: 32, rx: 3, fill: "var(--c-teal-fill)", stroke: "var(--c-teal-stroke)", "stroke-width": 1.2 }));
+      g2.appendChild(el("text", { id: "d2l-" + i, x: x + 17, y: 447, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)" }, ""));
+      g2.appendChild(el("text", { id: "d2p-" + i, x: x + 17, y: 396, "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)" }, ""));
+    }
+  }
+
+  function setActive(id, on) {
+    var n = document.getElementById(id);
+    n.classList.toggle("dm-on", on);
+    n.classList.toggle("dm-dim", !on);
+  }
+
+  function render() {
+    var m = modes[curMode];
+    document.getElementById("dm-badge").textContent = m.isAvg ? "反例对比" : ("步骤 " + (curStep + 1) + " / " + steps.length);
+    document.getElementById("dm-title").textContent = m.isAvg ? "单峰高斯取平均 (-1°, +1) 导致动作落入危险谷底" : steps[curStep].t;
+    document.getElementById("dm-note").textContent = m.isAvg ? "高斯曲线峰值落在 -2° 与 0° 中间，自车压线行驶" : steps[curStep].n;
+
+    var st = document.getElementById("scene-tag");
+    st.textContent = m.tag;
+    st.setAttribute("fill", m.tagColor);
+
+    document.getElementById("m-a").className = curMode === "a" ? "c-teal" : "";
+    document.getElementById("m-b").className = curMode === "b" ? "c-purple" : "";
+    document.getElementById("m-avg").className = curMode === "avg" ? "c-red" : "";
+
+    document.getElementById("traj-a").setAttribute("opacity", curMode === "a" ? "0.95" : "0.22");
+    document.getElementById("traj-b").setAttribute("opacity", curMode === "b" ? "0.95" : "0.22");
+    document.getElementById("traj-avg").setAttribute("opacity", curMode === "avg" ? "0.95" : "0");
+    document.getElementById("warn-avg").setAttribute("opacity", curMode === "avg" ? "1" : "0");
+
+    var egoRect = document.querySelector("#car-ego rect");
+    egoRect.setAttribute("fill", m.egoColor);
+    egoRect.setAttribute("stroke", m.egoStroke);
+
+    document.getElementById("lbl-cond").textContent = m.cond;
+    document.getElementById("t-h2").textContent = m.h2Title;
+    document.getElementById("lbl-out").textContent = m.out;
+    document.getElementById("box-out").setAttribute("class", m.outClass + " " + ((m.isAvg || curStep >= 4) ? "dm-on" : "dm-dim"));
+
+    var fbX = 336 + m.h1Idx * 45 + 15;
+    document.getElementById("arr-fb").setAttribute("d", "M" + fbX + " 310 L" + fbX + " 318 L136 318");
+
+    document.getElementById("gauss-curve").setAttribute("opacity", m.isAvg ? "1" : "0");
+    document.getElementById("t-h1").textContent = m.isAvg ? "① 单峰高斯拟合（虚线）错把均值放在 -1° 谷底" : "① P(aₜ,₁ | sₜ) 转向角双峰分箱分布";
+
+    h1Data.forEach(function (b, i) {
+      var rect = document.getElementById("d1b-" + i);
+      rect.setAttribute("opacity", m.isAvg ? "0.35" : "1");
+      var picked = !m.isAvg && curStep >= 1 && i === m.h1Idx;
+      rect.setAttribute("fill", picked ? "var(--c-coral)" : "var(--c-purple-fill)");
+      rect.setAttribute("stroke", picked ? "var(--c-coral-stroke)" : "var(--c-purple-stroke)");
+      rect.setAttribute("stroke-width", picked ? "2" : "1.2");
+    });
+
+    m.h2Bins.forEach(function (b, i) {
+      var h = Math.round(b.p * 160), y = 432 - h;
+      var rect = document.getElementById("d2b-" + i);
+      rect.setAttribute("y", y);
+      rect.setAttribute("height", h);
+      var picked = (m.isAvg || curStep >= 4) && i === m.h2Idx;
+      rect.setAttribute("fill", picked ? (m.isAvg ? "var(--c-red)" : "var(--c-coral)") : "var(--c-teal-fill)");
+      rect.setAttribute("stroke", picked ? (m.isAvg ? "var(--c-red-stroke)" : "var(--c-coral-stroke)") : "var(--c-teal-stroke)");
+      rect.setAttribute("stroke-width", picked ? "2" : "1.2");
+      document.getElementById("d2l-" + i).textContent = b.lbl;
+      var pt = document.getElementById("d2p-" + i);
+      pt.setAttribute("y", y - 4);
+      pt.textContent = Math.round(b.p * 100) + "%";
+    });
+
+    var s2 = m.isAvg ? false : curStep >= 2;
+    var s3 = m.isAvg ? true : curStep >= 3;
+    var s4 = m.isAvg ? true : curStep >= 4;
+    setActive("box-c", s2);
+    setActive("arr-fb", s2);
+    setActive("arr-c", s2);
+    setActive("arr-h2", s3);
+    setActive("p-h2", s3);
+    setActive("arr-o1", s4 && !m.isAvg);
+    setActive("arr-o2", s4);
+  }
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  function tick(ts) {
+    if (!startTs) { startTs = ts; lastStepTs = ts; }
+    if (playing && !modes[curMode].isAvg && ts - lastStepTs > 2300) {
+      curStep = (curStep + 1) % steps.length;
+      lastStepTs = ts;
+      render();
+    }
+
+    // 车辆持续平滑循环动画 (3.6秒一轮)
+    var loop = ((ts - startTs) % 3600) / 3600;
+    var p = loop < 0.8 ? ease(loop / 0.8) : 1;
+
+    // 左后方车匀速向右（避免撞上左并线加速的自车）
+    var rearX = 56 + p * 195;
+    document.getElementById("car-rear").setAttribute("transform", "translate(" + rearX.toFixed(1) + ", 54)");
+
+    // 前方慢车缓慢向右
+    var frontX = 430 + p * 85;
+    document.getElementById("car-front").setAttribute("transform", "translate(" + frontX.toFixed(1) + ", 112)");
+
+    // 自车按当前模式轨迹移动
+    var ex = 180, ey = 112, ang = 0;
+    if (curMode === "a") {
+      ex = 180 + p * 335;
+      var laneP = Math.min(1, p / 0.65);
+      var sCurve = laneP < 0.5 ? 2 * laneP * laneP : 1 - Math.pow(-2 * laneP + 2, 2) / 2;
+      ey = 112 - sCurve * 58;
+      ang = p < 0.65 ? -14 * Math.sin(laneP * Math.PI) : 0;
+    } else if (curMode === "b") {
+      ex = 180 + p * 175;
+      ey = 112;
+      ang = 0;
+    } else {
+      ex = 180 + p * 270;
+      var lp = Math.min(1, p / 0.7);
+      var sc = lp < 0.5 ? 2 * lp * lp : 1 - Math.pow(-2 * lp + 2, 2) / 2;
+      ey = 112 - sc * 29;
+      ang = p < 0.7 ? -7 * Math.sin(lp * Math.PI) : 0;
+    }
+    document.getElementById("car-ego").setAttribute("transform", "translate(" + ex.toFixed(1) + ", " + ey.toFixed(1) + ") rotate(" + ang.toFixed(1) + " 29 12)");
+
+    var dot = document.getElementById("fb-dot");
+    if (!modes[curMode].isAvg && curStep === 2) {
+      var m = modes[curMode];
+      var sx = 336 + m.h1Idx * 45 + 15;
+      var dp = ((ts - lastStepTs) % 1300) / 1300;
+      dot.setAttribute("cx", (sx - (sx - 136) * dp).toFixed(1));
+      dot.setAttribute("opacity", "1");
+    } else {
+      dot.setAttribute("opacity", "0");
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  initBars();
+  render();
+  requestAnimationFrame(tick);
+
+  document.getElementById("m-a").onclick = function () { curMode = "a"; render(); };
+  document.getElementById("m-b").onclick = function () { curMode = "b"; render(); };
+  document.getElementById("m-avg").onclick = function () { curMode = "avg"; render(); };
+  document.getElementById("s-next").onclick = function () { playing = false; document.getElementById("s-play").textContent = "自动播放"; curStep = (curStep + 1) % steps.length; render(); };
+  document.getElementById("s-prev").onclick = function () { playing = false; document.getElementById("s-play").textContent = "自动播放"; curStep = (curStep + steps.length - 1) % steps.length; render(); };
+  document.getElementById("s-play").onclick = function () { playing = !playing; lastStepTs = performance.now(); this.textContent = playing ? "暂停" : "自动播放"; };
+})();
+</script>
+</body>
+</html>

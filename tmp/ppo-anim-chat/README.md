@@ -3,9 +3,9 @@
 香港中文大学（深圳）AI 服务平台（<https://ai.cuhk.edu.cn/chat/>）上的一次对话存档，用于后续查阅。
 
 - 对话 ID：`01f6180b-3eee-45a8-b533-b1eb543abe75`
-- 导出时间：2026-12-31 10:33（北京时间）
-- 规模：35 轮提问、39 次回答、39 个交互图、25 个附件
-- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash、deepseek-flash
+- 导出时间：2027-01-02 11:59（北京时间）
+- 规模：50 轮提问、54 次回答、55 个交互图、34 个附件
+- 使用过的模型：gemini-4-hydrogen、glm-5.3-flash、deepseek-flash、kimi-k3.1-pro
 
 ## 文件
 
@@ -59,6 +59,22 @@
 | `37_ppo_actor_loss_timeline_full.html` | ppo_actor_loss_timeline_full | glm-5.3-flash |
 | `38_ppo_actor_loss_horizontal_fixed.html` | ppo_actor_loss_horizontal_fixed | gemini-4-hydrogen |
 | `39_ppo_actor_loss_horizontal_v2.html` | ppo_actor_loss_horizontal_v2 | gemini-4-hydrogen |
+| `40_dpo_derivation_2_zh.html` | dpo_derivation_2_zh | gemini-4-hydrogen |
+| `41_rlhf_length_effects_zh.html` | rlhf_length_effects_zh | gemini-4-hydrogen |
+| `42_lecture_16_slide_01_zh.html` | lecture_16_slide_01_zh | gemini-4-hydrogen |
+| `43_lecture_16_slide_04_zh.html` | lecture_16_slide_04_zh | gemini-4-hydrogen |
+| `44_lecture_16_slide_02_zh.html` | lecture_16_slide_02_zh | gemini-4-hydrogen |
+| `45_lecture_16_slide_03_zh.html` | lecture_16_slide_03_zh | gemini-4-hydrogen |
+| `46_lecture_16_slide_06_zh.html` | lecture_16_slide_06_zh | gemini-4-hydrogen |
+| `47_lecture_16_slide_05_zh.html` | lecture_16_slide_05_zh | gemini-4-hydrogen |
+| `48_lecture_16_slide_09_zh.html` | lecture_16_slide_09_zh | gemini-4-hydrogen |
+| `49_lecture_16_slide_08_zh.html` | lecture_16_slide_08_zh | gemini-4-hydrogen |
+| `50_lecture_16_slide_07_zh.html` | lecture_16_slide_07_zh | gemini-4-hydrogen |
+| `51_learning_distributions_slide_07_zh.html` | learning_distributions_slide_07_zh | gemini-4-hydrogen |
+| `52_learning_distributions_slide_07_zh_v2.html` | learning_distributions_slide_07_zh_v2 | gemini-4-hydrogen |
+| `53_generative_models_for_policies_zh.html` | generative_models_for_policies_zh | gemini-4-hydrogen |
+| `54_generative_models_for_policies_zh_v2.html` | generative_models_for_policies_zh_v2 | gemini-4-hydrogen |
+| `55_discretize_autoregressive_action_flow.html` | discretize_autoregressive_action_flow | gemini-4-hydrogen |
 
 ## 查看方式
 

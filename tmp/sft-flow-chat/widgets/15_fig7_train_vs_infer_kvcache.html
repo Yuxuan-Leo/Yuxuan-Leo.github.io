@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig7_train_vs_infer_kvcache</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图7：训练与推理对比、Prefill、Decode、KV Cache及Exposure Bias动态演示</h2>
+<style>
+.f7-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f7-num{padding:2px 8px;border-radius:6px;background:var(--c-teal-fill);color:var(--c-teal-text);border:1px solid var(--c-teal-stroke);font-size:12px}
+</style>
+<div class="card">
+  <div class="f7-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f7-num">图 7</span><span>训练与推理：看似相同，实际不同（Teacher Forcing vs 自回归生成）</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="f7-play" class="primary">暂停</button>
+      <button id="f7-s0">① Prefill</button>
+      <button id="f7-s1">② Decode 推进</button>
+      <button id="f7-s2">Exposure Bias</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 442" role="img">
+    <title>图 7：训练 vs 推理 Prefill、Decode 与 Exposure Bias</title>
+    <desc>左右对比 SFT训练与自回归推理，并在下方动态演示 Prefill 建立长度7 KV Cache、Decode 步进追加 7→8→9 以及 Exposure Bias 误差滚雪球</desc>
+
+    <!-- 左上：SFT 训练 -->
+    <rect x="14" y="8" width="320" height="154" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="174" y="28" text-anchor="middle" font-size="13" font-weight="500" fill="var(--c-teal-text)">SFT 训练 (Teacher Forcing)</text>
+    <rect x="28" y="38" width="292" height="44" rx="6" fill="var(--surface-1)"/>
+    <text x="174" y="54" text-anchor="middle" font-size="11" fill="var(--text-primary)">Prompt (x₁..x₇) + 完整 Answer (夏天…西瓜。)</text>
+    <text x="174" y="72" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">所有位置一次并行算出！</text>
+    <text x="32" y="102" font-size="11" fill="var(--text-primary)">✓ 使用真实答案历史 · 计算 Loss &amp; 更新参数</text>
+    <text x="32" y="122" font-size="11" fill="var(--text-primary)">✓ 通常关闭推理式 KV Cache</text>
+    <text x="32" y="142" font-size="11" fill="var(--text-secondary)">（需保存全部中间激活值供 backward）</text>
+
+    <!-- 右上：自回归推理 -->
+    <rect x="346" y="8" width="320" height="154" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="506" y="28" text-anchor="middle" font-size="13" font-weight="500" fill="var(--c-amber-text)">自回归推理 (Autoregressive)</text>
+    <rect x="360" y="38" width="292" height="44" rx="6" fill="var(--surface-1)"/>
+    <text x="506" y="54" text-anchor="middle" font-size="11" fill="var(--text-primary)">起初只有 Prompt (x₁..x₇)</text>
+    <text x="506" y="72" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-amber-text)">夏天 → 大家 → 一般 → … → EOS</text>
+    <text x="364" y="102" font-size="11" fill="var(--text-primary)">✓ 使用模型自己生成的历史 · 参数冻结</text>
+    <text x="364" y="122" font-size="11" fill="var(--text-primary)">✓ 先 Prefill 后逐 token Decode</text>
+    <text x="364" y="142" font-size="11" fill="var(--text-secondary)">✓ 必须开启 KV Cache 避免重复算前缀</text>
+
+    <!-- 左中：① Prompt Prefill -->
+    <g id="f7-prefill-box">
+      <rect x="14" y="172" width="320" height="164" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text x="174" y="192" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">① Prompt Prefill（计算密集）</text>
+      <text x="174" y="210" text-anchor="middle" font-size="11" fill="var(--text-secondary)">完整 Prompt [1, 7] 并行输入 LM 所有层</text>
+      <rect x="28" y="220" width="96" height="58" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text x="76" y="246" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">LM (32层)</text>
+      <text x="76" y="264" text-anchor="middle" font-size="10" fill="var(--c-purple-text)">写 Cache=7</text>
+      <path d="M126 248 L146 248" stroke="var(--border-strong)" stroke-width="1.8"/>
+      <rect x="148" y="220" width="172" height="58" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text x="234" y="236" text-anchor="middle" font-size="10" fill="var(--text-secondary)">Layer 1..32 独立 KV Cache</text>
+      <g id="f7-pf-kv" transform="translate(158,242)"></g>
+      <rect x="28" y="286" width="292" height="38" rx="6" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text x="174" y="302" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-amber-text)">取最后位置 logits → 选出“夏天”</text>
+      <text x="174" y="317" text-anchor="middle" font-size="10" fill="var(--text-secondary)">! “夏天”刚选出时，尚未进入 Cache</text>
+    </g>
+
+    <!-- 右中：② 单步 Decode -->
+    <g id="f7-decode-box">
+      <rect x="346" y="172" width="320" height="164" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text id="f7-dc-title" x="506" y="192" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">② 单步 Decode（访存密集）</text>
+      <text id="f7-dc-sub" x="506" y="210" text-anchor="middle" font-size="11" fill="var(--text-secondary)">仅输入最新 1 个 token [1, 1]</text>
+      <rect x="360" y="220" width="76" height="36" rx="6" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+      <text id="f7-dc-in" x="398" y="242" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">夏天</text>
+      <path d="M438 238 L456 238" stroke="var(--border-strong)" stroke-width="1.8"/>
+      <rect x="458" y="220" width="194" height="36" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text x="555" y="242" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">算 Q_new / K_new / V_new</text>
+
+      <rect x="360" y="264" width="292" height="60" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text id="f7-dc-kv-lbl" x="506" y="280" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">追加 K/V 到 Cache：7 → 8 → 9 …</text>
+      <g id="f7-dc-kv" transform="translate(372,288)"></g>
+    </g>
+
+    <!-- 底部3卡片：KV规则 / 未入Cache提醒 / Exposure Bias -->
+    <rect x="14" y="346" width="194" height="84" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="111" y="368" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">KV Cache 记忆口诀</text>
+    <text x="111" y="390" text-anchor="middle" font-size="11" fill="var(--text-primary)">每层独立存储</text>
+    <text x="111" y="408" text-anchor="middle" font-size="11" fill="var(--text-primary)">只缓存 K/V，不缓存历史 Q</text>
+
+    <rect x="220" y="346" width="190" height="84" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="315" y="368" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">常见理解误区</text>
+    <text x="315" y="390" text-anchor="middle" font-size="11" fill="var(--text-primary)">刚选出的第 1 个词</text>
+    <text x="315" y="408" text-anchor="middle" font-size="11" fill="var(--text-primary)">下轮送入前向时才进 Cache</text>
+
+    <g id="f7-bias-box">
+      <rect x="422" y="346" width="244" height="84" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="544" y="366" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">Exposure Bias (误差累积)</text>
+      <text x="544" y="386" text-anchor="middle" font-size="11" fill="var(--text-secondary)">早期错词 → 前缀彻底改变</text>
+      <rect x="444" y="394" width="60" height="22" rx="4" fill="var(--c-green-fill)"/><text x="474" y="409" text-anchor="middle" font-size="11" fill="var(--c-green-text)">夏天</text>
+      <text x="514" y="409" text-anchor="middle" font-size="11">→</text>
+      <rect x="524" y="394" width="64" height="22" rx="4" fill="var(--surface-1)" stroke="var(--c-coral-stroke)"/><text x="556" y="409" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">天气 ✗</text>
+      <text x="614" y="409" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">→ 跑偏…</text>
+    </g>
+  </svg>
+  <div id="f7-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">① Prompt Prefill：把 7 个 Prompt Token 一次算完，存入长度 7 的 K/V Cache，并选出首词「夏天」。</div>
+</div>
+<script>
+(function(){
+  var ns="http://www.w3.org/2000/svg";
+  var pfG=document.getElementById("f7-pf-kv"),dcG=document.getElementById("f7-dc-kv");
+  for(var i=0;i<7;i++){
+    var r1=document.createElementNS(ns,"rect");r1.setAttribute("x",i*22);r1.setAttribute("y",0);r1.setAttribute("width",19);r1.setAttribute("height",12);r1.setAttribute("rx",2);r1.setAttribute("fill","var(--c-teal)");
+    var r2=document.createElementNS(ns,"rect");r2.setAttribute("x",i*22);r2.setAttribute("y",15);r2.setAttribute("width",19);r2.setAttribute("height",12);r2.setAttribute("rx",2);r2.setAttribute("fill","var(--c-amber)");
+    pfG.appendChild(r1);pfG.appendChild(r2);
+  }
+
+  // stage 0: prefill, stage 1: decode step1(8), stage 2: decode step2(9), stage 3: exposure bias
+  var cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var msg=document.getElementById("f7-msg"),playBtn=document.getElementById("f7-play");
+
+  function draw(s){
+    cur=s;
+    document.getElementById("f7-prefill-box").style.opacity=(s===0)?"1":"0.48";
+    document.getElementById("f7-decode-box").style.opacity=(s===1||s===2)?"1":"0.48";
+    document.getElementById("f7-bias-box").style.opacity=(s===3)?"1":"0.55";
+
+    var cacheLen=(s===0)?7:(s===1?8:9);
+    var inTok=(s===2)?"大家":"夏天";
+    var outTok=(s===2)?"一般":"大家";
+    document.getElementById("f7-dc-in").textContent=inTok;
+    document.getElementById("f7-dc-sub").textContent=(s===2)?"第2步 Decode：输入「大家」→ 预测「一般」":"第1步 Decode：输入「夏天」→ 预测「大家」";
+    document.getElementById("f7-dc-kv-lbl").textContent="追加 K/V：当前 Cache 长度 = "+cacheLen;
+
+    dcG.innerHTML="";
+    for(var k=0;k<9;k++){
+      var filled=k<cacheLen,isNew=(k===cacheLen-1 && s>0);
+      var kr=document.createElementNS(ns,"rect");kr.setAttribute("x",k*30);kr.setAttribute("y",0);kr.setAttribute("width",26);kr.setAttribute("height",12);kr.setAttribute("rx",2);
+      kr.setAttribute("fill",!filled?"var(--surface-2)":(isNew?"var(--c-coral)":"var(--c-teal)"));
+      var vr=document.createElementNS(ns,"rect");vr.setAttribute("x",k*30);vr.setAttribute("y",15);vr.setAttribute("width",26);vr.setAttribute("height",12);vr.setAttribute("rx",2);
+      vr.setAttribute("fill",!filled?"var(--surface-2)":(isNew?"var(--c-coral)":"var(--c-amber)"));
+      dcG.appendChild(kr);dcG.appendChild(vr);
+    }
+
+    if(s===0)msg.textContent="① Prefill：完整 Prompt [1, 7] 并行前向，建立长度 7 的 K/V Cache，并选出首词「夏天」（此时夏天尚未入 Cache）。";
+    else if(s===1)msg.textContent="② Decode 第 1 步：只送入「夏天」[1, 1]，Cache 从 7→8，Q_new 读取全部 8 个历史 K/V，预测出「大家」。";
+    else if(s===2)msg.textContent="② Decode 第 2 步：只送入「大家」[1, 1]，Cache 从 8→9，每生成一个词只需算 1 次 Q/K/V，速度大幅提升。";
+    else msg.textContent="Exposure Bias：推理没有老师纠错，若第 2 步把「夏天→大家」采样错成「夏天→天气」，后续前缀就会一路跑偏成「很热/适合喝冰水」！";
+  }
+  function tick(ts){
+    if(!playing)return;if(!last)last=ts;
+    if(ts-last>1800){last=ts;draw((cur+1)%4);}
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("f7-s0").onclick=function(){playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);draw(0);};
+  document.getElementById("f7-s1").onclick=function(){playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);draw(cur===1?2:1);};
+  document.getElementById("f7-s2").onclick=function(){playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);draw(3);};
+  draw(0);
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

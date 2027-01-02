@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ppo_in_language_modeling_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">语言建模中的 PPO（出自 InstructGPT）中文版幻灯片</h2>
+<style>
+  .slide-wrap {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .slide-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: #38b6ef;
+    margin: 0 0 8px 0;
+    line-height: 1.25;
+  }
+  .slide-subtitle {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin: 0 0 18px 0;
+    line-height: 1.4;
+  }
+  .paper-excerpt {
+    width: 82%;
+    margin: 0 auto;
+    font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--text-primary);
+    text-align: justify;
+  }
+  @media (max-width: 680px) {
+    .paper-excerpt {
+      width: 96%;
+    }
+  }
+  .paper-p {
+    margin: 0 0 10px 0;
+  }
+  .paper-p-indent {
+    text-indent: 1.8em;
+    margin: 0 0 12px 0;
+  }
+  .eq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 14px 0;
+    gap: 12px;
+  }
+  .eq-main {
+    flex: 1;
+    text-align: center;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 14.5px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .eq-num {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .mi {
+    font-style: italic;
+  }
+  .sub {
+    font-size: 0.74em;
+    vertical-align: sub;
+    line-height: 0;
+  }
+  .sup {
+    font-size: 0.74em;
+    vertical-align: super;
+    line-height: 0;
+  }
+  .subsup {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    line-height: 0.9;
+    font-size: 0.72em;
+    margin-left: 1px;
+    text-align: left;
+  }
+  .e-stack {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .e-sub {
+    font-size: 0.72em;
+    vertical-align: -0.38em;
+    margin-left: 1px;
+  }
+  .bottom-note {
+    text-align: right;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin: 16px 6% 4px 0;
+  }
+</style>
+
+<div class="slide-wrap">
+  <h3 class="slide-title">语言建模中的 PPO</h3>
+  <p class="slide-subtitle">出自 InstructGPT</p>
+
+  <div class="paper-excerpt">
+    <p class="paper-p">
+      <strong>强化学习（RL）。</strong>我们再次遵循 Stiennon et al. (2020) 的做法，在我们的环境中使用 PPO（Schulman et al., 2017）对 SFT 模型进行微调。该环境是一个老虎机（bandit）环境：它会随机给出一个用户提示词（prompt），并期待模型对该提示词作出回复。给定提示词和回复后，环境会根据奖励模型（RM）给出一个奖励值，并结束该回合（episode）。此外，我们在每个 token 上都加入了相对于 SFT 模型的逐 token KL 惩罚，以缓解对奖励模型的过度优化。价值函数（value function）从奖励模型进行初始化。我们将这些模型称为“PPO”。
+    </p>
+
+    <p class="paper-p-indent">
+      我们还尝试将预训练梯度混入 PPO 梯度中，以修复在公开 NLP 数据集上的性能退化。我们将这些模型称为“PPO-ptx”。在 RL 训练中，我们最大化如下组合目标函数：
+    </p>
+
+    <div class="eq-row">
+      <div class="eq-main">
+        目标函数(<span class="mi">ϕ</span>) =
+        <span class="e-stack"><span class="mi">E</span><span class="e-sub">(<span class="mi">x,y</span>)~<span class="mi">D</span><span class="sub"><span class="mi">π</span><span class="subsup"><span>RL</span><span><span class="mi">ϕ</span></span></span></span></span></span>
+        [ <span class="mi">r</span><span class="sub"><span class="mi">θ</span></span>(<span class="mi">x, y</span>) − <span class="mi">β</span> log ( <span class="mi">π</span><span class="subsup"><span>RL</span><span><span class="mi">ϕ</span></span></span>(<span class="mi">y</span> | <span class="mi">x</span>) / <span class="mi">π</span><span class="sup">SFT</span>(<span class="mi">y</span> | <span class="mi">x</span>) ) ] +
+        <br/>
+        <span class="mi">γ</span>
+        <span class="e-stack"><span class="mi">E</span><span class="e-sub"><span class="mi">x</span>~<span class="mi">D</span><span class="sub">pretrain</span></span></span>
+        [ log(<span class="mi">π</span><span class="subsup"><span>RL</span><span><span class="mi">ϕ</span></span></span>(<span class="mi">x</span>)) ]
+      </div>
+      <div class="eq-num">(2)</div>
+    </div>
+
+    <p class="paper-p">
+      其中 <span class="mi">π</span><span class="subsup"><span>RL</span><span><span class="mi">ϕ</span></span></span> 是学习得到的 RL 策略，<span class="mi">π</span><span class="sup">SFT</span> 是有监督微调训练得到的模型，<span class="mi">D</span><span class="sub">pretrain</span> 是预训练数据分布。KL 奖励系数 <span class="mi">β</span> 和预训练损失系数 <span class="mi">γ</span> 分别控制 KL 惩罚项和预训练梯度的强度。对于“PPO”模型，<span class="mi">γ</span> 设为 0。除非另有说明，本文中 InstructGPT 均指代 PPO-ptx 模型。
+    </p>
+  </div>
+
+  <div class="bottom-note">……这看起来十分平淡无奇</div>
+</div>
+</body>
+</html>

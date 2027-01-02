@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sft_vivid_pipeline</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">SFT完整训练流程8步动态演示</h2>
+<style>
+.vp-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.vp-box{cursor:pointer;transition:opacity .2s}
+</style>
+<div class="card">
+  <div class="vp-bar">
+    <div style="display:flex;gap:6px;align-items:center">
+      <button id="vp-play" class="primary">暂停</button>
+      <button id="vp-next">下一步</button>
+      <span style="font-size:12px;color:var(--text-muted)">点击任意卡片跳转</span>
+    </div>
+    <span id="vp-step" class="chip">① Chat Template</span>
+  </div>
+  <svg width="100%" viewBox="0 0 660 286" role="img">
+    <title>SFT 8步完整训练流程</title>
+    <desc>以“夏天大家喜欢吃什么水果？-夏天大家一般喜欢吃西瓜。”为例，动态演示从模板拼接到反向传播更新的8个步骤</desc>
+    <rect x="12" y="10" width="312" height="34" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="168" y="31" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">Q: 夏天大家喜欢吃什么水果？</text>
+    <rect x="336" y="10" width="312" height="34" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+    <text x="492" y="31" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-purple-text)">A: 夏天大家一般喜欢吃西瓜。</text>
+
+    <path d="M162 94 L176 94 M322 94 L336 94 M482 94 L496 94" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M572 134 L572 150 L88 150 L88 164" stroke="var(--border-strong)" stroke-width="1.5" fill="none"/>
+    <path d="M162 204 L176 204 M322 204 L336 204 M482 204 L496 204" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M572 244 L572 262 L408 262 L408 136" stroke="var(--c-coral)" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+
+    <g id="vp-0" class="vp-box c-teal" data-i="0">
+      <rect x="14" y="56" width="148" height="78" rx="8"/>
+      <text x="88" y="75" text-anchor="middle" font-size="12" font-weight="500">① Chat Template</text>
+      <text x="88" y="94" text-anchor="middle" font-size="11">&lt;|user|&gt; Q...</text>
+      <text x="88" y="112" text-anchor="middle" font-size="11">&lt;|assistant|&gt; A...</text>
+    </g>
+    <g id="vp-1" class="vp-box c-amber" data-i="1">
+      <rect x="176" y="56" width="146" height="78" rx="8"/>
+      <text x="249" y="75" text-anchor="middle" font-size="12" font-weight="500">② Tokenization</text>
+      <text x="249" y="95" text-anchor="middle" font-size="11">[夏天][大家][喜欢]</text>
+      <text x="249" y="114" text-anchor="middle" font-size="11">input_ids: [1, 14]</text>
+    </g>
+    <g id="vp-2" class="vp-box c-green" data-i="2">
+      <rect x="336" y="56" width="146" height="78" rx="8"/>
+      <text x="409" y="75" text-anchor="middle" font-size="12" font-weight="500">③ Embedding</text>
+      <text x="409" y="95" text-anchor="middle" font-size="11">查表映射稠密向量</text>
+      <text x="409" y="114" text-anchor="middle" font-size="11">形状: [1, 14, 4096]</text>
+    </g>
+    <g id="vp-3" class="vp-box c-purple" data-i="3">
+      <rect x="496" y="56" width="150" height="78" rx="8"/>
+      <text x="571" y="75" text-anchor="middle" font-size="12" font-weight="500">④ Transformer ×32</text>
+      <text x="571" y="95" text-anchor="middle" font-size="11">Causal Attn + MLP</text>
+      <text x="571" y="114" text-anchor="middle" font-size="11">H_final: [1, 14, 4096]</text>
+    </g>
+
+    <g id="vp-4" class="vp-box c-purple" data-i="4">
+      <rect x="14" y="164" width="148" height="80" rx="8"/>
+      <text x="88" y="182" text-anchor="middle" font-size="12" font-weight="500">⑤ LM Head</text>
+      <text x="24" y="201" font-size="11">西瓜</text><rect x="54" y="192" width="70" height="10" rx="3" fill="var(--c-teal)"/><text x="130" y="201" font-size="11">0.70</text>
+      <text x="24" y="218" font-size="11">苹果</text><rect x="54" y="209" width="16" height="10" rx="3" fill="var(--c-amber)"/><text x="130" y="218" font-size="11">0.10</text>
+      <text x="24" y="235" font-size="11">香蕉</text><rect x="54" y="226" width="16" height="10" rx="3" fill="var(--c-gray)"/><text x="130" y="235" font-size="11">0.10</text>
+    </g>
+    <g id="vp-5" class="vp-box c-teal" data-i="5">
+      <rect x="176" y="164" width="146" height="80" rx="8"/>
+      <text x="249" y="182" text-anchor="middle" font-size="12" font-weight="500">⑥ Shift + Label Mask</text>
+      <text x="249" y="201" text-anchor="middle" font-size="11">预测右移对齐下一词</text>
+      <text x="249" y="221" text-anchor="middle" font-size="11">Mask: [0,0,0, 1,1...]</text>
+      <text x="249" y="236" text-anchor="middle" font-size="11">Prompt=-100 不算Loss</text>
+    </g>
+    <g id="vp-6" class="vp-box c-amber" data-i="6">
+      <rect x="336" y="164" width="146" height="80" rx="8"/>
+      <text x="409" y="182" text-anchor="middle" font-size="12" font-weight="500">⑦ Cross Entropy</text>
+      <text x="409" y="203" text-anchor="middle" font-size="11">L = -Σ log p(yₙ|xₙ)</text>
+      <text x="409" y="222" text-anchor="middle" font-size="11">-log(0.70) = 0.357</text>
+      <text x="409" y="237" text-anchor="middle" font-size="11">仅对有效答案求平均</text>
+    </g>
+    <g id="vp-7" class="vp-box c-coral" data-i="7">
+      <rect x="496" y="164" width="150" height="80" rx="8"/>
+      <text x="571" y="182" text-anchor="middle" font-size="12" font-weight="500">⑧ Backward + AdamW</text>
+      <text x="571" y="203" text-anchor="middle" font-size="11">梯度回传各层权重</text>
+      <text x="571" y="222" text-anchor="middle" font-size="11">θ ← θ - η∇L</text>
+      <text x="571" y="237" text-anchor="middle" font-size="11">最大化 P(Ans|Prompt)</text>
+    </g>
+
+    <circle id="vp-dot" cx="88" cy="95" r="7" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="2"/>
+    <text x="330" y="278" text-anchor="middle" font-size="11" fill="var(--text-muted)">训练时 Prompt + 完整 Answer 一次性并行输入；虚线为 loss.backward() 梯度回传路径</text>
+  </svg>
+  <div id="vp-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">① Chat Template：加上 &lt;|im_start|&gt;user / assistant 等角色标记与 &lt;|im_end|&gt;，统一多轮对话边界。</div>
+</div>
+<script>
+(function(){
+  var data=[
+    {x:88,y:95,t:"① Chat Template",m:"① Chat Template：加上 <|im_start|>user / assistant 等角色标记与 <|im_end|>，统一对话格式。"},
+    {x:249,y:95,t:"② Tokenization",m:"② Tokenization：BPE 分词得到 [1, 14] 整数 ID（注意 Token ≠ 汉语词汇，可能按字或子词切分）。"},
+    {x:409,y:95,t:"③ Embedding",m:"③ Embedding：用 ID 到词表矩阵 W_emb [151936, 4096] 查表，张量变为 [1, 14, 4096]。"},
+    {x:571,y:95,t:"④ Transformer ×32",m:"④ Transformer ×32：经过 32 层 Causal Self-Attention + MLP，第 13 位已融合“吃”和前面水果问句语义。"},
+    {x:88,y:204,t:"⑤ LM Head",m:"⑤ LM Head：将 [1, 14, 4096] 乘以词表头投影到 V 维，预测下一词概率：p(西瓜)=0.70, p(苹果)=0.10..."},
+    {x:249,y:204,t:"⑥ Shift + Label Mask",m:"⑥ Shift + Label Mask：第 i 位 Logits 预测第 i+1 位；Prompt 部分 Label 置为 -100（Mask=0），答案位 Mask=1。"},
+    {x:409,y:204,t:"⑦ Cross Entropy",m:"⑦ Cross Entropy：比如预测“西瓜”的概率为 0.70，单步损失 -ln(0.70)=0.357；对 7 个答案 Token 求平均。"},
+    {x:571,y:204,t:"⑧ Backward + AdamW",m:"⑧ Backward + AdamW：梯度反向流回各层（全参或 LoRA A/B 矩阵），执行 θ ← θ - η∇L 提高正确答案概率。"}
+  ];
+  var cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,start=null,ms=1450,rafId=null;
+  var dot=document.getElementById("vp-dot"),step=document.getElementById("vp-step"),msg=document.getElementById("vp-msg"),playBtn=document.getElementById("vp-play");
+  var boxes=data.map(function(_,i){return document.getElementById("vp-"+i);});
+  function draw(i,prog){
+    var d=data[i],nd=data[(i+1)%8];
+    step.textContent=d.t;msg.textContent=d.m;
+    boxes.forEach(function(b,k){b.style.opacity=(k===i)?"1":"0.42";});
+    if(prog!==undefined){
+      var f=Math.min(1,Math.max(0,(prog-0.65)/0.35));
+      dot.setAttribute("cx",(d.x+(nd.x-d.x)*f).toFixed(1));
+      dot.setAttribute("cy",(d.y+(nd.y-d.y)*f).toFixed(1));
+    }else{dot.setAttribute("cx",d.x);dot.setAttribute("cy",d.y);}
+  }
+  function tick(ts){
+    if(!playing)return;if(!start)start=ts;
+    var el=(ts-start)%(ms*8);cur=Math.floor(el/ms);
+    draw(cur,(el%ms)/ms);rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){start=performance.now()-cur*ms;rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("vp-next").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);cur=(cur+1)%8;draw(cur);
+  };
+  boxes.forEach(function(b){
+    b.onclick=function(){
+      playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);
+      cur=parseInt(b.getAttribute("data-i"),10);draw(cur);
+    };
+  });
+  if(playing)rafId=requestAnimationFrame(tick);else{playBtn.textContent="播放";draw(0);}
+})();
+</script>
+</body>
+</html>

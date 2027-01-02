@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>learning_distributions_slide_07_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">用神经网络学习概率分布：一维离散动作与连续动作对比（中文复刻版）</h2>
+<style>
+  .ld-frame{width:100%;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px 12px;box-sizing:border-box;font-family:var(--font-sans);color:var(--text-primary);display:flex;flex-direction:column;gap:18px}
+  .ld-title{font-size:clamp(20px,3vw,26px);font-weight:300;letter-spacing:0.01em;margin:0;color:var(--text-primary)}
+  .ld-title em{font-style:italic}
+  .ld-grid{display:grid;grid-template-columns:0.86fr 1.14fr 1.1fr;gap:20px;align-items:stretch}
+  @media(max-width:640px){.ld-grid{grid-template-columns:1fr}}
+  .ld-col{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+  .ld-col-hd{font-size:15.5px;font-weight:600;text-align:center;margin:0 0 2px}
+  .ld-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .ld-sym{text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:600;margin-bottom:5px}
+  .ld-sym var{font-style:italic;font-weight:400}
+  .ld-desc{font-size:13.5px;line-height:1.45;margin:0;color:var(--text-primary)}
+  .ld-expr-ok{font-size:14px;font-weight:500;color:var(--c-green-text);margin-top:4px}
+  .ld-expr-no{font-size:14px;font-weight:500;color:var(--c-red-text);margin-top:4px}
+  .ld-foot{text-align:center;font-size:11.5px;color:var(--text-secondary);padding-top:4px}
+  .ld-param{text-align:center;font-size:13px;font-style:italic;color:var(--text-primary);margin:2px 0}
+  .tex{font-family:Georgia,"Times New Roman",serif}
+</style>
+
+<div class="ld-frame">
+  <h3 class="ld-title">用神经网络学习<em>概率分布</em></h3>
+
+  <div class="ld-grid">
+    <!-- 左列：多峰分布 + 神经网络输出参数 -->
+    <div class="ld-col" style="justify-content:center;align-items:center;gap:6px">
+      <svg width="100%" viewBox="0 0 210 92" role="img" style="max-width:210px">
+        <title>复杂多峰概率分布曲线</title>
+        <desc>神经网络目标输出的任意形状多峰连续概率密度曲线。</desc>
+        <line x1="12" y1="80" x2="12" y2="10" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <line x1="12" y1="80" x2="198" y2="80" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <g stroke="var(--text-primary)" stroke-width="1">
+          <line x1="12" y1="70" x2="15" y2="70"/>
+          <line x1="12" y1="54" x2="15" y2="54"/>
+          <line x1="12" y1="38" x2="15" y2="38"/>
+          <line x1="12" y1="22" x2="15" y2="22"/>
+          <line x1="36" y1="80" x2="36" y2="77"/>
+          <line x1="68" y1="80" x2="68" y2="77"/>
+          <line x1="100" y1="80" x2="100" y2="77"/>
+          <line x1="132" y1="80" x2="132" y2="77"/>
+          <line x1="164" y1="80" x2="164" y2="77"/>
+          <line x1="194" y1="80" x2="194" y2="77"/>
+        </g>
+        <path d="M14 78 C30 76, 42 54, 52 34 C60 16, 67 16, 76 42 C82 60, 92 64, 102 48 C110 34, 118 34, 125 52 C132 68, 142 66, 150 48 C158 30, 166 30, 174 52 C181 70, 188 76, 196 77"
+          fill="none" stroke="var(--c-blue-text)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="ld-param">分布的参数</div>
+
+      <svg width="100%" viewBox="0 0 180 158" role="img" style="max-width:180px">
+        <title>输出分布参数的神经网络示意图</title>
+        <desc>底部 1 个输入节点向上传递经过中间层 4 个隐含节点，最终由顶部 2 个输出节点给出分布参数。</desc>
+        <!-- 输出箭头 -->
+        <line x1="64" y1="26" x2="64" y2="6" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="116" y1="26" x2="116" y2="6" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- 连接线：隐藏层到输出层 -->
+        <g stroke="var(--text-secondary)" stroke-width="1.6">
+          <line x1="32" y1="78" x2="64" y2="40"/>
+          <line x1="70" y1="78" x2="64" y2="40"/>
+          <line x1="110" y1="78" x2="64" y2="40"/>
+          <line x1="70" y1="78" x2="116" y2="40"/>
+          <line x1="110" y1="78" x2="116" y2="40"/>
+          <line x1="148" y1="78" x2="116" y2="40"/>
+          <!-- 输入层到隐藏层 -->
+          <line x1="90" y1="118" x2="32" y2="78"/>
+          <line x1="90" y1="118" x2="70" y2="78"/>
+          <line x1="90" y1="118" x2="110" y2="78"/>
+          <line x1="90" y1="118" x2="148" y2="78"/>
+        </g>
+
+        <!-- 输入箭头 -->
+        <line x1="90" y1="154" x2="90" y2="134" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- 顶部输出节点（灰） -->
+        <circle cx="64" cy="40" r="10.5" fill="var(--surface-2)" stroke="var(--text-secondary)" stroke-width="2"/>
+        <circle cx="116" cy="40" r="10.5" fill="var(--surface-2)" stroke="var(--text-secondary)" stroke-width="2"/>
+
+        <!-- 中间隐藏层节点（橙红） -->
+        <circle cx="32" cy="78" r="10.5" fill="var(--c-coral)" stroke="var(--text-secondary)" stroke-width="2"/>
+        <circle cx="70" cy="78" r="10.5" fill="var(--c-coral)" stroke="var(--text-secondary)" stroke-width="2"/>
+        <circle cx="110" cy="78" r="10.5" fill="var(--c-coral)" stroke="var(--text-secondary)" stroke-width="2"/>
+        <circle cx="148" cy="78" r="10.5" fill="var(--c-coral)" stroke="var(--text-secondary)" stroke-width="2"/>
+
+        <!-- 底部输入节点（灰） -->
+        <circle cx="90" cy="118" r="10.5" fill="var(--surface-2)" stroke="var(--text-secondary)" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <!-- 中列：一维离散动作 -->
+    <div class="ld-col">
+      <div>
+        <h4 class="ld-col-hd">一维离散动作</h4>
+        <div class="ld-pair" style="margin-top:8px">
+          <!-- 状态 s：像素横版闯关游戏画面 -->
+          <div>
+            <div class="ld-sym">s</div>
+            <svg width="100%" viewBox="0 0 130 92" role="img" style="border-radius:3px;border:1px solid var(--border)">
+              <title>横版闯关游戏状态画面 s</title>
+              <desc>蓝色天空、问号方块、砖块平台、小山坡和角色构成的经典游戏状态 s。</desc>
+              <rect x="0" y="0" width="130" height="78" fill="#6b8cff"/>
+              <!-- 问号方块与砖墙 -->
+              <rect x="78" y="10" width="12" height="12" fill="#e89c38" stroke="#6b3e11" stroke-width="1"/>
+              <text x="84" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#6b3e11">?</text>
+              <rect x="64" y="40" width="60" height="11" fill="#c84c0c" stroke="#6b2205" stroke-width="1"/>
+              <rect x="76" y="40" width="12" height="11" fill="#e89c38" stroke="#6b2205" stroke-width="1"/>
+              <text x="82" y="49" text-anchor="middle" font-size="8" font-weight="700" fill="#6b3e11">?</text>
+              <rect x="100" y="40" width="12" height="11" fill="#e89c38" stroke="#6b2205" stroke-width="1"/>
+              <text x="106" y="49" text-anchor="middle" font-size="8" font-weight="700" fill="#6b3e11">?</text>
+              <rect x="28" y="50" width="12" height="12" fill="#5e2c04" stroke="#2d1402" stroke-width="1"/>
+              <!-- 小山坡与小怪 -->
+              <path d="M18 78 Q34 56 50 78 Z" fill="#2ea44f" stroke="#185c2b" stroke-width="1"/>
+              <circle cx="62" cy="73" r="4.5" fill="#8b4513"/>
+              <!-- 马里奥 -->
+              <rect x="20" y="66" width="6" height="11" fill="#e03c28"/>
+              <circle cx="23" cy="64" r="3" fill="#ffd2a6"/>
+              <!-- 地面砖 -->
+              <rect x="0" y="78" width="130" height="14" fill="#c84c0c"/>
+              <line x1="0" y1="84" x2="130" y2="84" stroke="#6b2205" stroke-width="0.8"/>
+            </svg>
+          </div>
+
+          <!-- 动作分布 p(a)：4 根离散柱状图 -->
+          <div>
+            <div class="ld-sym"><var>p</var>(a)</div>
+            <svg width="100%" viewBox="0 0 126 116" role="img">
+              <title>离散动作概率柱状图 p(a)</title>
+              <desc>四个离散动作上方向键、下方向键、按 A 键、按 B 键的概率柱状图，依次递减。</desc>
+              <g fill="var(--c-amber-fill)" stroke="var(--text-secondary)" stroke-width="1">
+                <rect x="8" y="6" width="16" height="62"/>
+                <rect x="34" y="20" width="16" height="48"/>
+                <rect x="60" y="34" width="16" height="34"/>
+                <rect x="86" y="54" width="16" height="14"/>
+              </g>
+              <g font-size="9.5" fill="var(--text-primary)" text-anchor="end">
+                <text x="20" y="76" transform="rotate(-55 20 76)">上方向键</text>
+                <text x="46" y="76" transform="rotate(-55 46 76)">下方向键</text>
+                <text x="72" y="76" transform="rotate(-55 72 76)">按 A 键</text>
+                <text x="98" y="76" transform="rotate(-55 98 76)">按 B 键</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="ld-desc">神经网络输出 <span class="tex"><var>p</var>(上), <var>p</var>(下), …</span> 来表示类别分布（Categorical Distribution）。</p>
+        <div class="ld-expr-ok">表达能力达到极限（可表示任意离散分布）</div>
+      </div>
+    </div>
+
+    <!-- 右列：连续动作 -->
+    <div class="ld-col">
+      <div>
+        <h4 class="ld-col-hd">连续动作</h4>
+        <div class="ld-pair" style="margin-top:8px">
+          <!-- 状态 s：第一人称驾驶视角 -->
+          <div>
+            <div class="ld-sym">s</div>
+            <svg width="100%" viewBox="0 0 130 92" role="img" style="border-radius:3px;border:1px solid var(--border)">
+              <title>自动驾驶状态画面 s</title>
+              <desc>汽车驾驶室第一人称视角，前方道路与两侧秋叶树林。</desc>
+              <!-- 挡风玻璃外天空与道路 -->
+              <rect x="0" y="0" width="130" height="58" fill="#b9d9f0"/>
+              <!-- 左侧秋叶树 -->
+              <path d="M0 0 L48 16 L48 56 L0 56 Z" fill="#d98a2b"/>
+              <path d="M0 10 L36 28 L36 56 L0 56 Z" fill="#b86518"/>
+              <!-- 右侧护栏与隧道壁 -->
+              <path d="M84 18 L130 8 L130 56 L84 56 Z" fill="#9fb0bd"/>
+              <!-- 道路 -->
+              <polygon points="36,56 58,34 74,34 94,56" fill="#525860"/>
+              <line x1="65" y1="34" x2="65" y2="56" stroke="#f5d142" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <!-- 仪表台与方向盘 -->
+              <rect x="0" y="56" width="130" height="36" fill="#2b2d30"/>
+              <path d="M16 56 Q65 44 114 56" fill="none" stroke="#45484d" stroke-width="4"/>
+              <circle cx="48" cy="76" r="18" fill="none" stroke="#18191b" stroke-width="5"/>
+              <line x1="32" y1="76" x2="64" y2="76" stroke="#18191b" stroke-width="4"/>
+              <line x1="48" y1="76" x2="48" y2="92" stroke="#18191b" stroke-width="4"/>
+            </svg>
+          </div>
+
+          <!-- 动作分布 p(a)：高斯钟形曲线 -->
+          <div>
+            <div class="ld-sym"><var>p</var>(a)</div>
+            <svg width="100%" viewBox="0 0 130 116" role="img">
+              <title>连续动作高斯分布 p(a)</title>
+              <desc>用均值 μ 和标准差 σ 参数化的高斯钟形曲线，表示下一时刻转向角的概率分布。</desc>
+              <line x1="16" y1="12" x2="16" y2="86" stroke="var(--text-secondary)" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="16" y1="86" x2="118" y2="86" stroke="var(--text-secondary)" stroke-width="2.5" stroke-linecap="round"/>
+
+              <!-- 高斯钟形曲线 -->
+              <path d="M22 83 C36 82, 46 66, 52 46 C58 26, 62 20, 67 20 C72 20, 76 26, 82 46 C88 66, 98 82, 112 83"
+                fill="none" stroke="var(--text-secondary)" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- 均值 μ 虚线 -->
+              <line x1="67" y1="18" x2="67" y2="85" stroke="var(--c-teal)" stroke-width="2.2" stroke-dasharray="3 3"/>
+              <text x="67" y="13" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)" font-family="Georgia,serif">μ</text>
+
+              <!-- 标准差 σ 标尺 -->
+              <line x1="67" y1="53" x2="84" y2="53" stroke="var(--c-green)" stroke-width="1.8"/>
+              <line x1="84" y1="49" x2="84" y2="57" stroke="var(--c-green)" stroke-width="1.8"/>
+              <text x="90" y="49" font-size="12" font-weight="500" fill="var(--c-green-text)" font-family="Georgia,serif">σ</text>
+
+              <text x="67" y="106" text-anchor="middle" font-size="11" fill="var(--text-primary)">下一时刻转向角</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="ld-desc">神经网络输出 <span class="tex"><var>μ</var>, <var>σ</var></span> 来表示高斯分布（正态分布）。</p>
+        <div class="ld-expr-no">表达能力非常有限！</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ld-foot">7</div>
+</div>
+</body>
+</html>

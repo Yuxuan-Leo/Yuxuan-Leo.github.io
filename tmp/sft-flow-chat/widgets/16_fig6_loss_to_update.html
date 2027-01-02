@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig6_loss_to_update</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图6：Loss如何变成参数更新动态演示</h2>
+<style>
+.f6-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f6-num{padding:2px 8px;border-radius:6px;background:var(--c-purple-fill);color:var(--c-purple-text);border:1px solid var(--c-purple-stroke);font-size:12px}
+</style>
+<div class="card">
+  <div class="f6-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f6-num">图 6</span><span>Loss 如何变成参数更新？（Logits → Cross Entropy → Backward）</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="f6-play" class="primary">暂停</button>
+      <button id="f6-mode">当前: 全参数微调 (Full SFT)</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 432" role="img">
+    <title>图 6：Loss 如何变成参数更新</title>
+    <desc>展示 H_final 经 ①LM Head ②Shift+Mask ③Cross Entropy ④有效Token求平均 ⑤loss.backward()反向流动 ⑥梯度裁剪 ⑦AdamW更新以及全参vsLoRA</desc>
+
+    <!-- 顶行：H_final -> ① LM Head -> ② Shift + Mask -> ③ Cross Entropy -->
+    <g class="c-teal">
+      <rect x="14" y="10" width="126" height="88" rx="10"/>
+      <text x="77" y="30" text-anchor="middle" font-size="12" font-weight="500">H_final</text>
+      <text x="77" y="46" text-anchor="middle" font-size="11">[1, 14, 4096]</text>
+      <rect x="28" y="54" width="98" height="34" rx="5" fill="var(--surface-1)"/>
+      <circle cx="46" cy="65" r="3.5" fill="var(--c-teal)"/><circle cx="66" cy="65" r="3.5" fill="var(--c-teal)"/><circle cx="86" cy="65" r="3.5" fill="var(--c-teal)"/><circle cx="106" cy="65" r="3.5" fill="var(--c-teal)"/>
+      <circle cx="46" cy="77" r="3.5" fill="var(--c-amber)"/><circle cx="66" cy="77" r="3.5" fill="var(--c-amber)"/><circle cx="86" cy="77" r="3.5" fill="var(--c-amber)"/><circle cx="106" cy="77" r="3.5" fill="var(--c-amber)"/>
+    </g>
+    <path d="M140 54 L154 54" stroke="var(--border-strong)" stroke-width="1.8"/>
+
+    <g class="c-amber">
+      <rect x="156" y="10" width="144" height="88" rx="10"/>
+      <text x="228" y="30" text-anchor="middle" font-size="12" font-weight="500">① LM Head</text>
+      <polygon points="186,44 270,38 270,74 186,68" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+      <text x="228" y="60" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">W_lmᵀ</text>
+      <text x="228" y="88" text-anchor="middle" font-size="11">logits [1, 14, V]</text>
+    </g>
+    <path d="M300 54 L314 54" stroke="var(--border-strong)" stroke-width="1.8"/>
+
+    <g class="c-green">
+      <rect x="316" y="10" width="166" height="88" rx="10"/>
+      <text x="399" y="30" text-anchor="middle" font-size="12" font-weight="500">② Shift + Label Mask</text>
+      <rect x="328" y="42" width="32" height="18" rx="3" fill="var(--surface-1)"/><text x="344" y="55" text-anchor="middle" font-size="10">-100</text>
+      <rect x="364" y="42" width="32" height="18" rx="3" fill="var(--surface-1)"/><text x="380" y="55" text-anchor="middle" font-size="10">-100</text>
+      <rect x="400" y="42" width="32" height="18" rx="3" fill="var(--c-amber-fill)"/><text x="416" y="55" text-anchor="middle" font-size="10">夏</text>
+      <rect x="436" y="42" width="34" height="18" rx="3" fill="var(--c-amber-fill)"/><text x="453" y="55" text-anchor="middle" font-size="10">y₁₄</text>
+      <text x="399" y="84" text-anchor="middle" font-size="11">有效目标: 7个 Answer</text>
+    </g>
+    <path d="M482 54 L496 54" stroke="var(--border-strong)" stroke-width="1.8"/>
+
+    <g class="c-teal">
+      <rect x="498" y="10" width="168" height="88" rx="10"/>
+      <text x="582" y="30" text-anchor="middle" font-size="12" font-weight="500">③ Token Cross Entropy</text>
+      <rect x="514" y="56" width="14" height="22" rx="2" fill="var(--c-teal)"/><rect x="534" y="48" width="14" height="30" rx="2" fill="var(--c-amber)"/>
+      <rect x="554" y="38" width="14" height="40" rx="2" fill="var(--c-coral)"/><rect x="574" y="52" width="14" height="26" rx="2" fill="var(--c-purple)"/>
+      <rect x="594" y="60" width="14" height="18" rx="2" fill="var(--c-gray)"/>
+      <text x="632" y="62" text-anchor="middle" font-size="11">p(西瓜)</text><text x="632" y="76" text-anchor="middle" font-size="11" font-weight="500">=0.70</text>
+      <text x="582" y="92" text-anchor="middle" font-size="11">Lᵢ = -log p(正确)</text>
+    </g>
+
+    <!-- 中行：④ 有效 token 求平均 -->
+    <rect x="14" y="110" width="652" height="58" rx="10" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text x="340" y="128" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">④ 有效 Answer Token 求平均（Prompt=-100 不计入分母）</text>
+    <g transform="translate(36,136)">
+      <rect x="0" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="25" y="15" text-anchor="middle" font-size="11">L₁=0.80</text>
+      <rect x="56" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="81" y="15" text-anchor="middle" font-size="11">L₂=0.48</text>
+      <rect x="112" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="137" y="15" text-anchor="middle" font-size="11">L₃=0.69</text>
+      <rect x="168" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="193" y="15" text-anchor="middle" font-size="11">L₄=0.39</text>
+      <rect x="224" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="249" y="15" text-anchor="middle" font-size="11">L₅=0.51</text>
+      <rect x="280" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="305" y="15" text-anchor="middle" font-size="11">L₆=0.36</text>
+      <rect x="336" y="0" width="50" height="22" rx="4" fill="var(--surface-1)"/><text x="361" y="15" text-anchor="middle" font-size="11">L₇=0.54</text>
+      <path d="M396 11 L436 11" stroke="var(--c-coral)" stroke-width="2"/>
+      <rect x="444" y="-2" width="174" height="26" rx="6" fill="var(--surface-1)" stroke="var(--c-coral-stroke)"/>
+      <text x="531" y="15" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">Batch Loss = 0.538</text>
+    </g>
+
+    <!-- ⑤ loss.backward() 梯度反向流动 -->
+    <rect x="14" y="178" width="652" height="72" rx="10" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+    <text x="340" y="198" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-purple-text)">⑤ loss.backward() 梯度反向流动（从右向左沿计算图回传）</text>
+    <path d="M582 224 L84 224" stroke="var(--c-coral)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <g id="f6-b4"><rect x="574" y="208" width="76" height="30" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="612" y="227" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">Loss</text></g>
+    <g id="f6-b3"><rect x="466" y="208" width="90" height="30" rx="6" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/><text x="511" y="227" text-anchor="middle" font-size="11">LM Head</text></g>
+    <g id="f6-b2"><rect x="282" y="208" width="166" height="30" rx="6" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/><text x="365" y="227" text-anchor="middle" font-size="11">Transformer Block L … 1</text></g>
+    <g id="f6-b1"><rect x="158" y="208" width="106" height="30" rx="6" fill="var(--surface-1)" stroke="var(--c-green-stroke)"/><text x="211" y="227" text-anchor="middle" font-size="11">Embedding</text></g>
+    <g id="f6-b0"><rect x="30" y="208" width="110" height="30" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/><text x="85" y="227" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">得出 ∂L / ∂θ</text></g>
+    <circle id="f6-dot" cx="612" cy="223" r="6.5" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="2"/>
+
+    <!-- ⑥ 梯度裁剪 & ⑦ optimizer.step() -->
+    <rect x="14" y="260" width="320" height="58" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="174" y="278" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">⑥ 可选：梯度裁剪 (防梯度爆炸)</text>
+    <!-- 剪刀简笔画图标 -->
+    <circle cx="44" cy="296" r="5" fill="none" stroke="var(--c-coral)" stroke-width="1.6"/>
+    <circle cx="44" cy="308" r="5" fill="none" stroke="var(--c-coral)" stroke-width="1.6"/>
+    <line x1="48" y1="298" x2="64" y2="306" stroke="var(--c-coral)" stroke-width="1.8"/>
+    <line x1="48" y1="306" x2="64" y2="298" stroke="var(--c-coral)" stroke-width="1.8"/>
+    <rect x="86" y="286" width="14" height="24" rx="2" fill="var(--c-teal)"/><text x="116" y="303" font-size="11" fill="var(--text-secondary)">clip →</text>
+    <rect x="156" y="294" width="14" height="16" rx="2" fill="var(--c-teal)"/><text x="234" y="303" text-anchor="middle" font-size="11" fill="var(--text-secondary)">||g|| ≤ max_norm</text>
+
+    <rect x="346" y="260" width="320" height="58" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="506" y="278" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">⑦ optimizer.step() 更新可训练参数</text>
+    <circle cx="386" cy="299" r="10" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="2"/>
+    <circle cx="386" cy="299" r="3" fill="var(--c-teal)"/>
+    <text x="520" y="304" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">θ ← θ - η · ∇L (AdamW)</text>
+
+    <!-- 全参数微调 vs LoRA -->
+    <g id="f6-full">
+      <rect x="14" y="328" width="320" height="62" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <text x="174" y="346" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">全参数微调 (Full SFT)</text>
+      <text x="174" y="370" text-anchor="middle" font-size="11" fill="var(--text-primary)">更新 Embedding / QKV / MLP / Norm / LM Head</text>
+    </g>
+    <g id="f6-lora">
+      <rect x="346" y="328" width="320" height="62" rx="10" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+      <text x="506" y="346" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">LoRA (低秩旁路微调)</text>
+      <rect x="366" y="356" width="128" height="24" rx="5" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text x="430" y="372" text-anchor="middle" font-size="11" fill="var(--text-muted)">基座权重 (已冻结)</text>
+      <text x="506" y="372" text-anchor="middle" font-size="12">+</text>
+      <rect x="520" y="356" width="126" height="24" rx="5" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="583" y="372" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">只更新旁路 A · B</text>
+    </g>
+
+    <!-- 底部提示 -->
+    <rect x="14" y="398" width="652" height="26" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="340" y="415" text-anchor="middle" font-size="11" fill="var(--text-secondary)">✓ Prompt label = -100 只表示没有直接目标 Loss，但作为上下文仍通过 Answer 注意力接收梯度</text>
+  </svg>
+  <div id="f6-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">全参数微调：反向梯度从 Loss 流出，更新全部层权重；例如“西瓜”概率 0.70 产生的负梯度 -0.043 会继续抬高其 Logit。</div>
+</div>
+<script>
+(function(){
+  var isLora=false,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,start=null,rafId=null;
+  var dot=document.getElementById("f6-dot"),modeBtn=document.getElementById("f6-mode"),msg=document.getElementById("f6-msg"),playBtn=document.getElementById("f6-play");
+  function syncMode(){
+    modeBtn.textContent=isLora?"当前: LoRA 微调 (基座冻结)":"当前: 全参数微调 (Full SFT)";
+    document.getElementById("f6-full").style.opacity=isLora?"0.4":"1";
+    document.getElementById("f6-lora").style.opacity=isLora?"1":"0.4";
+    msg.textContent=isLora
+      ? "LoRA 微调：预训练基座权重 W 完全冻结，梯度穿过基座只更新低秩旁路矩阵 A 和 B（ΔW = B·A），显存节省数倍！"
+      : "全参数微调：反向梯度从 Loss 流出，更新 Embedding / 32层 QKV / MLP / Norm / LM Head 全部权重。";
+  }
+  function tick(ts){
+    if(!playing)return;if(!start)start=ts;
+    var prog=((ts-start)%2600)/2600;
+    var x=612-(612-85)*prog;
+    dot.setAttribute("cx",x.toFixed(1));
+    var idx=prog<0.2?4:(prog<0.4?3:(prog<0.65?2:(prog<0.85?1:0)));
+    for(var k=0;k<5;k++)document.getElementById("f6-b"+k).style.opacity=(k===idx)?"1":"0.52";
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){start=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  modeBtn.onclick=function(){isLora=!isLora;syncMode();};
+  syncMode();
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

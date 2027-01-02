@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig2_sample_to_tensor</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图2：一条样本如何变成训练张量动态演示</h2>
+<style>
+.f2-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f2-num{padding:2px 8px;border-radius:6px;background:var(--c-purple-fill);color:var(--c-purple-text);border:1px solid var(--c-purple-stroke);font-size:12px}
+.f2-blk{cursor:pointer;transition:opacity .2s}
+</style>
+<div class="card">
+  <div class="f2-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f2-num">图 2</span><span>一条样本如何变成训练张量？（文本 → Token IDs → 隐藏状态）</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="f2-play" class="primary">暂停</button>
+      <button id="f2-next">切到下一块</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 436" role="img">
+    <title>图 2：一条样本如何变成训练张量</title>
+    <desc>分4块展示 Chat Template、Tokenization、Embedding 张量立体方块以及 Causal/Padding/Label 三类 Mask</desc>
+
+    <!-- ① Chat Template -->
+    <g id="f2-b0" class="f2-blk" data-i="0">
+      <rect x="14" y="10" width="652" height="86" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+      <circle cx="34" cy="28" r="10" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/><text x="34" y="32" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">1</text>
+      <text x="52" y="32" font-size="13" font-weight="500" fill="var(--c-teal-text)">Chat Template（加上角色与结束控制符）</text>
+      <rect x="28" y="46" width="112" height="36" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text x="84" y="68" text-anchor="middle" font-size="11" fill="var(--text-primary)">&lt;system&gt; → &lt;user&gt;</text>
+      <path d="M144 64 L168 64" stroke="var(--c-teal-stroke)" stroke-width="2"/>
+      <rect x="172" y="46" width="478" height="36" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <rect x="180" y="54" width="66" height="20" rx="4" fill="var(--c-amber-fill)"/><text x="213" y="68" text-anchor="middle" font-size="11" fill="var(--c-amber-text)">&lt;system&gt;</text>
+      <rect x="252" y="54" width="60" height="20" rx="4" fill="var(--c-teal-fill)"/><text x="282" y="68" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">&lt;user&gt;</text>
+      <text x="364" y="68" text-anchor="middle" font-size="11" fill="var(--text-secondary)">夏天大家喜欢吃什么…</text>
+      <rect x="424" y="54" width="74" height="20" rx="4" fill="var(--c-green-fill)"/><text x="461" y="68" text-anchor="middle" font-size="11" fill="var(--c-green-text)">&lt;assistant&gt;</text>
+      <text x="546" y="68" text-anchor="middle" font-size="11" fill="var(--text-secondary)">夏天一般吃西瓜。</text>
+      <rect x="596" y="54" width="46" height="20" rx="4" fill="var(--c-coral-fill)"/><text x="619" y="68" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">&lt;eos&gt;</text>
+    </g>
+
+    <!-- ② Tokenization -->
+    <g id="f2-b1" class="f2-blk" data-i="1">
+      <rect x="14" y="106" width="652" height="88" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+      <circle cx="34" cy="124" r="10" fill="var(--surface-1)" stroke="var(--c-amber-stroke)"/><text x="34" y="128" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-amber-text)">2</text>
+      <text x="52" y="128" font-size="13" font-weight="500" fill="var(--c-amber-text)">Tokenization（文本 → input_ids [1, 14]）</text>
+      <rect x="460" y="114" width="190" height="22" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="555" y="129" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">Token ≠ 自然语言中的词</text>
+
+      <g transform="translate(28,142)">
+        <rect x="0" y="0" width="76" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="38" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">夏天</text><text x="38" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">104215</text>
+        <rect x="86" y="0" width="76" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="124" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">大家</text><text x="124" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">99245</text>
+        <rect x="172" y="0" width="76" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="210" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">喜欢</text><text x="210" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">99558</text>
+        <rect x="258" y="0" width="76" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="296" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">吃</text><text x="296" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">99492</text>
+        <rect x="344" y="0" width="76" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="382" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">西瓜</text><text x="382" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">102561</text>
+        <text x="444" y="25" text-anchor="middle" font-size="14" fill="var(--text-muted)">…</text>
+        <rect x="468" y="0" width="66" height="42" rx="6" fill="var(--surface-1)" stroke="var(--border)"/><text x="501" y="17" text-anchor="middle" font-size="12" fill="var(--text-primary)">。</text><text x="501" y="34" text-anchor="middle" font-size="11" fill="var(--text-muted)">1773</text>
+        <rect x="544" y="0" width="78" height="42" rx="6" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text x="583" y="17" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">&lt;eos&gt;</text><text x="583" y="34" text-anchor="middle" font-size="11" fill="var(--c-purple-text)">151645</text>
+      </g>
+    </g>
+
+    <!-- ③ Embedding -->
+    <g id="f2-b2" class="f2-blk" data-i="2">
+      <rect x="14" y="204" width="652" height="86" rx="10" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+      <circle cx="34" cy="222" r="10" fill="var(--surface-1)" stroke="var(--c-green-stroke)"/><text x="34" y="226" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-green-text)">3</text>
+      <text x="52" y="226" font-size="13" font-weight="500" fill="var(--c-green-text)">Embedding（查表映射：[1, 14] → [1, 14, 4096]）</text>
+      <rect x="28" y="242" width="186" height="34" rx="6" fill="var(--surface-1)" stroke="var(--border)"/>
+      <text x="121" y="263" text-anchor="middle" font-size="12" fill="var(--text-primary)">[夏天] [大家] [喜欢] …</text>
+      <path d="M222 259 L318 259" stroke="var(--c-teal)" stroke-width="3"/>
+      <polygon points="318,253 330,259 318,265" fill="var(--c-teal)"/>
+      <text x="274" y="250" text-anchor="middle" font-size="11" fill="var(--c-green-text)">W_emb 查表</text>
+      <!-- 立体感张量方阵 -->
+      <rect x="346" y="220" width="234" height="58" rx="6" fill="var(--surface-1)" stroke="var(--c-green-stroke)"/>
+      <g>
+        <rect x="352" y="225" width="222" height="12" rx="3" fill="var(--c-teal-fill)"/>
+        <rect x="352" y="239" width="222" height="12" rx="3" fill="var(--c-amber-fill)"/>
+        <rect x="352" y="253" width="222" height="12" rx="3" fill="var(--c-purple-fill)"/>
+        <circle cx="372" cy="231" r="3" fill="var(--c-teal)"/><circle cx="402" cy="231" r="3" fill="var(--c-teal)"/><circle cx="432" cy="231" r="3" fill="var(--c-teal)"/><circle cx="462" cy="231" r="3" fill="var(--c-teal)"/>
+        <circle cx="372" cy="245" r="3" fill="var(--c-amber)"/><circle cx="402" cy="245" r="3" fill="var(--c-amber)"/><circle cx="432" cy="245" r="3" fill="var(--c-amber)"/><circle cx="462" cy="245" r="3" fill="var(--c-amber)"/>
+        <circle cx="372" cy="259" r="3" fill="var(--c-purple)"/><circle cx="402" cy="259" r="3" fill="var(--c-purple)"/><circle cx="432" cy="259" r="3" fill="var(--c-purple)"/><circle cx="462" cy="259" r="3" fill="var(--c-purple)"/>
+        <text x="524" y="248" text-anchor="middle" font-size="11" fill="var(--text-secondary)">4096 维</text>
+      </g>
+      <text x="618" y="254" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">14 × 4096</text>
+    </g>
+
+    <!-- ④ 三类 Mask -->
+    <g id="f2-b3" class="f2-blk" data-i="3">
+      <rect x="14" y="300" width="652" height="100" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+      <circle cx="34" cy="318" r="10" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/><text x="34" y="322" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">4</text>
+      <text x="52" y="322" font-size="13" font-weight="500" fill="var(--text-primary)">三类 Mask（各司其职，互不替代）</text>
+
+      <!-- Causal -->
+      <rect x="26" y="332" width="194" height="60" rx="7" fill="var(--surface-1)" stroke="var(--c-purple-stroke)"/>
+      <text x="123" y="348" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-purple-text)">Causal Mask (屏蔽未来)</text>
+      <g id="f2-cm" transform="translate(88,354)"></g>
+
+      <!-- Padding -->
+      <rect x="232" y="332" width="204" height="60" rx="7" fill="var(--surface-1)" stroke="var(--c-teal-stroke)"/>
+      <text x="334" y="348" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-teal-text)">Padding Mask (屏蔽补齐)</text>
+      <g transform="translate(262,356)">
+        <rect x="0" y="0" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="22" y="0" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="44" y="0" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="66" y="0" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="88" y="0" width="18" height="12" rx="2" fill="var(--c-teal)"/>
+        <rect x="0" y="16" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="22" y="16" width="18" height="12" rx="2" fill="var(--c-teal)"/><rect x="44" y="16" width="18" height="12" rx="2" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="2 1"/><rect x="66" y="16" width="18" height="12" rx="2" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="2 1"/><rect x="88" y="16" width="18" height="12" rx="2" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="2 1"/>
+        <text x="126" y="25" font-size="10" fill="var(--text-muted)">pad=0</text>
+      </g>
+
+      <!-- Label -->
+      <rect x="448" y="332" width="206" height="60" rx="7" fill="var(--surface-1)" stroke="var(--c-amber-stroke)"/>
+      <text x="551" y="348" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-amber-text)">Label Mask (决定算谁Loss)</text>
+      <g transform="translate(460,356)">
+        <rect x="0" y="0" width="84" height="16" rx="3" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/><text x="42" y="12" text-anchor="middle" font-size="10" fill="var(--c-teal-text)">Prompt=-100</text>
+        <rect x="90" y="0" width="90" height="16" rx="3" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/><text x="135" y="12" text-anchor="middle" font-size="10" fill="var(--c-amber-text)">Answer=监督目标</text>
+        <text x="90" y="30" text-anchor="middle" font-size="10" fill="var(--text-muted)">Prompt 不算 Loss</text>
+      </g>
+    </g>
+
+    <!-- 底部警告 -->
+    <rect x="14" y="406" width="652" height="24" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text x="340" y="422" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">! 关键纪律：训练与推理必须使用同一套 Chat Template / Tokenizer / 特殊 Token</text>
+  </svg>
+  <div id="f2-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">① Chat Template：先套用统一对话模板，明确哪段是提问、哪段是回答、哪里结束。</div>
+</div>
+<script>
+(function(){
+  var ns="http://www.w3.org/2000/svg",cmG=document.getElementById("f2-cm");
+  var cells=[];
+  for(var r=0;r<4;r++){
+    for(var c=0;c<4;c++){
+      var rc=document.createElementNS(ns,"rect");
+      rc.setAttribute("x",c*16);rc.setAttribute("y",r*8);rc.setAttribute("width",13);rc.setAttribute("height",6);rc.setAttribute("rx",1);
+      rc.setAttribute("fill",c<=r?"var(--c-purple)":"var(--surface-2)");
+      cmG.appendChild(rc);cells.push({rc:rc,r:r,c:c});
+    }
+  }
+  var notes=[
+    "① Chat Template：插入 <system>/<user>/<assistant>/<eos>，规范多轮边界。",
+    "② Tokenization：BPE 分词把文本切成 14 个整数 ID（注意：1 个 Token 不等于 1 个汉语词汇）。",
+    "③ Embedding：按 ID 到 W_emb [V, 4096] 查表，张量形状从 [1, 14] 扩展为 [1, 14, 4096]。",
+    "④ 三类 Mask：Causal 防未来泄露、Padding 遮挡批内补齐位、Label=-100 让 Prompt 不计 Loss。"
+  ];
+  var cur=0,scan=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var msg=document.getElementById("f2-msg"),playBtn=document.getElementById("f2-play");
+  function show(i){
+    cur=i;msg.textContent=notes[i];
+    for(var k=0;k<4;k++)document.getElementById("f2-b"+k).style.opacity=(k===i)?"1":"0.48";
+  }
+  function tick(ts){
+    if(!playing)return;if(!last)last=ts;
+    if(ts-last>1700){
+      last=ts;cur=(cur+1)%4;scan=(scan+1)%4;show(cur);
+      cells.forEach(function(item){
+        if(item.c<=item.r)item.rc.setAttribute("fill",item.r===scan?"var(--c-amber)":"var(--c-purple)");
+      });
+    }
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("f2-next").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);show((cur+1)%4);
+  };
+  for(var k=0;k<4;k++){
+    (function(idx){
+      document.getElementById("f2-b"+idx).onclick=function(){
+        playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);show(idx);
+      };
+    })(k);
+  }
+  show(0);
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

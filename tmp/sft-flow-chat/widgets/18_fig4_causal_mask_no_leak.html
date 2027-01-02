@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig4_causal_mask_no_leak</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">图4：因果掩码答案为何不会泄露动态演示</h2>
+<style>
+.f4-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.f4-num{padding:2px 8px;border-radius:6px;background:var(--c-teal-fill);color:var(--c-teal-text);border:1px solid var(--c-teal-stroke);font-size:12px}
+</style>
+<div class="card">
+  <div class="f4-hd">
+    <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500">
+      <span class="f4-num">图 4</span><span>因果掩码：答案为何不会泄露？（每个位置只能看自己和左侧）</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="f4-play" class="primary">暂停</button>
+      <button id="f4-focus7">锁定关键位 x7 (预测“夏天”)</button>
+    </div>
+  </div>
+  <svg width="100%" viewBox="0 0 680 412" role="img">
+    <title>图 4：因果掩码防泄露</title>
+    <desc>展示 Prompt x1..x7 与 Answer x8..x14 共处同一输入，但通过上三角加负无穷、Softmax归零以及完整矩阵并行实现不偷看</desc>
+
+    <!-- 顶部 Prompt 与 Answer 分区 -->
+    <rect x="14" y="8" width="322" height="58" rx="8" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="175" y="25" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">Prompt: x₁ … x₇</text>
+    <rect x="344" y="8" width="322" height="58" rx="8" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+    <text x="505" y="25" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">Answer: x₈ … x₁₄</text>
+    <g id="f4-top-toks"></g>
+
+    <!-- 视线焦点区：可见 vs 不可见 -->
+    <rect x="14" y="76" width="652" height="90" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text id="f4-eye-title" x="340" y="96" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">预测答案首 token 的位置：x₇ = ?（点击上方任意位置切换视角）</text>
+    <!-- 矢量眼睛图标（可见） -->
+    <ellipse cx="140" cy="116" rx="13" ry="8" fill="var(--surface-1)" stroke="var(--c-teal-stroke)" stroke-width="1.8"/>
+    <circle cx="140" cy="116" r="4" fill="var(--c-teal)"/>
+    <text id="f4-vis-txt" x="215" y="120" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">可见: x₁ … x₇</text>
+    <!-- 矢量禁止偷看图标（不可见） -->
+    <ellipse cx="430" cy="116" rx="13" ry="8" fill="var(--surface-1)" stroke="var(--c-coral-stroke)" stroke-width="1.8"/>
+    <line x1="418" y1="124" x2="442" y2="108" stroke="var(--c-coral)" stroke-width="2"/>
+    <text id="f4-hid-txt" x="516" y="120" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-coral-text)">不可见: x₈ … x₁₄</text>
+    <g id="f4-mid-toks"></g>
+
+    <!-- ① ② ③ 三矩阵对比 -->
+    <rect x="14" y="176" width="208" height="126" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+    <text x="118" y="196" text-anchor="middle" font-size="12" font-weight="500" fill="var(--text-primary)">① 位置 i 可看 j ≤ i</text>
+    <g id="f4-m1" transform="translate(36,204)"></g>
+    <text x="118" y="294" text-anchor="middle" font-size="11" fill="var(--c-teal-text)">蓝=允许关注 · 灰=禁止</text>
+
+    <rect x="236" y="176" width="208" height="126" rx="10" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="340" y="196" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-amber-text)">② Attention Scores 加 -∞</text>
+    <g id="f4-m2" transform="translate(258,204)"></g>
+    <text x="340" y="294" text-anchor="middle" font-size="11" fill="var(--c-coral-text)">Softmax 前: 未来分数加 -∞</text>
+
+    <rect x="458" y="176" width="208" height="126" rx="10" fill="var(--c-green-fill)" stroke="var(--c-green-stroke)"/>
+    <text x="562" y="196" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-green-text)">③ Softmax 后权重归 0</text>
+    <g id="f4-m3" transform="translate(480,204)"></g>
+    <text x="562" y="294" text-anchor="middle" font-size="11" fill="var(--c-green-text)">exp(-∞) = 0，彻底隔离右侧</text>
+
+    <!-- ④ 并行计算条 + ⑤ 总结 -->
+    <rect x="14" y="312" width="652" height="58" rx="10" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+    <text x="340" y="330" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-teal-text)">④ 完整 [14, 14] 矩阵一次并行计算（无需 for 循环逐词跑）</text>
+    <g transform="translate(34,338)">
+      <rect x="0" y="0" width="140" height="22" rx="4" fill="var(--surface-1)"/><text x="70" y="15" text-anchor="middle" font-size="11" fill="var(--text-primary)">x₁ … x₁₄ 14行齐发</text>
+      <path d="M148 11 L202 11" stroke="var(--c-teal-stroke)" stroke-width="2"/>
+      <rect x="208" y="-2" width="196" height="26" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+      <text x="306" y="15" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">Attention (GPU 并行计算)</text>
+      <path d="M410 11 L464 11" stroke="var(--c-teal-stroke)" stroke-width="2"/>
+      <rect x="470" y="0" width="142" height="22" rx="4" fill="var(--surface-1)"/><text x="541" y="15" text-anchor="middle" font-size="11" fill="var(--text-primary)">14个输出同时到位</text>
+    </g>
+
+    <rect x="14" y="378" width="230" height="26" rx="6" fill="var(--c-coral-fill)" stroke="var(--c-coral-stroke)"/>
+    <text x="129" y="395" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-coral-text)">⑤ 因果 ≠ 逐 token 串行</text>
+    <rect x="256" y="378" width="410" height="26" rx="6" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)"/>
+    <text x="461" y="395" text-anchor="middle" font-size="11" font-weight="500" fill="var(--c-amber-text)">答案虽在同一输入张量中，但预测位置完全看不到右侧目标</text>
+  </svg>
+  <div id="f4-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">位置 x7（&lt;|assistant|&gt;）只看得到 x1..x7，Softmax 后 x8..x14 权重全为 0，必须靠理解问题猜出“夏天”。</div>
+</div>
+<script>
+(function(){
+  var toks=["x1","x2","x3","x4","x5","x6","x7","夏","大","一","喜","吃","瓜","。"];
+  var ns="http://www.w3.org/2000/svg";
+  var topG=document.getElementById("f4-top-toks"),midG=document.getElementById("f4-mid-toks");
+  var m1=document.getElementById("f4-m1"),m2=document.getElementById("f4-m2"),m3=document.getElementById("f4-m3");
+  var cur=6,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var playBtn=document.getElementById("f4-play"),msg=document.getElementById("f4-msg");
+
+  var topEls=[],midEls=[];
+  toks.forEach(function(tk,i){
+    var x=(i<7)?(24+i*44):(354+(i-7)*44);
+    var g=document.createElementNS(ns,"g");g.style.cursor="pointer";
+    var r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",34);r.setAttribute("width",40);r.setAttribute("height",24);r.setAttribute("rx",5);
+    r.setAttribute("fill","var(--surface-1)");r.setAttribute("stroke",i<7?"var(--c-teal-stroke)":"var(--c-green-stroke)");
+    var t=document.createElementNS(ns,"text");t.setAttribute("x",x+20);t.setAttribute("y",50);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","11");t.textContent=tk;
+    g.appendChild(r);g.appendChild(t);topG.appendChild(g);topEls.push({r:r,t:t});
+    g.onclick=function(){playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);draw(i);};
+
+    var mx=24+i*45.5;
+    var mr=document.createElementNS(ns,"rect");mr.setAttribute("x",mx);mr.setAttribute("y",132);mr.setAttribute("width",41);mr.setAttribute("height",24);mr.setAttribute("rx",5);
+    var mt=document.createElementNS(ns,"text");mt.setAttribute("x",mx+20.5);mt.setAttribute("y",148);mt.setAttribute("text-anchor","middle");mt.setAttribute("font-size","11");mt.textContent=tk;
+    midG.appendChild(mr);midG.appendChild(mt);midEls.push({r:mr,t:mt});
+  });
+
+  function draw(idx){
+    cur=idx;
+    var row=Math.min(5,Math.floor(idx*6/14));
+    document.getElementById("f4-eye-title").textContent="当前 Query 位置 i = "+(idx+1)+"（"+toks[idx]+"）";
+    document.getElementById("f4-vis-txt").textContent="可见左侧: x₁ … "+toks[idx]+" ("+(idx+1)+"个)";
+    document.getElementById("f4-hid-txt").textContent=idx<13?("不可见: "+toks[idx+1]+" … x₁₄ ("+(13-idx)+"个)"):"全部可见 (末尾)";
+    msg.textContent=(idx===6)
+      ? "关键位 x7（<|assistant|>）：虽与答案同处一个输入张量，但 x8..x14 权重全是 0，只能靠自己推导出“夏天”！"
+      : ("位置 "+(idx+1)+"（"+toks[idx]+"）与其余 13 行在 GPU 上一次并行完成，左侧历史可见，右侧未来严格归 0。");
+
+    topEls.forEach(function(el,k){
+      el.r.setAttribute("fill",k===idx?"var(--c-amber-fill)":"var(--surface-1)");
+      el.r.setAttribute("stroke-width",k===idx?"2":"1");
+    });
+    midEls.forEach(function(el,k){
+      var vis=k<=idx,me=k===idx;
+      el.r.setAttribute("fill",me?"var(--c-amber-fill)":(vis?"var(--c-teal-fill)":"var(--surface-1)"));
+      el.r.setAttribute("stroke",me?"var(--c-coral-stroke)":(vis?"var(--c-teal-stroke)":"var(--c-coral-stroke)"));
+      el.r.setAttribute("stroke-dasharray",vis?"none":"3 2");
+      el.t.setAttribute("fill",me?"var(--c-coral-text)":(vis?"var(--c-teal-text)":"var(--text-muted)"));
+    });
+
+    m1.innerHTML="";m2.innerHTML="";m3.innerHTML="";
+    for(var r=0;r<6;r++){
+      for(var c=0;c<6;c++){
+        var fut=c>r,hi=(r===row);
+        var c1=document.createElementNS(ns,"rect");c1.setAttribute("x",c*27);c1.setAttribute("y",r*12.5);c1.setAttribute("width",24);c1.setAttribute("height",10);c1.setAttribute("rx",2);
+        c1.setAttribute("fill",fut?"var(--surface-1)":(hi?"var(--c-amber)":"var(--c-teal)"));
+        m1.appendChild(c1);
+
+        var c2=document.createElementNS(ns,"rect");c2.setAttribute("x",c*27);c2.setAttribute("y",r*12.5);c2.setAttribute("width",24);c2.setAttribute("height",10);c2.setAttribute("rx",2);
+        c2.setAttribute("fill",fut?"var(--surface-1)":(hi?"var(--c-amber)":"var(--c-purple)"));
+        var t2=document.createElementNS(ns,"text");t2.setAttribute("x",c*27+12);t2.setAttribute("y",r*12.5+8);t2.setAttribute("text-anchor","middle");t2.setAttribute("font-size","9");
+        t2.setAttribute("fill",fut?"var(--c-coral-text)":"var(--surface-1)");t2.textContent=fut?"-∞":"s";
+        m2.appendChild(c2);m2.appendChild(t2);
+
+        var c3=document.createElementNS(ns,"rect");c3.setAttribute("x",c*27);c3.setAttribute("y",r*12.5);c3.setAttribute("width",24);c3.setAttribute("height",10);c3.setAttribute("rx",2);
+        c3.setAttribute("fill",fut?"var(--surface-1)":(hi?"var(--c-amber)":"var(--c-teal)"));
+        var t3=document.createElementNS(ns,"text");t3.setAttribute("x",c*27+12);t3.setAttribute("y",r*12.5+8);t3.setAttribute("text-anchor","middle");t3.setAttribute("font-size","9");
+        t3.setAttribute("fill",fut?"var(--text-muted)":"var(--surface-1)");t3.textContent=fut?"0":"w";
+        m3.appendChild(c3);m3.appendChild(t3);
+      }
+    }
+  }
+  function tick(ts){
+    if(!playing)return;if(!last)last=ts;
+    if(ts-last>950){last=ts;draw((cur+1)%14);}
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("f4-focus7").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);draw(6);
+  };
+  draw(6);
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sft_tokens_and_masks</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">样本到训练张量与三种Mask演示</h2>
+<style>
+.m2-row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.m2-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.m2-cell{font-size:12px;text-align:center;padding:6px 2px;border-radius:6px;border:1px solid var(--border);font-family:var(--font-mono);transition:transform .2s,opacity .2s}
+.m2-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+</style>
+<div class="card">
+  <div class="m2-tabs">
+    <button id="m2-play" class="primary">暂停</button>
+    <button id="m2-b0" data-m="0">1. Attention Mask</button>
+    <button id="m2-b1" data-m="1">2. Causal Mask</button>
+    <button id="m2-b2" data-m="2">3. Label Mask</button>
+  </div>
+  <div class="m2-row">
+    <span class="muted" style="font-size:12px">Token 序列</span>
+    <div class="m2-cells">
+      <div class="m2-cell c-gray">&lt;user&gt;</div>
+      <div class="m2-cell c-gray">你好</div>
+      <div class="m2-cell c-teal">&lt;asst&gt;</div>
+      <div class="m2-cell c-teal">早安</div>
+      <div class="m2-cell c-teal">&lt;eos&gt;</div>
+      <div class="m2-cell" style="opacity:.5">&lt;pad&gt;</div>
+    </div>
+  </div>
+  <div class="m2-row">
+    <span id="m2-lbl" style="font-size:12px;font-weight:500">Attention Mask</span>
+    <div id="m2-grid" class="m2-cells">
+      <div class="m2-cell c-teal">1</div>
+      <div class="m2-cell c-teal">1</div>
+      <div class="m2-cell c-teal">1</div>
+      <div class="m2-cell c-teal">1</div>
+      <div class="m2-cell c-teal">1</div>
+      <div class="m2-cell c-red">0 (忽略)</div>
+    </div>
+  </div>
+  <div id="m2-causal-box" style="display:none;margin-top:8px">
+    <svg width="100%" viewBox="0 0 600 130" role="img">
+      <title>Causal Mask 下三角矩阵</title>
+      <desc>展示 5 个有效 Token 的下三角注意力掩码，右上角未来位置为负无穷</desc>
+      <text x="10" y="18" font-size="12" fill="var(--text-secondary)">行=当前Query位置，列=历史Key位置（上三角设为 -∞）：</text>
+      <g id="m2-mat" transform="translate(130,28)"></g>
+    </svg>
+  </div>
+  <div id="m2-note" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);color:var(--text-primary);margin-top:6px">Attention Mask：真实 Token 为 1，补齐用的 &lt;pad&gt; 为 0，避免填充位干扰注意力权重。</div>
+</div>
+<script>
+(function(){
+  var toks=["<user>","你好","<asst>","早安","<eos>","<pad>"];
+  var modes=[
+    {lbl:"Attention Mask",note:"Attention Mask：真实 Token 为 1，补齐用的 <pad> 为 0，避免填充位干扰注意力权重。",vals:["1","1","1","1","1","0"],cls:["c-teal","c-teal","c-teal","c-teal","c-teal","c-red"]},
+    {lbl:"Causal Mask",note:"Causal Mask：下三角矩阵约束第 i 个位置只能看 0..i，右侧未来位置在 Softmax 前设为 -∞。",vals:["≤0","≤1","≤2","≤3","≤4","pad"],cls:["c-purple","c-purple","c-purple","c-purple","c-purple","c-gray"]},
+    {lbl:"Label Mask",note:"Label Mask（错位后）：Prompt 与 <pad> 设为 -100 不计 Loss，仅答案部分与 <eos> 参与交叉熵。",vals:["-100","-100","早安","<eos>","-100","-100"],cls:["c-gray","c-gray","c-amber","c-amber","c-gray","c-gray"]}
+  ];
+  var matG=document.getElementById("m2-mat");
+  for(var r=0;r<5;r++){
+    for(var c=0;c<5;c++){
+      var rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      rect.setAttribute("x",c*64);rect.setAttribute("y",r*19);
+      rect.setAttribute("width",58);rect.setAttribute("height",16);rect.setAttribute("rx",3);
+      rect.setAttribute("fill",c<=r?"var(--c-purple-fill)":"var(--surface-2)");
+      rect.setAttribute("stroke",c<=r?"var(--c-purple-stroke)":"var(--border)");
+      var txt=document.createElementNS("http://www.w3.org/2000/svg","text");
+      txt.setAttribute("x",c*64+29);txt.setAttribute("y",r*19+12);
+      txt.setAttribute("text-anchor","middle");txt.setAttribute("font-size","11");
+      txt.setAttribute("fill",c<=r?"var(--c-purple-text)":"var(--text-muted)");
+      txt.textContent=c<=r?"✓ 可看":"-∞";
+      matG.appendChild(rect);matG.appendChild(txt);
+    }
+  }
+  var cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var lbl=document.getElementById("m2-lbl"),grid=document.getElementById("m2-grid"),note=document.getElementById("m2-note"),cbox=document.getElementById("m2-causal-box");
+  var btns=[0,1,2].map(function(i){return document.getElementById("m2-b"+i);});
+  var playBtn=document.getElementById("m2-play");
+
+  function draw(m){
+    cur=m;
+    var d=modes[m];
+    lbl.textContent=d.lbl;note.textContent=d.note;
+    cbox.style.display=(m===1)?"block":"none";
+    grid.innerHTML="";
+    for(var i=0;i<6;i++){
+      var el=document.createElement("div");
+      el.className="m2-cell "+d.cls[i];
+      el.textContent=d.vals[i];
+      grid.appendChild(el);
+    }
+    btns.forEach(function(b,idx){b.style.borderColor=(idx===m)?"var(--accent)":"";});
+  }
+  function tick(ts){
+    if(!playing)return;
+    if(!last)last=ts;
+    if(ts-last>2200){last=ts;draw((cur+1)%3);}
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"轮播";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}
+    else if(rafId)cancelAnimationFrame(rafId);
+  };
+  btns.forEach(function(b){
+    b.onclick=function(){
+      playing=false;playBtn.textContent="轮播";
+      if(rafId)cancelAnimationFrame(rafId);
+      draw(parseInt(b.getAttribute("data-m"),10));
+    };
+  });
+  draw(0);
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="轮播";
+})();
+</script>
+</body>
+</html>

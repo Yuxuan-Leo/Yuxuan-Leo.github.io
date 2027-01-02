@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cs336_midtraining_two_phase_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">中期训练与两阶段训练：稳定阶段与衰减阶段数据配比对比（MiniCPM / JetMoE 配方）</h2>
+<style>
+  .mt-wrap {
+    width: 100%;
+    font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", var(--font-sans), sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mt-bar { height: 10px; background: var(--c-blue); border-radius: 6px 6px 0 0; margin-bottom: 18px; }
+  .mt-title { font-size: 21px; font-weight: 500; color: var(--c-blue); margin: 0 0 8px; }
+  .mt-sub { font-size: 14px; color: var(--text-primary); margin: 0 0 18px; }
+  .pie-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; align-items: start; margin-bottom: 16px; }
+  @media (max-width: 720px) { .pie-grid { grid-template-columns: 1fr; } }
+  .pie-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .pie-hdr { text-align: center; font-size: 13.5px; font-weight: 500; color: var(--text-primary); margin: 0 0 8px; }
+  .mt-foot { font-size: 14px; line-height: 1.75; color: var(--text-primary); padding-left: 10px; }
+  .mt-foot p { margin: 0 0 6px; }
+</style>
+
+<div class="mt-wrap">
+  <div class="mt-bar"></div>
+  <div class="mt-title">“中期训练” / “两阶段训练”（Midtraining / Two-phase training）</div>
+  <div class="mt-sub">这套配方在许多大模型公司内部早已是公开的秘密（但很少写入技术文档）</div>
+
+  <div class="pie-grid">
+    <div class="pie-card">
+      <div class="pie-hdr">稳定阶段数据配比（Stable Stage）</div>
+      <svg viewBox="0 0 340 245" width="100%" role="img" aria-label="稳定阶段数据配比饼图">
+        <!-- Center (155, 122), r=86 -->
+        <!-- Code Pretrain 25.0%: -90 to 0 deg -> M155,122 L155,36 A86,86 0 0,1 241,122 Z -->
+        <path d="M155,122 L155,36 A86,86 0 0,1 241,122 Z" fill="#1f77b4"/>
+        <!-- Open Web Math 1.0%: 0 to 3.6 deg -> (241,122) to (240.8, 127.4) -->
+        <path d="M155,122 L241,122 A86,86 0 0,1 240.8,127.4 Z" fill="#fef08a"/>
+        <!-- Arxiv 1.0%: 3.6 to 7.2 deg -> (240.8,127.4) to (240.3,132.8) -->
+        <path d="M155,122 L240.8,127.4 A86,86 0 0,1 240.3,132.8 Z" fill="#fdba74"/>
+        <!-- peS2o 1.0%: 7.2 to 10.8 deg -> (240.3,132.8) to (239.5,138.1) -->
+        <path d="M155,122 L240.3,132.8 A86,86 0 0,1 239.5,138.1 Z" fill="#fb923c"/>
+        <!-- Pile 8.0%: 10.8 to 39.6 deg -> (239.5,138.1) to (221.3,176.8) -->
+        <path d="M155,122 L239.5,138.1 A86,86 0 0,1 221.3,176.8 Z" fill="#ea3a00"/>
+        <!-- C4 15.0%: 39.6 to 93.6 deg -> (221.3,176.8) to (149.6,207.8) -->
+        <path d="M155,122 L221.3,176.8 A86,86 0 0,1 149.6,207.8 Z" fill="#e6f5f9"/>
+        <!-- Dolma 24.0%: 93.6 to 180 deg -> (149.6,207.8) to (69,122) -->
+        <path d="M155,122 L149.6,207.8 A86,86 0 0,1 69,122 Z" fill="#9fd7e6"/>
+        <!-- CommonCrawl_Chn 25.0%: 180 to 270 deg -> (69,122) to (155,36) -->
+        <path d="M155,122 L69,122 A86,86 0 0,1 155,36 Z" fill="#6ab5d9"/>
+
+        <!-- Inside percentages -->
+        <text x="190" y="90" text-anchor="middle" font-size="10" fill="#ffffff">25.0</text>
+        <text x="120" y="90" text-anchor="middle" font-size="10" fill="#111827">25.0</text>
+        <text x="115" y="155" text-anchor="middle" font-size="10" fill="#111827">24.0</text>
+        <text x="178" y="176" text-anchor="middle" font-size="10" fill="#111827">15.0</text>
+        <text x="208" y="148" text-anchor="middle" font-size="10" fill="#111827">8.0</text>
+
+        <!-- Labels -->
+        <text x="220" y="55" font-size="9.5" fill="var(--text-primary)">Code Pretrain</text>
+        <text x="220" y="66" font-size="8.5" fill="var(--text-secondary)">(代码预训练)</text>
+
+        <text x="247" y="123" font-size="8.5" fill="var(--text-primary)">Open Web Math (1.0)</text>
+        <text x="247" y="135" font-size="8.5" fill="var(--text-primary)">Arxiv (1.0)</text>
+        <text x="246" y="147" font-size="8.5" fill="var(--text-primary)">peS2o (1.0)</text>
+        <text x="233" y="168" font-size="9.5" fill="var(--text-primary)">Pile</text>
+        <text x="184" y="218" font-size="9.5" fill="var(--text-primary)">C4</text>
+        <text x="72" y="196" font-size="9.5" fill="var(--text-primary)">Dolma</text>
+        <text x="10" y="55" font-size="9" fill="var(--text-primary)">CommonCrawl_Chn</text>
+        <text x="10" y="66" font-size="8.5" fill="var(--text-secondary)">(中文网页语料)</text>
+      </svg>
+    </div>
+
+    <div class="pie-card">
+      <div class="pie-hdr">衰减/退火阶段数据配比（Decay Stage）</div>
+      <svg viewBox="0 0 385 245" width="100%" role="img" aria-label="衰减阶段数据配比饼图">
+        <!-- Center (155, 124), r=84 -->
+        <!-- Dolma 15.7% (-120 to -63.5 deg) -->
+        <path d="M155,124 L113,51.3 A84,84 0 0,1 192.5,48.8 Z" fill="#6ab5d9"/>
+        <!-- Code Pretrain 19.6% (-63.5 to 7.1 deg) -->
+        <path d="M155,124 L192.5,48.8 A84,84 0 0,1 238.4,134.4 Z" fill="#1f77b4"/>
+        <!-- Small instruction/domain slivers ~4.1% (7.1 to 21.8 deg) -->
+        <path d="M155,124 L238.4,134.4 A84,84 0 0,1 233.0,155.2 Z" fill="#e5e7eb"/>
+        <!-- Stack Exchange QA 1.1% + Other 1.3% -> ~2.4% (21.8 to 30.5 deg) -->
+        <path d="M155,124 L233.0,155.2 A84,84 0 0,1 227.4,166.6 Z" fill="#6b5b95"/>
+        <!-- Math_Synthetic 1.9% + UltraChat 2.0% -> 3.9% (30.5 to 44.5 deg) -->
+        <path d="M155,124 L227.4,166.6 A84,84 0 0,1 214.9,182.9 Z" fill="#d9f99d"/>
+        <!-- Knowledge_SFT 2.5% + Book Chinese 2.8% -> 5.3% (44.5 to 63.6 deg) -->
+        <path d="M155,124 L214.9,182.9 A84,84 0 0,1 192.3,199.2 Z" fill="#86efac"/>
+        <!-- Code_SFT 3.8% (63.6 to 77.3 deg) -->
+        <path d="M155,124 L192.3,199.2 A84,84 0 0,1 173.5,205.9 Z" fill="#16a34a"/>
+        <!-- Baidu Baike 4.5% (77.3 to 93.5 deg) -->
+        <path d="M155,124 L173.5,205.9 A84,84 0 0,1 149.9,207.8 Z" fill="#fde68a"/>
+        <!-- SFT_mixed 4.8% (93.5 to 110.8 deg) -->
+        <path d="M155,124 L149.9,207.8 A84,84 0 0,1 125.2,202.5 Z" fill="#fdba74"/>
+        <!-- Pile 5.1% (110.8 to 129.1 deg) -->
+        <path d="M155,124 L125.2,202.5 A84,84 0 0,1 102.0,189.2 Z" fill="#fb923c"/>
+        <!-- Wikipedia 6.7% (129.1 to 153.2 deg) -->
+        <path d="M155,124 L102.0,189.2 A84,84 0 0,1 80.0,161.9 Z" fill="#ea3a00"/>
+        <!-- C4 9.5% (153.2 to 187.4 deg) -->
+        <path d="M155,124 L80.0,161.9 A84,84 0 0,1 71.7,113.2 Z" fill="#e6f5f9"/>
+        <!-- CommonCrawl_Chn 14.6% (187.4 to 240 deg) -->
+        <path d="M155,124 L71.7,113.2 A84,84 0 0,1 113,51.3 Z" fill="#a5d8e6"/>
+
+        <!-- Inside percentages -->
+        <text x="155" y="76" text-anchor="middle" font-size="9.5" fill="#111827">15.7</text>
+        <text x="200" y="96" text-anchor="middle" font-size="9.5" fill="#ffffff">19.6</text>
+        <text x="108" y="95" text-anchor="middle" font-size="9.5" fill="#111827">14.6</text>
+        <text x="98" y="138" text-anchor="middle" font-size="9.5" fill="#111827">9.5</text>
+        <text x="111" y="164" text-anchor="middle" font-size="9.5" fill="#111827">6.7</text>
+        <text x="128" y="180" text-anchor="middle" font-size="9" fill="#111827">5.1</text>
+        <text x="145" y="188" text-anchor="middle" font-size="9" fill="#111827">4.8</text>
+        <text x="163" y="189" text-anchor="middle" font-size="9" fill="#111827">4.5</text>
+        <text x="180" y="183" text-anchor="middle" font-size="8.5" fill="#ffffff">3.8</text>
+
+        <!-- Outer labels -->
+        <text x="150" y="34" text-anchor="middle" font-size="9" fill="var(--text-primary)">Dolma</text>
+        <text x="220" y="54" font-size="9" fill="var(--text-primary)">Code Pretrain</text>
+        <text x="8" y="64" font-size="8.5" fill="var(--text-primary)">CommonCrawl_Chn</text>
+        <text x="48" y="130" text-anchor="end" font-size="9" fill="var(--text-primary)">C4</text>
+        <text x="74" y="188" text-anchor="end" font-size="8.5" fill="var(--text-primary)">Wikipedia</text>
+        <text x="108" y="218" text-anchor="end" font-size="8.5" fill="var(--text-primary)">Pile</text>
+        <text x="135" y="231" text-anchor="middle" font-size="8.5" fill="var(--text-primary)">SFT_mixed</text>
+        <text x="182" y="226" font-size="8.5" fill="var(--text-primary)">百度百科 (Baidu Baike)</text>
+
+        <!-- Right side fine-grained SFT/domain callouts -->
+        <text x="248" y="92" font-size="7.5" fill="var(--text-secondary)">EvolInstruct / OssInstruct</text>
+        <text x="248" y="102" font-size="7.5" fill="var(--text-secondary)">SlimOrca / Logic_SFT</text>
+        <text x="248" y="112" font-size="7.5" fill="var(--text-secondary)">ShareGPT4 / Law Pretrain</text>
+        <text x="248" y="122" font-size="7.5" fill="var(--text-secondary)">Open Web Math / Arxiv / peS2o</text>
+        <text x="248" y="138" font-size="8" fill="var(--text-primary)">Math_SFT &middot; StackExchange (1.1/1.3)</text>
+        <text x="246" y="152" font-size="8" fill="var(--text-primary)">Other &middot; Math_Synthetic (1.9/2.0)</text>
+        <text x="240" y="167" font-size="8" fill="var(--text-primary)">UltraChat (2.5)</text>
+        <text x="232" y="181" font-size="8" fill="var(--text-primary)">Knowledge_SFT (2.8)</text>
+        <text x="220" y="196" font-size="8" fill="var(--text-primary)">中文书籍 Book Chinese</text>
+        <text x="202" y="210" font-size="8" fill="var(--text-primary)">Code_SFT (3.8)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="mt-foot">
+    <p>&bull; 当今绝大多数主流大模型都广泛采用这一策略。</p>
+    <p>&bull; 近期中国团队主导的开源模型将其细节公开了出来（如 <strong>MiniCPM</strong>、<strong>JetMoE</strong>）。</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sft_vivid_transformer_journey</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">单层Transformer张量旅程与多头形状变化动态演示</h2>
+<style>
+.tj-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+<div class="card">
+  <div class="tj-bar">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="tj-play" class="primary">暂停</button>
+      <button id="tj-step">下一步</button>
+      <button id="tj-head">切换: 单头教学版 (4096)</button>
+    </div>
+    <span id="tj-badge" class="chip">① RMSNorm [1, 14, 4096]</span>
+  </div>
+  <svg width="100%" viewBox="0 0 650 236" role="img">
+    <title>单层 Transformer 的张量旅程</title>
+    <desc>动态展示 X^(l) 经过 Norm、QKV 投影、缩放点积、Causal Softmax、加权 V、输出残差与 MLP 残差变为 X^(l+1) 的全过程</desc>
+    <path d="M52 44 C52 10, 560 10, 560 112" stroke="var(--c-gray-stroke)" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+    <path d="M560 156 C560 220, 488 220, 488 198" stroke="var(--c-gray-stroke)" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+    <path d="M84 68 L108 68 M188 68 L210 68 M318 68 L342 68 M454 68 L478 68" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M558 92 L558 112" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M518 134 L488 134 L488 156" stroke="var(--border-strong)" stroke-width="1.5" fill="none"/>
+    <path d="M362 178 L328 178" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M188 178 L150 178" stroke="var(--border-strong)" stroke-width="1.5"/>
+
+    <g id="tj-0" class="c-gray"><rect x="14" y="44" width="70" height="48" rx="8"/><text x="49" y="64" text-anchor="middle" font-size="12" font-weight="500">X^(l)</text><text x="49" y="81" text-anchor="middle" font-size="11">[1,14,4096]</text></g>
+    <g id="tj-1" class="c-amber"><rect x="108" y="44" width="80" height="48" rx="8"/><text x="148" y="64" text-anchor="middle" font-size="12" font-weight="500">① Norm</text><text x="148" y="81" text-anchor="middle" font-size="11">[1,14,4096]</text></g>
+    <g id="tj-2" class="c-teal"><rect x="210" y="42" width="108" height="52" rx="8"/><text x="264" y="63" text-anchor="middle" font-size="12" font-weight="500">② Q/K/V 投影</text><text id="tj-qkv-txt" x="264" y="81" text-anchor="middle" font-size="11">各 [1,14,4096]</text></g>
+    <g id="tj-3" class="c-purple"><rect x="342" y="42" width="112" height="52" rx="8"/><text x="398" y="63" text-anchor="middle" font-size="12" font-weight="500">③ QKᵀ ÷ √d</text><text id="tj-scr-txt" x="398" y="81" text-anchor="middle" font-size="11">Scores [1,14,14]</text></g>
+    <g id="tj-4" class="c-purple"><rect x="478" y="42" width="156" height="50" rx="8"/><text x="556" y="62" text-anchor="middle" font-size="12" font-weight="500">④ Mask + Softmax</text><text id="tj-wgt-txt" x="556" y="80" text-anchor="middle" font-size="11">Weights [1,14,14]</text></g>
+
+    <g id="tj-5" class="c-green"><rect x="518" y="112" width="116" height="44" rx="8"/><text x="576" y="131" text-anchor="middle" font-size="12" font-weight="500">⑤ Weights × V</text><text x="576" y="147" text-anchor="middle" font-size="11">Ctx [1,14,4096]</text></g>
+    <g id="tj-6" class="c-coral"><rect x="362" y="156" width="144" height="46" rx="8"/><text x="434" y="175" text-anchor="middle" font-size="12" font-weight="500">⑥ W_o投影 + 残差</text><text x="434" y="192" text-anchor="middle" font-size="11">U = X + W_o·Ctx</text></g>
+    <g id="tj-7" class="c-amber"><rect x="188" y="154" width="140" height="50" rx="8"/><text x="258" y="174" text-anchor="middle" font-size="12" font-weight="500">⑦ Norm + MLP + 残差</text><text x="258" y="192" text-anchor="middle" font-size="11">4096 → 16384 → 4096</text></g>
+    <g id="tj-8" class="c-teal"><rect x="14" y="156" width="136" height="46" rx="8"/><text x="82" y="175" text-anchor="middle" font-size="12" font-weight="500">输出 X^(l+1)</text><text x="82" y="192" text-anchor="middle" font-size="11">[1, 14, 4096] 不变!</text></g>
+
+    <circle id="tj-dot" cx="49" cy="68" r="6" fill="var(--c-coral)" stroke="var(--surface-1)" stroke-width="2"/>
+  </svg>
+  <div id="tj-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">主隐藏状态始终保持 [1, 14, 4096]；每层都有自己独立的 W_Q, W_K, W_V, W_O 与 MLP 权重。</div>
+</div>
+<script>
+(function(){
+  var multi=false,cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,start=null,ms=1350,rafId=null;
+  var pts=[
+    {x:49,y:68,t:"输入 X^(l) [1,14,4096]",m:"第 l 层输入主干隐藏状态 [B=1, T=14, D=4096]，同时留出一条残差旁路直通第 ⑥ 步。"},
+    {x:148,y:68,t:"① Pre-Norm [1,14,4096]",m:"先对最后一维 4096 做 RMSNorm/LayerNorm 归一化，稳定深层训练，不改变张量形状。"},
+    {x:264,y:68,t:"② Q/K/V 线性投影",m:"分别乘以 W_Q, W_K, W_V ([4096,4096]) 并加上 RoPE 位置旋转编码。"},
+    {x:398,y:68,t:"③ QKᵀ ÷ √d 算相似度",m:"14 个位置两两算内积：单头除以 √4096=64；多头(H=32)则每个头除以 √128≈11.31！"},
+    {x:556,y:68,t:"④ Causal Mask + Softmax",m:"上三角加 -∞ 后按行做 Softmax，得到概率矩阵 Weights，未来位置权重严格为 0。"},
+    {x:576,y:134,t:"⑤ Weights × V 加权求和",m:"每个位置按 Weights 对历史 V 向量加权汇总，多头再拼回 [1, 14, 4096]。"},
+    {x:434,y:178,t:"⑥ W_o 输出投影 + 残差相加",m:"经过 W_o 混合多头特征后，加上第 0 步原始输入 X^(l)，得到 U [1, 14, 4096]。"},
+    {x:258,y:178,t:"⑦ Norm + MLP + 第二次残差",m:"逐位置独立升维 4096→16384(激活函数)→4096，再与 U 残差相加。"},
+    {x:82,y:178,t:"输出 X^(l+1) [1, 14, 4096]",m:"张量形状原封不动传给第 l+1 层！32 层叠完后送入 LM Head。"}
+  ];
+  var dot=document.getElementById("tj-dot"),badge=document.getElementById("tj-badge"),msg=document.getElementById("tj-msg");
+  var headBtn=document.getElementById("tj-head"),playBtn=document.getElementById("tj-play");
+  function updateHeadTxt(){
+    document.getElementById("tj-qkv-txt").textContent=multi?"[1, 32, 14, 128]":"各 [1,14,4096]";
+    document.getElementById("tj-scr-txt").textContent=multi?"[1, 32, 14, 14]":"Scores [1,14,14]";
+    document.getElementById("tj-wgt-txt").textContent=multi?"÷√128 → [1,32,14,14]":"Weights [1,14,14]";
+    headBtn.textContent=multi?"切换: 多头实战版 (H=32, d=128)":"切换: 单头教学版 (4096)";
+  }
+  function show(i,prog){
+    var s=pts[i],ns=pts[(i+1)%9];
+    badge.textContent=s.t;msg.textContent=s.m;
+    for(var k=0;k<9;k++)document.getElementById("tj-"+k).style.opacity=(k===i)?"1":"0.42";
+    if(prog!==undefined){
+      var f=Math.min(1,Math.max(0,(prog-0.65)/0.35));
+      dot.setAttribute("cx",(s.x+(ns.x-s.x)*f).toFixed(1));
+      dot.setAttribute("cy",(s.y+(ns.y-s.y)*f).toFixed(1));
+    }else{dot.setAttribute("cx",s.x);dot.setAttribute("cy",s.y);}
+  }
+  function tick(ts){
+    if(!playing)return;if(!start)start=ts;
+    var el=(ts-start)%(ms*9);cur=Math.floor(el/ms);show(cur,(el%ms)/ms);rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){start=performance.now()-cur*ms;rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  document.getElementById("tj-step").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);cur=(cur+1)%9;show(cur);
+  };
+  headBtn.onclick=function(){multi=!multi;updateHeadTxt();};
+  updateHeadTxt();
+  if(playing)rafId=requestAnimationFrame(tick);else{playBtn.textContent="播放";show(0);}
+})();
+</script>
+</body>
+</html>

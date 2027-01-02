@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rlhf_pairwise_workflow_animation</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">RLHF 高层工作流程动态演示：SFT 温度为 1 采样、成对反馈标注界面、奖励模型训练与 RL 策略更新</h2>
+<style>
+  .rl-ani { width: 100%; font-family: var(--font-sans); }
+  .rl-ctrl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .rl-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rl-tab { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor: pointer; font-weight: 400; }
+  .rl-tab.active { background: var(--c-blue-fill); border-color: var(--c-blue-stroke); color: var(--c-blue-text); font-weight: 500; }
+  .rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+  .rl-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .rl-prompt { font-size: 12px; padding: 7px 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-primary); margin-bottom: 10px; }
+  .rl-resp { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-0); margin-bottom: 8px; transition: opacity 0.25s ease, transform 0.25s ease; }
+  .rl-resp.win { border-color: var(--c-green-stroke); background: var(--c-green-fill); }
+  .rl-resp.lose { border-color: var(--border); opacity: 0.65; }
+  .rl-resp-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; margin-bottom: 3px; color: var(--text-primary); }
+  .rl-resp-txt { font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; }
+  .rl-ui-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .rl-pick { font-size: 12px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-0); color: var(--text-primary); text-align: center; font-weight: 400; }
+  .rl-pick.picked { background: var(--c-green-fill); border-color: var(--c-green-stroke); color: var(--c-green-text); font-weight: 500; }
+  .rl-meter-row { margin-bottom: 9px; }
+  .rl-meter-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-primary); margin-bottom: 4px; }
+  .rl-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+  .rl-fill { height: 100%; border-radius: 999px; transform-origin: left center; }
+  .rl-divider { height: 1px; background: var(--border); margin: 12px 0; }
+</style>
+
+<div class="rl-ani">
+  <div class="rl-ctrl">
+    <div class="rl-tabs" id="rl-tabs">
+      <button type="button" class="rl-tab active" data-s="0">1. T=1 多样采样</button>
+      <button type="button" class="rl-tab" data-s="1">2. 成对反馈标注</button>
+      <button type="button" class="rl-tab" data-s="2">3. 训练 RM 验证器</button>
+      <button type="button" class="rl-tab" data-s="3">4. RL 策略优化</button>
+    </div>
+    <button type="button" id="rl-toggle" class="primary" style="font-size:12px;padding:4px 12px;">暂停</button>
+  </div>
+
+  <svg viewBox="0 0 680 74" width="100%" role="img" aria-label="RLHF 四阶段进度与数据流">
+    <title>RLHF 四阶段管线</title>
+    <desc>SFT 采样、成对反馈、奖励模型训练、RL 策略优化的闭环流程。</desc>
+
+    <line x1="154" y1="32" x2="184" y2="32" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="184,28 191,32 184,36" fill="var(--border-strong)"/>
+
+    <line x1="325" y1="32" x2="355" y2="32" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="355,28 362,32 355,36" fill="var(--border-strong)"/>
+
+    <line x1="496" y1="32" x2="526" y2="32" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <polygon points="526,28 533,32 526,36" fill="var(--border-strong)"/>
+
+    <path d="M594 56 L594 67 L88 67 L88 60" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <polygon points="84,61 88,55 92,61" fill="var(--border-strong)"/>
+
+    <g id="node-0" class="c-blue">
+      <rect x="20" y="10" width="134" height="44" rx="8"/>
+      <text x="87" y="27" text-anchor="middle" font-size="12" font-weight="500">SFT 模型 (T=1)</text>
+      <text x="87" y="43" text-anchor="middle" font-size="11">采样多个回答</text>
+    </g>
+
+    <g id="node-1" class="c-gray">
+      <rect x="191" y="10" width="134" height="44" rx="8"/>
+      <text x="258" y="27" text-anchor="middle" font-size="12" font-weight="500">成对反馈界面</text>
+      <text x="258" y="43" text-anchor="middle" font-size="11">回答1 vs 回答2</text>
+    </g>
+
+    <g id="node-2" class="c-gray">
+      <rect x="362" y="10" width="134" height="44" rx="8"/>
+      <text x="429" y="27" text-anchor="middle" font-size="12" font-weight="500">奖励模型 (RM)</text>
+      <text x="429" y="43" text-anchor="middle" font-size="11">拟合排序的验证器</text>
+    </g>
+
+    <g id="node-3" class="c-gray">
+      <rect x="533" y="10" width="127" height="44" rx="8"/>
+      <text x="596" y="27" text-anchor="middle" font-size="12" font-weight="500">RL 策略优化</text>
+      <text x="596" y="43" text-anchor="middle" font-size="11">最大化 RM 分数</text>
+    </g>
+
+    <circle id="flow-dot" cx="87" cy="32" r="5" fill="var(--c-blue)"/>
+  </svg>
+
+  <div class="rl-grid">
+    <div class="card">
+      <div class="rl-hd">
+        <span>人工标注与成对反馈界面</span>
+        <span id="badge-left" class="chip c-blue">temp = 1.0</span>
+      </div>
+      <div class="rl-prompt">Prompt: 请用通俗的语言解释什么是黑洞？</div>
+
+      <div id="resp-1" class="rl-resp">
+        <div class="rl-resp-top">
+          <span>回答 1（偏晦涩）</span>
+          <span id="tag-1" class="muted" style="font-size:11px;">候选 A</span>
+        </div>
+        <div class="rl-resp-txt">“黑洞是广义相对论爱因斯坦场方程预言的时空奇点，逃逸速度大于光速……”</div>
+      </div>
+
+      <div id="resp-2" class="rl-resp">
+        <div class="rl-resp-top">
+          <span>回答 2（清晰易懂）</span>
+          <span id="tag-2" class="muted" style="font-size:11px;">候选 B</span>
+        </div>
+        <div class="rl-resp-txt">“黑洞就像宇宙里的超级吸尘器，引力大到连光也跑不出来……”</div>
+      </div>
+
+      <div class="rl-ui-btns">
+        <div id="pick-1" class="rl-pick">回答 1 更好</div>
+        <div id="pick-2" class="rl-pick">回答 2 更好</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="rl-hd">
+        <span>验证器（RM）与策略分布变化</span>
+        <span id="badge-right" class="chip c-purple">Verifier 更容易学</span>
+      </div>
+
+      <div class="rl-meter-row">
+        <div class="rl-meter-lbl">
+          <span>RM 打分 · 回答 2（胜出）</span>
+          <span id="rm-val-2" style="font-family:var(--font-mono);">等待排序</span>
+        </div>
+        <div class="rl-track">
+          <div id="rm-bar-2" class="rl-fill" style="width:0%;background:var(--c-green);"></div>
+        </div>
+      </div>
+
+      <div class="rl-meter-row">
+        <div class="rl-meter-lbl">
+          <span>RM 打分 · 回答 1（落选）</span>
+          <span id="rm-val-1" style="font-family:var(--font-mono);">等待排序</span>
+        </div>
+        <div class="rl-track">
+          <div id="rm-bar-1" class="rl-fill" style="width:0%;background:var(--c-coral);"></div>
+        </div>
+      </div>
+
+      <div class="rl-divider"></div>
+
+      <div class="rl-hd" style="margin-bottom:8px;">
+        <span>RL 优化后策略输出概率</span>
+        <span id="badge-rl" class="chip c-gray">等待优化</span>
+      </div>
+
+      <div class="rl-meter-row">
+        <div class="rl-meter-lbl">
+          <span>高分风格（回答 2）概率</span>
+          <span id="pol-val-2" style="font-family:var(--font-mono);">50%</span>
+        </div>
+        <div class="rl-track">
+          <div id="pol-bar-2" class="rl-fill" style="width:50%;background:var(--c-blue);"></div>
+        </div>
+      </div>
+
+      <div class="rl-meter-row" style="margin-bottom:0;">
+        <div class="rl-meter-lbl">
+          <span>低分风格（回答 1）概率</span>
+          <span id="pol-val-1" style="font-family:var(--font-mono);">50%</span>
+        </div>
+        <div class="rl-track">
+          <div id="pol-bar-1" class="rl-fill" style="width:50%;background:var(--c-gray);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduced;
+  var stage = 0;
+  var stageProg = 0;
+  var STAGE_MS = 2200;
+  var lastTs = null;
+
+  var tabs = document.querySelectorAll("#rl-tabs .rl-tab");
+  var toggleBtn = document.getElementById("rl-toggle");
+  var nodeEls = [
+    document.getElementById("node-0"),
+    document.getElementById("node-1"),
+    document.getElementById("node-2"),
+    document.getElementById("node-3")
+  ];
+  var ramps = ["c-blue", "c-teal", "c-purple", "c-amber"];
+  var flowDot = document.getElementById("flow-dot");
+
+  var resp1 = document.getElementById("resp-1");
+  var resp2 = document.getElementById("resp-2");
+  var tag1 = document.getElementById("tag-1");
+  var tag2 = document.getElementById("tag-2");
+  var pick1 = document.getElementById("pick-1");
+  var pick2 = document.getElementById("pick-2");
+  var badgeLeft = document.getElementById("badge-left");
+  var badgeRight = document.getElementById("badge-right");
+  var badgeRl = document.getElementById("badge-rl");
+
+  var rmBar2 = document.getElementById("rm-bar-2");
+  var rmBar1 = document.getElementById("rm-bar-1");
+  var rmVal2 = document.getElementById("rm-val-2");
+  var rmVal1 = document.getElementById("rm-val-1");
+
+  var polBar2 = document.getElementById("pol-bar-2");
+  var polBar1 = document.getElementById("pol-bar-1");
+  var polVal2 = document.getElementById("pol-val-2");
+  var polVal1 = document.getElementById("pol-val-1");
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function render(s, p) {
+    var i;
+    for (i = 0; i < 4; i++) {
+      tabs[i].classList.toggle("active", i === s);
+      nodeEls[i].setAttribute("class", i === s ? ramps[i] : "c-gray");
+    }
+
+    var dotCenters = [87, 258, 429, 596];
+    if (s < 3) {
+      var x0 = dotCenters[s], x1 = dotCenters[s + 1];
+      var moveT = clamp((p - 0.55) / 0.45, 0, 1);
+      flowDot.setAttribute("cx", (x0 + (x1 - x0) * moveT).toFixed(1));
+      flowDot.setAttribute("cy", "32");
+    } else {
+      var backT = clamp((p - 0.45) / 0.55, 0, 1);
+      if (backT === 0) {
+        flowDot.setAttribute("cx", "596");
+        flowDot.setAttribute("cy", "32");
+      } else {
+        flowDot.setAttribute("cx", (594 - (594 - 88) * backT).toFixed(1));
+        flowDot.setAttribute("cy", "67");
+      }
+    }
+
+    if (s === 0) {
+      badgeLeft.textContent = "temp = 1.0 多样采样";
+      badgeLeft.className = "chip c-blue";
+      resp1.style.opacity = clamp(p * 3, 0.25, 1);
+      resp2.style.opacity = clamp((p - 0.3) * 3, 0.2, 1);
+      resp1.className = "rl-resp";
+      resp2.className = "rl-resp";
+      tag1.textContent = "候选 A";
+      tag2.textContent = "候选 B";
+      pick1.className = "rl-pick";
+      pick2.className = "rl-pick";
+    } else if (s === 1) {
+      badgeLeft.textContent = "Rater 二元偏好选择";
+      badgeLeft.className = "chip c-teal";
+      resp1.style.opacity = 1;
+      resp2.style.opacity = 1;
+      if (p > 0.35) {
+        resp2.className = "rl-resp win";
+        resp1.className = "rl-resp lose";
+        tag2.textContent = "胜出 (2 > 1)";
+        tag1.textContent = "落选";
+        pick2.className = "rl-pick picked";
+        pick1.className = "rl-pick";
+      } else {
+        resp1.className = "rl-resp";
+        resp2.className = "rl-resp";
+        tag1.textContent = "对比中…";
+        tag2.textContent = "对比中…";
+        pick2.className = "rl-pick";
+      }
+    } else {
+      badgeLeft.textContent = "已采集排序: 2 > 1";
+      badgeLeft.className = "chip c-green";
+      resp1.style.opacity = 1;
+      resp2.style.opacity = 1;
+      resp2.className = "rl-resp win";
+      resp1.className = "rl-resp lose";
+      tag2.textContent = "胜出 (2 > 1)";
+      tag1.textContent = "落选";
+      pick2.className = "rl-pick picked";
+    }
+
+    if (s < 2) {
+      rmBar2.style.width = "0%";
+      rmBar1.style.width = "0%";
+      rmVal2.textContent = "等待排序";
+      rmVal1.textContent = "等待排序";
+      badgeRight.textContent = "Verifier 更容易学";
+      badgeRight.className = "chip c-purple";
+    } else if (s === 2) {
+      var rmT = clamp(p * 1.4, 0, 1);
+      var w2 = Math.round(86 * rmT);
+      var w1 = Math.round(28 * rmT);
+      rmBar2.style.width = w2 + "%";
+      rmBar1.style.width = w1 + "%";
+      rmVal2.textContent = "+" + (2.4 * rmT).toFixed(1) + " 分";
+      rmVal1.textContent = "-" + (0.8 * rmT).toFixed(1) + " 分";
+      badgeRight.textContent = "RM 拟合人类排序";
+      badgeRight.className = "chip c-purple";
+    } else {
+      rmBar2.style.width = "86%";
+      rmBar1.style.width = "28%";
+      rmVal2.textContent = "+2.4 分";
+      rmVal1.textContent = "-0.8 分";
+    }
+
+    if (s < 3) {
+      polBar2.style.width = "50%";
+      polBar1.style.width = "50%";
+      polVal2.textContent = "50%";
+      polVal1.textContent = "50%";
+      badgeRl.textContent = "等待优化";
+      badgeRl.className = "chip c-gray";
+    } else {
+      var rlT = clamp(p * 1.35, 0, 1);
+      var p2 = Math.round(50 + 38 * rlT);
+      var p1 = 100 - p2;
+      polBar2.style.width = p2 + "%";
+      polBar1.style.width = p1 + "%";
+      polVal2.textContent = p2 + "%";
+      polVal1.textContent = p1 + "%";
+      badgeRl.textContent = "最大化奖励中";
+      badgeRl.className = "chip c-amber";
+    }
+  }
+
+  function tick(ts) {
+    if (lastTs !== null && playing) {
+      stageProg += (ts - lastTs) / STAGE_MS;
+      if (stageProg >= 1) {
+        stageProg = 0;
+        stage = (stage + 1) % 4;
+      }
+      render(stage, stageProg);
+    }
+    lastTs = ts;
+    requestAnimationFrame(tick);
+  }
+
+  toggleBtn.onclick = function () {
+    playing = !playing;
+    toggleBtn.textContent = playing ? "暂停" : "播放";
+  };
+
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].onclick = function () {
+      stage = parseInt(this.getAttribute("data-s"), 10);
+      stageProg = 0.78;
+      playing = false;
+      toggleBtn.textContent = "播放";
+      render(stage, stageProg);
+    };
+  }
+
+  if (!playing) {
+    stageProg = 0.85;
+    toggleBtn.textContent = "播放";
+  }
+  render(stage, stageProg);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

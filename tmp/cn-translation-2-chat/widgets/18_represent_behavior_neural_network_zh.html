@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>represent_behavior_neural_network_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">如何用神经网络表征行为：策略网络结构与交互采样流程幻灯片</h2>
+<style>
+.sl{border:1px solid var(--border);border-radius:var(--radius);padding:clamp(18px,3.4vw,32px) clamp(16px,3.6vw,36px) clamp(16px,2.8vw,24px);font-family:var(--font-sans);color:var(--text-primary)}
+.sl-h1{font-size:clamp(21px,3.2vw,28px);font-weight:400;margin:0 0 clamp(10px,2vw,16px)}
+.sl-net{width:100%;display:block;margin:0 auto clamp(14px,2.4vw,20px)}
+.sl-steps{display:grid;grid-template-columns:28px 1fr;gap:0 6px;align-items:stretch;max-width:740px;margin:0 auto clamp(14px,2.2vw,20px)}
+.sl-loop{display:flex;align-items:center;justify-content:center}
+.sl-step-lines{display:flex;flex-direction:column;gap:9px;font-size:clamp(13.5px,1.8vw,16.5px);line-height:1.5}
+.sl-step-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+.sl-sym{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+.sl-sub{font-style:italic;font-size:0.74em;vertical-align:-0.2em}
+.sl-it{font-style:italic}
+.sl-res{max-width:740px;margin:0 auto;font-size:clamp(13.5px,1.8vw,16.5px);line-height:1.55;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.sl-mark{text-align:right;margin-top:clamp(10px,2vw,16px);font-family:Georgia,serif;font-size:clamp(15px,2.2vw,20px);font-weight:500;color:var(--text-muted);letter-spacing:0.02em}
+</style>
+
+<div class="sl">
+  <div class="sl-h1">如何用神经网络表征行为？</div>
+
+  <!-- 中部：输入图像 s -> 卷积/全连接策略网络 π_θ(a|s) -> 输出动作 a 与目标指向图 -->
+  <svg class="sl-net" viewBox="0 0 820 232" role="img" aria-label="策略神经网络架构：输入机器人桌面图像状态 s，经过三层卷积与三层全连接网络 π_θ(a|s)，输出机器人夹爪动作 a">
+    <defs>
+      <marker id="arr-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M1,1.5 L9,5 L1,8.5 z" fill="currentColor"/>
+      </marker>
+      <marker id="arr-mag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1.5 L9,5 L1,8.5 z" fill="#b4235c"/>
+      </marker>
+    </defs>
+
+    <!-- 左侧输入图（机器人桌面场景） -->
+    <g transform="translate(6,52)">
+      <rect width="124" height="118" rx="3" fill="#b9bfc4" stroke="var(--border-strong)" stroke-width="1"/>
+      <!-- 桌面背景与暗墙 -->
+      <rect x="0" y="0" width="124" height="58" fill="#70757a"/>
+      <polygon points="0,58 124,42 124,118 0,118" fill="#a8afb5"/>
+      <!-- 黄色抹布 -->
+      <path d="M40,70 Q54,60 66,68 Q75,78 66,92 Q52,102 42,92 Q32,82 40,70 Z" fill="#e6de7c"/>
+      <path d="M46,74 Q57,72 62,86" stroke="#bfb448" stroke-width="1.5" fill="none"/>
+      <!-- 金属立柱与圆形反光底座 -->
+      <ellipse cx="96" cy="100" rx="18" ry="10" fill="#5e5b52" stroke="#8c8779" stroke-width="1.2"/>
+      <ellipse cx="96" cy="99" rx="10" ry="5" fill="#9a9586"/>
+      <rect x="94" y="48" width="4" height="52" fill="#7a776e"/>
+      <!-- 机械臂与白色臂段 -->
+      <polygon points="48,14 70,10 74,25 52,29" fill="#f0f2f5"/>
+      <polygon points="66,18 90,14 94,38 70,42" fill="#23272e"/>
+      <path d="M74,40 L70,54 M88,38 L92,52" stroke="#181b20" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- 右侧金属设备柱 -->
+      <rect x="106" y="0" width="18" height="44" fill="#d8dde2"/>
+    </g>
+
+    <!-- 输入 s 标签与箭头 -->
+    <text x="144" y="106" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="22" font-weight="500">s</text>
+    <line x1="156" y1="112" x2="188" y2="112" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr-blk)"/>
+
+    <!-- 红色参数 θ 及指向 6 个网络层的曲线箭头 -->
+    <text x="394" y="24" text-anchor="middle" fill="#b4235c" font-family="Georgia,serif" font-size="22" font-style="italic" font-weight="500">θ</text>
+    <g fill="none" stroke="#b4235c" stroke-width="1.8" marker-end="url(#arr-mag)">
+      <path d="M376,18 Q265,12 204,64"/>
+      <path d="M378,22 Q308,24 282,66"/>
+      <path d="M393,31 Q384,48 378,70"/>
+      <path d="M410,18 Q480,14 522,72"/>
+      <path d="M412,21 Q530,20 572,72"/>
+      <path d="M412,24 Q585,26 620,72"/>
+    </g>
+
+    <!-- Conv1 参数文字 -->
+    <text x="174" y="88" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">7×7 卷积</text>
+    <text x="174" y="100" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">步长 2 / ReLU</text>
+
+    <!-- Conv1 3D 特征体 (64 filters) -->
+    <g>
+      <rect x="195" y="70" width="70" height="70" fill="none" stroke="#3b6e8c" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <line x1="195" y1="70" x2="213" y2="88" stroke="#3b6e8c" stroke-width="1.2"/>
+      <line x1="265" y1="70" x2="283" y2="88" stroke="#3b6e8c" stroke-width="1.2"/>
+      <line x1="195" y1="140" x2="213" y2="158" stroke="#3b6e8c" stroke-width="1.2"/>
+      <rect x="204" y="79" width="70" height="70" fill="#7cb6cf" stroke="#2e566e" stroke-width="1.2"/>
+      <rect x="213" y="88" width="70" height="70" fill="#89c2db" stroke="#2e566e" stroke-width="1.2"/>
+      <text x="234" y="65" text-anchor="middle" fill="currentColor" font-size="11" font-family="var(--font-sans)">64 卷积核</text>
+    </g>
+
+    <!-- Conv1 -> Conv2 -->
+    <line x1="286" y1="114" x2="314" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+    <text x="300" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">5×5 卷积</text>
+    <text x="300" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">ReLU</text>
+
+    <!-- Conv2 3D 特征体 (32 filters) -->
+    <g>
+      <rect x="319" y="76" width="56" height="56" fill="none" stroke="#3b6e8c" stroke-width="1.1" stroke-dasharray="2 2"/>
+      <line x1="319" y1="76" x2="333" y2="90" stroke="#3b6e8c" stroke-width="1.1"/>
+      <line x1="375" y1="76" x2="389" y2="90" stroke="#3b6e8c" stroke-width="1.1"/>
+      <line x1="319" y1="132" x2="333" y2="146" stroke="#3b6e8c" stroke-width="1.1"/>
+      <rect x="326" y="83" width="56" height="56" fill="#7cb6cf" stroke="#2e566e" stroke-width="1.2"/>
+      <rect x="333" y="90" width="56" height="56" fill="#89c2db" stroke="#2e566e" stroke-width="1.2"/>
+      <text x="352" y="71" text-anchor="middle" fill="currentColor" font-size="11" font-family="var(--font-sans)">32 卷积核</text>
+    </g>
+
+    <!-- Conv2 -> Conv3 -->
+    <line x1="392" y1="114" x2="420" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+    <text x="406" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">5×5 卷积</text>
+    <text x="406" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">ReLU</text>
+
+    <!-- Conv3 3D 特征体 (32 filters) -->
+    <g>
+      <rect x="425" y="76" width="56" height="56" fill="none" stroke="#3b6e8c" stroke-width="1.1" stroke-dasharray="2 2"/>
+      <line x1="425" y1="76" x2="439" y2="90" stroke="#3b6e8c" stroke-width="1.1"/>
+      <line x1="481" y1="76" x2="495" y2="90" stroke="#3b6e8c" stroke-width="1.1"/>
+      <line x1="425" y1="132" x2="439" y2="146" stroke="#3b6e8c" stroke-width="1.1"/>
+      <rect x="432" y="83" width="56" height="56" fill="#7cb6cf" stroke="#2e566e" stroke-width="1.2"/>
+      <rect x="439" y="90" width="56" height="56" fill="#89c2db" stroke="#2e566e" stroke-width="1.2"/>
+      <text x="458" y="71" text-anchor="middle" fill="currentColor" font-size="11" font-family="var(--font-sans)">32 卷积核</text>
+    </g>
+
+    <!-- Conv3 -> FC1 -->
+    <line x1="498" y1="114" x2="516" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+
+    <!-- FC1 向量柱 -->
+    <g fill="#7c8791" stroke="#2b3036" stroke-width="1">
+      <rect x="520" y="78" width="9" height="12"/><rect x="520" y="90" width="9" height="12"/>
+      <rect x="520" y="102" width="9" height="12"/><rect x="520" y="114" width="9" height="12"/>
+      <rect x="520" y="126" width="9" height="12"/><rect x="520" y="138" width="9" height="12"/>
+    </g>
+
+    <!-- FC1 -> FC2 -->
+    <line x1="532" y1="114" x2="564" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+    <text x="548" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">全连接</text>
+    <text x="548" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">ReLU</text>
+
+    <!-- FC2 向量柱 -->
+    <g fill="#7c8791" stroke="#2b3036" stroke-width="1">
+      <rect x="568" y="84" width="9" height="12"/><rect x="568" y="96" width="9" height="12"/>
+      <rect x="568" y="108" width="9" height="12"/><rect x="568" y="120" width="9" height="12"/>
+      <rect x="568" y="132" width="9" height="12"/>
+    </g>
+
+    <!-- FC2 -> FC3 -->
+    <line x1="580" y1="114" x2="612" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+    <text x="596" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">全连接</text>
+    <text x="596" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">ReLU</text>
+
+    <!-- FC3 向量柱 -->
+    <g fill="#7c8791" stroke="#2b3036" stroke-width="1">
+      <rect x="616" y="84" width="9" height="12"/><rect x="616" y="96" width="9" height="12"/>
+      <rect x="616" y="108" width="9" height="12"/><rect x="616" y="120" width="9" height="12"/>
+      <rect x="616" y="132" width="9" height="12"/>
+    </g>
+
+    <!-- FC3 -> 输出 a -->
+    <line x1="628" y1="114" x2="658" y2="114" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr-blk)"/>
+    <text x="643" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">全连接</text>
+    <text x="643" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-family="var(--font-sans)">线性</text>
+    <text x="674" y="106" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="22" font-weight="500">a</text>
+
+    <!-- 网络下方 π_θ(a | s) 公式 -->
+    <text x="415" y="196" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="25" font-weight="500">
+      <tspan font-style="italic">π</tspan><tspan dy="5" font-size="16" font-style="italic">θ</tspan><tspan dy="-5">(a | s)</tspan>
+    </text>
+
+    <!-- 右侧输出图（机械臂带橙红色动作箭头） -->
+    <g transform="translate(690,52)">
+      <rect width="124" height="118" rx="3" fill="#b9bfc4" stroke="var(--border-strong)" stroke-width="1"/>
+      <rect x="0" y="0" width="124" height="58" fill="#70757a"/>
+      <polygon points="0,58 124,42 124,118 0,118" fill="#a8afb5"/>
+      <path d="M40,70 Q54,60 66,68 Q75,78 66,92 Q52,102 42,92 Q32,82 40,70 Z" fill="#e6de7c"/>
+      <path d="M46,74 Q57,72 62,86" stroke="#bfb448" stroke-width="1.5" fill="none"/>
+      <ellipse cx="96" cy="100" rx="18" ry="10" fill="#5e5b52" stroke="#8c8779" stroke-width="1.2"/>
+      <ellipse cx="96" cy="99" rx="10" ry="5" fill="#9a9586"/>
+      <rect x="94" y="48" width="4" height="52" fill="#7a776e"/>
+      <polygon points="48,14 70,10 74,25 52,29" fill="#f0f2f5"/>
+      <polygon points="66,18 90,14 94,38 70,42" fill="#23272e"/>
+      <path d="M74,40 L70,54 M88,38 L92,52" stroke="#181b20" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="106" y="0" width="18" height="44" fill="#d8dde2"/>
+      <!-- 橙红色动作方向箭头 -->
+      <polygon points="73,37 64,53 59,49 57,65 71,57 66,54 76,39" fill="#eb4b2c"/>
+    </g>
+  </svg>
+
+  <!-- 下部交互闭环步骤 -->
+  <div class="sl-steps">
+    <div class="sl-loop" aria-hidden="true">
+      <svg width="26" height="84" viewBox="0 0 26 84">
+        <defs>
+          <marker id="arr-blu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1,1.5 L9,5 L1,8.5 z" fill="#2b7de9"/>
+          </marker>
+        </defs>
+        <path d="M22,68 C6,66 6,42 22,40" fill="none" stroke="#2b7de9" stroke-width="2" marker-end="url(#arr-blu)"/>
+      </svg>
+    </div>
+
+    <div class="sl-step-lines">
+      <div>观测状态 <span class="sl-sym">s<span class="sl-sub">t</span></span></div>
+      <div class="sl-step-row">
+        <span>执行动作 <span class="sl-sym">a<span class="sl-sub">t</span></span></span>
+        <span>（例如从<span class="sl-it">策略</span> <span class="sl-sym">π<span class="sl-sub">θ</span>(· | s<span class="sl-sub">t</span>)</span> 中采样）</span>
+      </div>
+      <div class="sl-step-row">
+        <span>观测下一状态 <span class="sl-sym">s<span class="sl-sub">t+1</span></span></span>
+        <span>从未知世界动力学 <span class="sl-sym">p(· | s<span class="sl-sub">t</span>, a<span class="sl-sub">t</span>)</span> 中采样得到</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部总结 -->
+  <div class="sl-res">
+    <div><strong>结果：</strong>一条<span class="sl-it">轨迹</span> <span class="sl-sym">s<span class="sl-sub">1</span>, a<span class="sl-sub">1</span>, …, s<span class="sl-sub">T</span>, a<span class="sl-sub">T</span></span>，</div>
+    <div>也称为策略的<span class="sl-it">展开（roll-out）</span>或一个<span class="sl-it">回合（episode）</span></div>
+  </div>
+
+  <div class="sl-mark">Stanford</div>
+</div>
+</body>
+</html>

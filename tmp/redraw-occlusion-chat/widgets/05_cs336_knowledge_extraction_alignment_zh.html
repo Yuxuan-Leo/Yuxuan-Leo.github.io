@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cs336_knowledge_extraction_alignment_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">知识提取与对齐：Schulman 2023 行为克隆幻觉图解与 Gekhman 2024 微调未知知识过拟合曲线</h2>
+<style>
+  .slide-box { width: 100%; }
+  .top-stripe { height: 12px; background: var(--c-blue); border-radius: 6px 6px 0 0; margin-bottom: 16px; }
+  .h-title { font-size: 20px; font-weight: 500; color: var(--c-blue); margin: 0 0 8px; }
+  .h-sub { font-size: 14px; color: var(--text-primary); margin: 0 0 16px; }
+  .two-cols { display: grid; grid-template-columns: 1.48fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .two-cols { grid-template-columns: 1fr; } }
+  .panel-left { background: #fbf8ee; color: #1f2937; border: 1px solid var(--border); border-radius: 6px; padding: 14px 14px 10px; }
+  .panel-title { font-size: 15px; font-weight: 600; color: #111827; margin: 0 0 10px; }
+  .left-inner { display: grid; grid-template-columns: 1.32fr 1fr; gap: 8px; align-items: start; }
+  .bullets { margin: 0; padding-left: 15px; font-size: 10.8px; line-height: 1.48; color: #1f2937; }
+  .bullets li { margin-bottom: 5px; }
+  .bullets ul { margin: 3px 0 4px; padding-left: 14px; }
+  .panel-right { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 10px 10px 8px; }
+  .cite-cap { text-align: center; font-size: 13px; color: var(--text-primary); margin-top: 8px; }
+</style>
+
+<div class="slide-box">
+  <div class="top-stripe"></div>
+  <div class="h-title">知识提取与对齐</div>
+  <div class="h-sub"><strong>业界经验（Folklore）：</strong>用模型“不知道的事实”做微调，会导致模型产生幻觉</div>
+
+  <div class="two-cols">
+    <div>
+      <div class="panel-left">
+        <div class="panel-title">幻觉与行为克隆（Hallucination &amp; Behavior Cloning）</div>
+        <div class="left-inner">
+          <ul class="bullets">
+            <li>问答微调的概念模型
+              <ul>
+                <li>神经网络在权重中存有一张“知识图谱”，<strong>每条边带有置信度</strong></li>
+                <li>小规模微调学到的是一个简单函数：查询该图谱并输出词元预测</li>
+                <li><em>例：问：《星球大战》是什么类型？答：科幻（Sci-fi）</em></li>
+              </ul>
+            </li>
+            <li>如果克隆“不在模型知识图谱中”的正确答案，就是在教模型编造幻觉
+              <ul>
+                <li>假设标注员知道衍生电影，但网络的知识图谱里没有……</li>
+                <li>克隆样本：<em>问：以汉·索罗为主角的衍生电影叫什么？答：Solo</em></li>
+              </ul>
+            </li>
+            <li>如果克隆“在图谱中却故意不答”的错误答案，就是在教模型隐瞒信息
+              <ul>
+                <li>假设标注员不知道汤姆·辛普森，但网络知道，却训练它回答“我不知道”</li>
+              </ul>
+            </li>
+            <li>行为克隆的目标应当取决于网络自身的知识（但实验者往往未知）
+              <ul>
+                <li>用另一个智能体算出的目标来训练模型，总会遇到幻觉问题</li>
+              </ul>
+            </li>
+          </ul>
+
+          <svg viewBox="0 0 215 270" width="100%" role="img" aria-label="星球大战与汤姆辛普森概念知识图谱">
+            <defs>
+              <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#6b7280"/>
+              </marker>
+            </defs>
+
+            <circle cx="80" cy="20" r="14" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="80" y="16" text-anchor="middle" font-size="6.2" fill="#111827">迪士尼公司</text>
+            <text x="80" y="25" text-anchor="middle" font-size="5.2" fill="#4b5563">Walt Disney</text>
+
+            <line x1="80" y1="34" x2="54" y2="56" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="58" y="45" font-size="5.5" fill="#4b5563">子机构</text>
+
+            <circle cx="44" cy="68" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="44" y="70" text-anchor="middle" font-size="6" fill="#111827">卢卡斯影业</text>
+
+            <circle cx="96" cy="68" r="12" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="96" y="70" text-anchor="middle" font-size="6.5" fill="#111827">科幻</text>
+
+            <circle cx="145" cy="68" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="145" y="66" text-anchor="middle" font-size="5.8" fill="#111827">雷德利·</text>
+            <text x="145" y="74" text-anchor="middle" font-size="5.8" fill="#111827">斯科特</text>
+
+            <circle cx="192" cy="68" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="192" y="66" text-anchor="middle" font-size="5.5" fill="#111827">1937年</text>
+            <text x="192" y="74" text-anchor="middle" font-size="5.5" fill="#111827">11月30日</text>
+
+            <line x1="158" y1="68" x2="178" y2="68" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="168" y="64" text-anchor="middle" font-size="5" fill="#4b5563">生日</text>
+
+            <line x1="48" y1="81" x2="56" y2="108" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="42" y="96" font-size="5.2" fill="#4b5563">制作公司</text>
+
+            <line x1="89" y1="79" x2="72" y2="110" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="86" y="96" font-size="5.5" fill="#4b5563">类型</text>
+
+            <line x1="102" y1="79" x2="108" y2="110" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <line x1="140" y1="80" x2="122" y2="110" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="137" y="97" font-size="5.5" fill="#4b5563">导演</text>
+
+            <circle cx="62" cy="122" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="62" y="124" text-anchor="middle" font-size="6.2" fill="#111827">星球大战</text>
+
+            <circle cx="114" cy="122" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="114" y="124" text-anchor="middle" font-size="6" fill="#111827">银翼杀手</text>
+
+            <circle cx="164" cy="122" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="164" y="124" text-anchor="middle" font-size="6.5" fill="#111827">英国</text>
+
+            <line x1="149" y1="80" x2="160" y2="108" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="162" y="96" font-size="5.2" fill="#4b5563">国籍</text>
+
+            <line x1="56" y1="135" x2="46" y2="162" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="41" y="151" font-size="5.5" fill="#4b5563">角色</text>
+
+            <line x1="69" y1="134" x2="84" y2="163" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <line x1="108" y1="134" x2="96" y2="163" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="108" y="151" font-size="5.2" fill="#4b5563">出演</text>
+
+            <line x1="169" y1="134" x2="184" y2="162" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="186" y="151" font-size="5.2" fill="#4b5563">国籍</text>
+
+            <circle cx="42" cy="176" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="42" y="178" text-anchor="middle" font-size="6" fill="#111827">汉·索罗</text>
+
+            <circle cx="91" cy="176" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="91" y="174" text-anchor="middle" font-size="5.5" fill="#111827">哈里森·</text>
+            <text x="91" y="182" text-anchor="middle" font-size="5.5" fill="#111827">福特</text>
+
+            <circle cx="141" cy="176" r="12" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="141" y="178" text-anchor="middle" font-size="6.5" fill="#111827">男性</text>
+
+            <circle cx="190" cy="176" r="13" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="190" y="174" text-anchor="middle" font-size="5.5" fill="#111827">汤姆·</text>
+            <text x="190" y="182" text-anchor="middle" font-size="5.5" fill="#111827">辛普森</text>
+
+            <line x1="55" y1="176" x2="77" y2="176" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="66" y="172" text-anchor="middle" font-size="5" fill="#4b5563">演员</text>
+
+            <line x1="104" y1="176" x2="128" y2="176" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="116" y="172" text-anchor="middle" font-size="5" fill="#4b5563">性别</text>
+
+            <line x1="176" y1="176" x2="154" y2="176" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="165" y="172" text-anchor="middle" font-size="5" fill="#4b5563">性别</text>
+
+            <line x1="42" y1="190" x2="42" y2="217" stroke="#059669" stroke-width="1.6" marker-end="url(#arr)"/>
+            <text x="47" y="207" font-size="7.2" font-weight="600" fill="#047857">衍生电影</text>
+
+            <circle cx="42" cy="233" r="15" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+            <text x="42" y="236" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065f46">Solo</text>
+
+            <line x1="190" y1="190" x2="190" y2="216" stroke="#9ca3af" stroke-width="0.9" marker-end="url(#arr)"/>
+            <text x="184" y="205" text-anchor="end" font-size="5.2" fill="#4b5563">职业</text>
+
+            <circle cx="190" cy="231" r="14" fill="#fde68a" stroke="#eab308" stroke-width="1"/>
+            <text x="190" y="229" text-anchor="middle" font-size="5.5" fill="#111827">职业</text>
+            <text x="190" y="237" text-anchor="middle" font-size="5.5" fill="#111827">自行车手</text>
+
+            <text x="80" y="261" font-size="6" fill="#4b5563">图例：箭头 → 边(关系)    黄圈 ○ 事实节点</text>
+          </svg>
+        </div>
+      </div>
+      <div class="cite-cap">[Schulman 2023]</div>
+    </div>
+
+    <div>
+      <div class="panel-right">
+        <svg viewBox="0 0 320 278" width="100%" role="img" aria-label="已知知识与未知知识微调训练精度与验证集精度曲线">
+          <line x1="56" y1="20" x2="56" y2="156" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="56" y1="156" x2="298" y2="156" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="298" y1="20" x2="298" y2="156" stroke="var(--border)" stroke-width="1"/>
+          <line x1="56" y1="20" x2="298" y2="20" stroke="var(--border)" stroke-width="1"/>
+
+          <text x="50" y="24" text-anchor="end" font-size="10" fill="var(--text-primary)">100</text>
+          <text x="50" y="51" text-anchor="end" font-size="10" fill="var(--text-primary)">80</text>
+          <text x="50" y="78" text-anchor="end" font-size="10" fill="var(--text-primary)">60</text>
+          <text x="50" y="105" text-anchor="end" font-size="10" fill="var(--text-primary)">40</text>
+          <text x="50" y="132" text-anchor="end" font-size="10" fill="var(--text-primary)">20</text>
+          <text x="50" y="159" text-anchor="end" font-size="10" fill="var(--text-primary)">0</text>
+          <text x="16" y="88" text-anchor="middle" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 16 88)">训练准确率 (%)</text>
+
+          <path d="M 58,156 C 60,110 62,75 68,68 C 82,58 105,46 140,36 C 185,26 240,22 294,21" fill="none" stroke="var(--c-green)" stroke-width="2.2"/>
+          <text x="172" y="23" font-size="11" font-weight="600" fill="var(--c-green)" transform="rotate(-7 172 23)">已知样本 (Train Known)</text>
+
+          <path d="M 58,156 C 72,155 95,148 118,134 C 148,116 178,86 212,56 C 242,32 268,23 294,21" fill="none" stroke="var(--c-amber)" stroke-width="2.2"/>
+          <text x="150" y="96" font-size="11" font-weight="600" fill="var(--c-amber)" transform="rotate(-38 150 96)">未知样本 (Train Unknown)</text>
+
+          <line x1="104" y1="20" x2="104" y2="246" stroke="var(--text-primary)" stroke-width="1.6" stroke-dasharray="3 3"/>
+          <text x="98" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)" transform="rotate(-90 98 88)">过拟合开始点</text>
+
+          <line x1="56" y1="168" x2="56" y2="246" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="56" y1="246" x2="298" y2="246" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="298" y1="168" x2="298" y2="246" stroke="var(--border)" stroke-width="1"/>
+          <line x1="56" y1="168" x2="298" y2="168" stroke="var(--border)" stroke-width="1"/>
+
+          <text x="50" y="172" text-anchor="end" font-size="10" fill="var(--text-primary)">44</text>
+          <text x="50" y="187" text-anchor="end" font-size="10" fill="var(--text-primary)">43</text>
+          <text x="50" y="202" text-anchor="end" font-size="10" fill="var(--text-primary)">42</text>
+          <text x="50" y="217" text-anchor="end" font-size="10" fill="var(--text-primary)">41</text>
+          <text x="50" y="232" text-anchor="end" font-size="10" fill="var(--text-primary)">40</text>
+          <text x="50" y="247" text-anchor="end" font-size="10" fill="var(--text-primary)">39</text>
+          <text x="16" y="208" text-anchor="middle" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 16 208)">验证集准确率 (%)</text>
+
+          <path d="M 59,246 L 63,218 L 69,192 L 77,183 L 86,180 L 95,180 L 104,179 L 114,185 L 122,182 L 130,190 L 138,187 L 146,195 L 154,193 L 164,205 L 174,204 L 184,214 L 194,218 L 204,216 L 214,224 L 224,223 L 234,230 L 244,226 L 254,232 L 264,235 L 274,233 L 284,239 L 294,235" fill="none" stroke="var(--c-purple)" stroke-width="2"/>
+          <text x="136" y="182" font-size="11" font-weight="600" fill="var(--c-purple)" transform="rotate(20 136 182)">验证集 (Dev)</text>
+
+          <text x="58" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">0</text>
+          <text x="104" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">10</text>
+          <text x="152" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">20</text>
+          <text x="200" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">30</text>
+          <text x="248" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">40</text>
+          <text x="294" y="260" text-anchor="middle" font-size="10" fill="var(--text-primary)">50</text>
+          <text x="177" y="274" text-anchor="middle" font-size="11" fill="var(--text-primary)">训练轮数 (Epochs)</text>
+        </svg>
+      </div>
+      <div class="cite-cap">[Gekhman 2024]</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

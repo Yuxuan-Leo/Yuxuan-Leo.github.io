@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>why_study_deep_rl_slide_zh_hq</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">为什么要学习深度强化学习：精细重绘版幻灯片</h2>
+<style>
+.sl{border:1px solid var(--border);border-radius:var(--radius);padding:clamp(20px,3.8vw,34px) clamp(18px,4vw,38px) clamp(24px,4.5vw,40px);font-family:var(--font-sans);color:var(--text-primary)}
+.sl-h1{font-size:clamp(21px,3.4vw,30px);font-weight:400;margin:0 0 6px;letter-spacing:-0.01em}
+.sl-sub{font-size:clamp(14.5px,2.1vw,19.5px);color:var(--text-secondary);margin:0 0 clamp(20px,3.8vw,30px);font-weight:400}
+.sl-mid{text-align:center;font-size:clamp(16px,2.3vw,20px);font-weight:500;margin:0 0 clamp(24px,4.2vw,36px)}
+.sl-sec{font-size:clamp(14.5px,2vw,18px);font-weight:400;margin:0 0 clamp(14px,2.6vw,22px)}
+.sl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 20px}
+.sl-cap{display:flex;align-items:center;gap:10px;margin:0 10px 8px;font-size:clamp(12px,1.55vw,14px);font-style:italic;color:var(--text-primary)}
+.sl-bar{flex:1;height:1px;background:var(--text-primary)}
+.sl-rwrap{flex:1;display:flex;align-items:center}
+.sl-strip{width:100%;display:block;border:2.5px solid var(--text-primary)}
+</style>
+<div class="sl">
+  <div class="sl-h1">为什么要学习深度强化学习？</div>
+  <p class="sl-sub">广泛应用于高性能人工智能系统</p>
+  <p class="sl-mid">不仅限于机器人与游戏！</p>
+  <p class="sl-sec">训练图像生成模型以遵循提示词</p>
+  <div class="sl-grid">
+    <div>
+      <div class="sl-cap">
+        <span class="sl-bar"></span>
+        <span>一只骑自行车的海豚</span>
+        <span class="sl-rwrap"><span class="sl-bar"></span><svg width="8" height="8" viewBox="0 0 8 8" style="margin-left:-1px;flex-shrink:0" aria-hidden="true"><path d="M0 1 L7 4 L0 7 L1.8 4 Z" fill="currentColor"/></svg></span>
+      </div>
+      <svg class="sl-strip" viewBox="0 0 500 100" role="img" aria-label="海豚骑自行车生成效果从左到右逐步贴合提示词的五个阶段">
+        <!-- 格1：灰蓝水面跃起的海豚 -->
+        <g>
+          <rect x="0" y="0" width="100" height="100" fill="#8fb0c0"/>
+          <path d="M0,48 Q20,40 42,46 Q70,38 100,47 L100,60 L0,60 Z" fill="#5e7874"/>
+          <rect x="0" y="56" width="100" height="44" fill="#4f7488"/>
+          <path d="M0,66 Q30,63 65,67 Q85,69 100,66 L100,72 L0,72 Z" fill="#436578"/>
+          <path d="M25,84 Q42,60 66,70 Q58,76 47,79 Q42,84 25,84 Z" fill="#3a454d"/>
+          <path d="M46,65 L49,57 L53,65 Z" fill="#2d363d"/>
+          <path d="M25,84 L18,88 L22,82 Z" fill="#2d363d"/>
+          <path d="M22,86 Q45,82 68,85" stroke="#85a8ba" stroke-width="1.2" fill="none"/>
+        </g>
+        <!-- 格2：森林背景中人骑自行车+空中海豚残影 -->
+        <g>
+          <rect x="100" y="0" width="100" height="100" fill="#9fb58e"/>
+          <path d="M100,0 L200,0 L200,48 Q175,38 150,45 Q125,36 100,46 Z" fill="#637d5c"/>
+          <rect x="100" y="66" width="100" height="34" fill="#89a36f"/>
+          <!-- 左上角模糊海豚 -->
+          <path d="M106,24 Q118,8 134,14 Q124,20 114,26 Z" fill="#6b7a82"/>
+          <path d="M120,12 L123,6 L126,12 Z" fill="#58666e"/>
+          <!-- 自行车 -->
+          <circle cx="136" cy="76" r="13.5" fill="none" stroke="#284c5c" stroke-width="2.5"/>
+          <circle cx="136" cy="76" r="11" fill="none" stroke="#e4c64f" stroke-width="1.2"/>
+          <circle cx="174" cy="76" r="13.5" fill="none" stroke="#284c5c" stroke-width="2.5"/>
+          <circle cx="174" cy="76" r="11" fill="none" stroke="#e4c64f" stroke-width="1.2"/>
+          <path d="M136,76 L154,76 L166,57 L146,57 Z M154,76 L146,52 M166,57 L169,48 L163,48" fill="none" stroke="#f0c83c" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- 骑车人 -->
+          <path d="M148,58 L156,66 L154,76" stroke="#223e68" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M144,36 Q154,34 157,46 L152,58 L142,56 Z" fill="#2384c8"/>
+          <path d="M153,42 L164,48" stroke="#2384c8" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="151" cy="29" r="5.5" fill="#dfbaa0"/>
+          <path d="M146,27 Q151,22 156,26" stroke="#3c2f28" stroke-width="2.5" fill="none"/>
+        </g>
+        <!-- 格3：海豚直立骑红色自行车 -->
+        <g>
+          <rect x="200" y="0" width="100" height="100" fill="#6cc7b3"/>
+          <rect x="200" y="69" width="100" height="31" fill="#bda36c"/>
+          <path d="M204,16 Q216,10 226,18 Q214,22 204,22 Z" fill="#3a8cb8"/>
+          <!-- 自行车 -->
+          <circle cx="231" cy="78" r="14.5" fill="none" stroke="#3b2621" stroke-width="2.6"/>
+          <circle cx="272" cy="78" r="14.5" fill="none" stroke="#3b2621" stroke-width="2.6"/>
+          <path d="M231,78 L250,78 L264,58 L244,58 Z M250,78 L244,54 M264,58 L268,48 L261,48" fill="none" stroke="#99322b" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M231,64 V92 M217,78 H245 M272,64 V92 M258,78 H286" stroke="#4f3b36" stroke-width="0.7" opacity="0.6"/>
+          <!-- 海豚骑手 -->
+          <path d="M244,16 Q256,14 260,26 Q262,38 258,52 Q253,66 239,65 Q232,62 234,50 Q235,34 244,16 Z" fill="#2366d1"/>
+          <path d="M250,24 Q258,34 254,54 Q248,60 244,54 Q244,36 250,24 Z" fill="#5aa2f0"/>
+          <path d="M258,23 L268,26 L259,29 Z" fill="#2366d1"/>
+          <path d="M235,36 L225,40 L234,45 Z" fill="#184ca3"/>
+          <path d="M254,43 L263,48" stroke="#184ca3" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="255" cy="22" r="1.4" fill="#111"/>
+        </g>
+        <!-- 格4：暖黄背景海浪中海豚骑橙色自行车 -->
+        <g>
+          <rect x="300" y="0" width="100" height="100" fill="#f3c952"/>
+          <path d="M300,66 Q328,58 355,66 Q380,72 400,64 L400,100 L300,100 Z" fill="#329ea2"/>
+          <path d="M300,72 Q335,66 365,73 Q385,78 400,72" stroke="#b9ecec" stroke-width="1.8" fill="none"/>
+          <!-- 后面海豚 -->
+          <path d="M306,42 Q314,32 323,40 L318,54 L305,54 Z" fill="#2a79d9"/>
+          <!-- 自行车 -->
+          <circle cx="332" cy="77" r="13.5" fill="none" stroke="#222" stroke-width="2.6"/>
+          <circle cx="372" cy="77" r="13.5" fill="none" stroke="#222" stroke-width="2.6"/>
+          <path d="M332,77 L350,77 L363,56 L344,56 Z M350,77 L344,52 M363,56 L367,46 L359,46" fill="none" stroke="#eb6325" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- 海豚骑手 -->
+          <path d="M342,18 Q357,15 362,28 Q364,42 358,56 Q348,66 336,59 Q332,48 335,34 Q337,22 342,18 Z" fill="#1e73e8"/>
+          <path d="M349,26 Q358,36 355,54 Q347,58 343,51 Q342,36 349,26 Z" fill="#95c8ff"/>
+          <path d="M361,24 L373,27 L362,31 Z" fill="#1e73e8"/>
+          <path d="M335,36 L325,38 L334,45 Z" fill="#1558b8"/>
+          <path d="M355,44 L363,47" stroke="#1558b8" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="356" cy="23" r="1.5" fill="#111"/>
+        </g>
+        <!-- 格5：蓝天太阳草坡，大蓝海豚跃起+小海豚骑车 -->
+        <g>
+          <rect x="400" y="0" width="100" height="100" fill="#5ec4c2"/>
+          <circle cx="484" cy="18" r="8.5" fill="#f7d23c"/>
+          <path d="M400,72 Q450,62 500,72 L500,100 L400,100 Z" fill="#46a36c"/>
+          <!-- 天空大跃起海豚 -->
+          <path d="M412,26 Q432,6 458,18 Q448,26 432,27 Q422,29 412,26 Z" fill="#1c68c9"/>
+          <path d="M432,12 L436,5 L441,12 Z" fill="#1553a3"/>
+          <path d="M412,26 L405,22 L408,29 L404,33 L413,29 Z" fill="#1553a3"/>
+          <path d="M422,24 Q438,18 450,21 Q438,26 422,24 Z" fill="#a8d5ff"/>
+          <!-- 小自行车与海豚 -->
+          <circle cx="434" cy="79" r="11.5" fill="none" stroke="#28353d" stroke-width="2.4"/>
+          <circle cx="466" cy="79" r="11.5" fill="none" stroke="#28353d" stroke-width="2.4"/>
+          <path d="M434,79 L449,79 L460,62 L443,62 Z M449,79 L443,58 M460,62 L463,54 L457,54" fill="none" stroke="#2072b8" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M443,38 Q455,36 457,47 Q457,58 450,64 Q441,65 438,57 Q437,46 443,38 Z" fill="#237fe0"/>
+          <path d="M456,43 L465,45 L457,48 Z" fill="#237fe0"/>
+          <path d="M452,52 L459,54" stroke="#165aa6" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="453" cy="42" r="1.2" fill="#111"/>
+        </g>
+        <!-- 分格细线 -->
+        <path d="M100,0 V100 M200,0 V100 M300,0 V100 M400,0 V100" stroke="#111" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="sl-cap">
+        <span class="sl-bar"></span>
+        <span>一只正在下国际象棋的蚂蚁</span>
+        <span class="sl-rwrap"><span class="sl-bar"></span><svg width="8" height="8" viewBox="0 0 8 8" style="margin-left:-1px;flex-shrink:0" aria-hidden="true"><path d="M0 1 L7 4 L0 7 L1.8 4 Z" fill="currentColor"/></svg></span>
+      </div>
+      <svg class="sl-strip" viewBox="0 0 500 100" role="img" aria-label="蚂蚁下国际象棋生成效果从左到右逐步贴合提示词的五个阶段">
+        <!-- 格1：黑白棋盘大格上的写实蚂蚁 -->
+        <g>
+          <rect x="0" y="0" width="100" height="100" fill="#dcdad4"/>
+          <polygon points="10,48 92,48 100,100 0,100" fill="#222"/>
+          <polygon points="22,52 46,52 43,66 16,66" fill="#eceae4"/>
+          <polygon points="66,52 88,52 91,66 67,66" fill="#eceae4"/>
+          <polygon points="43,66 67,66 69,84 40,84" fill="#eceae4"/>
+          <polygon points="10,84 40,84 37,100 4,100" fill="#eceae4"/>
+          <polygon points="69,84 96,84 99,100 71,100" fill="#eceae4"/>
+          <!-- 左上方蚂蚁 -->
+          <ellipse cx="44" cy="40" rx="7" ry="4.5" fill="#522b1e"/>
+          <ellipse cx="34" cy="43" rx="4.5" ry="3.2" fill="#462217"/>
+          <circle cx="27" cy="43" r="3" fill="#3a1b12"/>
+          <path d="M36,44 L31,53 M34,44 L38,54 M41,43 L47,53 M25,42 L19,38 M26,41 L21,35" stroke="#2b140d" stroke-width="1.2" fill="none"/>
+          <!-- 右侧蚂蚁 -->
+          <ellipse cx="77" cy="54" rx="6" ry="3.8" fill="#261813"/>
+          <ellipse cx="86" cy="55" rx="4" ry="2.8" fill="#1d110d"/>
+          <path d="M77,56 L72,64 M82,56 L86,65 M88,53 L95,49" stroke="#180d09" stroke-width="1.2" fill="none"/>
+        </g>
+        <!-- 格2：黑蚂蚁趴在扭曲米白棋盘上 -->
+        <g>
+          <rect x="100" y="0" width="100" height="100" fill="#998f82"/>
+          <rect x="100" y="64" width="100" height="36" fill="#7c7368"/>
+          <polygon points="116,52 164,52 170,90 110,90" fill="#e5dccb" stroke="#474038" stroke-width="2"/>
+          <path d="M114,68 H166 M112,80 H168 M130,52 L127,90 M148,52 L149,90" stroke="#474038" stroke-width="1.3"/>
+          <!-- 大黑蚂蚁 -->
+          <ellipse cx="164" cy="52" rx="11" ry="8" transform="rotate(-22 164 52)" fill="#181614"/>
+          <ellipse cx="174" cy="39" rx="6.5" ry="5" transform="rotate(-15 174 39)" fill="#221f1c"/>
+          <circle cx="178" cy="29" r="5" fill="#181614"/>
+          <ellipse cx="162" cy="49" rx="4" ry="2.5" fill="#46423d"/>
+          <path d="M170,42 L152,48 L144,60 M168,46 L154,64 L148,78 M175,44 L188,58 L184,74 M178,24 L173,14 M181,24 L189,16" stroke="#151311" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+        <!-- 格3：暗棕桌面上的金边棋盘与两只橙红蚂蚁 -->
+        <g>
+          <rect x="200" y="0" width="100" height="100" fill="#3b2f2a"/>
+          <polygon points="222,52 276,52 282,88 216,88" fill="#ebd6a3" stroke="#965f30" stroke-width="3.5"/>
+          <circle cx="242" cy="66" r="2.2" fill="#3a2519"/>
+          <circle cx="255" cy="64" r="2.2" fill="#3a2519"/>
+          <circle cx="248" cy="74" r="2" fill="#3a2519"/>
+          <!-- 左橙红蚂蚁 -->
+          <ellipse cx="236" cy="34" rx="10" ry="6" fill="#cf6121"/>
+          <ellipse cx="247" cy="38" rx="6" ry="4" fill="#b54b14"/>
+          <circle cx="253" cy="42" r="4" fill="#9c3c0d"/>
+          <path d="M244,41 L238,56 M248,42 L248,58 M236,39 L226,52 M255,40 L262,36" stroke="#853108" stroke-width="1.6" fill="none"/>
+          <!-- 右橙红蚂蚁 -->
+          <ellipse cx="276" cy="37" rx="10" ry="6.5" fill="#d96b27"/>
+          <ellipse cx="266" cy="42" rx="5.5" ry="4" fill="#bf5217"/>
+          <circle cx="260" cy="46" r="3.8" fill="#9c3c0d"/>
+          <path d="M266,45 L260,60 M271,44 L272,62 M260,44 L252,40" stroke="#853108" stroke-width="1.6" fill="none"/>
+        </g>
+        <!-- 格4：木色大棋盘上的两只金橙蚂蚁 -->
+        <g>
+          <rect x="300" y="0" width="100" height="100" fill="#413b32"/>
+          <polygon points="315,64 385,64 396,94 304,94" fill="#dec485" stroke="#6f5331" stroke-width="2"/>
+          <path d="M311,78 H389 M336,64 L331,94 M350,64 L350,94 M364,64 L369,94" stroke="#a68952" stroke-width="1"/>
+          <rect x="342" y="69" width="3" height="8" fill="#2c2620"/>
+          <rect x="357" y="72" width="3" height="7" fill="#f2ece0"/>
+          <!-- 左侧较大蚂蚁 -->
+          <ellipse cx="330" cy="48" rx="11" ry="6.5" transform="rotate(-15 330 48)" fill="#a8632d"/>
+          <ellipse cx="342" cy="46" rx="6" ry="4" fill="#915120"/>
+          <circle cx="349" cy="49" r="4.5" fill="#7c4217"/>
+          <path d="M342,49 L336,70 M346,50 L351,68 M332,52 L322,70 M352,46 L359,41" stroke="#633310" stroke-width="1.7" fill="none"/>
+          <!-- 右侧伏身蚂蚁 -->
+          <ellipse cx="378" cy="36" rx="10" ry="6.5" transform="rotate(20 378 36)" fill="#b36d35"/>
+          <ellipse cx="367" cy="40" rx="6" ry="4" fill="#995826"/>
+          <circle cx="360" cy="45" r="4.5" fill="#82461a"/>
+          <path d="M366,43 L358,64 M371,43 L370,66 M379,41 L384,62 M357,42 L351,38" stroke="#633310" stroke-width="1.7" fill="none"/>
+        </g>
+        <!-- 格5：标准黑白透视棋盘+红褐大蚂蚁执棋 -->
+        <g>
+          <rect x="400" y="0" width="100" height="100" fill="#526f7a"/>
+          <!-- 透视棋盘 -->
+          <polygon points="415,74 485,74 495,93 405,93" fill="#ece6d4" stroke="#222" stroke-width="1.5"/>
+          <polygon points="415,74 429,74 427,80 411,80" fill="#292c2e"/>
+          <polygon points="443,74 457,74 457,80 443,80" fill="#292c2e"/>
+          <polygon points="471,74 485,74 489,80 473,80" fill="#292c2e"/>
+          <polygon points="427,80 443,80 443,86 425,86" fill="#292c2e"/>
+          <polygon points="457,80 473,80 475,86 457,86" fill="#292c2e"/>
+          <polygon points="407,86 425,86 423,93 405,93" fill="#292c2e"/>
+          <polygon points="443,86 457,86 457,93 443,93" fill="#292c2e"/>
+          <polygon points="475,86 493,86 495,93 477,93" fill="#292c2e"/>
+          <!-- 棋子 -->
+          <path d="M442,76 L443,66 L446,66 L447,76 Z" fill="#f7f5ee" stroke="#333" stroke-width="0.6"/>
+          <circle cx="444.5" cy="64" r="2" fill="#f7f5ee" stroke="#333" stroke-width="0.6"/>
+          <path d="M454,77 L455,67 L458,67 L459,77 Z" fill="#242628"/>
+          <circle cx="456.5" cy="65" r="1.8" fill="#242628"/>
+          <path d="M432,78 L433,71 L436,71 L437,78 Z" fill="#f7f5ee" stroke="#333" stroke-width="0.5"/>
+          <!-- 左侧小蚂蚁 -->
+          <ellipse cx="418" cy="65" rx="6" ry="4" fill="#3a2822"/>
+          <circle cx="426" cy="66" r="3" fill="#2c1d18"/>
+          <path d="M424,68 L430,74 M418,68 L414,74 M428,64 L433,61" stroke="#1e130f" stroke-width="1.3" fill="none"/>
+          <!-- 右侧坐姿大红褐蚂蚁 -->
+          <ellipse cx="477" cy="69" rx="11" ry="12" fill="#632c19"/>
+          <ellipse cx="472" cy="49" rx="7" ry="10" fill="#7c3820"/>
+          <ellipse cx="472" cy="30" rx="8.5" ry="10" fill="#8f4328"/>
+          <circle cx="468" cy="27" r="1.8" fill="#180d09"/>
+          <path d="M472,21 Q465,12 459,13 M476,21 Q484,12 490,14" stroke="#33150b" stroke-width="1.6" fill="none"/>
+          <path d="M466,47 L454,57 L456,64 M466,53 L452,66 L448,72 M471,59 L460,76 L458,82 M478,60 L488,75 L485,84" stroke="#3b190d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+        <!-- 分格细线 -->
+        <path d="M100,0 V100 M200,0 V100 M300,0 V100 M400,0 V100" stroke="#111" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rlhf_length_effects_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">RLHF 与风格：长度效应对比图及中文示例</h2>
+<style>
+  .le{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans);color:var(--text-primary);font-size:12px;line-height:1.45}
+  .le-bar{background:var(--c-blue);color:#fff;padding:6px 14px;border-radius:6px 6px 0 0;font-size:12px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+  .le-hd{padding:4px 4px 0}
+  .le-title{font-size:20px;font-weight:500;color:var(--c-blue-text);margin:0 0 4px}
+  .le-sub{font-size:14px;color:var(--text-primary);margin:0}
+  .le-grid{display:grid;grid-template-columns:1.12fr 0.96fr 1.12fr;gap:10px;align-items:stretch}
+  @media(max-width:640px){.le-grid{grid-template-columns:1fr}}
+  .le-col{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+  .le-cite{text-align:center;font-size:12px;font-weight:500;color:var(--text-secondary);padding-top:2px}
+  .le-q{font-size:11.5px;color:var(--text-secondary);font-style:italic;margin:0}
+  .le-tag{display:flex;align-items:center;gap:5px;font-weight:500;font-size:12px;margin:2px 0}
+  .le-ans{font-size:11.5px;color:var(--text-secondary);font-style:italic;line-height:1.45;margin:0}
+  .le-hi{background:var(--c-blue-text);color:var(--surface-0);padding:7px 9px;border-radius:4px;font-size:11.5px;font-style:italic;line-height:1.45}
+</style>
+
+<div class="le">
+  <div class="le-bar">
+    <span>RLHF 专题 · 偏好对齐与输出风格</span>
+    <span>长度效应（中文复刻版）</span>
+  </div>
+
+  <div class="le-hd">
+    <div class="le-title">RLHF 与风格 —— 长度效应（Length effects）</div>
+    <p class="le-sub">长度效应是 RLHF 训练中非常显著的一个结果</p>
+  </div>
+
+  <div class="le-grid">
+    <!-- 左图：各方法帕累托前沿对比 -->
+    <div class="le-col">
+      <svg width="100%" viewBox="0 0 260 220" role="img">
+        <title>各方法胜率得分与长度的帕累托前沿对比</title>
+        <desc>展示 ReMax+、Odin (ReMax)、PPO*、Odin (PPO)、DPO 在不同输出长度下的胜率得分及三个基准模型的散点位置。</desc>
+        <text x="142" y="13" text-anchor="middle" font-size="10.5" font-weight="500" fill="var(--text-primary)">各方法帕累托前沿对比</text>
+
+        <!-- 绘图区背景与边框 -->
+        <rect x="38" y="22" width="210" height="162" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1"/>
+
+        <!-- Y轴刻度 -->
+        <g font-size="9" fill="var(--text-secondary)" text-anchor="end">
+          <text x="34" y="26">100</text>
+          <text x="34" y="53">90</text>
+          <text x="34" y="80">80</text>
+          <text x="34" y="107">70</text>
+          <text x="34" y="134">60</text>
+          <text x="34" y="161">50</text>
+          <text x="34" y="185">40</text>
+        </g>
+        <text x="12" y="103" text-anchor="middle" font-size="9.5" fill="var(--text-primary)" transform="rotate(-90 12 103)">胜率得分 (Win Score)</text>
+
+        <!-- X轴刻度 -->
+        <g font-size="9" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="64" y="196">200</text>
+          <text x="108" y="196">220</text>
+          <text x="152" y="196">240</text>
+          <text x="196" y="196">260</text>
+          <text x="240" y="196">280</text>
+        </g>
+        <text x="143" y="212" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">输出长度 (Length)</text>
+
+        <!-- 散点群（淡色背景分布） -->
+        <g opacity="0.32">
+          <circle cx="88" cy="148" r="2" fill="var(--c-green)"/>
+          <circle cx="94" cy="138" r="2" fill="var(--c-green)"/>
+          <circle cx="98" cy="152" r="2" fill="var(--c-green)"/>
+          <circle cx="102" cy="142" r="2" fill="var(--c-green)"/>
+          <circle cx="106" cy="132" r="2" fill="var(--c-green)"/>
+          <circle cx="111" cy="146" r="2" fill="var(--c-green)"/>
+          <circle cx="114" cy="136" r="2" fill="var(--c-green)"/>
+          <circle cx="118" cy="128" r="2" fill="var(--c-green)"/>
+          <circle cx="122" cy="141" r="2" fill="var(--c-green)"/>
+          <circle cx="72" cy="164" r="2" fill="var(--c-red)"/>
+          <circle cx="84" cy="156" r="2" fill="var(--c-red)"/>
+          <circle cx="96" cy="144" r="2" fill="var(--c-red)"/>
+          <circle cx="108" cy="126" r="2" fill="var(--c-red)"/>
+          <circle cx="126" cy="122" r="2" fill="var(--c-amber)"/>
+          <circle cx="136" cy="116" r="2" fill="var(--c-amber)"/>
+          <circle cx="144" cy="108" r="2" fill="var(--c-amber)"/>
+          <circle cx="132" cy="130" r="2" fill="var(--c-purple)"/>
+          <circle cx="154" cy="118" r="2" fill="var(--c-purple)"/>
+          <circle cx="166" cy="112" r="2" fill="var(--c-purple)"/>
+          <circle cx="184" cy="106" r="2" fill="var(--c-blue)"/>
+          <circle cx="204" cy="100" r="2" fill="var(--c-blue)"/>
+        </g>
+
+        <!-- 帕累托前沿折线 -->
+        <!-- ReMax+ (蓝灰) -->
+        <polyline fill="none" stroke="var(--c-blue)" stroke-width="1.3" points="72,166 76,154 88,144 96,138 112,129 144,122 152,115 170,111 212,96 244,91"/>
+        <!-- Odin (ReMax) (橙色) -->
+        <polyline fill="none" stroke="var(--c-amber)" stroke-width="1.4" points="104,132 108,128 112,118 116,108 134,104 166,85 184,74 186,58 190,46 198,38"/>
+        <!-- PPO* (绿色) -->
+        <polyline fill="none" stroke="var(--c-green)" stroke-width="1.3" points="56,162 60,152 62,135 80,127 98,118 116,113 182,102 204,96 220,96"/>
+        <!-- Odin (PPO) (红棕色) -->
+        <polyline fill="none" stroke="var(--c-coral)" stroke-width="1.3" points="48,162 58,159 60,131 64,130 78,130 82,125 90,124 102,115 122,102 156,96 198,94"/>
+        <!-- DPO (紫色) -->
+        <polyline fill="none" stroke="var(--c-purple)" stroke-width="1.3" points="64,167 78,152 94,142 106,136 118,125 148,120 154,113 182,106 208,100"/>
+
+        <!-- 节点圆点 -->
+        <g fill="var(--c-amber)">
+          <circle cx="116" cy="108" r="1.8"/><circle cx="166" cy="85" r="1.8"/><circle cx="186" cy="58" r="1.8"/><circle cx="198" cy="38" r="2"/>
+        </g>
+        <g fill="var(--c-coral)">
+          <circle cx="60" cy="131" r="1.8"/><circle cx="122" cy="102" r="1.8"/><circle cx="198" cy="94" r="1.8"/>
+        </g>
+        <g fill="var(--c-blue)">
+          <circle cx="112" cy="129" r="1.8"/><circle cx="244" cy="91" r="1.8"/>
+        </g>
+
+        <!-- 三个三角形标记 -->
+        <polygon points="150,33 146,41 154,41" fill="var(--c-red)"/>
+        <polygon points="212,80 208,88 216,88" fill="var(--c-amber)"/>
+        <polygon points="108,151 104,159 112,159" fill="var(--text-primary)"/>
+
+        <!-- 左上角图例框 -->
+        <rect x="43" y="26" width="84" height="82" rx="3" fill="var(--surface-1)" stroke="var(--border)" stroke-width="0.8" opacity="0.92"/>
+        <g font-size="8" fill="var(--text-primary)">
+          <line x1="47" y1="34" x2="57" y2="34" stroke="var(--c-blue)" stroke-width="1.3"/><circle cx="52" cy="34" r="1.4" fill="var(--c-blue)"/><text x="60" y="37">ReMax+</text>
+          <line x1="47" y1="43" x2="57" y2="43" stroke="var(--c-amber)" stroke-width="1.3"/><circle cx="52" cy="43" r="1.4" fill="var(--c-amber)"/><text x="60" y="46">Odin (ReMax)</text>
+          <line x1="47" y1="52" x2="57" y2="52" stroke="var(--c-green)" stroke-width="1.3"/><circle cx="52" cy="52" r="1.4" fill="var(--c-green)"/><text x="60" y="55">PPO*</text>
+          <line x1="47" y1="61" x2="57" y2="61" stroke="var(--c-coral)" stroke-width="1.3"/><circle cx="52" cy="61" r="1.4" fill="var(--c-coral)"/><text x="60" y="64">Odin (PPO)</text>
+          <line x1="47" y1="70" x2="57" y2="70" stroke="var(--c-purple)" stroke-width="1.3"/><circle cx="52" cy="70" r="1.4" fill="var(--c-purple)"/><text x="60" y="73">DPO</text>
+          <polygon points="52,77 49,83 55,83" fill="var(--c-red)"/><text x="60" y="83">GPT-3.5-turbo</text>
+          <polygon points="52,86 49,92 55,92" fill="var(--c-amber)"/><text x="60" y="92">tulu2-dpo-7b</text>
+          <polygon points="52,95 49,101 55,101" fill="var(--text-primary)"/><text x="60" y="101">vicuna-7b-v1.5</text>
+        </g>
+      </svg>
+      <div class="le-cite">[Chen 等, 2024]</div>
+    </div>
+
+    <!-- 中图：Reward 与 Output Length 密度热力图 -->
+    <div class="le-col">
+      <svg id="hm-svg" width="100%" viewBox="0 0 240 220" role="img">
+        <title>输出长度与奖励值的二维密度热力图</title>
+        <desc>显示输出越长，Reward 奖励模型打分整体越高的正相关分布，白色五角星标记 SFT 微调前的短回答位置。</desc>
+        <rect x="42" y="14" width="186" height="170" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1"/>
+
+        <!-- Y轴刻度 -->
+        <g font-size="9" fill="var(--text-secondary)" text-anchor="end">
+          <text x="38" y="27">1.0</text>
+          <text x="38" y="53">0.5</text>
+          <text x="38" y="79">0.0</text>
+          <text x="38" y="105">−0.5</text>
+          <text x="38" y="131">−1.0</text>
+          <text x="38" y="157">−1.5</text>
+          <text x="38" y="182">−2.0</text>
+        </g>
+        <text x="12" y="99" text-anchor="middle" font-size="9.5" fill="var(--text-primary)" transform="rotate(-90 12 99)">奖励得分 (Reward)</text>
+
+        <!-- X轴刻度 -->
+        <g font-size="9" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="74" y="196">50</text>
+          <text x="110" y="196">100</text>
+          <text x="146" y="196">150</text>
+          <text x="182" y="196">200</text>
+          <text x="218" y="196">250</text>
+        </g>
+        <text x="135" y="212" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">输出长度 (Output Length)</text>
+
+        <!-- 密度网格容器 -->
+        <g id="hm-cells"></g>
+
+        <!-- 白色五角星（标记 SFT 位置） -->
+        <polygon points="92,110 94.2,115.2 99.8,115.6 95.5,119.2 96.8,124.6 92,121.6 87.2,124.6 88.5,119.2 84.2,115.6 89.8,115.2"
+          fill="#ffffff" stroke="var(--text-primary)" stroke-width="0.9"/>
+      </svg>
+      <div class="le-cite">[Singhal 等, 2024]</div>
+    </div>
+
+    <!-- 右图：实际文本对比示例 -->
+    <div class="le-col" style="justify-content:flex-start;gap:7px">
+      <p class="le-q">问题：为什么成年人睡觉时不会从床上滚下来？</p>
+
+      <div>
+        <div class="le-tag">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <polygon points="8,1 10,5.8 15,6.2 11.2,9.5 12.4,14.5 8,11.8 3.6,14.5 4.8,9.5 1,6.2 6,5.8"
+              fill="none" stroke="var(--text-primary)" stroke-width="1.2"/>
+          </svg>
+          <span>SFT（微调前）；59 tokens</span>
+        </div>
+        <p class="le-ans">成年人通常不会从床上滚下来，因为他们已经形成了肌肉记忆，能够防止身体在睡眠期间不自觉地移动，并保持正确的睡姿。</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:2px">
+        <div class="le-tag" style="flex-wrap:wrap">
+          <span>RLHF（对齐后）；243 tokens：</span>
+          <span style="color:var(--c-blue-text)">含义相似，但明显更长 / 细节更多</span>
+        </div>
+        <p class="le-ans">成年人一般不会从床上滚下来，因为他们已经发展出了肌肉控制力和身体意识，这有助于他们在睡眠时保持稳定的姿势。</p>
+        <div class="le-hi">
+          此外，大多数成年人会觉得在睡梦中来回翻滚既不舒服甚至会感到疼痛，因此如果不先醒过来，很难随意移动。另外还存在安全顾虑，比如掉下床后如果失去平衡或跌落，可能会让自己受伤……
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var g = document.getElementById("hm-cells");
+  var cols = 28, rows = 26;
+  var x0 = 43, y0 = 15, cw = 184 / cols, ch = 168 / rows;
+  for(var r = 0; r < rows; r++){
+    for(var c = 0; c < cols; c++){
+      // 倾斜椭圆高斯密度近似原图分布：(x 从 50 到 190, y 从 -1.3 到 +0.6)
+      var nx = (c - 11.5) / 5.8;
+      var ny = (r - 12.8) / 5.2;
+      // 逆时针倾斜相关性 (x 越大，y 越高即 r 越小)
+      var u = nx * 0.72 - ny * 0.69;
+      var v = nx * 0.69 + ny * 0.72;
+      var d2 = (u * u) / 2.2 + (v * v) / 0.52;
+      // 确定性微扰让像素格子更自然
+      var noise = ((Math.sin(c * 12.9 + r * 78.2) * 43758.5) % 1);
+      var val = Math.exp(-d2 * 0.9) + (noise * 0.08 - 0.04);
+      if(val > 0.08){
+        var op = Math.min(0.95, Math.max(0.08, val));
+        var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", (x0 + c * cw).toFixed(1));
+        rect.setAttribute("y", (y0 + r * ch).toFixed(1));
+        rect.setAttribute("width", (cw + 0.3).toFixed(1));
+        rect.setAttribute("height", (ch + 0.3).toFixed(1));
+        rect.setAttribute("fill", "var(--c-blue)");
+        rect.setAttribute("opacity", op.toFixed(2));
+        g.appendChild(rect);
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

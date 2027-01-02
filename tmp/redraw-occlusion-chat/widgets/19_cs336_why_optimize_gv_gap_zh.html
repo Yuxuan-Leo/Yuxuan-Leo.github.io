@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cs336_why_optimize_gv_gap_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">为什么要进行优化？生成与验证差距（G-V gap）：DeepSeekMath-V2 论文与人类写手及 Instruct Davinci 摘要偏好对比</h2>
+<style>
+  .gv-wrap {
+    width: 100%;
+    font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", var(--font-sans), sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gv-bar { height: 10px; background: var(--c-blue); border-radius: 6px 6px 0 0; margin-bottom: 18px; }
+  .gv-title { font-size: 21px; font-weight: 500; color: var(--c-blue); margin: 0 0 8px; }
+  .gv-sub { font-size: 14px; color: var(--text-primary); margin: 0 0 20px; }
+  .gv-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: center; }
+  @media (max-width: 680px) { .gv-grid { grid-template-columns: 1fr; } }
+
+  .paper-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px 18px;
+    text-align: center;
+  }
+  .ds-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-blue);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--c-amber-stroke);
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .ds-title { font-size: 13.5px; font-weight: 500; color: var(--text-primary); line-height: 1.45; margin: 0 0 4px; }
+  .ds-title-zh { font-size: 12px; color: var(--text-secondary); margin: 0 0 12px; }
+  .ds-authors { font-size: 10.5px; line-height: 1.55; color: var(--text-secondary); margin: 0 0 10px; }
+  .ds-url { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; color: var(--text-primary); word-break: break-all; }
+
+  .chart-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 14px 12px;
+  }
+  .chart-hdr { text-align: center; font-size: 14px; font-weight: 500; color: var(--text-primary); line-height: 1.45; margin: 0 0 10px; }
+  .bar-area { position: relative; }
+  .bar-row { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .bar-lbl { text-align: right; font-size: 11.5px; color: var(--text-primary); white-space: nowrap; }
+  .track {
+    position: relative;
+    display: flex;
+    height: 16px;
+    border-radius: 3px;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+  .seg-l { background: #0b2478; display: flex; align-items: center; justify-content: center; }
+  .seg-r { background: #14a098; display: flex; align-items: center; justify-content: center; }
+  .mid-line {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 0;
+    border-left: 1.5px dashed #ef4444;
+    pointer-events: none;
+  }
+  .axis-foot {
+    display: grid;
+    grid-template-columns: 74px 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+  .foot-l { text-align: center; color: var(--text-primary); }
+  .foot-r { text-align: center; color: var(--text-primary); }
+</style>
+
+<div class="gv-wrap">
+  <div class="gv-bar"></div>
+  <div class="gv-title">为什么要优化？生成-验证差距（G-V gap）</div>
+  <div class="gv-sub">人类自己写出来的文本，未必总是他们在模型输出中最偏好的那种回答……</div>
+
+  <div class="gv-grid">
+    <div class="paper-card">
+      <div class="ds-brand">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="var(--c-blue-fill)" stroke="var(--c-blue)" stroke-width="1.6"/>
+          <path d="M7 13c2-3 8-3 10 0-2 3-8 3-10 0z" fill="var(--c-blue)"/>
+        </svg>
+        <span>deepseek</span>
+      </div>
+      <div class="ds-title">DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</div>
+      <div class="ds-title-zh">（走向可自我验证的数学推理）</div>
+      <div class="ds-authors">
+        Zhihong Shao*, Yuxiang Luo*, Chengda Lu*<sup>&dagger;</sup>, Z.Z. Ren*<br>
+        Jiewen Hu, Tian Ye, Zhibin Gou, Shirong Ma, Xiaokang Zhang<br>
+        DeepSeek-AI<br>
+        zhihongshao@deepseek.com
+      </div>
+      <div class="ds-url">https://github.com/deepseek-ai/DeepSeek-Math-V2</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-hdr">总体偏好一致性<br>Krippendorff &alpha; = 0.07</div>
+
+      <div class="bar-row">
+        <div class="bar-lbl">总计</div>
+        <div class="track">
+          <div class="seg-l" style="width:50.4%">50.4%</div>
+          <div class="seg-r" style="width:49.6%">49.6%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 1</div>
+        <div class="track">
+          <div class="seg-l" style="width:43.0%">43.0%</div>
+          <div class="seg-r" style="width:57.0%">57.0%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 2</div>
+        <div class="track">
+          <div class="seg-l" style="width:45.2%">45.2%</div>
+          <div class="seg-r" style="width:54.8%">54.8%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 3</div>
+        <div class="track">
+          <div class="seg-l" style="width:49.4%">49.4%</div>
+          <div class="seg-r" style="width:50.6%">50.6%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 4</div>
+        <div class="track">
+          <div class="seg-l" style="width:54.7%">54.7%</div>
+          <div class="seg-r" style="width:45.3%">45.3%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 5</div>
+        <div class="track">
+          <div class="seg-l" style="width:55.1%">55.1%</div>
+          <div class="seg-r" style="width:44.9%">44.9%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">标注员 6</div>
+        <div class="track">
+          <div class="seg-l" style="width:56.9%">56.9%</div>
+          <div class="seg-r" style="width:43.1%">43.1%</div>
+          <div class="mid-line"></div>
+        </div>
+      </div>
+
+      <div class="axis-foot">
+        <div></div>
+        <div class="foot-l">自由撰稿人的摘要更好</div>
+        <div class="foot-r">Instruct Davinci 的摘要更好</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

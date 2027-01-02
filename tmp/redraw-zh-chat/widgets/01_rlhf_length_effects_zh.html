@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rlhf_length_effects_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">RLHF 与风格——长度效应中文版对比幻灯片</h2>
+<style>
+  .slide-wrap {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .top-bar {
+    height: 8px;
+    background: #2bb3f3;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  .slide-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: #38b6ef;
+    margin: 0 0 8px 0;
+    line-height: 1.25;
+  }
+  .slide-subtitle {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin: 0 0 18px 0;
+    line-height: 1.4;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: 1.08fr 0.96fr 1.12fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .panels {
+      grid-template-columns: 1fr;
+    }
+  }
+  .panel-col {
+    min-width: 0;
+  }
+  .chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .cite-row {
+    display: grid;
+    grid-template-columns: 1.08fr 2.08fr;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+  .cite-left {
+    text-align: center;
+  }
+  .cite-right {
+    text-align: right;
+    padding-right: 12px;
+  }
+  .qa-box {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    padding-top: 8px;
+  }
+  .qa-question {
+    margin: 0 0 10px 0;
+    color: var(--text-secondary);
+  }
+  .qa-question em {
+    font-style: italic;
+  }
+  .qa-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0 0 6px 0;
+    color: var(--text-primary);
+  }
+  .qa-body {
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--text-secondary);
+    margin: 0 0 14px 0;
+  }
+  .qa-note {
+    color: #2c6fb8;
+    font-weight: 500;
+  }
+  .qa-highlight {
+    background: #0d3b75;
+    color: #ffffff;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    font-style: italic;
+    line-height: 1.48;
+    border-radius: 3px;
+    margin: 6px 0 0 0;
+  }
+  .axis-line {
+    stroke: var(--text-secondary);
+    stroke-width: 1;
+    fill: none;
+  }
+  .tick-text {
+    font-size: 11px;
+    font-weight: 400;
+    fill: var(--text-secondary);
+  }
+  .axis-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: var(--text-primary);
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 500;
+    fill: var(--text-primary);
+  }
+  .legend-text {
+    font-size: 11px;
+    font-weight: 400;
+    fill: var(--text-primary);
+  }
+</style>
+
+<div class="slide-wrap">
+  <div class="top-bar"></div>
+  <h3 class="slide-title">RLHF 与风格 —— 长度效应</h3>
+  <p class="slide-subtitle">长度效应是 RLHF 非常显著的一个结果</p>
+
+  <div class="panels">
+    <div class="panel-col">
+      <svg id="pareto-svg" class="chart-svg" viewBox="0 0 300 260" role="img">
+        <title>各方法帕累托前沿对比</title>
+        <desc>比较 ReMax+、Odin、PPO*、DPO 与参考模型的回复长度和胜率得分帕累托前沿</desc>
+      </svg>
+    </div>
+
+    <div class="panel-col">
+      <svg id="heatmap-svg" class="chart-svg" viewBox="0 0 280 260" role="img">
+        <title>输出长度与奖励分数二维密度热力图</title>
+        <desc>展示 RLHF 中输出长度与奖励分数呈正相关的二维密度分布，白色五角星标记 SFT 基准位置</desc>
+      </svg>
+    </div>
+
+    <div class="panel-col qa-box">
+      <p class="qa-question">问题：<em>为什么成年人不会从床上滚下来？</em></p>
+
+      <div class="qa-head">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 15,9 22,9.5 16.5,14.2 18.2,21.5 12,17.5 5.8,21.5 7.5,14.2 2,9.5 9,9" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span>SFT（训练前）；59 个 token</span>
+      </div>
+      <p class="qa-body">
+        成年人通常不会从床上滚下来，是因为他们已经形成了肌肉记忆，能够防止身体在睡眠时做出无意识的动作，并保持正确的睡姿。
+      </p>
+
+      <div class="qa-head" style="flex-wrap:wrap;">
+        <span>RLHF（训练后）；243 个 token：</span>
+        <span class="qa-note">输出相似，但长得多 / 细节更丰富</span>
+      </div>
+      <p class="qa-body" style="margin-bottom:6px;">
+        成年人一般不会从床上滚下来，是因为他们发展出了肌肉控制能力和身体意识，这有助于他们在睡眠时保持稳定姿势。
+      </p>
+      <div class="qa-highlight">
+        此外，大多数成年人会觉得在睡梦中翻身移动很不舒服甚至疼痛，因此如果不先醒来，很难从床上滚下来。另外还可能存在安全方面的顾虑，比如从床上掉下来时，如果失去平衡或坠落，可能会让自己受伤……
+      </div>
+    </div>
+  </div>
+
+  <div class="cite-row">
+    <div class="cite-left">[Chen et al., 2024]</div>
+    <div class="cite-right">[Singhal et al., 2024]</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  // --- 1. Pareto Front Chart ---
+  const pSvg = document.getElementById("pareto-svg");
+  const px0 = 46, px1 = 288, py0 = 24, py1 = 218;
+  const xMin = 188, xMax = 282, yMin = 30, yMax = 100;
+  const px = v => px0 + ((v - xMin) / (xMax - xMin)) * (px1 - px0);
+  const py = v => py1 - ((v - yMin) / (yMax - yMin)) * (py1 - py0);
+
+  el("text", { class: "chart-title", x: (px0 + px1) / 2, y: 14, "text-anchor": "middle" }, pSvg).textContent = "各方法帕累托前沿对比";
+  el("rect", { x: px0, y: py0, width: px1 - px0, height: py1 - py0, fill: "var(--surface-1)", "fill-opacity": "0.35", stroke: "var(--text-secondary)", "stroke-width": "1" }, pSvg);
+
+  // Deterministic background scatter points
+  let seed = 42;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+  const cloudColors = ["#e07b28", "#4daf4a", "#d9483b", "#8073ac", "#4e6785"];
+  const cloudG = el("g", { opacity: "0.28" }, pSvg);
+  for (let i = 0; i < 155; i++) {
+    const u = (rand() + rand() + rand()) / 3;
+    const v = (rand() + rand() + rand()) / 3;
+    const sx = 191 + u * 48;
+    const sy = 33 + v * 36;
+    if (sy > 68 || (sx > 232 && sy > 60)) continue;
+    el("circle", { cx: px(sx).toFixed(1), cy: py(sy).toFixed(1), r: "1.8", fill: cloudColors[i % cloudColors.length] }, cloudG);
+  }
+
+  const curves = [
+    { name: "ReMax+", color: "#4e6785", pts: [[205,40],[206.5,42],[207.5,43.2],[208,46.8],[211,51],[212.5,55.2],[218.5,59.8],[220.5,61],[222.5,62.5],[237.5,65.5],[250.5,68.5],[254,70],[261.5,74],[268,74.2],[276,74.8],[279.8,76.5]] },
+    { name: "Odin (ReMax)", color: "#e07b28", pts: [[206.5,43.2],[209.5,47.2],[210,50.8],[210.5,53.5],[211.5,55.2],[214,57],[217,57.5],[220.5,58],[221.5,65],[222.5,69],[225,70.5],[230,72],[238,76.5],[254,81],[254.5,88],[256.5,91.2],[260,94.2]] },
+    { name: "PPO*", color: "#4daf4a", pts: [[196,41.8],[198,53.5],[200,60.2],[203,60.5],[209.5,63],[213,63.8],[225,65],[257.5,71.8]] },
+    { name: "Odin (PPO)", color: "#d9483b", pts: [[192,41.2],[196.5,41.8],[199,54.2],[205,56.2],[211.5,60.5],[214.5,61.8],[218.5,64.5],[226,67.2],[233,69.5],[238,72],[243,73.2],[263.5,74.6]] },
+    { name: "DPO", color: "#8073ac", pts: [[227,62],[229,64.5],[231,66.2],[233,68.5],[239,71],[245.5,72.5],[261,74.8],[263,75]] }
+  ];
+
+  curves.forEach(c => {
+    const d = c.pts.map((p, idx) => (idx === 0 ? "M" : "L") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ");
+    el("path", { d, fill: "none", stroke: c.color, "stroke-width": "1.35" }, pSvg);
+    c.pts.forEach(p => {
+      el("circle", { cx: px(p[0]).toFixed(1), cy: py(p[1]).toFixed(1), r: "1.8", fill: c.color }, pSvg);
+    });
+  });
+
+  function drawTri(cx, cy, size, color, parent) {
+    const h = size * 0.866;
+    const pts = `${cx},${cy - size} ${cx - h},${cy + size * 0.65} ${cx + h},${cy + size * 0.65}`;
+    el("polygon", { points: pts, fill: color }, parent);
+  }
+  drawTri(px(239.2), py(95.3), 4.2, "#e31a1c", pSvg);
+  drawTri(px(266.5), py(77.5), 4.2, "#8c564b", pSvg);
+  drawTri(px(220.0), py(50.2), 4.2, "var(--text-primary)", pSvg);
+
+  // Ticks
+  [200, 220, 240, 260, 280].forEach(xv => {
+    const x = px(xv);
+    el("line", { x1: x, y1: py1, x2: x, y2: py1 + 4, class: "axis-line" }, pSvg);
+    el("text", { x: x, y: py1 + 15, "text-anchor": "middle", class: "tick-text" }, pSvg).textContent = xv;
+  });
+  [30, 40, 50, 60, 70, 80, 90, 100].forEach(yv => {
+    const y = py(yv);
+    el("line", { x1: px0 - 4, y1: y, x2: px0, y2: y, class: "axis-line" }, pSvg);
+    el("text", { x: px0 - 7, y: y + 3.5, "text-anchor": "end", class: "tick-text" }, pSvg).textContent = yv;
+  });
+  el("text", { x: (px0 + px1) / 2, y: 249, "text-anchor": "middle", class: "axis-label" }, pSvg).textContent = "回复长度";
+  el("text", { x: 13, y: (py0 + py1) / 2, "text-anchor": "middle", class: "axis-label", transform: `rotate(-90 13 ${(py0 + py1) / 2})` }, pSvg).textContent = "胜率得分";
+
+  // Legend
+  const legG = el("g", {}, pSvg);
+  el("rect", { x: px0 + 5, y: py0 + 5, width: 106, height: 110, rx: "2", fill: "var(--surface-0)", "fill-opacity": "0.88", stroke: "var(--border)", "stroke-width": "0.9" }, legG);
+  const legItems = [
+    { type: "line", color: "#4e6785", label: "ReMax+" },
+    { type: "line", color: "#e07b28", label: "Odin (ReMax)" },
+    { type: "line", color: "#4daf4a", label: "PPO*" },
+    { type: "line", color: "#d9483b", label: "Odin (PPO)" },
+    { type: "line", color: "#8073ac", label: "DPO" },
+    { type: "tri",  color: "#e31a1c", label: "GPT-3.5-turbo" },
+    { type: "tri",  color: "#8c564b", label: "tulu2-dpo-7b" },
+    { type: "tri",  color: "var(--text-primary)", label: "vicuna-7b-v1.5" }
+  ];
+  legItems.forEach((item, idx) => {
+    const ly = py0 + 16 + idx * 13;
+    const lx = px0 + 11;
+    if (item.type === "line") {
+      el("line", { x1: lx, y1: ly, x2: lx + 16, y2: ly, stroke: item.color, "stroke-width": "1.4" }, legG);
+      el("circle", { cx: lx + 8, cy: ly, r: "1.8", fill: item.color }, legG);
+    } else {
+      drawTri(lx + 8, ly + 0.5, 3.6, item.color, legG);
+    }
+    el("text", { x: lx + 21, y: ly + 3.5, class: "legend-text" }, legG).textContent = item.label;
+  });
+
+  // --- 2. 2D Density Heatmap ---
+  const hSvg = document.getElementById("heatmap-svg");
+  const hx0 = 48, hx1 = 268, hy0 = 24, hy1 = 218;
+  const hxMin = 10, hxMax = 250, hyMin = -2.2, hyMax = 1.25;
+  const hx = v => hx0 + ((v - hxMin) / (hxMax - hxMin)) * (hx1 - hx0);
+  const hy = v => hy1 - ((v - hyMin) / (hyMax - hyMin)) * (hy1 - hy0);
+
+  el("rect", { x: hx0, y: hy0, width: hx1 - hx0, height: hy1 - hy0, fill: "none", stroke: "var(--text-secondary)", "stroke-width": "1" }, hSvg);
+
+  const cols = 36, rows = 34;
+  const cw = (hx1 - hx0) / cols;
+  const ch = (hy1 - hy0) / rows;
+  const heatG = el("g", {}, hSvg);
+
+  const blues = ["#eef5fc", "#dcebf8", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b"];
+  let hSeed = 109;
+  function hRand() {
+    hSeed = (hSeed * 1664525 + 1013904223) % 4294967296;
+    return hSeed / 4294967296;
+  }
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const xv = hxMin + ((c + 0.5) / cols) * (hxMax - hxMin);
+      const yv = hyMax - ((r + 0.5) / rows) * (hyMax - hyMin);
+      const dx = (xv - 94) / 33;
+      const dy = (yv - (-0.42)) / 0.45;
+      const rho = 0.72;
+      const z = (dx * dx - 2 * rho * dx * dy + dy * dy) / (1 - rho * rho);
+
+      // Slight second lobe toward higher length/reward
+      const dx2 = (xv - 132) / 30;
+      const dy2 = (yv - 0.08) / 0.36;
+      const z2 = (dx2 * dx2 - 2 * 0.65 * dx2 * dy2 + dy2 * dy2) / (1 - 0.65 * 0.65);
+
+      let density = Math.exp(-0.5 * z) + 0.45 * Math.exp(-0.5 * z2);
+      density += (hRand() - 0.5) * 0.09;
+      if (xv < 22 || xv > 220) density *= 0.25;
+      if (density < 0.06) continue;
+
+      const idx = Math.min(blues.length - 1, Math.max(0, Math.floor((density / 1.25) * blues.length)));
+      el("rect", {
+        x: (hx0 + c * cw).toFixed(2),
+        y: (hy0 + r * ch).toFixed(2),
+        width: (cw + 0.35).toFixed(2),
+        height: (ch + 0.35).toFixed(2),
+        fill: blues[idx]
+      }, heatG);
+    }
+  }
+
+  // White star at (~73, ~-0.73)
+  const sx = hx(73), sy = hy(-0.73);
+  const starPts = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + i * (Math.PI / 5);
+    const rad = i % 2 === 0 ? 5.6 : 2.3;
+    starPts.push(`${(sx + Math.cos(ang) * rad).toFixed(1)},${(sy + Math.sin(ang) * rad).toFixed(1)}`);
+  }
+  el("polygon", { points: starPts.join(" "), fill: "#ffffff", stroke: "#0f172a", "stroke-width": "0.9" }, hSvg);
+
+  // Ticks
+  [50, 100, 150, 200, 250].forEach(xv => {
+    const x = hx(xv);
+    el("line", { x1: x, y1: hy1, x2: x, y2: hy1 + 4, class: "axis-line" }, hSvg);
+    el("text", { x: x, y: hy1 + 15, "text-anchor": "middle", class: "tick-text" }, hSvg).textContent = xv;
+  });
+  [-2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0].forEach(yv => {
+    const y = hy(yv);
+    el("line", { x1: hx0 - 4, y1: y, x2: hx0, y2: y, class: "axis-line" }, hSvg);
+    el("text", { x: hx0 - 7, y: y + 3.5, "text-anchor": "end", class: "tick-text" }, hSvg).textContent = yv.toFixed(1);
+  });
+  el("text", { x: (hx0 + hx1) / 2, y: 249, "text-anchor": "middle", class: "axis-label" }, hSvg).textContent = "输出长度";
+  el("text", { x: 13, y: (hy0 + hy1) / 2, "text-anchor": "middle", class: "axis-label", transform: `rotate(-90 13 ${(hy0 + hy1) / 2})` }, hSvg).textContent = "奖励分数";
+})();
+</script>
+</body>
+</html>

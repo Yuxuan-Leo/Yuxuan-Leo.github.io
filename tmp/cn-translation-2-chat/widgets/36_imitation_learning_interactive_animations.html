@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>imitation_learning_interactive_animations</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">模仿学习核心机制动画实验室：多模态分布、自回归离散化、误差累积与 DAgger 在线干预</h2>
+<style>
+.il-app{font-family:var(--font-sans);color:var(--text-primary);display:flex;flex-direction:column;gap:12px}
+.il-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.il-tab{padding:7px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer;font-size:13px;font-weight:500}
+.il-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.il-stage{border:1px solid var(--border);border-radius:var(--radius);padding:12px;background:var(--surface-1)}
+.il-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.il-ctrl label{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+.il-kpi{font-size:13px;color:var(--text-primary);font-weight:500;margin-left:auto}
+.il-svg{width:100%;display:block}
+</style>
+
+<div class="il-app">
+  <div class="il-tabs" role="tablist">
+    <button class="il-tab active" data-tab="0">1. 多模态动作冲突</button>
+    <button class="il-tab" data-tab="1">2. 高表达力策略分布</button>
+    <button class="il-tab" data-tab="2">3. 误差累积与 DAgger 干预</button>
+  </div>
+
+  <!-- 场景 1：L2 回归平均化 vs 分布采样 -->
+  <div class="il-stage" id="panel-0">
+    <svg class="il-svg" id="svg-0" viewBox="0 0 660 275" role="img" aria-label="多模态驾驶动画：对比 L2 平均策略压线与双峰分布采样安全变道或直行">
+      <!-- 三车道高速路 -->
+      <rect x="0" y="0" width="660" height="175" fill="#2c313a"/>
+      <rect x="0" y="0" width="660" height="10" fill="#525a66"/>
+      <rect x="0" y="165" width="660" height="10" fill="#525a66"/>
+      <!-- 车道虚线 -->
+      <line x1="0" y1="60" x2="660" y2="60" stroke="#d1d5db" stroke-width="2" stroke-dasharray="16 14"/>
+      <line x1="0" y1="115" x2="660" y2="115" stroke="#d1d5db" stroke-width="2" stroke-dasharray="16 14"/>
+      <text x="12" y="34" fill="#9ca3af" font-size="11">左车道（向左变道目标）</text>
+      <text x="12" y="92" fill="#9ca3af" font-size="11">当前车道（保持直行）</text>
+      <text x="12" y="148" fill="#9ca3af" font-size="11">右车道</text>
+
+      <!-- 前方慢车与左车道来车参照 -->
+      <rect x="460" y="72" width="46" height="26" rx="5" fill="#4b5563" stroke="#9ca3af" stroke-width="1"/>
+      <rect x="466" y="76" width="10" height="18" rx="2" fill="#93c5fd"/>
+      <text x="483" y="110" text-anchor="middle" fill="#cbd5e1" font-size="11">前方车流</text>
+
+      <!-- 历史推荐路线虚影 -->
+      <path d="M90,85 C210,85 250,35 390,35 L630,35" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5 4" opacity="0.7"/>
+      <path d="M90,85 L420,85" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="5 4" opacity="0.7"/>
+
+      <!-- 动态轨迹与主车 -->
+      <path id="s0-trace" d="" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.85"/>
+      <g id="s0-car" transform="translate(80,85)">
+        <rect x="-22" y="-12" width="44" height="24" rx="5" fill="#e5e7eb" stroke="#111827" stroke-width="1.5"/>
+        <rect x="4" y="-9" width="11" height="18" rx="2" fill="#38bdf8"/>
+        <circle cx="-12" cy="-12" r="2.5" fill="#111"/>
+        <circle cx="12" cy="-12" r="2.5" fill="#111"/>
+        <circle cx="-12" cy="12" r="2.5" fill="#111"/>
+        <circle cx="12" cy="12" r="2.5" fill="#111"/>
+      </g>
+      <text id="s0-alert" x="330" y="156" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="500"></text>
+
+      <!-- 下方迷你双峰分布条 -->
+      <g transform="translate(0,185)">
+        <rect x="0" y="0" width="660" height="88" rx="6" fill="var(--surface-0)" stroke="var(--border)"/>
+        <line x1="70" y1="68" x2="590" y2="68" stroke="var(--border-strong)" stroke-width="1.2"/>
+        <!-- 左峰（左变道 -2.0） -->
+        <path d="M130,68 C155,67 166,34 185,34 C204,34 215,67 240,68 Z" fill="var(--c-blue-fill)" stroke="#2563eb" stroke-width="1.6"/>
+        <!-- 右峰（直行 0.0） -->
+        <path d="M360,68 C388,67 402,12 425,12 C448,12 462,67 490,68 Z" fill="var(--c-amber-fill)" stroke="#d97706" stroke-width="1.6"/>
+        <!-- 当前采样动作指针 -->
+        <line id="s0-ptr" x1="365" y1="10" x2="365" y2="72" stroke="#ef4444" stroke-width="2.5"/>
+        <circle id="s0-dot" cx="365" cy="68" r="5" fill="#ef4444"/>
+        <text x="185" y="82" text-anchor="middle" fill="var(--text-secondary)" font-size="11">向左变道 (-2.0)</text>
+        <text x="365" y="82" text-anchor="middle" fill="var(--c-red-text)" font-size="11" id="s0-ptr-lbl">均值 (-0.5)</text>
+        <text x="425" y="82" text-anchor="middle" fill="var(--text-secondary)" font-size="11">保持直行 (0.0)</text>
+        <text x="20" y="22" fill="var(--text-secondary)" font-size="11">动作分布</text>
+      </g>
+    </svg>
+
+    <div class="il-ctrl">
+      <button id="s0-mode-l2" class="primary">L2 确定性均值（压线危险）</button>
+      <button id="s0-mode-dist">多模态分布采样（左变道 / 直行）</button>
+      <button id="s0-replay">重新发车</button>
+      <span class="il-kpi" id="s0-status">当前：L2 回归输出均值 -0.5</span>
+    </div>
+  </div>
+
+  <!-- 场景 2：三种分布表达能力对比（GMM / 自回归分箱 / 扩散去噪） -->
+  <div class="il-stage" id="panel-1" style="display:none">
+    <svg class="il-svg" id="svg-1" viewBox="0 0 660 250" role="img" aria-label="三种高表达力策略动画：GMM叠加、自回归分箱与条件预测、扩散模型从噪声逐步去噪聚集到双峰">
+      <rect x="0" y="0" width="660" height="250" rx="6" fill="var(--surface-0)"/>
+      <!-- 坐标轴 -->
+      <line x1="56" y1="196" x2="616" y2="196" stroke="var(--border-strong)" stroke-width="1.4"/>
+      <line x1="56" y1="24" x2="56" y2="196" stroke="var(--border-strong)" stroke-width="1.4"/>
+      <text x="336" y="232" text-anchor="middle" fill="var(--text-secondary)" font-size="12">动作空间（例如转向角 / 多维机器人动作）</text>
+      <text x="20" y="110" text-anchor="middle" fill="var(--text-secondary)" font-size="11" transform="rotate(-90 20 110)">概率密度</text>
+
+      <!-- 真实目标复杂多峰轮廓（淡灰底） -->
+      <path d="M80,196 C115,195 130,82 158,82 C182,82 190,152 215,152 C236,152 248,186 290,194 C340,196 365,194 395,180 C425,166 438,48 470,48 C502,48 518,162 555,190 C575,195 595,196 604,196 Z"
+            fill="var(--text-muted)" fill-opacity="0.16" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="470" y="34" text-anchor="middle" fill="var(--text-secondary)" font-size="11">专家真实复杂分布（非对称 / 双峰）</text>
+
+      <!-- 动态图层容器 -->
+      <g id="s1-layer"></g>
+      <text id="s1-caption" x="336" y="214" text-anchor="middle" fill="var(--c-teal-text)" font-size="12" font-weight="500"></text>
+    </svg>
+
+    <div class="il-ctrl">
+      <button id="s1-gmm" class="primary">高斯混合 (GMM)</button>
+      <button id="s1-ar">自回归离散分箱 (AR)</button>
+      <button id="s1-diff">扩散模型去噪 (Diffusion)</button>
+      <label>去噪/精细度：<input type="range" id="s1-slider" min="0" max="100" value="100" style="width:110px"></label>
+      <span class="il-kpi" id="s1-kpi">N=3 高斯混合近似</span>
+    </div>
+  </div>
+
+  <!-- 场景 3：误差累积与 DAgger 在线干预 -->
+  <div class="il-stage" id="panel-2" style="display:none">
+    <svg class="il-svg" id="svg-2" viewBox="0 0 660 265" role="img" aria-label="误差累积与 DAgger 在线干预动画：对比纯行为克隆冲出专家数据带与人类接管纠正后重回安全轨道">
+      <!-- 背景网格 -->
+      <rect x="0" y="0" width="660" height="225" rx="6" fill="var(--surface-0)"/>
+      <!-- 专家数据覆盖带（蓝绿安全走廊） -->
+      <path d="M40,80 C180,75 300,105 440,95 C520,89 580,96 630,92 L630,146 C580,150 520,143 440,149 C300,159 180,129 40,134 Z"
+            fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="52" y="68" fill="var(--c-teal-text)" font-size="11" font-weight="500">专家演示数据覆盖区域（训练分布内）</text>
+      <text x="480" y="205" fill="var(--c-red-text)" font-size="11">未见过的状态空间（分布外 OOD）</text>
+
+      <!-- 专家理想中心轨 -->
+      <path d="M46,107 C180,102 300,132 440,122 C520,116 580,123 626,119" fill="none" stroke="var(--c-teal)" stroke-width="2" stroke-dasharray="6 4"/>
+
+      <!-- 纯 BC 漂移失控轨 -->
+      <path id="s2-bc-path" d="M46,107 C130,106 190,126 248,148 C306,170 365,198 440,214" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="440" stroke-dashoffset="440"/>
+
+      <!-- DAgger 干预纠正轨 -->
+      <path id="s2-dag-path" d="M46,107 C130,106 188,125 240,146 C272,159 294,140 330,128 C410,118 520,122 622,119" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-dasharray="680" stroke-dashoffset="680"/>
+
+      <!-- 干预触发点标注 -->
+      <g id="s2-intervene" opacity="0">
+        <circle cx="242" cy="147" r="7" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+        <text x="242" y="176" text-anchor="middle" fill="var(--c-amber-text)" font-size="11" font-weight="500">专家接管纠正！(加入新数据)</text>
+      </g>
+
+      <!-- 动态智能体小圆点 -->
+      <circle id="s2-agent" cx="46" cy="107" r="8" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+
+      <!-- 图例区 -->
+      <g transform="translate(0,232)">
+        <rect x="0" y="0" width="12" height="12" rx="2" fill="var(--c-teal-fill)" stroke="var(--c-teal-stroke)"/>
+        <text x="18" y="10" fill="var(--text-secondary)" font-size="11">专家演示区域</text>
+        <rect x="130" y="0" width="12" height="12" rx="2" fill="#ef4444"/>
+        <text x="148" y="10" fill="var(--text-secondary)" font-size="11">纯离线 BC（协变量偏移 → 误差累积越滚越大）</text>
+        <rect x="425" y="0" width="12" height="12" rx="2" fill="#16a34a"/>
+        <text x="443" y="10" fill="var(--text-secondary)" font-size="11">DAgger 在线纠正后回归正轨</text>
+      </g>
+    </svg>
+
+    <div class="il-ctrl">
+      <button id="s2-bc" class="primary">演示：离线行为克隆（误差累积）</button>
+      <button id="s2-dagger">演示：DAgger 在线干预纠正</button>
+      <span class="il-kpi" id="s2-kpi">点击按钮观察智能体轨迹演化</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll(".il-tab");
+  var panels = [document.getElementById("panel-0"), document.getElementById("panel-1"), document.getElementById("panel-2")];
+  var activeTab = 0;
+
+  tabs.forEach(function(btn){
+    btn.onclick = function(){
+      activeTab = Number(btn.getAttribute("data-tab"));
+      tabs.forEach(function(b,i){ b.classList.toggle("active", i === activeTab); });
+      panels.forEach(function(p,i){ p.style.display = (i === activeTab) ? "block" : "none"; });
+      if(activeTab === 1) renderS1();
+    };
+  });
+
+  /* ---------- 场景 1 动画 ---------- */
+  var s0Mode = "l2"; // "l2" | "left" | "straight"
+  var s0Start = performance.now();
+  var s0Car = document.getElementById("s0-car");
+  var s0Trace = document.getElementById("s0-trace");
+  var s0Alert = document.getElementById("s0-alert");
+  var s0Ptr = document.getElementById("s0-ptr");
+  var s0Dot = document.getElementById("s0-dot");
+  var s0PtrLbl = document.getElementById("s0-ptr-lbl");
+  var s0Status = document.getElementById("s0-status");
+
+  function setS0(mode){
+    s0Mode = mode;
+    s0Start = performance.now();
+    document.getElementById("s0-mode-l2").classList.toggle("primary", mode === "l2");
+    document.getElementById("s0-mode-dist").classList.toggle("primary", mode !== "l2");
+    if(mode === "l2"){
+      s0Ptr.setAttribute("x1","365"); s0Ptr.setAttribute("x2","365"); s0Ptr.setAttribute("stroke","#ef4444");
+      s0Dot.setAttribute("cx","365"); s0Dot.setAttribute("fill","#ef4444");
+      s0PtrLbl.setAttribute("x","365"); s0PtrLbl.setAttribute("fill","var(--c-red-text)");
+      s0PtrLbl.textContent = "均值 (-0.5)";
+      s0Status.textContent = "L2 回归输出均值 -0.5（骑线行驶）";
+    } else if(mode === "left"){
+      s0Ptr.setAttribute("x1","185"); s0Ptr.setAttribute("x2","185"); s0Ptr.setAttribute("stroke","#2563eb");
+      s0Dot.setAttribute("cx","185"); s0Dot.setAttribute("fill","#2563eb");
+      s0PtrLbl.setAttribute("x","185"); s0PtrLbl.setAttribute("fill","var(--c-blue-text)");
+      s0PtrLbl.textContent = "采样左峰 (-2.0)";
+      s0Status.textContent = "从双峰采样：果断向左并线 (-2.0)";
+    } else {
+      s0Ptr.setAttribute("x1","425"); s0Ptr.setAttribute("x2","425"); s0Ptr.setAttribute("stroke","#d97706");
+      s0Dot.setAttribute("cx","425"); s0Dot.setAttribute("fill","#d97706");
+      s0PtrLbl.setAttribute("x","425"); s0PtrLbl.setAttribute("fill","var(--c-amber-text)");
+      s0PtrLbl.textContent = "采样右峰 (0.0)";
+      s0Status.textContent = "从双峰采样：保持车道直行 (0.0)";
+    }
+  }
+  document.getElementById("s0-mode-l2").onclick = function(){ setS0("l2"); };
+  document.getElementById("s0-mode-dist").onclick = function(){ setS0(s0Mode === "left" ? "straight" : "left"); };
+  document.getElementById("s0-replay").onclick = function(){
+    if(s0Mode !== "l2") setS0(Math.random() < 0.35 ? "left" : "straight");
+    else s0Start = performance.now();
+  };
+
+  /* ---------- 场景 2 交互 + 扩散粒子动画 ---------- */
+  var s1Mode = "gmm"; // "gmm" | "ar" | "diff"
+  var s1Layer = document.getElementById("s1-layer");
+  var s1Cap = document.getElementById("s1-caption");
+  var s1Kpi = document.getElementById("s1-kpi");
+  var s1Slider = document.getElementById("s1-slider");
+
+  // 预生成扩散粒子（目标落在两个真实峰附近）
+  var particles = [];
+  for(var i=0;i<36;i++){
+    var target = (i < 13) ? (158 + (Math.sin(i*7)*22)) : (470 + (Math.cos(i*5)*28));
+    var startX = 110 + (i * 13.7) % 460;
+    var startY = 45 + (i * 29) % 130;
+    particles.push({sx:startX, sy:startY, tx:target, ty:184 - (i%5)*16});
+  }
+
+  function renderS1(){
+    var v = Number(s1Slider.value) / 100;
+    var html = "";
+    if(s1Mode === "gmm"){
+      var n = v < 0.34 ? 1 : (v < 0.68 ? 2 : 3);
+      if(n === 1){
+        html = '<path d="M120,196 C220,192 270,115 340,115 C410,115 460,192 560,196 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="2.2"/>';
+        s1Cap.textContent = "N = 1 个高斯：退化成单峰，仍然把两峰拉平了";
+      } else if(n === 2){
+        html = '<path d="M100,196 C125,195 135,96 158,96 C181,96 192,195 220,196 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="2"/>' +
+               '<path d="M400,196 C428,195 442,56 470,56 C498,56 512,195 540,196 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>';
+        s1Cap.textContent = "N = 2 个高斯：成功覆盖左右两个主峰";
+      } else {
+        html = '<path d="M100,196 C125,195 135,88 158,88 C181,88 192,195 215,196 Z" fill="var(--c-purple-fill)" stroke="var(--c-purple)" stroke-width="2"/>' +
+               '<path d="M180,196 C195,195 203,152 215,152 C227,152 235,195 250,196 Z" fill="var(--c-blue-fill)" stroke="var(--c-blue)" stroke-width="2"/>' +
+               '<path d="M402,196 C428,195 442,52 470,52 C498,52 512,195 540,196 Z" fill="var(--c-teal-fill)" stroke="var(--c-teal)" stroke-width="2"/>';
+        s1Cap.textContent = "N = 3 个高斯混合 (GMM)：可精细拟合非对称多峰形态";
+      }
+      s1Kpi.textContent = "N = " + n + " 个高斯成分";
+    } else if(s1Mode === "ar"){
+      var bins = Math.max(6, Math.round(6 + v * 22));
+      var w = 520 / bins;
+      for(var b=0; b<bins; b++){
+        var cx = 80 + (b + 0.5) * w;
+        var h1 = 112 * Math.exp(-Math.pow((cx-158)/28, 2));
+        var h2 = 44 * Math.exp(-Math.pow((cx-215)/18, 2));
+        var h3 = 146 * Math.exp(-Math.pow((cx-470)/38, 2));
+        var h = Math.max(4, h1 + h2 + h3);
+        html += '<rect x="'+(80+b*w+1)+'" y="'+(196-h)+'" width="'+Math.max(2,w-2)+'" height="'+h+'" fill="var(--c-blue-fill)" stroke="var(--c-blue)" stroke-width="1"/>';
+      }
+      s1Cap.textContent = "离散分箱数量 = " + bins + "（类似语言模型分类输出，逐维自回归条件预测）";
+      s1Kpi.textContent = bins + " 个离散动作分箱";
+    } else {
+      var step = Math.round(v * 10);
+      var ease = 1 - Math.pow(1 - v, 2);
+      particles.forEach(function(p){
+        var px = p.sx + (p.tx - p.sx) * ease;
+        var py = p.sy + (p.ty - p.sy) * ease;
+        html += '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4.5" fill="var(--c-coral)" opacity="'+(0.45 + 0.55*ease).toFixed(2)+'"/>';
+      });
+      s1Cap.textContent = "扩散去噪步数：" + step + " / 10（随机噪声粒子逐步被引导收敛到多峰动作区域）";
+      s1Kpi.textContent = "去噪进度 " + Math.round(v*100) + "%";
+    }
+    s1Layer.innerHTML = html;
+  }
+
+  document.getElementById("s1-gmm").onclick = function(){ s1Mode="gmm"; setS1Btns(); renderS1(); };
+  document.getElementById("s1-ar").onclick = function(){ s1Mode="ar"; setS1Btns(); renderS1(); };
+  document.getElementById("s1-diff").onclick = function(){
+    s1Mode="diff"; setS1Btns();
+    s1Slider.value = 0;
+    var diffStart = performance.now();
+    function stepDiff(now){
+      if(s1Mode !== "diff") return;
+      var p = Math.min(1, (now - diffStart)/1600);
+      s1Slider.value = Math.round(p*100);
+      renderS1();
+      if(p < 1) requestAnimationFrame(stepDiff);
+    }
+    requestAnimationFrame(stepDiff);
+  };
+  s1Slider.oninput = renderS1;
+  function setS1Btns(){
+    document.getElementById("s1-gmm").classList.toggle("primary", s1Mode==="gmm");
+    document.getElementById("s1-ar").classList.toggle("primary", s1Mode==="ar");
+    document.getElementById("s1-diff").classList.toggle("primary", s1Mode==="diff");
+  }
+
+  /* ---------- 场景 3 动画：误差累积 vs DAgger ---------- */
+  var s2Mode = "bc"; // "bc" | "dagger"
+  var s2Start = performance.now();
+  var bcPath = document.getElementById("s2-bc-path");
+  var dagPath = document.getElementById("s2-dag-path");
+  var s2Agent = document.getElementById("s2-agent");
+  var s2Int = document.getElementById("s2-intervene");
+  var s2Kpi = document.getElementById("s2-kpi");
+
+  function playS2(mode){
+    s2Mode = mode;
+    s2Start = performance.now();
+    document.getElementById("s2-bc").classList.toggle("primary", mode === "bc");
+    document.getElementById("s2-dagger").classList.toggle("primary", mode === "dagger");
+    bcPath.style.strokeDashoffset = 440;
+    dagPath.style.strokeDashoffset = 680;
+    s2Int.setAttribute("opacity", "0");
+    s2Agent.setAttribute("fill", mode === "bc" ? "#ef4444" : "#16a34a");
+    s2Kpi.textContent = mode === "bc" ? "纯离线 BC：微小误差触发分布偏移并持续放大..." : "DAgger：监测到偏离 → 专家介入纠正并聚合新数据！";
+  }
+  document.getElementById("s2-bc").onclick = function(){ playS2("bc"); };
+  document.getElementById("s2-dagger").onclick = function(){ playS2("dagger"); };
+
+  /* ---------- 统一 requestAnimationFrame 帧循环 ---------- */
+  function tick(now){
+    if(activeTab === 0){
+      var t = ((now - s0Start) % 3400) / 3400;
+      var x = 80 + t * 500;
+      var y = 85;
+      var ang = 0;
+      if(s0Mode === "l2"){
+        y = 85 - (x - 80) * 0.058; // 慢慢压向第1/2车道分界线 (y=60)
+        ang = -3.3;
+        s0Trace.setAttribute("stroke", "#ef4444");
+        s0Trace.setAttribute("d", "M80,85 L" + x.toFixed(1) + "," + y.toFixed(1));
+        s0Alert.textContent = t > 0.45 ? "警告：车辆骑在车道分界线上（无人驾驶过这种折中动作）！" : "";
+      } else if(s0Mode === "left"){
+        var p = Math.min(1, Math.max(0, (x - 110)/260));
+        var ease = p*p*(3-2*p);
+        y = 85 - ease * 50;
+        ang = (p > 0.05 && p < 0.95) ? -14 * Math.sin(p*Math.PI) : 0;
+        s0Trace.setAttribute("stroke", "#3b82f6");
+        s0Trace.setAttribute("d", "M80,85 L110,85 C190,85 240,35 370,35 L" + Math.max(370, x).toFixed(1) + ",35");
+        s0Alert.textContent = "";
+      } else {
+        y = 85;
+        ang = 0;
+        s0Trace.setAttribute("stroke", "#eab308");
+        s0Trace.setAttribute("d", "M80,85 L" + Math.min(x, 425).toFixed(1) + ",85");
+        if(x > 410){ x = 410; }
+        s0Alert.textContent = "";
+      }
+      s0Car.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") rotate(" + ang.toFixed(1) + ")");
+    } else if(activeTab === 2){
+      var d = Math.min(1, (now - s2Start) / 3000);
+      if(s2Mode === "bc"){
+        var len = bcPath.getTotalLength();
+        bcPath.style.strokeDashoffset = (440 * (1 - d)).toFixed(1);
+        var pt = bcPath.getPointAtLength(d * len);
+        s2Agent.setAttribute("cx", pt.x.toFixed(1));
+        s2Agent.setAttribute("cy", pt.y.toFixed(1));
+      } else {
+        var len2 = dagPath.getTotalLength();
+        dagPath.style.strokeDashoffset = (680 * (1 - d)).toFixed(1);
+        var pt2 = dagPath.getPointAtLength(d * len2);
+        s2Agent.setAttribute("cx", pt2.x.toFixed(1));
+        s2Agent.setAttribute("cy", pt2.y.toFixed(1));
+        if(d > 0.34) s2Int.setAttribute("opacity", "1");
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  setS0("l2");
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

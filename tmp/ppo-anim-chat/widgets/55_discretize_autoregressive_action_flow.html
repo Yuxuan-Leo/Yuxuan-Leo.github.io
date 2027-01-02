@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>discretize_autoregressive_action_flow</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">连续动作离散化与自回归条件建模过程动态流程图（自动驾驶转向角与加速度案例）</h2>
+<style>
+  .da{display:flex;flex-direction:column;gap:10px;font-family:var(--font-sans);font-size:12.5px;line-height:1.45;color:var(--text-primary)}
+  .da-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}
+  .da-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .da-dot{width:23px;height:23px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);font-size:11.5px;font-weight:500;cursor:pointer;padding:0}
+  .da-dot.cur{background:var(--text-primary);color:var(--surface-0);border-color:var(--text-primary)}
+  .da-ban{padding:9px 12px;border-radius:var(--radius);border:1px solid var(--c-blue-stroke);background:var(--c-blue-fill);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .da-togs{display:flex;flex-wrap:wrap;gap:6px}
+  .da-tog{padding:4px 10px;font-size:11.5px;font-weight:500;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+  .da-tog.act-a{background:var(--c-coral-fill);color:var(--c-coral-text);border-color:var(--c-coral-stroke)}
+  .da-tog.act-b{background:var(--c-teal-fill);color:var(--c-teal-text);border-color:var(--c-teal-stroke)}
+  .da-tog.act-m{background:var(--c-purple-fill);color:var(--c-purple-text);border-color:var(--c-purple-stroke)}
+
+  /* 主横向流程：状态 -> 第1维转向角 -> 回传门 -> 第2维加速度 -> 最终输出 */
+  .da-flow{display:grid;grid-template-columns:0.86fr 16px 1.2fr 18px 1.25fr 16px 0.88fr;gap:0;align-items:stretch}
+  @media(max-width:640px){.da-flow{grid-template-columns:1fr;gap:8px}.da-arr{display:none!important}}
+  .da-node{background:var(--surface-1);border:1.2px solid var(--border);border-radius:var(--radius);padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;transition:opacity .18s,border-color .18s,background .18s}
+  .da-node.dim{opacity:0.55}
+  .da-node.hot-p{border-color:var(--c-purple-stroke);background:var(--c-purple-fill)}
+  .da-node.hot-b{border-color:var(--c-blue-stroke);background:var(--c-blue-fill)}
+  .da-node.hot-t{border-color:var(--c-teal-stroke);background:var(--c-teal-fill)}
+  .da-node.hot-c{border-color:var(--c-coral-stroke);background:var(--c-coral-fill)}
+  .da-node.hot-a{border-color:var(--c-amber-stroke);background:var(--c-amber-fill)}
+  .da-nhd{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:500;font-size:12px}
+  .da-arr{display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:14px}
+
+  /* 底部双栏：左=自回归回传细节 & 粒度滑块，右=两种条件下的直观对照 */
+  .da-bot{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:stretch}
+  @media(max-width:620px){.da-bot{grid-template-columns:1fr}}
+  .da-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .da-box{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:12px}
+  .tex{font-family:Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums}
+  .tex var{font-style:italic;font-family:inherit}
+  .sb{font-size:0.7em;line-height:0;vertical-align:-0.25em;margin-left:0.5px}
+</style>
+
+<div class="da">
+  <!-- 顶部步进控制 -->
+  <div class="card da-bar">
+    <div class="da-grp">
+      <button type="button" id="da-prev">← 上一步</button>
+      <button type="button" id="da-next" class="primary">下一步 →</button>
+      <button type="button" id="da-auto">自动演示</button>
+      <button type="button" class="da-dot cur" data-s="0">1</button>
+      <button type="button" class="da-dot" data-s="1">2</button>
+      <button type="button" class="da-dot" data-s="2">3</button>
+      <button type="button" class="da-dot" data-s="3">4</button>
+      <button type="button" class="da-dot" data-s="4">5</button>
+    </div>
+
+    <div class="da-togs">
+      <button type="button" id="br-left" class="da-tog act-a">分支 A：转向 a₁ = −2（向左并线）</button>
+      <button type="button" id="br-straight" class="da-tog">分支 B：转向 a₁ = 0（保持直行）</button>
+    </div>
+  </div>
+
+  <!-- 步骤说明横幅 + 训练/推理切换 -->
+  <div class="da-ban">
+    <div style="flex:1;min-width:220px">
+      <strong id="da-ttl" style="color:var(--c-blue-text)">步骤 1 / 5 · 连续动作 [steering, acc] 为何要先离散化？</strong>
+      <div id="da-dsc" style="font-size:12px;margin-top:2px">转向角呈双峰（−2 向左并线 / 0 直行），单峰高斯只能输出中间值 −0.6 压线；切成离散分箱后柱高可自由拟合双峰。</div>
+    </div>
+    <div class="da-togs">
+      <button type="button" id="md-infer" class="da-tog act-m">推理模式（采样回传）</button>
+      <button type="button" id="md-train" class="da-tog">训练模式（真值 + 交叉熵）</button>
+    </div>
+  </div>
+
+  <!-- 核心横向流程图（5 个阶段对应 4 列+回传箭头） -->
+  <div class="da-flow">
+    <!-- 节点 1：状态 s_t -->
+    <div id="n-state" class="da-node hot-p">
+      <div class="da-nhd">
+        <span>1. 观测状态 <span class="tex"><var>s</var><span class="sb"><var>t</var></span></span></span>
+        <span class="chip c-purple">输入</span>
+      </div>
+      <!-- 简明路况俯视图 -->
+      <svg width="100%" viewBox="0 0 130 96" role="img">
+        <title>自动驾驶双车道状态俯视图</title>
+        <desc>双车道公路，本车位于右侧车道，左前方有一辆车，展示并线或直行的路况状态 s_t。</desc>
+        <rect x="12" y="4" width="106" height="88" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1"/>
+        <line x1="65" y1="6" x2="65" y2="90" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <!-- 左侧来车 -->
+        <rect x="30" y="18" width="20" height="30" rx="4" fill="var(--c-amber-fill)" stroke="var(--c-amber-stroke)" stroke-width="1.2"/>
+        <text x="40" y="36" text-anchor="middle" font-size="9" fill="var(--c-amber-text)">左车</text>
+        <!-- 本车 -->
+        <rect x="80" y="54" width="20" height="30" rx="4" fill="var(--c-blue-fill)" stroke="var(--c-blue-stroke)" stroke-width="1.4"/>
+        <text x="90" y="72" text-anchor="middle" font-size="9" font-weight="500" fill="var(--c-blue-text)">本车</text>
+        <!-- 两条可选轨迹 -->
+        <path id="car-path-l" d="M90 54 Q88 38 46 14" fill="none" stroke="var(--c-coral)" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+        <path id="car-path-s" d="M90 54 L90 14" fill="none" stroke="var(--c-teal)" stroke-width="1.5" opacity="0.35" marker-end="url(#arrow)"/>
+      </svg>
+      <div class="muted" style="font-size:11px">左车道有车，可选「加速向左并线」或「保持直行」</div>
+    </div>
+
+    <div class="da-arr">→</div>
+
+    <!-- 节点 2：第 1 维 Steering 离散分布 -->
+    <div id="n-steer" class="da-node dim">
+      <div class="da-nhd">
+        <span>2. 转向角 <span class="tex"><var>p</var>(<var>a</var><span class="sb"><var>t</var>,1</span>|<var>s</var><span class="sb"><var>t</var></span>)</span></span>
+        <span id="steer-chip" class="chip c-coral">a₁ = −2</span>
+      </div>
+      <svg id="svg-steer" width="100%" viewBox="0 0 185 106" role="img">
+        <title>转向角双峰离散直方图</title>
+        <desc>红色双峰包络线与分箱柱状图，左峰对应 a_{t,1} = -2 向左并线，右峰对应 a_{t,1} = 0 保持直行。</desc>
+        <line x1="12" y1="84" x2="174" y2="84" stroke="var(--border-strong)" stroke-width="1.2"/>
+        <!-- 双峰轮廓线 -->
+        <path d="M16 82 Q34 74 48 24 Q62 72 86 78 Q112 72 126 42 Q140 74 166 82" fill="none" stroke="var(--c-coral)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <!-- 动态分箱容器 -->
+        <g id="steer-bars"></g>
+        <g font-size="9.5" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="48" y="98">−2 (并线)</text>
+          <text x="126" y="98">0 (直行)</text>
+        </g>
+      </svg>
+      <div id="steer-note" style="font-size:11px">离散分箱拟合双峰分布 → 选中 <strong style="color:var(--c-coral-text)">a₁ = −2</strong></div>
+    </div>
+
+    <div id="arr-feed" class="da-arr">→</div>
+
+    <!-- 节点 3：回传条件 + 第 2 维 Acc 条件分布 -->
+    <div id="n-acc" class="da-node dim">
+      <div class="da-nhd">
+        <span>3. 加速度 <span class="tex"><var>p</var>(<var>a</var><span class="sb"><var>t</var>,2</span>|<var>s</var><span class="sb"><var>t</var></span>,<var>a</var><span class="sb"><var>t</var>,1</span>)</span></span>
+        <span id="acc-chip" class="chip c-amber">条件: a₁=−2</span>
+      </div>
+      <svg width="100%" viewBox="0 0 190 106" role="img">
+        <title>给定转向角条件下的加速度条件分布直方图</title>
+        <desc>当转向角为 -2（并线）时加速度分布向右偏高；当转向角为 0（直行）时加速度分布居中。</desc>
+        <line x1="12" y1="84" x2="178" y2="84" stroke="var(--border-strong)" stroke-width="1.2"/>
+        <g id="acc-bars"></g>
+        <g font-size="9.5" fill="var(--text-secondary)" text-anchor="middle">
+          <text x="34" y="98">−2 (减速)</text>
+          <text x="95" y="98">0 (匀速)</text>
+          <text x="156" y="98">+2 (加速)</text>
+        </g>
+      </svg>
+      <div id="acc-note" style="font-size:11px">回传 <span class="tex"><var>a</var><span class="sb"><var>t</var>,1</span> = −2</span> 后，分布右移 → 选中 <strong>a₂ = +2</strong></div>
+    </div>
+
+    <div class="da-arr">→</div>
+
+    <!-- 节点 4：输出动作 / 计算 Loss -->
+    <div id="n-out" class="da-node dim">
+      <div class="da-nhd">
+        <span id="out-hd">4. 执行动作</span>
+        <span id="out-chip" class="chip c-teal">推理</span>
+      </div>
+      <div id="out-body" class="da-box" style="display:flex;flex-direction:column;gap:4px">
+        <div style="font-weight:500">组合完整二维动作：</div>
+        <div class="tex" style="font-size:13.5px">[<var>a</var><span class="sb"><var>t</var>,1</span>, <var>a</var><span class="sb"><var>t</var>,2</span>] = [−2, +2]</div>
+        <div class="muted" style="font-size:11px">动作含义：向左并线同时深踩油门提速</div>
+      </div>
+      <div id="out-foot" class="muted" style="font-size:11px">每维只输出离散柱高，完整表达多峰联合分布</div>
+    </div>
+  </div>
+
+  <!-- 底部互动对照：分箱精细度调节 + 自回归像语言模型 -->
+  <div class="da-bot">
+    <div class="da-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font-weight:500">精细度权衡：调整离散分箱数</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px">
+          <span>每维分箱 <strong id="bin-cnt">9</strong> 个</span>
+          <input id="bin-sl" type="range" min="5" max="15" step="2" value="9" style="width:92px">
+        </label>
+      </div>
+      <div class="da-box" style="display:flex;flex-direction:column;gap:4px">
+        <div id="bin-desc">分箱 9 个（当前）：柱状图已能清晰刻画双峰；若把 3 维机械臂各拆成 100 格，一次联合预测需要 100³ 维，但逐维自回归只需 <strong>100 + 100 + 100</strong> 次分类！</div>
+        <div class="muted" style="font-size:11px">提示：标签太细会变稀疏，工程上常配合“标签平滑”让相邻分箱也分到一点概率。</div>
+      </div>
+    </div>
+
+    <div class="da-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:500">板书精髓：像大语言模型一样“续写动作”</span>
+        <span class="chip c-blue">Transformer</span>
+      </div>
+      <div class="da-box" style="display:flex;flex-direction:column;gap:4px">
+        <div id="ar-line1">
+          <strong>推理时：</strong>输入 <span class="tex"><var>s</var><span class="sb"><var>t</var></span></span> → 采样 <span class="tex"><var>â</var><span class="sb">1</span></span> → 拼成 <span class="tex">[<var>s</var><span class="sb"><var>t</var></span>, <var>â</var><span class="sb">1</span>]</span> 回传 → 采样 <span class="tex"><var>â</var><span class="sb">2</span></span>
+        </div>
+        <div id="ar-line2" class="muted" style="font-size:11.5px">
+          <strong>训练时：</strong>用数据集真值 <span class="tex"><var>a</var><span class="sb">1</span>*</span> 做条件（Teacher Forcing），对两维柱高算交叉熵损失直接反向传播（因为柱高是连续概率！）。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var steps = [
+    {
+      ttl: "步骤 1 / 5 · 为什么要先把连续动作离散化？",
+      dsc: "转向角分布呈双峰（−2 向左并线 / 0 直行）。单峰高斯无法表示两个峰，切成若干区间（分箱）后用柱高就能拟合任意形状。",
+      lit: ["n-state","n-steer"]
+    },
+    {
+      ttl: "步骤 2 / 5 · 输入状态 s_t，输出第一维转向角分布并采样",
+      dsc: "Transformer 读入当前路况 s_t，输出转向角分箱概率 p(a_{t,1}|s_t)，并按当前分支采样出 a₁ = −2（并线）或 a₁ = 0（直行）。",
+      lit: ["n-state","n-steer"]
+    },
+    {
+      ttl: "步骤 3 / 5 · 自回归回传：把刚选出的转向角喂回模型",
+      dsc: "就像语言模型把刚生成的词放回上文：测试时把采样值 â₁ 传回模型，训练时直接用数据集真值 a₁* 作为下一维的条件。",
+      lit: ["n-steer","n-acc"]
+    },
+    {
+      ttl: "步骤 4 / 5 · 输出条件加速度分布 p(a_{t,2} | s_t, a_{t,1})",
+      dsc: "对照板书：当条件为 a₁ = −2（并线）时，加速度柱状图向右倾斜（倾向加速）；当条件为 a₁ = 0（直行）时，柱状图居中（倾向匀速）。",
+      lit: ["n-acc"]
+    },
+    {
+      ttl: "步骤 5 / 5 · 输出最终动作（推理）或算交叉熵 Loss（训练）",
+      dsc: "推理时拼成二维动作驱动车辆；训练时对每一维预测的连续概率分布与真实分箱计算交叉熵损失，梯度可直接反传。",
+      lit: ["n-acc","n-out"]
+    }
+  ];
+
+  var curS = 0, branch = "left", mode = "infer", bins = 9, auto = false, rafId = null, lastTs = 0;
+  function $(id){ return document.getElementById(id); }
+
+  function drawBars(svgGroupId, heights, hiIdx, hiColor, baseColor){
+    var g = $(svgGroupId);
+    g.innerHTML = "";
+    var n = heights.length;
+    var x0 = 16, totalW = 154, gap = 2;
+    var bw = (totalW - gap * (n - 1)) / n;
+    for(var i = 0; i < n; i++){
+      var h = Math.max(4, heights[i] * 62);
+      var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", (x0 + i * (bw + gap)).toFixed(1));
+      rect.setAttribute("y", (84 - h).toFixed(1));
+      rect.setAttribute("width", bw.toFixed(1));
+      rect.setAttribute("height", h.toFixed(1));
+      rect.setAttribute("rx", "1.5");
+      var isHi = (i === hiIdx);
+      rect.setAttribute("fill", isHi ? hiColor : baseColor);
+      rect.setAttribute("stroke", "var(--border-strong)");
+      rect.setAttribute("stroke-width", isHi ? "1.3" : "0.8");
+      g.appendChild(rect);
+    }
+  }
+
+  function genSteerHeights(n){
+    var arr = [];
+    for(var i = 0; i < n; i++){
+      var t = i / (n - 1); // 0..1 对应 -3..+1
+      var p1 = Math.exp(-Math.pow((t - 0.25) / 0.12, 2)); // 峰1: -2
+      var p2 = 0.68 * Math.exp(-Math.pow((t - 0.72) / 0.13, 2)); // 峰2: 0
+      arr.push(Math.max(0.06, p1 + p2));
+    }
+    return arr;
+  }
+
+  function genAccHeights(n, br){
+    var arr = [];
+    var center = (br === "left") ? 0.78 : 0.48;
+    for(var i = 0; i < n; i++){
+      var t = i / (n - 1);
+      var v = Math.exp(-Math.pow((t - center) / 0.18, 2));
+      arr.push(Math.max(0.05, v));
+    }
+    return arr;
+  }
+
+  function render(){
+    var s = steps[curS];
+    $("da-ttl").textContent = s.ttl;
+    $("da-dsc").textContent = s.dsc;
+    document.querySelectorAll(".da-dot").forEach(function(b, i){
+      b.className = "da-dot" + (i === curS ? " cur" : "");
+    });
+
+    // 分支切换视觉
+    var isLeft = (branch === "left");
+    $("br-left").className = "da-tog" + (isLeft ? " act-a" : "");
+    $("br-straight").className = "da-tog" + (!isLeft ? " act-b" : "");
+    $("md-infer").className = "da-tog" + (mode === "infer" ? " act-m" : "");
+    $("md-train").className = "da-tog" + (mode === "train" ? " act-m" : "");
+
+    $("car-path-l").setAttribute("opacity", isLeft ? "1" : "0.2");
+    $("car-path-s").setAttribute("opacity", !isLeft ? "1" : "0.2");
+
+    // 柱状图绘制
+    var sh = genSteerHeights(bins);
+    var sHi = isLeft ? Math.round((bins - 1) * 0.25) : Math.round((bins - 1) * 0.72);
+    drawBars("steer-bars", sh, sHi, isLeft ? "var(--c-coral)" : "var(--c-teal)", "var(--surface-2)");
+
+    var ah = genAccHeights(bins, branch);
+    var aHi = isLeft ? Math.round((bins - 1) * 0.78) : Math.round((bins - 1) * 0.48);
+    drawBars("acc-bars", ah, aHi, isLeft ? "var(--c-amber)" : "var(--c-teal)", "var(--surface-2)");
+
+    $("steer-chip").className = "chip " + (isLeft ? "c-coral" : "c-teal");
+    $("steer-chip").textContent = isLeft ? "a₁ = −2" : "a₁ = 0";
+    $("steer-note").innerHTML = isLeft
+      ? '拟合双峰 → 选中 <strong style="color:var(--c-coral-text)">a₁ = −2（向左并线）</strong>'
+      : '拟合双峰 → 选中 <strong style="color:var(--c-teal-text)">a₁ = 0（保持直行）</strong>';
+
+    $("acc-chip").className = "chip " + (isLeft ? "c-amber" : "c-teal");
+    $("acc-chip").textContent = isLeft ? "条件: a₁=−2" : "条件: a₁=0";
+    $("acc-note").innerHTML = isLeft
+      ? '回传 a₁=−2 → 分布右偏，选中 <strong>a₂ = +2（加速）</strong>'
+      : '回传 a₁=0 → 分布居中，选中 <strong>a₂ = 0（匀速）</strong>';
+
+    // 第 4 节点（推理 vs 训练）
+    if(mode === "infer"){
+      $("out-hd").textContent = "4. 执行动作";
+      $("out-chip").className = "chip c-teal";
+      $("out-chip").textContent = "推理测试";
+      $("out-body").innerHTML = isLeft
+        ? '<div style="font-weight:500">组合完整二维动作：</div><div class="tex" style="font-size:13.5px">[<var>a</var><span class="sb">1</span>, <var>a</var><span class="sb">2</span>] = [−2, +2]</div><div class="muted" style="font-size:11px">动作：向左并线 + 踩油门加速超车</div>'
+        : '<div style="font-weight:500">组合完整二维动作：</div><div class="tex" style="font-size:13.5px">[<var>a</var><span class="sb">1</span>, <var>a</var><span class="sb">2</span>] = [0, 0]</div><div class="muted" style="font-size:11px">动作：保持车道 + 维持当前车速</div>';
+      $("out-foot").textContent = "测试时回传模型自己采样出的 â₁";
+    } else {
+      $("out-hd").textContent = "4. 交叉熵 Loss";
+      $("out-chip").className = "chip c-purple";
+      $("out-chip").textContent = "监督训练";
+      var target = isLeft ? "[−2, +2]" : "[0, 0]";
+      $("out-body").innerHTML =
+        '<div style="font-weight:500">对比真值分箱 ' + target + '：</div>' +
+        '<div class="tex" style="font-size:12.5px">ℒ = −log <var>p</var>(<var>a</var><span class="sb">1</span>*|<var>s</var>) − log <var>p</var>(<var>a</var><span class="sb">2</span>*|<var>s</var>,<var>a</var><span class="sb">1</span>*)</div>' +
+        '<div class="muted" style="font-size:11px">网络输出的是连续柱高，损失可直接反向传播</div>';
+      $("out-foot").textContent = "训练时回传数据集中的真实标注 a₁*";
+    }
+
+    // 节点高亮
+    var mapCls = {
+      "n-state": "hot-p",
+      "n-steer": isLeft ? "hot-c" : "hot-t",
+      "n-acc": isLeft ? "hot-a" : "hot-t",
+      "n-out": mode === "infer" ? "hot-t" : "hot-p"
+    };
+    ["n-state","n-steer","n-acc","n-out"].forEach(function(id){
+      var on = s.lit.indexOf(id) >= 0;
+      $(id).className = "da-node " + (on ? mapCls[id] : "dim");
+    });
+
+    // 分箱文案
+    $("bin-cnt").textContent = bins;
+    if(bins <= 5){
+      $("bin-desc").innerHTML = "分箱 <strong>5 个（偏粗）</strong>：输出维度少、好训练，但每个区间跨度大，双峰轮廓略显粗糙。";
+    } else if(bins >= 13){
+      $("bin-desc").innerHTML = "分箱 <strong>" + bins + " 个（较细）</strong>：双峰几乎无缝逼近连续曲线！但每维分箱越多输出层越大，且单个分箱样本变稀疏（可用标签平滑缓解）。";
+    } else {
+      $("bin-desc").innerHTML = "分箱 <strong>" + bins + " 个（适中）</strong>：能清晰刻画双峰；若 3 维动作每维 100 格，联合预测需 100³ 维，但逐维自回归只需 <strong>100 + 100 + 100</strong>！";
+    }
+  }
+
+  function tick(ts){
+    if(!auto) return;
+    if(!lastTs) lastTs = ts;
+    if(ts - lastTs >= 2600){
+      lastTs = ts;
+      curS = (curS + 1) % steps.length;
+      render();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function setAuto(on){
+    auto = on;
+    var btn = $("da-auto");
+    btn.textContent = auto ? "暂停演示" : "自动演示";
+    btn.className = auto ? "primary" : "";
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    if(auto){ lastTs = 0; rafId = requestAnimationFrame(tick); }
+  }
+
+  $("da-prev").onclick = function(){ setAuto(false); curS = (curS + steps.length - 1) % steps.length; render(); };
+  $("da-next").onclick = function(){ setAuto(false); curS = (curS + 1) % steps.length; render(); };
+  $("da-auto").onclick = function(){ setAuto(!auto); };
+  document.querySelectorAll(".da-dot").forEach(function(b){
+    b.onclick = function(){ setAuto(false); curS = parseInt(b.getAttribute("data-s"), 10); render(); };
+  });
+  $("br-left").onclick = function(){ branch = "left"; render(); };
+  $("br-straight").onclick = function(){ branch = "straight"; render(); };
+  $("md-infer").onclick = function(){ mode = "infer"; render(); };
+  $("md-train").onclick = function(){ mode = "train"; render(); };
+  $("bin-sl").oninput = function(){ bins = parseInt(this.value, 10); render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>

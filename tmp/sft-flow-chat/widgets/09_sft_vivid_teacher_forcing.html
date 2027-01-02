@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sft_vivid_teacher_forcing</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">Teacher Forcing、标签错位与EOS边界情况演示</h2>
+<style>
+.tf2-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+<div class="card">
+  <div class="tf2-bar">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="tf2-play" class="primary">暂停</button>
+      <button id="tf2-eos">当前: 有 &lt;eos&gt; (正常)</button>
+      <button id="tf2-step">步进错位</button>
+    </div>
+    <span id="tf2-chip" class="chip">有效目标: 7 个 Answer + EOS</span>
+  </div>
+  <svg width="100%" viewBox="0 0 650 218" role="img">
+    <title>Teacher Forcing 与标签错位边界对比</title>
+    <desc>演示就算第7位错误预测冬天，第8位输入仍坚持喂真实夏天（Teacher Forcing），以及有EOS和无EOS的错位边界</desc>
+    <rect x="14" y="10" width="622" height="44" rx="8" fill="var(--c-purple-fill)" stroke="var(--c-purple-stroke)"/>
+    <text id="tf2-teacher" x="325" y="36" text-anchor="middle" font-size="12" font-weight="500" fill="var(--c-purple-text)">Teacher Forcing：即使 x7 猜错成“冬天”，下一步训练输入仍强制喂真实答案“夏天”！</text>
+
+    <text x="14" y="84" font-size="11" font-weight="500" fill="var(--text-secondary)">tokens</text>
+    <text x="14" y="128" font-size="11" font-weight="500" fill="var(--text-secondary)">shift_logits</text>
+    <text x="14" y="174" font-size="11" font-weight="500" fill="var(--text-secondary)">shift_labels</text>
+    <g id="tf2-grid"></g>
+  </svg>
+  <div id="tf2-msg" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">有 &lt;eos&gt; 时：logits(。) → 预测 &lt;eos&gt;，最后一个答案 token“。”也参与 Loss，模型学会在句末停止！</div>
+</div>
+<script>
+(function(){
+  var hasEos=true,cur=6,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,rafId=null;
+  var grid=document.getElementById("tf2-grid"),eosBtn=document.getElementById("tf2-eos"),chip=document.getElementById("tf2-chip"),msg=document.getElementById("tf2-msg"),playBtn=document.getElementById("tf2-play");
+  var ns="http://www.w3.org/2000/svg";
+
+  function render(){
+    var toks=hasEos?["x5","x6","x7","夏天","大家","一般","喜欢","吃","西瓜","。","<eos>"]:["x5","x6","x7","夏天","大家","一般","喜欢","吃","西瓜","。"];
+    var n=toks.length;
+    chip.textContent=hasEos?"有 <eos>：共 8 个监督目标":"无 <eos>：仅 7 个监督目标（句号无目标）";
+    eosBtn.textContent=hasEos?"当前: 有 <eos> (正常)":"当前: 无 <eos> (缺结束符)";
+    grid.innerHTML="";
+    for(var i=0;i<n;i++){
+      var x=92+i*50,isAns=i>=3,isEos=(toks[i]==="<eos>");
+      var r1=document.createElementNS(ns,"rect");
+      r1.setAttribute("x",x);r1.setAttribute("y",66);r1.setAttribute("width",46);r1.setAttribute("height",28);r1.setAttribute("rx",5);
+      r1.setAttribute("fill",isEos?"var(--c-coral-fill)":(isAns?"var(--c-teal-fill)":"var(--surface-2)"));
+      r1.setAttribute("stroke",isEos?"var(--c-coral-stroke)":(isAns?"var(--c-teal-stroke)":"var(--border)"));
+      var t1=document.createElementNS(ns,"text");
+      t1.setAttribute("x",x+23);t1.setAttribute("y",84);t1.setAttribute("text-anchor","middle");t1.setAttribute("font-size","11");
+      t1.setAttribute("fill",isEos?"var(--c-coral-text)":(isAns?"var(--c-teal-text)":"var(--text-primary)"));
+      t1.textContent=toks[i];
+      grid.appendChild(r1);grid.appendChild(t1);
+
+      if(i<n-1){
+        var active=(i===cur);
+        var sup=(i>=2);
+        var r2=document.createElementNS(ns,"rect");
+        r2.setAttribute("x",x);r2.setAttribute("y",108);r2.setAttribute("width",46);r2.setAttribute("height",28);r2.setAttribute("rx",5);
+        r2.setAttribute("fill",active?"var(--c-amber-fill)":"var(--c-purple-fill)");
+        r2.setAttribute("stroke",active?"var(--c-amber-stroke)":"var(--c-purple-stroke)");
+        r2.setAttribute("opacity",active?"1":"0.55");
+        var t2=document.createElementNS(ns,"text");
+        t2.setAttribute("x",x+23);t2.setAttribute("y",126);t2.setAttribute("text-anchor","middle");t2.setAttribute("font-size","10");
+        t2.setAttribute("fill",active?"var(--c-amber-text)":"var(--c-purple-text)");
+        t2.textContent="lg("+toks[i]+")";
+        grid.appendChild(r2);grid.appendChild(t2);
+
+        var tgt=toks[i+1];
+        var r3=document.createElementNS(ns,"rect");
+        r3.setAttribute("x",x);r3.setAttribute("y",154);r3.setAttribute("width",46);r3.setAttribute("height",28);r3.setAttribute("rx",5);
+        r3.setAttribute("fill",sup?"var(--c-amber-fill)":"var(--surface-2)");
+        r3.setAttribute("stroke",sup?"var(--c-amber-stroke)":"var(--border)");
+        r3.setAttribute("opacity",active?"1":(sup?"0.7":"0.45"));
+        var t3=document.createElementNS(ns,"text");
+        t3.setAttribute("x",x+23);t3.setAttribute("y",172);t3.setAttribute("text-anchor","middle");t3.setAttribute("font-size","11");
+        t3.setAttribute("fill",sup?"var(--c-amber-text)":"var(--text-muted)");
+        t3.textContent=sup?tgt:"-100";
+        grid.appendChild(r3);grid.appendChild(t3);
+
+        var ln=document.createElementNS(ns,"line");
+        ln.setAttribute("x1",x+23);ln.setAttribute("y1",136);ln.setAttribute("x2",x+23);ln.setAttribute("y2",154);
+        ln.setAttribute("stroke",active?"var(--c-amber)":"var(--border)");ln.setAttribute("stroke-width",active?"2.5":"1");
+        grid.appendChild(ln);
+      }else if(!hasEos){
+        var rX=document.createElementNS(ns,"rect");
+        rX.setAttribute("x",x);rX.setAttribute("y",108);rX.setAttribute("width",46);rX.setAttribute("height",28);rX.setAttribute("rx",5);
+        rX.setAttribute("fill","var(--surface-2)");rX.setAttribute("stroke","var(--c-red-stroke)");rX.setAttribute("stroke-dasharray","3 2");
+        var tX=document.createElementNS(ns,"text");
+        tX.setAttribute("x",x+23);tX.setAttribute("y",126);tX.setAttribute("text-anchor","middle");tX.setAttribute("font-size","10");
+        tX.setAttribute("fill","var(--c-red-text)");tX.textContent="被丢弃!";
+        grid.appendChild(rX);grid.appendChild(tX);
+      }
+    }
+    var curTok=toks[cur],nextTok=(cur<n-1)?toks[cur+1]:"?";
+    msg.textContent=(cur<2)
+      ? ("Prompt 内部（"+curTok+" → "+nextTok+"）：shift_labels = -100，不计 Loss，只保留最后一个 Prompt 位 x7。")
+      : ("当前对齐：logits("+curTok+") 预测真实目标「"+nextTok+"」，"+(hasEos?"末尾句号也能学会输出 <eos>！":"若无 <eos>，句号后的 logits 被切片丢弃，模型学不会停下来！"));
+  }
+  function tick(ts){
+    if(!playing)return;if(!last)last=ts;
+    if(ts-last>1250){
+      last=ts;var maxIdx=hasEos?9:8;
+      cur=(cur>=maxIdx)?2:(cur+1);
+      render();
+    }
+    rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){last=performance.now();rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  eosBtn.onclick=function(){hasEos=!hasEos;cur=hasEos?9:8;render();};
+  document.getElementById("tf2-step").onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);
+    var maxIdx=hasEos?9:8;cur=(cur>=maxIdx)?0:(cur+1);render();
+  };
+  cur=2;render();
+  if(playing)rafId=requestAnimationFrame(tick);else playBtn.textContent="播放";
+})();
+</script>
+</body>
+</html>

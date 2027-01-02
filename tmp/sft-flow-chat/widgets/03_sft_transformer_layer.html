@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sft_transformer_layer</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">单层Transformer内部张量计算路径</h2>
+<style>
+.t3-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+<div class="card">
+  <div class="t3-top">
+    <div style="display:flex;gap:6px">
+      <button id="t3-play" class="primary">暂停</button>
+      <button id="t3-step">下一步</button>
+    </div>
+    <span id="t3-title" class="chip">1/6 · 输入张量 X [B, L, d]</span>
+  </div>
+  <svg width="100%" viewBox="0 0 640 215" role="img">
+    <title>单层 Transformer 张量旅程</title>
+    <desc>展示 Pre-Norm 结构下输入张量经过 RMSNorm、QKV投影与RoPE、Causal Attention、残差相加、FFN/SwiGLU 与第二次残差的动态路径</desc>
+    <path d="M58 68 C58 20, 396 20, 396 48" stroke="var(--c-gray-stroke)" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+    <path d="M402 92 C402 182, 578 182, 578 156" stroke="var(--c-gray-stroke)" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+    <line x1="88" y1="68" x2="112" y2="68" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <line x1="196" y1="68" x2="220" y2="68" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <line x1="340" y1="68" x2="366" y2="68" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <path d="M396 92 L396 132 L426 132" stroke="var(--border-strong)" stroke-width="1.5" fill="none"/>
+    <line x1="528" y1="132" x2="554" y2="132" stroke="var(--border-strong)" stroke-width="1.5"/>
+
+    <g id="t3-n0" class="c-gray"><rect x="16" y="46" width="72" height="44" rx="8"/><text x="52" y="65" text-anchor="middle" font-size="12" font-weight="500">输入 X</text><text x="52" y="81" text-anchor="middle" font-size="11">[B, L, d]</text></g>
+    <g id="t3-n1" class="c-teal"><rect x="112" y="46" width="84" height="44" rx="8"/><text x="154" y="65" text-anchor="middle" font-size="12" font-weight="500">RMSNorm</text><text x="154" y="81" text-anchor="middle" font-size="11">Pre-Norm</text></g>
+    <g id="t3-n2" class="c-purple"><rect x="220" y="42" width="120" height="52" rx="8"/><text x="280" y="63" text-anchor="middle" font-size="12" font-weight="500">QKV + RoPE</text><text x="280" y="80" text-anchor="middle" font-size="11">Causal Self-Attn</text></g>
+    <g id="t3-n3" class="c-amber"><rect x="366" y="48" width="60" height="40" rx="8"/><text x="396" y="65" text-anchor="middle" font-size="12" font-weight="500">残差 +</text><text x="396" y="80" text-anchor="middle" font-size="11">X + Attn</text></g>
+    <g id="t3-n4" class="c-purple"><rect x="426" y="108" width="102" height="48" rx="8"/><text x="477" y="128" text-anchor="middle" font-size="12" font-weight="500">Norm + FFN</text><text x="477" y="145" text-anchor="middle" font-size="11">SwiGLU 变换</text></g>
+    <g id="t3-n5" class="c-amber"><rect x="554" y="112" width="66" height="40" rx="8"/><text x="587" y="129" text-anchor="middle" font-size="12" font-weight="500">输出 +</text><text x="587" y="144" text-anchor="middle" font-size="11">H_out</text></g>
+
+    <circle id="t3-dot" cx="52" cy="68" r="6" fill="var(--c-purple)" stroke="var(--surface-1)" stroke-width="2"/>
+  </svg>
+  <div id="t3-desc" style="font-size:13px;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-family:var(--font-mono)">X ∈ ℝ^(B × L × d)：每个 Token 对应一个 d 维隐藏向量。</div>
+</div>
+<script>
+(function(){
+  var steps=[
+    {t:"1/6 · 输入张量 X [B, L, d]",d:"X ∈ ℝ^(B × L × d)：每个 Token 对应一个 d 维隐藏向量，同时走一条主干残差线。",x:52,y:68},
+    {t:"2/6 · Pre-Norm (RMSNorm)",d:"先做归一化稳定数值分布：X_norm = RMSNorm(X)，不改变形状 [B, L, d]。",x:154,y:68},
+    {t:"3/6 · QKV 投影 + RoPE + 注意力",d:"线性映射出 Q,K,V，给 Q,K 注入旋转位置编码 RoPE，再经 Causal Mask 聚合上下文。",x:280,y:68},
+    {t:"4/6 · 第一次残差连接",d:"H₁ = X + AttnOutput，保留浅层语义并让梯度直通，防止深层退化。",x:396,y:68},
+    {t:"5/6 · Norm + SwiGLU FFN",d:"再归一化后进入逐位置前馈网络（升维门控再降维），对每个 Token 独立做非线性变换。",x:477,y:132},
+    {t:"6/6 · 第二次残差连接输出",d:"H_out = H₁ + FFN(Norm(H₁))，形状仍为 [B, L, d]，送入下一层 Transformer。",x:587,y:132}
+  ];
+  var cur=0,playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches,start=null,ms=1400,rafId=null;
+  var dot=document.getElementById("t3-dot"),ttl=document.getElementById("t3-title"),dsc=document.getElementById("t3-desc");
+  var nodes=[0,1,2,3,4,5].map(function(i){return document.getElementById("t3-n"+i);});
+  var playBtn=document.getElementById("t3-play"),stepBtn=document.getElementById("t3-step");
+  function show(i,prog){
+    var s=steps[i],ns=steps[(i+1)%6];
+    ttl.textContent=s.t;dsc.textContent=s.d;
+    nodes.forEach(function(n,k){n.style.opacity=(k===i)?"1":"0.45";});
+    if(prog!==undefined){
+      var f=Math.min(1,Math.max(0,(prog-0.65)/0.35));
+      dot.setAttribute("cx",(s.x+(ns.x-s.x)*f).toFixed(1));
+      dot.setAttribute("cy",(s.y+(ns.y-s.y)*f).toFixed(1));
+    }else{dot.setAttribute("cx",s.x);dot.setAttribute("cy",s.y);}
+  }
+  function tick(ts){
+    if(!playing)return;if(!start)start=ts;
+    var el=(ts-start)%(ms*6);cur=Math.floor(el/ms);
+    show(cur,(el%ms)/ms);rafId=requestAnimationFrame(tick);
+  }
+  playBtn.onclick=function(){
+    playing=!playing;playBtn.textContent=playing?"暂停":"播放";
+    if(playing){start=performance.now()-cur*ms;rafId=requestAnimationFrame(tick);}else if(rafId)cancelAnimationFrame(rafId);
+  };
+  stepBtn.onclick=function(){
+    playing=false;playBtn.textContent="播放";if(rafId)cancelAnimationFrame(rafId);
+    cur=(cur+1)%6;show(cur);
+  };
+  if(playing)rafId=requestAnimationFrame(tick);else{playBtn.textContent="播放";show(0);}
+})();
+</script>
+</body>
+</html>

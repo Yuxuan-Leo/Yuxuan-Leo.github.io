@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dpo_rlhf_without_tears_zh</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">DPO —— 无痛版 RLHF？中文版幻灯片</h2>
+<style>
+  .slide-wrap {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .top-bar {
+    height: 14px;
+    background: #2bb3f3;
+    border-radius: 2px;
+    margin-bottom: 18px;
+  }
+  .slide-title {
+    font-size: 25px;
+    font-weight: 500;
+    color: #38b6ef;
+    margin: 0 0 18px 0;
+    line-height: 1.25;
+  }
+  .sec-head {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+  }
+  .bullet-list {
+    list-style: none;
+    padding: 0 0 0 6px;
+    margin: 0 0 24px 0;
+    font-size: 15.5px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--text-primary);
+  }
+  .bullet-list li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 6px;
+  }
+  .bullet-list li::before {
+    content: "•";
+    position: absolute;
+    left: 4px;
+    top: 0;
+    font-size: 17px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 680px) {
+    .compare-row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .fig-card {
+    border-radius: 12px;
+    padding: 12px 12px 10px 12px;
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+  }
+  .fig-rlhf {
+    background: var(--c-amber-fill);
+  }
+  .fig-dpo {
+    background: var(--c-teal-fill);
+  }
+  .fig-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+  }
+  .fig-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .s-text {
+    font-size: 11px;
+    font-weight: 400;
+    fill: var(--text-primary);
+  }
+  .s-sub {
+    font-size: 10.5px;
+    font-weight: 400;
+    fill: var(--text-secondary);
+  }
+  .s-bold {
+    font-size: 11.5px;
+    font-weight: 500;
+    fill: var(--text-primary);
+  }
+  .s-green {
+    font-size: 11px;
+    font-weight: 500;
+    fill: var(--c-green-text);
+  }
+  .s-red {
+    font-size: 11px;
+    font-weight: 500;
+    fill: var(--c-red-text);
+  }
+  .s-edge {
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-width: 1.4;
+  }
+</style>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <marker id="dpo-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--text-primary)"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="slide-wrap">
+  <div class="top-bar"></div>
+  <h3 class="slide-title">DPO —— 无痛版 RLHF？</h3>
+
+  <p class="sec-head">试图通过以下方式简化 PPO……</p>
+  <ul class="bullet-list">
+    <li>去掉奖励模型（Reward Model）</li>
+    <li>去掉所有在策略（on-policy）相关的东西（采样 rollout、外层循环等）</li>
+  </ul>
+
+  <p class="sec-head">取而代之的是</p>
+  <ul class="bullet-list">
+    <li>对好样本的对数损失（log-loss）做正向梯度下降</li>
+    <li>对坏样本做负向梯度更新（并施加恰当的权重）。</li>
+  </ul>
+
+  <div class="compare-row">
+    <div class="fig-card fig-rlhf">
+      <div class="fig-title">基于人类反馈的强化学习（RLHF）</div>
+      <svg class="fig-svg" viewBox="0 0 430 148" role="img">
+        <title>RLHF 流程图</title>
+        <desc>从偏好数据出发通过最大似然训练奖励模型，再由奖励模型打分与语言模型策略采样构成强化学习循环。</desc>
+
+        <text class="s-sub" x="72" y="14" text-anchor="middle">x：“写一首关于爵士乐</text>
+        <text class="s-sub" x="72" y="27" text-anchor="middle">历史的诗”</text>
+
+        <!-- Preference data y_w > y_l -->
+        <polygon points="16,44 26,44 24,55 18,55" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/>
+        <rect x="19" y="55" width="4" height="5" fill="#b45309"/>
+        <rect x="15" y="60" width="12" height="3" fill="#b45309"/>
+
+        <rect x="30" y="42" width="32" height="24" rx="4" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <line x1="36" y1="49" x2="56" y2="49" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <line x1="36" y1="54" x2="52" y2="54" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <text class="s-sub" x="46" y="63" text-anchor="middle">y<tspan baseline-shift="sub" font-size="8">w</tspan></text>
+
+        <text class="s-bold" x="72" y="58" text-anchor="middle">&gt;</text>
+
+        <rect x="82" y="42" width="32" height="24" rx="4" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <line x1="88" y1="49" x2="108" y2="49" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <line x1="88" y1="54" x2="104" y2="54" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <text class="s-sub" x="98" y="63" text-anchor="middle">y<tspan baseline-shift="sub" font-size="8">l</tspan></text>
+
+        <text class="s-text" x="72" y="84" text-anchor="middle">偏好数据</text>
+
+        <!-- Arrow 1 -->
+        <line class="s-edge" x1="122" y1="56" x2="160" y2="56" marker-end="url(#dpo-arr)"/>
+        <text class="s-green" x="141" y="96" text-anchor="middle">最大似然</text>
+
+        <!-- Reward model NN icon -->
+        <g transform="translate(174,36)">
+          <line x1="8" y1="8" x2="24" y2="4" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="8" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="32" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="4" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="18" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="32" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <circle cx="8" cy="8" r="3" fill="#94a3b8"/>
+          <circle cx="8" cy="24" r="3" fill="#94a3b8"/>
+          <circle cx="24" cy="4" r="3" fill="#64748b"/>
+          <circle cx="24" cy="18" r="3" fill="#64748b"/>
+          <circle cx="24" cy="32" r="3" fill="#64748b"/>
+          <circle cx="40" cy="18" r="3" fill="#ec4899"/>
+        </g>
+        <text class="s-bold" x="198" y="84" text-anchor="middle">奖励模型</text>
+
+        <!-- RL loop between RM and LM policy -->
+        <path class="s-edge" d="M 228 45 Q 278 24 328 45" marker-end="url(#dpo-arr)"/>
+        <text class="s-text" x="278" y="25" text-anchor="middle">标注奖励</text>
+
+        <path class="s-edge" d="M 328 66 Q 278 88 228 66" marker-end="url(#dpo-arr)"/>
+        <text class="s-text" x="278" y="92" text-anchor="middle">采样补全输出</text>
+
+        <text class="s-red" x="278" y="128" text-anchor="middle">强化学习</text>
+
+        <!-- LM policy NN icon -->
+        <g transform="translate(340,36)">
+          <line x1="8" y1="8" x2="24" y2="4" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="8" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="32" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="4" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="18" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="32" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <circle cx="8" cy="8" r="3" fill="#93c5fd"/>
+          <circle cx="8" cy="24" r="3" fill="#93c5fd"/>
+          <circle cx="24" cy="4" r="3" fill="#60a5fa"/>
+          <circle cx="24" cy="18" r="3" fill="#60a5fa"/>
+          <circle cx="24" cy="32" r="3" fill="#60a5fa"/>
+          <circle cx="40" cy="18" r="3" fill="#ec4899"/>
+        </g>
+        <text class="s-bold" x="364" y="84" text-anchor="middle">LM 策略</text>
+      </svg>
+    </div>
+
+    <div class="fig-card fig-dpo">
+      <div class="fig-title">直接偏好优化（DPO）</div>
+      <svg class="fig-svg" viewBox="0 0 290 148" role="img">
+        <title>DPO 流程图</title>
+        <desc>直接从偏好数据出发，通过最大似然一步训练得到最终语言模型，无需奖励模型和强化学习采样循环。</desc>
+
+        <text class="s-sub" x="72" y="14" text-anchor="middle">x：“写一首关于爵士乐</text>
+        <text class="s-sub" x="72" y="27" text-anchor="middle">历史的诗”</text>
+
+        <!-- Preference data y_w > y_l -->
+        <polygon points="16,44 26,44 24,55 18,55" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/>
+        <rect x="19" y="55" width="4" height="5" fill="#b45309"/>
+        <rect x="15" y="60" width="12" height="3" fill="#b45309"/>
+
+        <rect x="30" y="42" width="32" height="24" rx="4" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <line x1="36" y1="49" x2="56" y2="49" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <line x1="36" y1="54" x2="52" y2="54" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <text class="s-sub" x="46" y="63" text-anchor="middle">y<tspan baseline-shift="sub" font-size="8">w</tspan></text>
+
+        <text class="s-bold" x="72" y="58" text-anchor="middle">&gt;</text>
+
+        <rect x="82" y="42" width="32" height="24" rx="4" fill="var(--surface-0)" stroke="var(--text-primary)" stroke-width="1.2"/>
+        <line x1="88" y1="49" x2="108" y2="49" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <line x1="88" y1="54" x2="104" y2="54" stroke="var(--text-secondary)" stroke-width="1.2"/>
+        <text class="s-sub" x="98" y="63" text-anchor="middle">y<tspan baseline-shift="sub" font-size="8">l</tspan></text>
+
+        <text class="s-text" x="72" y="84" text-anchor="middle">偏好数据</text>
+
+        <!-- Arrow -->
+        <line class="s-edge" x1="126" y1="56" x2="196" y2="56" marker-end="url(#dpo-arr)"/>
+        <text class="s-green" x="161" y="96" text-anchor="middle">最大似然</text>
+
+        <!-- Final LM NN icon -->
+        <g transform="translate(212,36)">
+          <line x1="8" y1="8" x2="24" y2="4" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="8" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="8" y1="24" x2="24" y2="32" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="4" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="18" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <line x1="24" y1="32" x2="40" y2="18" stroke="var(--border-strong)" stroke-width="0.9"/>
+          <circle cx="8" cy="8" r="3" fill="#86efac"/>
+          <circle cx="8" cy="24" r="3" fill="#86efac"/>
+          <circle cx="24" cy="4" r="3" fill="#34d399"/>
+          <circle cx="24" cy="18" r="3" fill="#34d399"/>
+          <circle cx="24" cy="32" r="3" fill="#34d399"/>
+          <circle cx="40" cy="18" r="3" fill="#ec4899"/>
+        </g>
+        <text class="s-bold" x="236" y="84" text-anchor="middle">最终 LM</text>
+      </svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>
