@@ -527,3 +527,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-06「训练数据怎么构建？…」段上方新增 r_step_by_step_fixed.html（30,075 B，训练/测试两模式各 4 步：专家数据分箱 → 预测转向角分布并算交叉熵 → 以真实 a1（训练）/采样 a1（测试）为条件预测加速度 → 合并 L1+L2 反传或还原小数）；iframe id cs224r-ar-step-by-step-frame，caption 按实际内容撰写；本地 1440/390 overflow=0、errors=0、高度自适应（667/566）；nano-coding 提交 $h1，线上验证通过。
 
 - 2027-01-02：CS224R 第 2 讲 cs224r/02-imitation-learning/ 新增 imitation_learning_v1_cn_slide.html（12,607 B，原样复制，3 步：专家示范数据 → 最大似然训练目标 → 部署策略），放在 s-07「最大似然训练目标」标题正下方（iframe id cs224r-imitation-v1-frame，caption 按实际 3 步）；全站 19 个 CS224R 页面侧栏标注由「2026 · 中文学习笔记」改为「2025 Spring · 中文学习笔记」（首页 eyebrow 同步，课程与之对应的 B 站 2025 春季版）；官方课件链接核对：2025 版 https://cs224r.stanford.edu/spring_2025/slides/02_cs224r_imitation_2025.pdf（200，25.8MB）、2026 版 https://cs224r.stanford.edu/slides/02_cs224r_imitation_2026.pdf（200，9.1MB）；本地 1440/390 overflow=0 errors=0 iframe 高 320；nano-coding 提交 $h1，线上验证通过。
+
+- 2027-01-02：CS224R 第 2 讲 s-05「这些分布表达力的对比实验：…」段上方新增 imitation_learning_v1_vs_v0_cn.html（16,991 B，原样复制：扩散 vs GMM/L1 在仿真搬运与真实挂衬衫任务的成功率柱状图，含单人/多人示范），iframe id cs224r-imitation-v1-vs-v0-frame；后附备注「扩散对于多样性泛化能力不如高斯，但是高斯不如扩散表达能力强」；本地 1440/390 overflow=0 errors=0 iframe 高 320；nano-coding 提交 $h1，线上验证通过。
