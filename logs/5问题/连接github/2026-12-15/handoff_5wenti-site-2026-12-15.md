@@ -547,3 +547,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-08 合并段「模仿学习看似直接…协变量偏移…」：段上方插入 compounding_errors_slide_cn.html（16,787 B，监督学习固定输入 vs 行为克隆 p_expert≠p_π 幻灯片，iframe cs224r-compounding-slide-frame），段下方插入 compounding_errors_demo.html（17,106 B，实车演示：ε 默认 0.25，可暂停/拖时间步，iframe cs224r-compounding-demo-frame）；本地 1440/390 位置与无溢出检查通过（高 448/421 与 599/372）、0 报错；nano-coding 提交 $h。
 
 - 2027-01-02：CS224R 第 2 讲 s-09 首段「如何解决误差累积…纠正数据…」下方插入 slide19_exact_animated_cn.html（20,267 B，第 19 页原样动态幻灯片：左累积误差 s₁–s₄/â₁–â₃，右纠偏行为拉回 s₃/s₄，列两种办法，可重播暂停；iframe cs224r-slide19-frame）；本地 1440/390 位置、无溢出、0 报错检查通过；nano-coding 提交 $h，线上校验 200。
+
+- 2027-01-02：CS224R 第 2 讲 s-09「算法原型叫数据集聚合（DAgger）…专家直接接管…」段上方插入 dagger_slide25_stepper_cn.html（24,983 B，第 25 页 4 步上下步版：部署策略→向专家询问 a*→聚合数据→更新策略，迭代回环；iframe cs224r-dagger-slide25-frame）；本地 1440/390 位置与无溢出、0 报错通过；nano-coding 提交 $h，线上校验 200。
