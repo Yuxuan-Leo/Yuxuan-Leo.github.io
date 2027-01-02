@@ -1,4 +1,4 @@
-# Handoff · 5问题 / 连接github · 2026-12-15
+﻿# Handoff · 5问题 / 连接github · 2026-12-15
 
 ## 仓库与路径
 - 个人站点：`https://github.com/Yuxuan-Leo/Yuxuan-Leo.github.io`，本地 `E:\temp\5问题\_gh\site`，线上 <https://yuxuan-leo.github.io/>；动画子站 <https://yuxuan-leo.github.io/leetcode/>
@@ -538,16 +538,17 @@
 
 - 2027-01-02：CS224R 第 2 讲 s-08 标题「误差累积与分布偏移」→「在线算法和离线算法」（页面 h2 与右侧目录、.md 同步；id 不变）；本地 1440/390 无溢出、0 报错；nano-coding 提交 $h，线上校验通过。
 
-- 2027-01-02：CS224R 第 2 讲 s-08「在线算法和离线算法」标题正下方、正文之前插入 summary_so_far_offline_cn.html（11,730 B，阶段总结：核心思想/离线定义/优缺点）；iframe id cs224r-offline-summary-frame；本地 1440/390 overflow=0 errors=0，iframe 高 397/599、内部宽 738/342 无溢出；nano-coding 提交 $h，线上校验通过。
+- 2027-01-02：CS224R 第 2 讲 s-08「在线算法和离线算法」标题正下方、正文之前插入 summary_so_far_offline_cn.html（11,730 B，阶段总结：核心思想/离线定义/优缺点）；iframe id cs224r-offline-summary-frame；本地 1440/390 overflow=0 errors=0，iframe 高 397/599、内部宽 738/342 无溢出；nano-coding 提交 bbad850，线上校验通过。
 
-- 2027-01-02：CS224R 第 2 讲 s-08「模仿学习看似直接…误差累积」与「部署策略时…协变量偏移」两段合并为一段（页面与 .md 同步，保留原有 <strong> 与文字，无删改）；本地 1440/390 检查通过、0 报错；nano-coding 提交 $h。
+- 2027-01-02：CS224R 第 2 讲 s-08「模仿学习看似直接…误差累积」与「部署策略时…协变量偏移」两段合并为一段（页面与 .md 同步，保留原有 <strong> 与文字，无删改）；本地 1440/390 检查通过、0 报错；nano-coding 提交 4462cb4。
 
-- 2027-01-02：CS224R 第 2 讲 s-09「解决方案：DAgger 与在线干预」5 段并为 3 段：①大量数据/纠正数据方案；②DAgger 循环+专家查询与直接接管难点；③场景多样性与专家水平上限（页面与 .md 同步，文字未删改）；本地 1440/390 通过、0 报错；nano-coding 提交 $h。
+- 2027-01-02：CS224R 第 2 讲 s-09「解决方案：DAgger 与在线干预」5 段并为 3 段：①大量数据/纠正数据方案；②DAgger 循环+专家查询与直接接管难点；③场景多样性与专家水平上限（页面与 .md 同步，文字未删改）；本地 1440/390 通过、0 报错；nano-coding 提交 4da3367。
 
-- 2027-01-02：CS224R 第 2 讲 s-08 合并段「模仿学习看似直接…协变量偏移…」：段上方插入 compounding_errors_slide_cn.html（16,787 B，监督学习固定输入 vs 行为克隆 p_expert≠p_π 幻灯片，iframe cs224r-compounding-slide-frame），段下方插入 compounding_errors_demo.html（17,106 B，实车演示：ε 默认 0.25，可暂停/拖时间步，iframe cs224r-compounding-demo-frame）；本地 1440/390 位置与无溢出检查通过（高 448/421 与 599/372）、0 报错；nano-coding 提交 $h。
+- 2027-01-02：CS224R 第 2 讲 s-08 合并段「模仿学习看似直接…协变量偏移…」：段上方插入 compounding_errors_slide_cn.html（16,787 B，监督学习固定输入 vs 行为克隆 p_expert≠p_π 幻灯片，iframe cs224r-compounding-slide-frame），段下方插入 compounding_errors_demo.html（17,106 B，实车演示：ε 默认 0.25，可暂停/拖时间步，iframe cs224r-compounding-demo-frame）；本地 1440/390 位置与无溢出检查通过（高 448/421 与 599/372）、0 报错；nano-coding 提交 9ec7ae6。
 
-- 2027-01-02：CS224R 第 2 讲 s-09 首段「如何解决误差累积…纠正数据…」下方插入 slide19_exact_animated_cn.html（20,267 B，第 19 页原样动态幻灯片：左累积误差 s₁–s₄/â₁–â₃，右纠偏行为拉回 s₃/s₄，列两种办法，可重播暂停；iframe cs224r-slide19-frame）；本地 1440/390 位置、无溢出、0 报错检查通过；nano-coding 提交 $h，线上校验 200。
+- 2027-01-02：CS224R 第 2 讲 s-09 首段「如何解决误差累积…纠正数据…」下方插入 slide19_exact_animated_cn.html（20,267 B，第 19 页原样动态幻灯片：左累积误差 s₁–s₄/â₁–â₃，右纠偏行为拉回 s₃/s₄，列两种办法，可重播暂停；iframe cs224r-slide19-frame）；本地 1440/390 位置、无溢出、0 报错检查通过；nano-coding 提交 a36e135，线上校验 200。
 
-- 2027-01-02：CS224R 第 2 讲 s-09「算法原型叫数据集聚合（DAgger）…专家直接接管…」段上方插入 dagger_slide25_stepper_cn.html（24,983 B，第 25 页 4 步上下步版：部署策略→向专家询问 a*→聚合数据→更新策略，迭代回环；iframe cs224r-dagger-slide25-frame）；本地 1440/390 位置与无溢出、0 报错通过；nano-coding 提交 $h，线上校验 200。
+- 2027-01-02：CS224R 第 2 讲 s-09「算法原型叫数据集聚合（DAgger）…专家直接接管…」段上方插入 dagger_slide25_stepper_cn.html（24,983 B，第 25 页 4 步上下步版：部署策略→向专家询问 a*→聚合数据→更新策略，迭代回环；iframe cs224r-dagger-slide25-frame）；本地 1440/390 位置与无溢出、0 报错通过；nano-coding 提交 6be3b34，线上校验 200。
 
 - 2027-01-02：CS224R 第 3 讲 s-01「开场：从强化学习回顾到在线算法」标题下、正文上插入 recap_slide3_cn.html（14,289 B，第 3 页幻灯片：状态/动作/轨迹/奖励/策略 + 目标函数与轨迹概率分解；iframe cs224r-recap-slide3-frame）；本地 1440/390 位置、无溢出、0 报错通过；nano-coding 提交 804f218，线上校验 200。
+- 2027-01-02：chat-archive「格式/乱码」自查修复：① index.html 把 katex.min.css 由外链改为内联 <style id="katex-css">（字体 url 指向 assets/vendor/fonts）；widget srcdoc 内联同一份 CSS，downloadHtml 兼容 <style data-katex-link>；② estoreMath/enderWidgetMath 先把公式内的代码 span 占位符还原成原文（修复 pi06-step4-chat 的 KaTeX ParseError：\text{Advantage…} 中的反引号占位符），KaTeX 渲染（显示层）仍去掉反引号；③ 独立内联箭头（$\to$ 等）改由 .tex-arrow 渲染成普通文本箭头、继承字号与字重（paper32-anim-chat 29 处）；④ 侧栏折叠三角 12px 实心三角形改为 14px 线形 chevron；app.css/app.js ?v=20270102a；本地 1440/390 全量 42 会话 overflow=0、errors=0、katex-error=0，离线下载 HTML 单文件公式正常。

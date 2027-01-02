@@ -137,6 +137,9 @@
   function protectMath(md) {
     var math = [], code = [], dollars = [];
     function put(tex, display) {
+      // Code spans inside a formula were tokenized first; put the original text back,
+      // otherwise KaTeX sees the private-use placeholders and throws a ParseError.
+      tex = tex.replace(new RegExp(C_OPEN + '(\\d+)' + C_CLOSE, 'g'), function (m, i) { return code[+i]; });
       math.push({ tex: tex, display: display });
       return M_OPEN + (math.length - 1) + M_CLOSE;
     }
@@ -162,6 +165,20 @@
     return { text: text, math: math, dollars: dollars.length };
   }
 
+  // Standalone inline arrows ($\to$, $\leftarrow$ ...) read better as ordinary text arrows:
+  // they inherit the surrounding font size/weight instead of rendering as a tiny math glyph.
+  var ARROW_TEX = {
+    to: '\u2192', rightarrow: '\u2192', leftarrow: '\u2190', leftrightarrow: '\u2194',
+    Rightarrow: '\u21d2', Leftarrow: '\u21d0', Leftrightarrow: '\u21d4',
+    longrightarrow: '\u27f6', longleftarrow: '\u27f5', longleftrightarrow: '\u27f7',
+    Longrightarrow: '\u27f9', Longleftarrow: '\u27f8', Longleftrightarrow: '\u27fa',
+    mapsto: '\u21a6', implies: '\u27f9', iff: '\u27fa'
+  };
+  function arrowText(tex) {
+    var m = /^\s*\\([A-Za-z]+)\s*$/.exec(tex || '');
+    return m && ARROW_TEX[m[1]] ? ARROW_TEX[m[1]] : '';
+  }
+
   function restoreMath(box, p) {
     if (!p.math.length && !p.dollars) return;
     var re = new RegExp(M_OPEN + '(\\d+)' + M_CLOSE + '|' + D_OPEN + '(\\d+)' + D_CLOSE, 'g');
@@ -179,9 +196,16 @@
         if (i % 3 === 2) { frag.appendChild(document.createTextNode('$')); return; }
         var item = p.math[+part];
         if (!item) return;
+        var arrow = item.display ? '' : arrowText(item.tex);
+        if (arrow) {
+          var asp = h('span', 'tex-arrow');
+          asp.textContent = arrow;
+          frag.appendChild(asp);
+          return;
+        }
         var span = h('span');
         try {
-          span.innerHTML = window.katex.renderToString(item.tex.replace(D_RE, '\\$'), { displayMode: item.display, throwOnError: false });
+          span.innerHTML = window.katex.renderToString(item.tex.replace(D_RE, '\\$').replace(/`/g, ''), { displayMode: item.display, throwOnError: false });
         } catch (e) {
           span.textContent = item.tex.replace(D_RE, '$');
         }
@@ -765,8 +789,16 @@
         if (!frag) frag = doc.createDocumentFragment();
         if (m.index > last) frag.appendChild(doc.createTextNode(t.slice(last, m.index)));
         var span = doc.createElement('span');
+        var wt = m[1] != null ? m[1] : m[2];
+        var wa = m[2] != null ? '' : arrowText(wt);
+        if (wa) {
+          span.textContent = wa;
+          frag.appendChild(span);
+          last = m.index + m[0].length;
+          continue;
+        }
         try {
-          span.innerHTML = window.katex.renderToString(m[1] != null ? m[1] : m[2], {
+          span.innerHTML = window.katex.renderToString((m[1] != null ? m[1] : m[2]).replace(/`/g, ''), {
             displayMode: m[2] != null, throwOnError: false, strict: 'ignore'
           });
         } catch (e) { span.textContent = m[0]; }
@@ -780,11 +812,19 @@
       }
     });
     if (changed) {
-      var lk = doc.createElement('link');
-      lk.rel = 'stylesheet';
-      lk.href = new URL('assets/vendor/katex.min.css', BASE).href;
-      lk.setAttribute('data-katex-link', '');
-      doc.head.appendChild(lk);
+      var ksource = document.getElementById('katex-css');
+      if (ksource) {
+        var lk = doc.createElement('style');
+        lk.setAttribute('data-katex-link', '');
+        lk.textContent = ksource.textContent;
+        doc.head.appendChild(lk);
+      } else {
+        var lk = doc.createElement('link');
+        lk.rel = 'stylesheet';
+        lk.href = new URL('assets/vendor/katex.min.css', BASE).href + '?v=20270102a';
+        lk.setAttribute('data-katex-link', '');
+        doc.head.appendChild(lk);
+      }
     }
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
@@ -837,9 +877,9 @@
       $$('figure.plate iframe', clone).forEach(function (fr) {
         var s = fr.getAttribute('srcdoc') || '';
         if (s.indexOf('data-katex-link') >= 0) {
-          fr.setAttribute('srcdoc', s.replace(/<link[^>]*data-katex-link[^>]*>/, function () {
-            return '<style>' + css[1] + '</style>';
-          }));
+          var kit = function () { return '<style>' + css[1] + '</style>'; };
+          fr.setAttribute('srcdoc', s.replace(/<link[^>]*data-katex-link[^>]*>/, kit)
+            .replace(/<style data-katex-link[^>]*>[\s\S]*?<\/style>/, kit));
         }
       });
       var ttl = state.idx.title || state.conv.title || 'conversation';
@@ -1127,7 +1167,7 @@
       tri.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
       tri.setAttribute('aria-label', (collapsed ? '展开 ' : '折叠 ') + u.name + ' 的会话');
       tri.title = collapsed ? '展开会话' : '折叠会话';
-      tri.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.2h6.8L6 8.6z"/></svg>';
+      tri.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 4.4 6 8l3.8-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       name.appendChild(tri);
       name.appendChild(h('span', 'nav-user-label', u.name));
       name.appendChild(h('span', 'count', String((u.conversations || []).length)));
