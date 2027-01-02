@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cs224r_policy_gradients_slides_zh_latex</title>
+<style>
+:root{
+--surface-0:hsl(0 0% 100%);--surface-1:hsl(0 0% 100%);--surface-2:hsl(0 0% 96%);
+--text-primary:hsl(0 0% 9%);--text-secondary:hsl(0 0% 32%);--text-muted:hsl(0 0% 40%);
+--border:rgba(0,0,0,.14);--border-strong:rgba(0,0,0,.3);
+--accent:#185FA5;--danger:#A32D2D;--success:#3B6D11;--warning:#854F0B;
+--bg-accent:#E6F1FB;--bg-danger:#FCEBEB;--bg-success:#EAF3DE;--bg-warning:#FAEEDA;
+--font-sans:system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--radius:8px;
+--c-purple:#7F77DD;--c-purple-fill:#EEEDFE;--c-purple-stroke:#534AB7;--c-purple-text:#3C3489;
+--c-teal:#1D9E75;--c-teal-fill:#E1F5EE;--c-teal-stroke:#0F6E56;--c-teal-text:#085041;
+--c-coral:#D85A30;--c-coral-fill:#FAECE7;--c-coral-stroke:#993C1D;--c-coral-text:#712B13;
+--c-pink:#D4537E;--c-pink-fill:#FBEAF0;--c-pink-stroke:#993556;--c-pink-text:#72243E;
+--c-gray:#888780;--c-gray-fill:#F1EFE8;--c-gray-stroke:#5F5E5A;--c-gray-text:#444441;
+--c-blue:#378ADD;--c-blue-fill:#E6F1FB;--c-blue-stroke:#185FA5;--c-blue-text:#0C447C;
+--c-green:#639922;--c-green-fill:#EAF3DE;--c-green-stroke:#3B6D11;--c-green-text:#27500A;
+--c-amber:#BA7517;--c-amber-fill:#FAEEDA;--c-amber-stroke:#854F0B;--c-amber-text:#633806;
+--c-red:#E24B4A;--c-red-fill:#FCEBEB;--c-red-stroke:#A32D2D;--c-red-text:#791F1F;
+}
+:root[data-theme="dark"]{
+--surface-0:hsl(0 0% 13%);--surface-1:hsl(0 0% 16%);--surface-2:hsl(0 0% 20%);
+--text-primary:hsl(0 0% 98%);--text-secondary:hsl(0 0% 78%);--text-muted:hsl(0 0% 64%);
+--border:rgba(255,255,255,.14);--border-strong:rgba(255,255,255,.3);
+--accent:#85B7EB;--danger:#F09595;--success:#97C459;--warning:#EF9F27;
+--bg-accent:#0C447C;--bg-danger:#791F1F;--bg-success:#27500A;--bg-warning:#633806;
+--c-purple-fill:#3C3489;--c-purple-stroke:#AFA9EC;--c-purple-text:#CECBF6;
+--c-teal-fill:#085041;--c-teal-stroke:#5DCAA5;--c-teal-text:#9FE1CB;
+--c-coral-fill:#712B13;--c-coral-stroke:#F0997B;--c-coral-text:#F5C4B3;
+--c-pink-fill:#72243E;--c-pink-stroke:#ED93B1;--c-pink-text:#F4C0D1;
+--c-gray-fill:#444441;--c-gray-stroke:#B4B2A9;--c-gray-text:#D3D1C7;
+--c-blue-fill:#0C447C;--c-blue-stroke:#85B7EB;--c-blue-text:#B5D4F4;
+--c-green-fill:#27500A;--c-green-stroke:#97C459;--c-green-text:#C0DD97;
+--c-amber-fill:#633806;--c-amber-stroke:#EF9F27;--c-amber-text:#FAC775;
+--c-red-fill:#791F1F;--c-red-stroke:#F09595;--c-red-text:#F7C1C1;
+}
+@media (min-resolution: 1.5dppx){:root{--font-sans:"MiSans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif}}
+html,body{margin:0;padding:0;background:transparent}
+html{overflow-x:auto;overflow-y:hidden}
+body{font:400 16px/1.7 var(--font-sans);color:var(--text-primary);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#widget-root{padding:2px;overflow-wrap:anywhere}
+#widget-root>svg{display:block;max-width:100%;height:auto;margin:0 auto}
+*,*::before,*::after{box-sizing:border-box}
+.c-purple{--fill:var(--c-purple-fill);--stroke:var(--c-purple-stroke);--ink:var(--c-purple-text);--ink-sub:var(--c-purple-stroke)}
+.c-teal{--fill:var(--c-teal-fill);--stroke:var(--c-teal-stroke);--ink:var(--c-teal-text);--ink-sub:var(--c-teal-stroke)}
+.c-coral{--fill:var(--c-coral-fill);--stroke:var(--c-coral-stroke);--ink:var(--c-coral-text);--ink-sub:var(--c-coral-stroke)}
+.c-pink{--fill:var(--c-pink-fill);--stroke:var(--c-pink-stroke);--ink:var(--c-pink-text);--ink-sub:var(--c-pink-stroke)}
+.c-gray{--fill:var(--c-gray-fill);--stroke:var(--c-gray-stroke);--ink:var(--c-gray-text);--ink-sub:var(--c-gray-stroke)}
+.c-blue{--fill:var(--c-blue-fill);--stroke:var(--c-blue-stroke);--ink:var(--c-blue-text);--ink-sub:var(--c-blue-stroke)}
+.c-green{--fill:var(--c-green-fill);--stroke:var(--c-green-stroke);--ink:var(--c-green-text);--ink-sub:var(--c-green-stroke)}
+.c-amber{--fill:var(--c-amber-fill);--stroke:var(--c-amber-stroke);--ink:var(--c-amber-text);--ink-sub:var(--c-amber-stroke)}
+.c-red{--fill:var(--c-red-fill);--stroke:var(--c-red-stroke);--ink:var(--c-red-text);--ink-sub:var(--c-red-stroke)}
+svg{font-family:var(--font-sans)}
+:where(svg text:not([fill])){fill:var(--ink,var(--text-primary))}
+:where(svg text:not([font-size])){font-size:14px}
+:where(svg :is(rect,circle,ellipse,polygon):not([fill])){fill:var(--fill,var(--surface-1))}
+:where(svg :is(rect,circle,ellipse,polygon):not([stroke])){stroke:var(--stroke,var(--border-strong))}
+:where(svg :is(path,line,polyline):not([stroke])){stroke:var(--stroke,var(--text-muted))}
+:where(svg :is(path,polyline):not([fill])){fill:none}
+svg .t{font-size:14px;font-weight:400}
+svg .ts{font-size:12px;font-weight:400;fill:var(--ink-sub,var(--text-secondary))}
+svg .th{font-size:14px;font-weight:500}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .arr{fill:none;stroke:var(--text-muted);stroke-width:1.5}
+svg .leader{fill:none;stroke:var(--text-secondary);stroke-width:.5;stroke-dasharray:3 3}
+svg .arrowhead{fill:none;stroke:var(--text-muted);stroke:context-stroke;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.node{cursor:pointer}
+.node:hover{opacity:.82}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0 0 .5em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 .75em}
+small,.muted{color:var(--text-secondary);font-size:13px}
+a{color:var(--accent)}
+code,pre{font-family:var(--font-mono);font-size:13px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text-secondary)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:6px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1)}
+input[type=range]{width:100%;accent-color:var(--text-primary)}
+input[type=checkbox],input[type=radio]{accent-color:var(--text-primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.chip{display:inline-block;padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--surface-1)}
+:is(.c-purple,.c-teal,.c-coral,.c-pink,.c-gray,.c-blue,.c-green,.c-amber,.c-red):not(svg):not(svg *){background:var(--fill);border-color:var(--stroke);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>html,body{margin:0;background:var(--surface-0,#fff)}body{padding:16px}</style>
+</head>
+<body>
+<h2 class="sr-only">CS 224R 策略梯度全部 28 页幻灯片中文翻译（LaTeX 规范公式符号排版版）</h2>
+<style>
+.pg-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px}
+.pg-deck{display:flex;flex-direction:column;gap:16px}
+.pg-slide{position:relative;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:var(--radius);padding:20px 24px 26px;color:var(--text-primary);line-height:1.55}
+.pg-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.pg-title{font-size:19px;font-weight:500;margin:0}
+.pg-sub{font-size:14px;color:var(--text-secondary);margin:-4px 0 10px}
+.pg-num{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.pg-grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.pg-grid-even{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pg-grid-img{display:grid;grid-template-columns:0.72fr 1.45fr;gap:14px;align-items:start}
+.pg-math{margin:8px 0;padding:10px 12px;background:var(--surface-2);border-radius:6px;overflow-x:auto}
+.pg-fig{border:1px dashed var(--border-strong);background:var(--surface-2);border-radius:var(--radius);padding:10px;text-align:center}
+.pg-box{border-radius:var(--radius);padding:10px 12px;margin:8px 0;font-size:13px}
+.pg-foot{margin-top:10px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between}
+math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math","Times New Roman",serif;font-size:15px}
+.strike{background:linear-gradient(to top right,transparent 46%,var(--c-red-stroke) 48%,var(--c-red-stroke) 52%,transparent 54%)}
+@media (max-width:600px){.pg-grid2,.pg-grid-even,.pg-grid-img{grid-template-columns:1fr}}
+</style>
+
+<div class="pg-bar">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button id="mode-all" class="primary">全部 28 页</button>
+    <button id="mode-single">单页翻页</button>
+    <select id="page-jump" aria-label="跳转页码" style="font-size:13px"></select>
+  </div>
+  <div id="nav-controls" style="display:none;gap:6px;align-items:center">
+    <button id="btn-prev">上一页</button>
+    <span id="page-indicator" class="muted" style="font-size:13px">1 / 28</span>
+    <button id="btn-next" class="primary">下一页</button>
+  </div>
+</div>
+
+<div class="pg-deck" id="pg-deck">
+
+  <section class="pg-slide" data-page="1">
+    <div class="pg-head"><h3 class="pg-title">封面</h3><span class="pg-num">第 1 页</span></div>
+    <div style="text-align:center;padding:34px 10px">
+      <div style="font-size:28px;font-weight:500;margin-bottom:8px">策略梯度（Policy Gradients）</div>
+      <div style="font-size:18px;color:var(--text-secondary)">CS 224R</div>
+    </div>
+    <div class="pg-foot"><span>CS 224R 深度强化学习</span><span>1</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="2">
+    <div class="pg-head"><h3 class="pg-title">课程提醒（Course reminders）</h3><span class="pg-num">第 2 页</span></div>
+    <ul style="font-size:15px;padding-left:20px;margin:14px 0">
+      <li>开始组建期末项目小组（分组调查问卷下周三截止）</li>
+      <li>第一次作业（Homework 1）已发布，4 月 18 日（周五）截止</li>
+    </ul>
+    <div class="pg-foot"><span></span><span>2</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="3">
+    <div class="pg-head"><h3 class="pg-title">回顾（Recap）</h3><span class="pg-num">第 3 页</span></div>
+    <div style="font-size:14px">
+      <p style="margin:4px 0"><em>状态</em> <math><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub></math> —— 时刻 <math><mi>t</mi></math> 时的“世界”状态</p>
+      <p style="margin:4px 0"><em>动作</em> <math><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub></math> —— 在时刻 <math><mi>t</mi></math> 采取的决策</p>
+      <p style="margin:4px 0"><em>轨迹</em> <math><mi>τ</mi></math> —— 状态/观测与动作的序列：<math><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="bold">s</mi><mn>2</mn></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi mathvariant="bold">s</mi><mi>T</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>T</mi></msub><mo>)</mo></math></p>
+      <p style="margin:4px 0"><em>奖励函数</em> <math><mi>r</mi><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo></math> —— <math><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo></math> 有多好？</p>
+      <p style="margin:4px 0"><em>策略</em> <math><mi>π</mi><mo>(</mo><mi mathvariant="bold">a</mi><mo>|</mo><mi mathvariant="bold">s</mi><mo>)</mo></math> 或 <math><mi>π</mi><mo>(</mo><mi mathvariant="bold">a</mi><mo>|</mo><mi mathvariant="bold">o</mi><mo>)</mo></math> —— 行为模式，通常是我们试图学习的对象</p>
+      <p style="margin:10px 0 4px;text-align:center"><strong>目标：</strong>学习策略 <math><msub><mi>π</mi><mi>θ</mi></msub></math>，以最大化奖励总和的<em>期望</em>：</p>
+      <div class="pg-math" style="text-align:center">
+        <math display="block">
+          <munder><mi>max</mi><mi>θ</mi></munder>
+          <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+          <mfenced open="[" close="]">
+            <mrow><munderover><mo>&#x2211;</mo><mi>t</mi><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow>
+          </mfenced>
+        </math>
+        <div style="margin-top:8px">
+          其中
+          <math>
+            <mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi mathvariant="bold">s</mi><mi>T</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>T</mi></msub><mo>)</mo>
+            <mo>=</mo>
+            <mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo>
+            <munder><mo>&#x220F;</mo><mi>t</mi></munder>
+            <msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo>
+            <mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo>
+          </math>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>3</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="4">
+    <div class="pg-head"><h3 class="pg-title">基于示教数据 <math><mi>&#x1D49F;</mi></math> 的模仿学习</h3><span class="pg-num">第 4 页</span></div>
+    <div class="pg-math" style="text-align:center">
+      <math display="block">
+        <munder><mi>min</mi><mi>θ</mi></munder>
+        <mo>&#x2212;</mo>
+        <msub><mi>&#x1D53C;</mi><mrow><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo><mo>&#x223C;</mo><mi>&#x1D49F;</mi></mrow></msub>
+        <mo>[</mo><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi mathvariant="bold">a</mi><mo>&#x2223;</mo><mi mathvariant="bold">s</mi><mo>)</mo><mo>]</mo>
+      </math>
+    </div>
+    <div style="text-align:center;font-size:14px;margin:10px 0">
+      <div style="color:var(--c-green-text)">+ 简单、可扩展的方法，用于学习高性能行为</div>
+      <div style="color:var(--c-red-text);margin-top:4px">- 无法超越示教者，也不能从实际练习中改进</div>
+    </div>
+    <div class="pg-box c-coral" style="border:1.5px solid var(--c-coral-stroke);max-width:460px;margin:10px auto 0">
+      <div style="font-size:12px;font-weight:500;margin-bottom:4px">定义（Definitions）</div>
+      <div><em>离线（offline）</em>：仅使用已有数据集，不使用来自所学策略的新数据</div>
+      <div style="margin-top:4px"><em>在线（online）</em>：使用来自所学策略的新数据</div>
+    </div>
+    <div class="pg-foot"><span></span><span>4</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="5">
+    <div class="pg-head"><h3 class="pg-title">今日课程计划（The plan for today）</h3><span class="pg-num">第 5 页</span></div>
+    <div class="pg-grid2">
+      <div style="font-size:14px">
+        <p style="margin:0 0 6px"><strong>策略梯度：</strong>我们的第一个<strong>在线强化学习</strong>算法</p>
+        <ol style="margin:4px 0;padding-left:20px">
+          <li>同策略（On-policy）策略梯度
+            <ol type="a" style="padding-left:18px">
+              <li>策略梯度的推导与直觉理解</li>
+              <li>完整算法</li>
+              <li>如何改进——因果性与基线</li>
+            </ol>
+          </li>
+          <li style="margin-top:4px">异策略（Off-policy）策略梯度
+            <ol type="a" style="padding-left:18px">
+              <li>重要性采样</li>
+              <li>KL 散度约束</li>
+            </ol>
+          </li>
+        </ol>
+        <p style="margin:10px 0 4px;font-weight:500">核心学习目标：</p>
+        <ul style="margin:0;padding-left:20px">
+          <li>策略梯度背后的核心直觉</li>
+          <li>如何实现，以及何时使用策略梯度</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="muted" style="font-size:13px">以下应用的基础：</div>
+        <div class="pg-fig">
+          <span class="chip c-blue">图 1</span>
+          <svg width="100%" viewBox="0 0 220 88" role="img">
+            <title>图 1：宇树人形机器人</title>
+            <desc>宇树科技人形机器人在室内行走的照片示意</desc>
+            <rect x="6" y="4" width="208" height="80" rx="6" class="c-gray"/>
+            <circle cx="110" cy="22" r="8" class="c-teal"/>
+            <rect x="99" y="32" width="22" height="24" rx="4" class="c-blue"/>
+            <line x1="99" y1="36" x2="88" y2="52" stroke="var(--text-primary)" stroke-width="3"/>
+            <line x1="121" y1="36" x2="132" y2="52" stroke="var(--text-primary)" stroke-width="3"/>
+            <line x1="105" y1="56" x2="100" y2="76" stroke="var(--text-primary)" stroke-width="4"/>
+            <line x1="115" y1="56" x2="120" y2="76" stroke="var(--text-primary)" stroke-width="4"/>
+          </svg>
+          <div class="muted" style="font-size:12px">照片：宇树科技（Unitree）人形机器人（来源：Unitree）</div>
+        </div>
+        <div class="pg-fig" style="text-align:left">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="chip c-blue">图 2</span>
+            <span style="font-size:12px">+ 默认项目的一部分</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:4px">界面截图：推理大模型对话与 Python/NumPy 向量化代码生成界面。</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>5</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="6">
+    <div class="pg-head"><h3 class="pg-title">在线强化学习流程概览（Online RL Outline）</h3><span class="pg-num">第 6 页</span></div>
+    <p style="font-size:14px;margin:0 0 10px">首先：初始化策略 <span class="muted">（随机初始化、通过模仿学习、或采用启发式方法）</span></p>
+    <div class="pg-fig">
+      <span class="chip c-blue">图 3</span>
+      <div class="pg-grid2" style="margin-top:8px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+          <div class="pg-box c-blue" style="width:185px;margin:0;border:1px solid var(--c-blue-stroke)">运行策略以收集<br/>一批数据</div>
+          <div class="muted" style="font-size:12px">↑ 闭环迭代 ↓</div>
+          <div class="pg-box c-pink" style="width:185px;margin:0;border:1px solid var(--c-pink-stroke)">利用这批数据<br/>改进策略</div>
+        </div>
+        <svg width="100%" viewBox="0 0 360 116" role="img">
+          <title>图 3：三轮迭代轨迹演化</title>
+          <desc>展示第 1 到第 3 轮迭代中，策略采样的轨迹逐步收敛到高奖励成功方向</desc>
+          <text class="ts" x="60" y="14" text-anchor="middle">第 1 轮迭代</text>
+          <circle cx="60" cy="66" r="44" class="c-gray"/>
+          <path d="M26 90 Q50 74 46 34" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M30 94 Q58 78 76 38" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M34 98 Q65 92 94 72" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <text class="ts" x="45" y="30" fill="var(--c-red-text)">错</text>
+          <text class="ts" x="78" y="35" fill="var(--c-amber-text)">优</text>
+          <text class="ts" x="95" y="73" fill="var(--c-red-text)">错</text>
+          <text class="ts" x="180" y="14" text-anchor="middle">第 2 轮迭代</text>
+          <circle cx="180" cy="66" r="44" class="c-gray"/>
+          <path d="M146 92 Q170 74 188 38" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M150 96 Q176 80 204 46" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M154 100 Q184 86 212 58" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <text class="ts" x="188" y="34" fill="var(--c-red-text)">错</text>
+          <text class="ts" x="205" y="45" fill="var(--c-green-text)">对</text>
+          <text class="ts" x="212" y="58" fill="var(--c-green-text)">对</text>
+          <text class="ts" x="300" y="14" text-anchor="middle">第 3 轮迭代</text>
+          <circle cx="300" cy="66" r="44" class="c-gray"/>
+          <path d="M268 94 Q298 82 328 46" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M270 96 Q300 86 330 52" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <path d="M272 98 Q302 90 332 58" fill="none" stroke="var(--c-blue)" stroke-width="2"/>
+          <text class="ts" x="328" y="44" fill="var(--c-green-text)">对</text>
+          <text class="ts" x="331" y="53" fill="var(--c-green-text)">对</text>
+          <text class="ts" x="333" y="62" fill="var(--c-green-text)">对</text>
+        </svg>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>6</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="7">
+    <div class="pg-head"><h3 class="pg-title">评估强化学习目标函数（Evaluating the RL objective）</h3><span class="pg-num">第 7 页</span></div>
+    <div class="pg-grid2">
+      <div>
+        <div class="pg-math">
+          <math display="block">
+            <msup><mi>θ</mi><mo>⋆</mo></msup>
+            <mo>=</mo>
+            <mi>arg</mi><munder><mi>max</mi><mi>θ</mi></munder>
+            <munder>
+              <munder>
+                <mrow>
+                  <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+                  <mfenced open="[" close="]"><mrow><munder><mo>&#x2211;</mo><mi>t</mi></munder><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+                </mrow>
+                <mo>&#x23DF;</mo>
+              </munder>
+              <mrow><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></mrow>
+            </munder>
+          </math>
+        </div>
+        <div class="pg-math">
+          <math display="block">
+            <mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+            <mo>=</mo>
+            <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mfenced open="[" close="]"><mrow><munder><mo>&#x2211;</mo><mi>t</mi></munder><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+            <mo>&#x2248;</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac>
+            <munder><mo>&#x2211;</mo><mi>i</mi></munder>
+            <munder><mo>&#x2211;</mo><mi>t</mi></munder>
+            <mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+          </math>
+        </div>
+        <div style="font-size:13px;color:var(--c-blue-text);margin-top:4px">↳ 其中 <math><msub><mo>&#x2211;</mo><mi>i</mi></msub></math> 表示对来自策略 <math><msub><mi>π</mi><mi>θ</mi></msub></math> 的采样样本求和</div>
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 4</span>
+        <svg width="100%" viewBox="0 0 240 106" role="img">
+          <title>图 4：三维网格中的采样轨迹</title>
+          <desc>从同一初始状态出发的三条采样轨迹及其奖励评价标记</desc>
+          <polygon points="30,74 130,28 220,52 120,98" class="c-gray"/>
+          <path d="M56,74 Q105,61 170,44" fill="none" stroke="var(--text-primary)" stroke-width="2"/>
+          <path d="M56,74 Q110,68 182,54" fill="none" stroke="var(--text-primary)" stroke-width="2"/>
+          <path d="M56,74 Q115,78 195,68" fill="none" stroke="var(--text-primary)" stroke-width="2"/>
+          <circle cx="118" cy="57" r="6" class="c-green"/>
+          <circle cx="126" cy="66" r="6" class="c-amber"/>
+          <circle cx="134" cy="76" r="6" class="c-red"/>
+        </svg>
+        <div class="muted" style="font-size:12px">示意图：三维网格上的采样轨迹（绿=优，黄=中，红=差）。</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span>幻灯片改编自 Sergey Levine</span><span>7</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="8">
+    <div class="pg-head"><h3 class="pg-title">我们能求得 RL 目标函数的梯度吗？</h3><span class="pg-num">第 8 页</span></div>
+    <div class="pg-sub">让我们先从轨迹（trajectories）的角度出发。</div>
+    <div class="pg-grid-even">
+      <div class="pg-math">
+        <math display="block">
+          <msup><mi>θ</mi><mo>⋆</mo></msup>
+          <mo>=</mo>
+          <mi>arg</mi><munder><mi>max</mi><mi>θ</mi></munder>
+          <munder>
+            <munder>
+              <mrow>
+                <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+                <mfenced open="[" close="]"><mrow><munder><mo>&#x2211;</mo><mi>t</mi></munder><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+              </mrow>
+              <mo>&#x23DF;</mo>
+            </munder>
+            <mrow><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></mrow>
+          </munder>
+        </math>
+        <div style="margin-top:8px">
+          <math display="block">
+            <mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+            <mo>=</mo>
+            <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mo>[</mo>
+            <munder>
+              <munder><mrow><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x23DF;</mo></munder>
+              <mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow>
+            </munder>
+            <mo>]</mo>
+            <mo>=</mo>
+            <mo>&#x222B;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mi>d</mi><mi>τ</mi>
+          </math>
+        </div>
+      </div>
+      <div class="pg-box c-gray" style="border:1px solid var(--border)">
+        <div style="font-weight:500;margin-bottom:6px">一个方便的恒等式（对数导数技巧）：</div>
+        <math display="block">
+          <munder><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x0332;</mo></munder>
+          <mo>=</mo>
+          <msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo>
+          <mfrac><mrow><msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfrac>
+          <mo>=</mo>
+          <munder><mrow><msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x0332;</mo></munder>
+        </math>
+      </div>
+    </div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+        <mo>=</mo>
+        <mo>&#x222B;</mo><munder><mrow><msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x0332;</mo></munder><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mi>d</mi><mi>τ</mi>
+        <mo>=</mo>
+        <mo>&#x222B;</mo><munder><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x0332;</mo></munder><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mi>d</mi><mi>τ</mi>
+        <mo>=</mo>
+        <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mo>[</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>]</mo>
+      </math>
+    </div>
+    <div class="pg-foot"><span>幻灯片改编自 Sergey Levine</span><span>8</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="9">
+    <div class="pg-head"><h3 class="pg-title">我们能求得 RL 目标函数的梯度吗？</h3><span class="pg-num">第 9 页</span></div>
+    <div class="pg-sub">从轨迹形式推导至最终形式（From trajectories to final form）。</div>
+    <div class="pg-grid-even">
+      <div>
+        <div class="pg-math">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+            <mo>=</mo>
+            <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mo>[</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><munder><mrow><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>&#x0332;</mo></munder><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>]</mo>
+          </math>
+        </div>
+        <div class="pg-math">
+          <math>
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub>
+            <mfenced open="[" close="]">
+              <mrow>
+                <mtext class="strike"><math><mi>log</mi><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo></math></mtext>
+                <mo>+</mo>
+                <munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+                <mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo>
+                <mo>+</mo>
+                <mtext class="strike"><math><mi>log</mi><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></math></mtext>
+              </mrow>
+            </mfenced>
+          </math>
+          <div class="muted" style="font-size:12px;margin-top:4px">注：红线划掉项不含策略参数 θ，对 θ 求梯度均为 0</div>
+        </div>
+      </div>
+      <div class="pg-math">
+        <math display="block">
+          <msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo>
+          <mo>=</mo>
+          <mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo>
+          <munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+          <msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo>
+          <mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo>
+        </math>
+        <div style="margin-top:8px">
+          <math display="block">
+            <mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo>
+            <mo>=</mo>
+            <mi>log</mi><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo>
+            <mo>+</mo>
+            <munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+            <mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo>
+            <mo>+</mo>
+            <mi>log</mi><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo>
+          </math>
+        </div>
+      </div>
+    </div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+        <mo>=</mo>
+        <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mfenced open="[" close="]">
+          <mrow>
+            <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+            <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+          </mrow>
+        </mfenced>
+      </math>
+    </div>
+    <div class="pg-foot"><span>幻灯片改编自 Sergey Levine</span><span>9</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="10">
+    <div class="pg-head"><h3 class="pg-title">估计梯度（Estimating the gradient）</h3><span class="pg-num">第 10 页</span></div>
+    <div class="pg-grid2">
+      <div>
+        <div class="pg-math">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+            <msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mfenced open="[" close="]"><mrow>
+              <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+              <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+            </mrow></mfenced>
+          </math>
+          <div style="margin-top:6px">
+            <math display="block">
+              <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+              <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+              <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+              <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+            </math>
+          </div>
+          <div style="margin-top:6px">
+            <math><mi>θ</mi><mo>&#x2190;</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math>
+          </div>
+        </div>
+        <div style="font-size:13px;margin-top:8px">
+          <strong>完整算法（“REINFORCE 算法”，基础策略梯度）：</strong>
+          <ol style="margin:4px 0;padding-left:20px">
+            <li>从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样轨迹 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math></li>
+            <li><math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo><msub><mo>&#x2211;</mo><mi>i</mi></msub><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>|</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><mi>r</mi><mo>(</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo></math></li>
+            <li><math><mi>θ</mi><mo>&#x2190;</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math>（循环回到第 1 步）</li>
+          </ol>
+        </div>
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 5</span>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div class="muted" style="font-size:12px">上方：三维采样轨迹示意图（同图 4）</div>
+          <div class="pg-box c-blue" style="margin:0;border:1px solid var(--c-blue-stroke)">运行策略以收集一批数据</div>
+          <div class="muted" style="font-size:12px">↑ 循环执行 ↓</div>
+          <div class="pg-box c-pink" style="margin:0;border:1px solid var(--c-pink-stroke)">利用这批数据改进策略</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span>幻灯片改编自 Sergey Levine</span><span>10</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="11">
+    <div class="pg-head"><h3 class="pg-title">这个梯度意味着什么？（What does the gradient mean?）</h3><span class="pg-num">第 11 页</span></div>
+    <div class="pg-grid-even">
+      <div>
+        <div class="pg-math">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+            <mfrac style="background:var(--c-teal-fill);padding:2px 4px;border-radius:4px"><mn>1</mn><mi>N</mi></mfrac>
+            <munderover style="background:var(--c-teal-fill)"><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+            <mfenced style="background:var(--c-teal-fill)" open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+            <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+          </math>
+        </div>
+        <p style="font-size:14px">本质上是<strong>模仿学习梯度，但按奖励进行了加权</strong>。</p>
+      </div>
+      <div class="pg-box c-amber" style="border:1px solid var(--c-amber-stroke)">
+        <div style="font-weight:500;margin-bottom:4px">回顾：模仿学习（行为克隆 BC）</div>
+        <math display="block">
+          <munder><mi>min</mi><mi>θ</mi></munder><mo>&#x2212;</mo><msub><mi>&#x1D53C;</mi><mrow><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo><mo>&#x223C;</mo><mi>&#x1D49F;</mi></mrow></msub><mo>[</mo><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi mathvariant="bold">a</mi><mo>|</mo><mi mathvariant="bold">s</mi><mo>)</mo><mo>]</mo>
+        </math>
+        <div style="margin-top:4px">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>J</mi><mi>BC</mi></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+            <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+          </math>
+        </div>
+      </div>
+    </div>
+    <div class="pg-grid2" style="margin-top:8px;align-items:center">
+      <div style="font-size:14px">
+        <strong>直觉（Intuition）：</strong>
+        <div style="color:var(--c-green-text);margin-top:4px">• 提高在高奖励轨迹中所采取动作的似然度</div>
+        <div style="color:var(--c-red-text);margin-top:4px">• 降低在负奖励轨迹中所采取动作的似然度</div>
+        <div style="margin-top:6px">即：多做好的行为，少做坏的行为 —— “试错学习（trial-and-error）”的形式化表达。</div>
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 6</span>
+        <svg width="100%" viewBox="0 0 220 80" role="img">
+          <title>图 6：三维奖励地形曲面</title>
+          <desc>高奖励区为峰顶，策略梯度将概率质量推向高奖励轨迹</desc>
+          <path d="M18 62 Q75 16 130 40 T206 20 L206 70 L18 70 Z" class="c-teal"/>
+          <path d="M30 58 Q100 34 190 24" fill="none" stroke="var(--c-green)" stroke-width="2.5"/>
+          <path d="M30 58 Q110 50 190 44" fill="none" stroke="var(--c-amber)" stroke-width="2"/>
+          <path d="M30 58 Q115 64 190 62" fill="none" stroke="var(--c-red)" stroke-width="2"/>
+        </svg>
+        <div class="muted" style="font-size:12px">三维奖励地形：引导策略沿着高奖励轨迹峰顶移动。</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>11</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="12">
+    <div class="pg-head"><h3 class="pg-title">这个梯度实际在做什么？（What does the gradient do?）</h3><span class="pg-num">第 12 页</span></div>
+    <div class="pg-sub">示例：在仿真环境中学习人形机器人行走</div>
+    <div class="pg-grid-img">
+      <div class="pg-fig">
+        <span class="chip c-blue">图 7</span>
+        <svg width="100%" viewBox="0 0 140 110" role="img">
+          <title>图 7：仿真人形机器人行走</title>
+          <desc>白色网格地面上的黑色人形机器人</desc>
+          <rect x="6" y="6" width="128" height="98" rx="6" class="c-gray"/>
+          <circle cx="72" cy="26" r="8" fill="var(--text-primary)"/>
+          <line x1="72" y1="34" x2="68" y2="62" stroke="var(--text-primary)" stroke-width="6"/>
+          <line x1="70" y1="42" x2="92" y2="50" stroke="var(--text-primary)" stroke-width="4"/>
+          <line x1="68" y1="62" x2="52" y2="90" stroke="var(--text-primary)" stroke-width="5"/>
+          <line x1="68" y1="62" x2="86" y2="86" stroke="var(--text-primary)" stroke-width="5"/>
+        </svg>
+        <div class="muted" style="font-size:12px">仿真中正在尝试行走的人形机器人。</div>
+      </div>
+      <div style="font-size:13px">
+        <div><strong>奖励：</strong><math><mi>r</mi><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo><mo>=</mo></math> 机器人的前进速度 <span class="muted">（若向后移动则可能为负）</span></div>
+        <div style="margin-top:6px"><strong>1. 从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math>：</strong></div>
+        <div class="pg-grid-even" style="gap:4px;margin:4px 0">
+          <div><math><msup><mi>τ</mi><mn>1</mn></msup></math>：向后摔倒 <span style="color:var(--c-red-text)">[负]</span></div>
+          <div><math><msup><mi>τ</mi><mn>4</mn></msup></math>：迈出一小步然后向后摔倒 <span style="color:var(--c-red-text)">[负]</span></div>
+          <div><math><msup><mi>τ</mi><mn>2</mn></msup></math>：向前摔倒 <span style="color:var(--c-green-text)">[正]</span></div>
+          <div><math><msup><mi>τ</mi><mn>5</mn></msup></math>：向后退一大步再前进一小步 <span style="color:var(--c-red-text)">[负]</span></div>
+          <div><math><msup><mi>τ</mi><mn>3</mn></msup></math>：设法原地站立 <span style="color:var(--c-amber-text)">[中性]</span></div>
+        </div>
+        <div class="pg-math">2. <math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo><msub><mo>&#x2211;</mo><mi>i</mi></msub><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>|</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><mi>r</mi><mo>(</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo></math></div>
+        <div style="color:var(--c-teal-text);font-weight:500">问题：梯度会鼓励策略做什么？</div>
+        <div>→ 会鼓励策略“向前摔倒”，而不鼓励“向前迈步”</div>
+        <div style="color:var(--c-red-text);font-weight:500;margin-top:4px">策略梯度噪声大 / 高方差（noisy / high-variance）</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>12</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="13">
+    <div class="pg-head"><h3 class="pg-title">改进梯度：利用因果性（Using causality）</h3><span class="pg-num">第 13 页</span></div>
+    <div class="pg-grid2" style="align-items:center">
+      <div class="pg-math">
+        <math display="block">
+          <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+          <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+        </math>
+      </div>
+      <div class="pg-fig" style="text-align:left">
+        <span class="chip c-blue">图 8</span>
+        <span style="font-size:13px;margin-left:6px">仿真人形机器人缩略图 · <math><msup><mi>τ</mi><mn>5</mn></msup></math>：向后退一大步再前进一小步 <span style="color:var(--c-red-text)">[负]</span></span>
+      </div>
+    </div>
+    <p style="font-size:15px;margin:10px 0">策略在时刻 <math><mi>t</mi></math> 的行为不会影响时刻 <math><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>&lt;</mo><mi>t</mi></math> 的过去奖励。</p>
+    <div class="pg-math" style="text-align:center">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+        <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+        <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+        <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced>
+      </math>
+    </div>
+    <div style="text-align:center;color:var(--c-blue-text);font-size:14px">↑ <math><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></math> 起：仅对<em>未来奖励</em>求和（sum of future rewards）</div>
+    <div class="pg-foot"><span></span><span>13</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="14">
+    <div class="pg-head"><h3 class="pg-title">这个梯度实际在做什么？（续）</h3><span class="pg-num">第 14 页</span></div>
+    <div class="pg-sub">示例：在仿真环境中学习人形机器人行走</div>
+    <div class="pg-grid-img">
+      <div class="pg-fig">
+        <span class="chip c-blue">图 9</span>
+        <div class="muted" style="font-size:12px;margin-top:6px">仿真环境中黑色人形机器人行走画面（同图 7）。</div>
+      </div>
+      <div style="font-size:13px">
+        <div><strong>奖励：</strong><math><mi>r</mi><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo><mo>=</mo></math> 机器人的前进速度 <span class="muted">（向后移动可能为负）</span></div>
+        <div style="margin-top:6px"><strong>1. 从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math>：</strong></div>
+        <div class="pg-grid-even" style="gap:4px;margin:4px 0">
+          <div><math><msup><mi>τ</mi><mn>1</mn></msup></math>：向前摔倒 <span style="color:var(--c-amber-text)">[低正]</span></div>
+          <div><math><msup><mi>τ</mi><mn>3</mn></msup></math>：向前平稳行走 <span style="color:var(--c-green-text)">[高正]</span></div>
+          <div><math><msup><mi>τ</mi><mn>2</mn></msup></math>：向前缓慢蹒跚 <span style="color:var(--c-green-text)">[中正]</span></div>
+          <div><math><msup><mi>τ</mi><mn>4</mn></msup></math>：向前奔跑 <span style="color:var(--c-green-text)">[极高]</span></div>
+        </div>
+        <div class="pg-math">2. <math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo><msub><mo>&#x2211;</mo><mi>i</mi></msub><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>|</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><mi>r</mi><mo>(</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo></math></div>
+        <div style="color:var(--c-teal-text);font-weight:500">问题：梯度会鼓励策略做什么？</div>
+        <div>→ 依然会在一定程度上鼓励摔倒和向前蹒跚</div>
+        <div style="color:var(--c-red-text);font-weight:500;margin-top:4px">策略梯度噪声大 / 高方差，且对奖励尺度（reward scale）非常敏感</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>14</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="15">
+    <div class="pg-head"><h3 class="pg-title">改进梯度：引入基线（Introducing baselines）</h3><span class="pg-num">第 15 页</span></div>
+    <div class="pg-grid2" style="align-items:center">
+      <div class="pg-math">
+        <math display="block">
+          <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+          <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+          <mo>[</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>]</mo>
+        </math>
+      </div>
+      <div class="pg-fig" style="text-align:left">
+        <span class="chip c-blue">图 10</span>
+        <div style="font-size:13px;margin-top:6px">仿真人形机器人缩略图：<br/><math><msup><mi>τ</mi><mn>1</mn></msup></math>：向前摔倒 · <math><msup><mi>τ</mi><mn>4</mn></msup></math>：向前奔跑</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>15</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="16">
+    <div class="pg-head"><h3 class="pg-title">改进梯度：引入基线（证明无偏性）</h3><span class="pg-num">第 16 页</span></div>
+    <div class="pg-grid2">
+      <div>
+        <div class="pg-math">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+            <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mo>[</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mo>(</mo><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>&#x2212;</mo><mi>b</mi><mo>)</mo><mo>]</mo>
+          </math>
+        </div>
+        <div style="font-size:13px">
+          其中 <math><mi>b</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo></math> —— 减去一个常数“基线（baseline）”
+        </div>
+      </div>
+      <div>
+        <div class="pg-box c-gray" style="margin:0 0 8px;border:1px solid var(--border)">
+          恒等式：<math><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mo>=</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></math>
+        </div>
+        <div class="pg-fig" style="text-align:left">
+          <span class="chip c-blue">图 11</span>
+          <span style="font-size:12px;margin-left:6px">仿真机器人缩略图（<math><msup><mi>τ</mi><mn>1</mn></msup></math> vs <math><msup><mi>τ</mi><mn>4</mn></msup></math>）</span>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:13px;margin-top:8px">
+      <div class="muted">如果我们减去平均奖励，低于平均水平的行为就会得到负梯度。但是，我们能这样做吗？</div>
+      <div class="pg-math">
+        <math display="block">
+          <mi>E</mi><mo>[</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>b</mi><mo>]</mo>
+          <mo>=</mo><mo>&#x222B;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>b</mi><mspace width="0.2em"/><mi>d</mi><mi>τ</mi>
+          <mo>=</mo><mo>&#x222B;</mo><msub><mo>&#x2207;</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>b</mi><mspace width="0.2em"/><mi>d</mi><mi>τ</mi>
+          <mo>=</mo><mi>b</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mo>&#x222B;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo><mi>d</mi><mi>τ</mi>
+          <mo>=</mo><mi>b</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mn>1</mn><mo>=</mo><mn>0</mn>
+        </math>
+      </div>
+      <div>减去常数基线在期望意义上不改变梯度：它是<strong>无偏的（unbiased）</strong>，且能降低梯度的<strong>方差（variance）</strong>。平均奖励就是一个很好的基线。</div>
+    </div>
+    <div class="pg-foot"><span></span><span>16</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="17">
+    <div class="pg-head"><h3 class="pg-title">这个梯度实际在做什么？（基线版）</h3><span class="pg-num">第 17 页</span></div>
+    <div class="pg-sub">示例：学习折叠夹克衫（learning to fold a jacket）</div>
+    <div class="pg-grid-img">
+      <div class="pg-fig">
+        <span class="chip c-blue">图 12</span>
+        <svg width="100%" viewBox="0 0 140 105" role="img">
+          <title>图 12：双臂机器人折叠夹克衫</title>
+          <desc>双臂机器人站在桌前操作一件灰色夹克衫</desc>
+          <rect x="6" y="6" width="128" height="93" rx="6" class="c-gray"/>
+          <rect x="52" y="18" width="36" height="30" rx="6" class="c-teal"/>
+          <circle cx="62" cy="28" r="3" fill="var(--c-blue)"/>
+          <circle cx="78" cy="28" r="3" fill="var(--c-blue)"/>
+          <line x1="52" y1="34" x2="26" y2="70" stroke="var(--text-primary)" stroke-width="5"/>
+          <line x1="88" y1="34" x2="114" y2="70" stroke="var(--text-primary)" stroke-width="5"/>
+          <rect x="30" y="68" width="80" height="20" rx="4" class="c-blue"/>
+        </svg>
+        <div class="muted" style="font-size:12px">照片：双臂机器人正在学习折叠夹克衫。</div>
+      </div>
+      <div style="font-size:13px">
+        <div class="pg-math" style="margin-top:0">
+          奖励：
+          <math>
+            <mi>r</mi><mo>(</mo><mi mathvariant="bold">s</mi><mo>,</mo><mi mathvariant="bold">a</mi><mo>)</mo><mo>=</mo>
+            <mfenced open="{" close="" separators="">
+              <mtable columnalign="left">
+                <mtr><mtd><mn>1</mn></mtd><mtd><mtext>折叠整齐</mtext></mtd></mtr>
+                <mtr><mtd><mn>0.5</mn></mtd><mtd><mtext>折好但有褶皱</mtext></mtd></mtr>
+                <mtr><mtd><mn>0</mn></mtd><mtd><mtext>未折叠</mtext></mtd></mtr>
+              </mtable>
+            </mfenced>
+          </math>
+        </div>
+        <div><strong>1. 从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math>：</strong></div>
+        <div class="pg-grid-even" style="gap:4px;margin:4px 0">
+          <div><math><msup><mi>τ</mi><mn>1</mn></msup></math>：没有碰夹克衫</div>
+          <div><math><msup><mi>τ</mi><mn>3</mn></msup></math>：摊平了夹克衫但未折叠</div>
+          <div><math><msup><mi>τ</mi><mn>2</mn></msup></math>：只折叠了袖子</div>
+          <div><math><msup><mi>τ</mi><mn>4</mn></msup></math>：折好了夹克衫</div>
+        </div>
+        <div class="pg-math">2. <math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo><msub><mo>&#x2211;</mo><mi>i</mi></msub><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>|</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>)</mo><mo>(</mo><msub><mo>&#x2211;</mo><mi>t</mi></msub><mi>r</mi><mo>(</mo><msubsup><mi mathvariant="bold">s</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><msubsup><mi mathvariant="bold">a</mi><mi>t</mi><mi>i</mi></msubsup><mo>)</mo><mo>&#x2212;</mo><mi>b</mi><mo>)</mo></math></div>
+        <div style="color:var(--c-teal-text);font-weight:500">问题：梯度会鼓励策略做什么？</div>
+        <div>→ 会鼓励折叠，但除了一条轨迹外，其余所有轨迹的梯度权重是相同的常数</div>
+        <div style="color:var(--c-red-text);margin-top:4px">策略梯度仍噪声大 / 高方差；最适合<strong>稠密奖励</strong>与<strong>大批量</strong>。</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>17</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="18">
+    <div class="pg-head"><h3 class="pg-title">如何实现策略梯度？（How to implement policy gradients?）</h3><span class="pg-num">第 18 页</span></div>
+    <div style="font-size:14px">
+      <div>我们的梯度：</div>
+      <div class="pg-math">
+        <math display="block">
+          <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+          <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+        </math>
+      </div>
+      <div class="muted" style="font-size:13px">↑ 逐个时间步单独计算这些梯度非常低效（需要 <math><mi>N</mi><mo>&#x00D7;</mo><mi>T</mi></math> 次反向传播）。</div>
+      <div style="margin-top:8px"><strong>我们能否直接对完整目标函数使用自动微分（automatic differentiation）？</strong></div>
+      <div style="margin-top:4px">构造一个与 <math><mo>&#x2207;</mo><mi>J</mi></math> 具有相同梯度的“代理目标（surrogate objective）”：</div>
+      <div class="pg-math">
+        <math display="block">
+          <mover><mi>J</mi><mo>&#x02DC;</mo></mover><mo>(</mo><mi>θ</mi><mo>)</mo><mo>&#x2248;</mo>
+          <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+          <mspace width="1em"/><mtext>（加权最大似然）</mtext>
+        </math>
+      </div>
+      <div style="color:var(--c-blue-text);font-size:13px">↑ 离散动作策略使用交叉熵（Cross-entropy），高斯策略使用平方误差（squared error）</div>
+    </div>
+    <div class="pg-foot"><span></span><span>18</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="19">
+    <div class="pg-head"><h3 class="pg-title">阶段小结（Summary so far）</h3><span class="pg-num">第 19 页</span></div>
+    <div class="pg-grid2" style="align-items:center">
+      <div style="font-size:13px">
+        <strong>估计强化学习目标函数的梯度</strong>
+        <ul style="margin:4px 0 8px;padding-left:18px">
+          <li>对数梯度技巧（log gradient trick）</li>
+          <li>用未来奖励对策略似然度进行加权</li>
+          <li>减去基线（例如平均奖励）</li>
+          <li>即使使用这些技巧，梯度仍有<span style="color:var(--c-red-text)">较大噪声</span></li>
+        </ul>
+        <strong>第一个强化学习算法</strong>
+        <ul style="margin:4px 0 8px;padding-left:18px">
+          <li><span style="color:var(--c-blue-text)">收集一批数据</span>，<span style="color:var(--c-pink-text)">通过应用梯度改进策略</span></li>
+          <li>将试错学习形式化</li>
+        </ul>
+        <strong>核心直觉：</strong>多做高奖励的事，少做低奖励的事
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 13</span>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div class="pg-box c-blue" style="margin:0;border:1px solid var(--c-blue-stroke)">运行策略以收集一批数据</div>
+          <div class="muted" style="font-size:12px">↑ 在线循环 ↓</div>
+          <div class="pg-box c-pink" style="margin:0;border:1px solid var(--c-pink-stroke)">利用这批数据改进策略</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>19</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="20">
+    <div class="pg-head"><h3 class="pg-title">策略梯度还有什么麻烦之处？</h3><span class="pg-num">第 20 页</span></div>
+    <div class="pg-grid2">
+      <div style="font-size:13px">
+        <div>最新版本的梯度：</div>
+        <div class="pg-math">
+          <math display="block">
+            <msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+            <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+            <mfenced open="[" close="]"><mrow>
+              <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+              <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+            </mrow></mfenced>
+          </math>
+        </div>
+        <div style="color:var(--c-blue-text);margin-bottom:6px">↑ 假设样本必须来自当前策略 <math><msub><mi>π</mi><mi>θ</mi></msub></math></div>
+        <strong>完整算法：</strong>
+        <ol style="margin:4px 0;padding-left:18px">
+          <li>从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math></li>
+          <li>用 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math> 计算 <math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math></li>
+          <li><math><mi>θ</mi><mo>&#x2190;</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math> <span style="color:var(--c-blue-text)">← 我们就在这里改变了 <math><mi>θ</mi></math></span></li>
+        </ol>
+        <div style="margin-top:6px">每进行一次梯度更新就需要重新收集数据！</div>
+        <div>基础策略梯度是<strong>同策略（on-policy）</strong>的。</div>
+      </div>
+      <div>
+        <div style="color:var(--c-coral-text);font-weight:500;font-size:13px;margin-bottom:4px">在线强化学习算法的属性</div>
+        <div class="pg-box c-coral" style="border:1.5px solid var(--c-coral-stroke);margin:0">
+          <div style="font-size:12px;font-weight:500;margin-bottom:4px">定义（Definitions）</div>
+          <div><em>同策略（on-policy）</em>：更新仅使用来自当前策略的数据</div>
+          <div style="margin-top:6px"><em>异策略（off-policy）</em>：更新可以复用来自其他、过去策略的数据</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>20</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="21">
+    <div class="pg-head"><h3 class="pg-title">异策略版本的策略梯度？</h3><span class="pg-num">第 21 页</span></div>
+    <div class="pg-sub">重要性采样（Importance sampling）</div>
+    <div class="pg-grid2">
+      <div style="font-size:13px">
+        <div class="pg-math">
+          <math display="block"><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub><mo>[</mo><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>]</mo></math>
+        </div>
+        <div>如果我们想使用来自 <math><mover><mi>p</mi><mo>&#x00AF;</mo></mover><mo>(</mo><mi>τ</mi><mo>)</mo></math>（例如先前的策略）的样本怎么办？</div>
+        <div class="pg-math">
+          <math display="block"><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><mover><mi>p</mi><mo>&#x00AF;</mo></mover><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub><mfenced open="[" close="]"><mrow><mfrac><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mrow><mover><mi>p</mi><mo>&#x00AF;</mo></mover><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfrac><mi>r</mi><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfenced></math>
+        </div>
+        <div class="pg-math">
+          <math display="block">
+            <mfrac><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mrow><mover><mi>p</mi><mo>&#x00AF;</mo></mover><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfrac>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><mtext class="strike"><math><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo></math></mtext><munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo><mtext class="strike"><math><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></math></mtext></mrow>
+              <mrow><mtext class="strike"><math><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mn>1</mn></msub><mo>)</mo></math></mtext><munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mover><mi>π</mi><mo>&#x00AF;</mo></mover><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo><mtext class="strike"><math><mi>p</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>)</mo></math></mtext></mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow>
+              <mrow><munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mover><mi>π</mi><mo>&#x00AF;</mo></mover><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow>
+            </mfrac>
+          </math>
+        </div>
+      </div>
+      <div class="pg-box c-pink" style="border:1px solid var(--c-pink-stroke);margin:0">
+        <div style="font-weight:500;margin-bottom:6px">重要性采样（使用提议分布 <math><mi>q</mi></math>）</div>
+        <math display="block">
+          <mtable columnalign="right left">
+            <mtr><mtd><msub><mi>E</mi><mrow><mi>x</mi><mo>&#x223C;</mo><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msub><mo>[</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo></mtd><mtd><mo>=</mo><mo>&#x222B;</mo><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi></mtd></mtr>
+            <mtr><mtd></mtd><mtd><mo>=</mo><mo>&#x222B;</mo><mfrac><mrow><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi></mtd></mtr>
+            <mtr><mtd></mtd><mtd><mo>=</mo><mo>&#x222B;</mo><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo><mfrac><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>d</mi><mi>x</mi></mtd></mtr>
+            <mtr><mtd></mtd><mtd><mo>=</mo><msub><mi>E</mi><mrow><mi>x</mi><mo>&#x223C;</mo><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msub><mfenced open="[" close="]"><mrow><mfrac><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfenced></mtd></mtr>
+          </mtable>
+        </math>
+        <div class="muted" style="font-size:12px;margin-top:6px">注：对于高概率的 <math><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></math> 区域，<math><mi>q</mi></math> 必须具有非零支撑（non-zero support）。</div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>21</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="22">
+    <div class="pg-head"><h3 class="pg-title">异策略版本的策略梯度？（推导）</h3><span class="pg-num">第 22 页</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="pg-sub" style="margin:0">假设我们要更新最新策略 <math><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub></math>，但想使用来自 <math><msub><mi>π</mi><mi>θ</mi></msub></math> 的样本</div>
+      <div class="pg-box c-green" style="margin:0;padding:6px 10px">
+        <math><mfrac><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mrow><mover><mi>p</mi><mo>&#x00AF;</mo></mover><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><msubsup><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></msubsup><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow><mrow><msubsup><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></msubsup><mover><mi>π</mi><mo>&#x00AF;</mo></mover><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfrac></math>
+      </div>
+    </div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>=</mo>
+        <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mfenced open="[" close="]"><mrow>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+        </mrow></mfenced>
+      </math>
+    </div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>=</mo>
+        <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mfenced open="[" close="]"><mrow>
+          <mfrac><mrow><msub><mi>p</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mrow><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mfrac>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+        </mrow></mfenced>
+      </math>
+    </div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>=</mo>
+        <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mfenced open="[" close="]"><mrow>
+          <munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfrac>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+        </mrow></mfenced>
+      </math>
+    </div>
+    <div style="color:var(--c-green-text);font-size:13px">↑ 当 <math><mi>T</mi></math> 较大时，这一连乘比值可能会变得非常小或非常大</div>
+    <div class="pg-foot"><span></span><span>22</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="23">
+    <div class="pg-head"><h3 class="pg-title">异策略版本的策略梯度？（按时间步近似）</h3><span class="pg-num">第 23 页</span></div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>=</mo>
+        <msub><mi>&#x1D53C;</mi><mrow><mi>τ</mi><mo>&#x223C;</mo><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msub>
+        <mfenced open="[" close="]"><mrow>
+          <munderover><mo>&#x220F;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfrac>
+          <mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfenced>
+          <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><msup><mi>t</mi><mo>&#x2032;</mo></msup></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+        </mrow></mfenced>
+      </math>
+    </div>
+    <div style="font-size:13px;margin:6px 0"><strong>如果我们改为考虑对<em>时间步（timesteps）</em>而非整条轨迹求期望呢？</strong></div>
+    <div class="pg-math">
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>&#x2248;</mo>
+        <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+        <mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac>
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+        <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+      </math>
+    </div>
+    <div class="muted" style="font-size:12px">↑ 不太可能爆炸或消失……但 <math><mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac></math> 很难度量，通常近似为 1</div>
+    <div class="pg-box c-amber" style="border:1px solid var(--c-amber-stroke)">
+      <div style="font-weight:500;margin-bottom:4px">常见最终形式（Common final form）：</div>
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>&#x2248;</mo>
+        <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+        <mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac>
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+        <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+      </math>
+    </div>
+    <div class="pg-foot"><span></span><span>23</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="24">
+    <div class="pg-head"><h3 class="pg-title">异策略策略梯度（Off-policy policy gradient）</h3><span class="pg-num">第 24 页</span></div>
+    <div class="pg-grid2">
+      <div style="font-size:13px">
+        <div class="pg-box c-amber" style="border:1px solid var(--c-amber-stroke);margin-top:0">
+          <div style="font-weight:500;margin-bottom:4px">常见最终形式：</div>
+          <math display="block">
+            <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>&#x2248;</mo>
+            <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+            <mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac>
+            <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+            <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+          </math>
+        </div>
+        <strong>完整算法：</strong>
+        <ol style="margin:4px 0;padding-left:18px">
+          <li>从 <math><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mi>t</mi></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mi>t</mi></msub><mo>)</mo></math> 中采样 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math></li>
+          <li>用 <math><mo>{</mo><msup><mi>τ</mi><mi>i</mi></msup><mo>}</mo></math> 计算 <math><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math></li>
+          <li><math><mi>θ</mi><mo>&#x2190;</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>&#x2207;</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math> <span style="color:var(--c-amber-text)">（可以在同一批数据上执行多步梯度更新）</span></li>
+        </ol>
+        <div style="margin-top:8px"><strong>如果在采样新数据前策略变化很大怎么办？</strong></div>
+        <div class="muted">数据不再反映策略将访问的状态，梯度估计变得不准确。</div>
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 14</span>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div class="pg-box c-blue" style="margin:0;border:1px solid var(--c-blue-stroke)">运行策略以收集一批数据</div>
+          <div class="muted" style="font-size:12px">↑ 在线循环 ↓</div>
+          <div class="pg-box c-pink" style="margin:0;border:1px solid var(--c-pink-stroke)">利用这批数据改进策略</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>24</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="25">
+    <div class="pg-head"><h3 class="pg-title">异策略策略梯度（KL 约束）</h3><span class="pg-num">第 25 页</span></div>
+    <div class="pg-box c-amber" style="border:1px solid var(--c-amber-stroke)">
+      <div style="font-weight:500;margin-bottom:4px">常见最终形式：</div>
+      <math display="block">
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>J</mi><mo>(</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup><mo>)</mo><mo>&#x2248;</mo>
+        <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>&#x2211;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+        <mfrac><mrow><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac>
+        <msub><mo>&#x2207;</mo><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mi>log</mi><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>|</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo>
+        <mfenced open="(" close=")"><mrow><mfenced open="(" close=")"><mrow><munderover><mo>&#x2211;</mo><mrow><msup><mi>t</mi><mo>&#x2032;</mo></msup><mo>=</mo><mi>t</mi></mrow><mi>T</mi></munderover><mi>r</mi><mo>(</mo><msub><mi mathvariant="bold">s</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>,</mo><msub><mi mathvariant="bold">a</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>t</mi><mo>&#x2032;</mo></msup></mrow></msub><mo>)</mo></mrow></mfenced><mo>&#x2212;</mo><mi>b</mi></mrow></mfenced>
+      </math>
+    </div>
+    <p style="font-size:14px;margin:8px 0"><strong>如果在采样新数据前策略变化很大怎么办？</strong><br/><span class="muted">数据不再反映策略将访问的状态，梯度估计变得不准确。</span></p>
+    <p style="font-size:14px;margin:8px 0"><strong>我们能否在梯度更新期间约束策略不要偏离太远？</strong></p>
+    <div class="pg-math" style="text-align:center">
+      一种常见选择：
+      <math>
+        <msub><mi>&#x1D53C;</mi><mrow><mi mathvariant="bold">s</mi><mo>&#x223C;</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub>
+        <mo>[</mo>
+        <msub><mi>D</mi><mi>KL</mi></msub>
+        <mo>(</mo><msub><mi>π</mi><msup><mi>θ</mi><mo>&#x2032;</mo></msup></msub><mo>(</mo><mo>&#x00B7;</mo><mo>|</mo><mi mathvariant="bold">s</mi><mo>)</mo><mo>&#x2016;</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mo>&#x00B7;</mo><mo>|</mo><mi mathvariant="bold">s</mi><mo>)</mo><mo>)</mo>
+        <mo>]</mo>
+        <mo>&#x2264;</mo><mi>δ</mi>
+      </math>
+    </div>
+    <div class="pg-foot"><span></span><span>25</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="26">
+    <div class="pg-head"><h3 class="pg-title">总结回顾（Review）</h3><span class="pg-num">第 26 页</span></div>
+    <div class="pg-grid2" style="align-items:center">
+      <div style="font-size:13px">
+        <strong>通过策略梯度实现在线强化学习</strong>
+        <ul style="margin:4px 0 6px;padding-left:18px">
+          <li><span style="color:var(--c-coral-text)">同策略算法</span>，对 RL 目标函数求微分</li>
+          <li>利用基线、因果性降低梯度方差</li>
+          <li><span style="color:var(--c-blue-text)">收集一批数据</span>，<span style="color:var(--c-pink-text)">通过梯度改进策略</span></li>
+        </ul>
+        <strong>推导了<span style="color:var(--c-coral-text)">异策略</span>策略梯度</strong>
+        <ul style="margin:4px 0 6px;padding-left:18px">
+          <li>重要性采样 + 对策略施加 KL 散度约束</li>
+          <li><span style="color:var(--c-blue-text)">收集一批数据</span>，<span style="color:var(--c-pink-text)">执行多步梯度更新</span></li>
+        </ul>
+        <strong>直觉</strong>
+        <ul style="margin:4px 0 0;padding-left:18px">
+          <li>多做高奖励的事，少做低奖励的事</li>
+          <li>梯度噪声依然很大，最适合大批量与稠密奖励</li>
+        </ul>
+      </div>
+      <div class="pg-fig">
+        <span class="chip c-blue">图 15</span>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div class="pg-box c-blue" style="margin:0;border:1px solid var(--c-blue-stroke)">运行策略以收集一批数据</div>
+          <div class="muted" style="font-size:12px">↑ 在线循环 ↓</div>
+          <div class="pg-box c-pink" style="margin:0;border:1px solid var(--c-pink-stroke)">利用这批数据改进策略</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>26</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="27">
+    <div class="pg-head"><h3 class="pg-title">今日课程计划（回顾呼应）</h3><span class="pg-num">第 27 页</span></div>
+    <div class="pg-grid2">
+      <div style="font-size:14px">
+        <p style="margin:0 0 6px"><strong>策略梯度：</strong>我们的第一个<strong>在线强化学习</strong>算法</p>
+        <ol style="margin:4px 0;padding-left:20px">
+          <li>同策略策略梯度（推导与直觉 / 完整算法 / 因果性与基线）</li>
+          <li>异策略策略梯度（重要性采样 / KL 散度约束）</li>
+        </ol>
+        <p style="margin:8px 0 4px;font-weight:500">核心学习目标：</p>
+        <ul style="margin:0;padding-left:20px">
+          <li>策略梯度背后的核心直觉</li>
+          <li>如何实现，以及何时使用策略梯度</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="pg-fig">
+          <span class="chip c-blue">图 16</span>
+          <div class="muted" style="font-size:12px;margin-top:4px">照片：宇树科技（Unitree）人形机器人行走演示（同第 5 页图 1）。</div>
+        </div>
+        <div class="pg-fig">
+          <span class="chip c-blue">图 17</span>
+          <div class="muted" style="font-size:12px;margin-top:4px">截图：大模型推理与 Python 代码生成界面 + 默认项目的一部分（同第 5 页图 2）。</div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot"><span></span><span>27</span></div>
+  </section>
+
+  <section class="pg-slide" data-page="28">
+    <div class="pg-head"><h3 class="pg-title">下节预告与课程提醒</h3><span class="pg-num">第 28 页</span></div>
+    <div style="text-align:center;margin:10px 0 18px">
+      <h4 style="font-size:20px;font-weight:500;margin:0 0 8px">下节预告（Next time）</h4>
+      <div style="font-size:16px;margin-bottom:6px"><em>演员-评论家方法（Actor critic methods）</em></div>
+      <div style="font-size:14px">→ 紧密建立在策略梯度之上！</div>
+      <div style="font-size:14px">→ 是 PPO 等流行算法的基础</div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="font-size:18px;font-weight:500;margin:0 0 8px;text-align:center">课程提醒（Course reminders）</h4>
+      <ul style="font-size:14px;max-width:460px;margin:0 auto">
+        <li>开始组建期末项目小组（调查问卷下周三截止）</li>
+        <li>第一次作业（Homework 1）已发布，下周五截止</li>
+      </ul>
+    </div>
+    <div class="pg-foot"><span></span><span>28</span></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".pg-slide"));
+  var jump = document.getElementById("page-jump");
+  var nav = document.getElementById("nav-controls");
+  var btnAll = document.getElementById("mode-all");
+  var btnSingle = document.getElementById("mode-single");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var indicator = document.getElementById("page-indicator");
+  var mode = "all";
+  var current = 0;
+
+  slides.forEach(function(s, i){
+    var opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = "第 " + (i + 1) + " 页 · " + s.querySelector(".pg-title").textContent;
+    jump.appendChild(opt);
+  });
+
+  function render(){
+    slides.forEach(function(s, i){
+      s.style.display = (mode === "all" || i === current) ? "block" : "none";
+    });
+    nav.style.display = (mode === "single") ? "flex" : "none";
+    btnAll.className = (mode === "all") ? "primary" : "";
+    btnSingle.className = (mode === "single") ? "primary" : "";
+    indicator.textContent = (current + 1) + " / " + slides.length;
+    jump.value = current;
+  }
+
+  btnAll.onclick = function(){ mode = "all"; render(); };
+  btnSingle.onclick = function(){ mode = "single"; render(); };
+  btnPrev.onclick = function(){ current = (current + slides.length - 1) % slides.length; render(); };
+  btnNext.onclick = function(){ current = (current + 1) % slides.length; render(); };
+  jump.onchange = function(){
+    current = parseInt(jump.value, 10) || 0;
+    if (mode === "all") {
+      slides[current].scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      render();
+    }
+  };
+})();
+</script>
+</body>
+</html>

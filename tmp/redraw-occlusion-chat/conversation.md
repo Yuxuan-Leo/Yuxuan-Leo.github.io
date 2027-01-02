@@ -2,9 +2,9 @@
 
 > 香港中文大学（深圳）AI 服务平台 <https://ai.cuhk.edu.cn/chat/> 对话存档  
 > 对话 ID：`a2b51dc9-844f-4aa4-928e-6279b2c200ed`  
-> 导出时间：2027-01-02 11:59:13（北京时间）  
-> 最后更新：2027-01-01 14:27:00（北京时间）  
-> 32 轮提问、33 次回答、26 个交互图、21 个附件
+> 导出时间：2027-01-02 18:47:09（北京时间）  
+> 最后更新：2027-01-02 15:03:21（北京时间）  
+> 33 轮提问、34 次回答、26 个交互图、21 个附件
 
 ---
 
@@ -1053,3 +1053,49 @@ LHF 的高层工作方式是这样的：SFT 之后你有了一个能遵循部分
 本轮生成的交互图：
 
 - [rlhf_frames_stepper_latex](widgets/26_rlhf_frames_stepper_latex.html)
+
+## 第 33 轮 · 提问 · 2027-01-02 15:03:21
+
+https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html 这里只用离线算法 具体指的是哪个 她是怎么做的
+
+### 回答 · gemini-4-hydrogen · 2027-01-02 15:03:21 → 2027-01-02 15:03:57
+
+在这一页讲义里，**“只用离线（offline）算法”具体指的就是前半部分讲的纯“行为克隆（Behavior Cloning, BC）” / “生成式模仿学习（版本 0 与版本 1）”**——也就是**不带第 09 节 DAgger 与在线干预**的那一套做法 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+简单对照整页的划分：
+- **纯离线算法**：**行为克隆 / 生成式模仿学习**（只吃事先采好的专家数据集 $\mathcal{D}$，训练时不让策略进环境跑） [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+- **在线算法**：第 09 节的 **DAgger（数据集聚合）与专家在线干预**（必须让当前学到的策略真去环境里 rollout，犯错时采集专家纠偏数据再重新训练） [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+---
+
+### 这个离线算法具体是怎么做的？
+
+按讲义第 02、05、06、07、08 节的描述，它的完整流程一共就三步，**本质上就是把决策问题当成普通的“监督学习”来做** [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)：
+
+#### 1. 准备现成的离线数据集（不定义奖励、不交互）
+- 事先收集好由未知专家策略 $\pi_{\text{expert}}$ 跑出来的轨迹数据 $\mathcal{D} = \{(s_1, a_1, \dots, s_T, a_T)\}$（例如人类司机的传感器画面和转向/加速指令），拆成固定不变的状态—动作对 $(s, a)$ [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+- **全程不需要写奖励函数 $r(s,a)$**，训练期间也绝不用当前模型去环境里试错采新数据 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+#### 2. 用“最大似然”做监督训练（按策略表达能力分两种版本）
+训练循环就是标准的神经网络监督训练：从 $\mathcal{D}$ 里采一个 mini-batch $(s,a)$ → 前向传播预测动作（或动作分布）→ 算损失 → 反向传播并用 SGD/Adam 更新权重 $\theta$ [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+讲义里给出了两代具体实现：
+- **版本 0（基础确定性行为克隆）**：  
+  网络直接输出一个确定性动作 $\hat{a} = \pi_\theta(s)$，最小化 L2 回归损失 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)：
+  $$\min_\theta \; \frac{1}{|\mathcal{D}|} \sum_{(s,a)\in\mathcal{D}} \|a - \pi_\theta(s)\|^2$$
+  *(缺点：遇到“左转/直行都行”的多模态数据时会取均值，导致压线出错。)* [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)
+- **版本 1（高表达力生成式模仿学习）**：  
+  让网络输出专家动作的**概率分布** $\pi_\theta(\cdot \mid s)$，统一做**最大似然（最小化负对数似然）** [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)：
+  $$\min_\theta \; -\mathbb{E}_{(s,a)\sim\mathcal{D}}\big[\log \pi_\theta(a \mid s)\big]$$
+  讲义中具体用了三种生成模型来实现这个公式 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)：
+  1. **高斯混合模型（GMM）**：网络输出 $N$ 组高斯的权重 $w_i$、均值 $\mu_i$、标准差 $\sigma_i$，直接对混合高斯密度求负对数似然 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+  2. **离散化 + 自回归**：把连续动作每一维切成分箱（bins），训练时以状态 $s$ 和数据集里**真实的前几维动作**为条件，逐维输出分箱概率并算**交叉熵损失** [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+  3. **扩散模型（Diffusion）**：不对密度显式求积，而是用去噪网络 $\varepsilon_\theta(a_t, t \mid s)$ 预测加在动作上的噪声，通过去噪目标拟合多模态动作分布 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+#### 3. 训练完直接部署
+离线训练全部收敛后，再把学好的 $\pi_\theta$ 放到真实环境里运行（比如测试时每步从学到的分布里采样动作，自回归模型此时改用自己上一步采出的动作当下一维条件） [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。
+
+---
+
+### 讲义里总结的“纯离线做法”的代价
+正因为它是纯离线的（训练时策略没真正下场跑过），所以安全、省成本、免奖励函数；但代价是一旦上线跑起来，单步小误差会把状态带进 $\mathcal{D}$ 没覆盖过的区域，造成**协变量偏移（$p_{\text{expert}}(s) \neq p_\pi(s)$）与误差累积**——不靠后续的在线干预（DAgger），就只能靠收集极其海量的演示数据硬撑 [模仿学习 · CS224R Learning](https://yuxuan-leo.github.io/nano-coding/cs224r/02-imitation-learning/index.html)。

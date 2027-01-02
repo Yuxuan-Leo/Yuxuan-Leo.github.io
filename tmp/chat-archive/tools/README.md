@@ -5,12 +5,12 @@
 | 侧栏显示名 | `user-id` | 平台姓名 | 平台侧栏（2027-01-02） | 存档会话数 |
 |---|---|---|---|---|
 | Yuxuan Liu | `yuxuan-liu` | Yuxuan Liu | 10 | 14 |
-| Meng | `wang-mengran` | Mengran Wang（王梦然） | 9 | 9 |
+| Meng | `wang-mengran` | Mengran Wang（王梦然） | 10 | 10 |
 | Fan | `peiyuan-fan` | Peiyuan Fan | 9 | 9 |
-| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 3 | 4 |
+| Zhang | `ruochen-zhao` | Ruochen Zhao（zhaoruochen） | 2 | 4 |
 | Wang | `siyue-wang` | Siyue Wang | 0 | 6 |
 
-> 2027-01-02 平台侧栏返回上述会话（Yuxuan Liu 10 条、Meng 9 条、Fan 9 条、Zhang 3 条、Wang 0 条；侧栏只显示部分最近的会话；Wang 的侧栏当前为空但其用量仍在产生）。此前已归档但平台侧栏不再显示的会话仍保留在存档里；目前存档共 42 条。
+> 2027-01-02 18:50 平台侧栏返回上述会话（Yuxuan Liu 10 条、Meng 10 条、Fan 9 条、Zhang 2 条、Wang 0 条；侧栏只显示部分最近的会话；Wang 的侧栏当前为空但其用量仍在产生）。此前已归档但平台侧栏不再显示的会话仍保留在存档里；目前存档共 43 条。
 > 账号的学号与密码不在此公开仓库中记录。
 
 ## 时间戳约定（供后续读取/更新记录）
