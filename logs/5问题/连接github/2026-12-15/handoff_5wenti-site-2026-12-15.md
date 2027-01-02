@@ -535,3 +535,5 @@
 - 2027-01-02：CS224R 第 2 讲 s-05 标题下的「用神经网络学习分布（6 步）」generative_modeling_distributions_stepper.html 替换为 	hree_models_objective_animator.html（38,248 B，原样复制：总览+GMM 概率密度求导+自回归训练/测试+扩散去噪目标，可切视图、重播/暂停、拖动去噪进度），iframe id cs224r-three-models-objective-frame，caption 按实际内容重写；旧 widget 文件已从仓库删除（无其他引用）；本地滚动加载后 1440 高 642 / 390 高 1472、overflow=0、errors=0；nano-coding 提交 $h1，线上验证通过。
 
 - 2027-01-02：CS224R 第 2 讲 s-05「总结：如果数据来自单一且一致的演示者…」段下方新增 waymo_emma_wayve_lingo2_zh.html（12,229 B，自带主题变量与箭头 marker：Waymo EMMA 推理文本→逐点轨迹 Token；Wayve LINGO-2 驾驶旁白→离散动作 Token）；iframe id cs224r-emma-lingo2-frame；本地 1440/390 overflow=0 errors=0，iframe 高 400/320；nano-coding 提交 $h1，线上验证通过。
+
+- 2027-01-02：CS224R 第 2 讲 s-08 标题「误差累积与分布偏移」→「在线算法和离线算法」（页面 h2 与右侧目录、.md 同步；id 不变）；本地 1440/390 无溢出、0 报错；nano-coding 提交 $h，线上校验通过。
